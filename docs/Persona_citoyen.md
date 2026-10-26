@@ -1,6 +1,6 @@
 # Persona : le citoyen de « Séance publique »
 
-> Brouillon **à discuter**. Un persona fixe des choix de ton, de contenu et de priorités : il évite de partir dans tous les sens avec 6 jours. Ce persona est une **hypothèse de travail**, pas une description de personnes réelles ; il s'appuie sur ton propre cas (citoyen déconnecté de la vie politique de sa commune), à confronter à quelques autres avis.
+> **Statut : Proposé** (décision de Benj, 26 oct. 2026) : base de travail acceptée, devient **Validé** après les 3 conversations du §7. Un persona fixe des choix de ton, de contenu et de priorités : il évite de partir dans tous les sens avec 6 jours. Ce persona est une **hypothèse de travail**, pas une description de personnes réelles ; il s'appuie sur ton propre cas (citoyen déconnecté de la vie politique de sa commune), à confronter à quelques autres avis.
 
 ## 1. Résumé en une phrase
 
@@ -71,3 +71,23 @@ Les réponses confirment ou corrigent ce persona, et fournissent de vrais mots e
 2. Y a-t-il **un seul** scénario à privilégier pour la démonstration ?
 3. Quel niveau de langue pour les réponses ? (langage courant sans simplification excessive, ou plus simple encore ?)
 4. Qui pourrait faire les 3 conversations de validation ?
+
+## 9. Persona principal : parent d'élève de Hannut (brouillon du 26 oct. 2026)
+
+> **Statut : Proposé.** Instance du persona général pour la démonstration au jury (`Analyse_fonctionnelle.md` §2). Chaque trait est marqué **Décidé** (par Benj) ou ⚠️ **Hypothèse** à confirmer par les entretiens (frère et sœur de Benj, parents d'enfants scolarisés en Belgique).
+
+| Dimension | Trait | Marqueur |
+|---|---|---|
+| **Situation** | Habite Hannut, a au moins un enfant scolarisé | Décidé |
+| **Réseau de l'école** | Ne sait pas forcément si l'école de son enfant dépend de la commune, de la Fédération Wallonie-Bruxelles ou d'un autre pouvoir organisateur | ⚠️ Hypothèse |
+| **Déclencheur** | Une inquiétude vague (un mot entendu à la sortie de l'école, un courrier), pas un besoin précis | ⚠️ Hypothèse |
+| **Formulation** | N'a pas le vocabulaire pour poser une bonne question d'entrée de jeu | Décidé |
+| **Premier geste** | Plutôt explorer les sujets disponibles que poser une question précise | Décidé comme probable, à confirmer |
+| **Démarche** | Se pose une question et creuse jusqu'à obtenir une réponse | Décidé |
+| **Ce qu'il doit comprendre** | Ce qui a été décidé **et la règle de départ** que la décision modifie | Décidé |
+| **Ce qu'il attend** | Être informé et pouvoir vérifier la source. **Pas de conseil, pas d'incitation à agir** | Décidé |
+| **Outil et temps** | Smartphone, quelques minutes, en soirée | ⚠️ Hypothèse |
+| **Confiance** | Veut voir le passage officiel avant de croire | ⚠️ Hypothèse |
+| **Niveau de langue attendu** | Langage courant, phrases courtes, sans condescendance | Décidé |
+
+**Questions de départ plausibles** (exemples fictifs, à remplacer par les mots réels des entretiens) : « Qu'a décidé le conseil récemment sur les écoles communales ? » (question du scénario, Décidé) ; « Il paraît que ça change pour la garderie, c'est vrai ? » ; « Qui décide pour l'école de mon enfant ? ».

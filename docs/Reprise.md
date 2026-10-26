@@ -1,16 +1,19 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 24 octobre 2026, ~22 h. Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 26 octobre 2026, soir. Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
-**Lancer le workflow `~/.ai-context/project-start.md` en version allégée, phases 1 et 2 d'abord** (problème et analyse fonctionnelle). **Approuvé par Benj le 24 oct. 2026** (Q1), lancement prévu à la séance suivante.
+**Poursuivre l'analyse fonctionnelle avec `/grill-with-docs`** (lancée le 26 oct. 2026). Document de référence : `Analyse_fonctionnelle.md` (statuts Validé / Proposé / Ouvert) ; vocabulaire dans `GLOSSARY.md`. Reprise concrète :
+1. **Répondre à Q15 à Q20** (tableau « Analyse fonctionnelle : questions en attente » plus bas).
+2. **Relire le brouillon du persona principal** (`Persona_citoyen.md` §9) : qu'est-ce qui sonne faux ?
+3. Ensuite, définir les fonctionnalités restantes (question libre, Vérifier, Comprendre, Couverture, S'orienter), puis les étapes 3 à 7 de l'ordre ci-dessous.
 
 - **Pourquoi** : l'analyse du besoin est incomplète. Persona non validé, critères de succès faibles, comportement des fonctionnalités et règles métier non écrits (voir l'analyse du 24 oct. dans la conversation ; points repris ci-dessous).
 - **Méthode** : `/grill-with-docs`, questions par tours avec recommandation, résultats dans `docs/` en français, marqués Validé / Proposé / Ouvert.
-- **Ordre prévu** : (1) scénario de démonstration et persona ; (2) critères de succès ; (3) règles métier (refus, « décision » contre « ordre du jour », neutralité, données personnelles, « projet de décision ») ; (4) comportement détaillé d'Explorer et Suivre, conversation à un ou plusieurs tours ; (5) entités et vocabulaire (séance, point, décision, matière/thème/sujet) ; (6) cas d'échec (commune ou période non couverte, injection).
-- **Garde-fou** : pas de conception technique avant la fin des phases 1 et 2. Lire d'abord `Brainstorm_app_citoyenne.md` (scénarios utilisateurs, ligne ~127), pas encore relu en entier.
-- **En parallèle, sans bloquer** : vérifications Hannut (PV des séances 2026, archives avant 2025 = A4, mentions légales hannut.be = A2, données personnelles = B4).
+- **Ordre validé le 26 oct. 2026** (remplace l'ordre du 24 oct.) : (1) personas ; (2) fonctionnalités, avec scénario, contraintes et type de réponse pour chacune ; (3) règles métier transverses (refus, « décision » contre « ordre du jour », neutralité, données personnelles, « projet de décision ») ; (4) entités et vocabulaire (séance, point, décision, thème/sujet, inventaire des institutions) ; (5) cas d'échec (commune ou période non couverte, injection) ; (6) critères de succès ; (7) versions. `Cadrage_V0.md` est considéré comme préliminaire : ses priorités ne sont pas reprises.
+- **Garde-fou** : pas de conception technique avant la fin des phases 1 et 2. `Brainstorm_app_citoyenne.md` a été relu en entier le 26 oct.
+- **En parallèle, sans bloquer** : vérifications Hannut (PV des séances 2026, archives avant 2025 = A4, mentions légales hannut.be = A2, données personnelles = B4). Ajouts du 26 oct. : contenu de `deliberations.be/hannut/publications` (règlements, taxes, redevances) et existence de résumés sur Délibérations.be (Q15). Choisir l'extrait de PV pour les entretiens (`Guide_entretien_persona.md` §4) et contacter les personnes à interroger (frère et sœur de Benj, parents).
 
 **Changements du 24 oct.** Commune de départ : Hannut au lieu d'Hélécine (`Suivi_selection_source.md` §6). Règle de reprise ci-dessus ajoutée à `CLAUDE.md`.
 
@@ -23,6 +26,19 @@
 | Q3 | Limite du nombre de communes pour la V0/V1 | 3 à 5 maximum, chiffre à fixer après l'ingestion d'Hélécine (coût réel par commune) | **Ouvert** |
 | Q4 | Journal de relecture : « lecture » = relecture du code généré ? Format fichier structuré + rendu HTML plutôt qu'interface web dédiée ? | Oui aux deux | **Ouvert** (à confirmer) |
 | Q5 | Préparer le gabarit du jeu de test et un premier lot de questions candidates pour Hélécine ? | Oui, après Q2 ; les réponses de référence sont vérifiées par Benj | **Ouvert** |
+
+### Analyse fonctionnelle : questions en attente (tour du 26 oct. 2026)
+
+> Numérotation propre à la session `/grill-with-docs` (elle ne reprend pas Q1 à Q5 ci-dessus). Les décisions des tours précédents (Q1 à Q14) sont dans `Analyse_fonctionnelle.md`. Les réponses à Q15 à Q20 y seront reportées.
+
+| N° | Question | Recommandation | Statut |
+|---|---|---|---|
+| Q15 | Que contient le « résumé » d'Explorer ? (a) intitulés des points d'ordre du jour, mot pour mot ; (b) texte officiel de description s'il existe sur Délibérations.be ; (c) résumé rédigé par le LLM | (a) seulement pour Explorer, aucune prose générée. (b) reste ouvert : à vérifier dans le navigateur si Délibérations.be fournit des résumés (A1 ne tranche pas entre décision complète et résumé) et si la réutilisation est permise. (c) réservé à Suivre, plus tard, avec citations | **Ouvert** |
+| Q16 | Explorer sans lieu : que fait l'application ? | Elle demande l'institution (aide à reformuler, avec la liste des institutions couvertes) et ne devine jamais. Hannut seule couverte : pré-sélectionnée mais visible. Commune non couverte : refus avec état de la couverture | **Ouvert** |
+| Q17 | Suivre : décisions seulement, ou aussi règlements ? | Suivre = chronologie de décisions (événements datés). Le contenu d'un règlement (un état) se consulte par la question libre et par le lien vers la règle. La chronologie signale quand une décision modifie un règlement et y renvoie | **Ouvert** |
+| Q18 | « Sujet » et « thème » | Thème = catégorie de la liste fixe (filtre fiable). Sujet = ce que le citoyen veut suivre, en ses mots (« écoles communales »), qui peut traverser plusieurs thèmes (recherche libre). Suivre accepte les deux. Limite : un sujet mal défini ramène du bruit. Ajouter « Sujet » au glossaire | **Ouvert** |
+| Q19 | Inventaire des institutions : granularité et moment | Tableau par type d'organe (niveau, organe, documents publiés, où), complet et vérifié pour Hannut (conseil, collège, CPAS, zone de police, intercommunales, asbl communales), sommaire ailleurs et marqué ⚠️. À l'étape « entités et vocabulaire », en reprenant `Cadrage_institutionnel.md` | **Ouvert** |
+| Q20 | Vérifier : que se passe-t-il à l'ouverture d'une citation ? | Passage cité avec son contexte immédiat (page indiquée) et lien vers le document d'origine sur le site de la commune. Pas de ré-hébergement des documents ; citations courtes avec source. Le lien vers une règle suit le même mécanisme | **Ouvert** |
 
 ## 2. Vérifications à faire (dans un navigateur)
 

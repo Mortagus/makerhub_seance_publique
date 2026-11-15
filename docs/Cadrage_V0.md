@@ -2,6 +2,8 @@
 
 > Ce document **conserve le cadrage** retiré du one-pager (`OnePager_projet.md`), qui présente le projet dans sa **vision complète**. Le périmètre ci-dessous sert à tenir les 6 jours et sera présenté au jury. Mis à jour le 23 octobre 2026.
 
+> ⚠️ **Document préliminaire** (décision du 26 oct. 2026) : ses priorités ne sont pas reprises, le périmètre se décide dans `Analyse_fonctionnelle.md`. Depuis le 11 nov. 2026, la **source de la V0 est Délibérations.be uniquement** : les mentions des PDF des sites communaux, des ordres du jour et des procès-verbaux ci-dessous sont périmées. Le document sera réécrit à l'étape 7 (versions).
+
 ## 1. Vision et V0
 
 | | Vision (one-pager) | V0 (6 jours) |
@@ -58,7 +60,7 @@
 | Langues | Documents de présentation en français ; prompts des agents en anglais (hypothèse H7 à tester) |
 | Vocabulaire | Glossaire maîtrisé (option A) proposée |
 | Persona | Citoyen sans présupposé de niveau ; à valider (`Persona_citoyen.md`) |
-| Source de données | PDF des sites communaux ; Délibérations.be en complément (contenu non vérifié) |
+| Source de données | ~~PDF des sites communaux ; Délibérations.be en complément~~ → **Délibérations.be uniquement** (11 nov. 2026) |
 
 ## 6 bis. Calendrier et décisions du 24 octobre 2026
 

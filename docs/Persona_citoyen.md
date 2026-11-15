@@ -90,4 +90,4 @@ Les réponses confirment ou corrigent ce persona, et fournissent de vrais mots e
 | **Confiance** | Veut voir le passage officiel avant de croire | ⚠️ Hypothèse |
 | **Niveau de langue attendu** | Langage courant, phrases courtes, sans condescendance | Décidé |
 
-**Questions de départ plausibles** (exemples fictifs, à remplacer par les mots réels des entretiens) : « Qu'a décidé le conseil récemment sur les écoles communales ? » (question du scénario, Décidé) ; « Il paraît que ça change pour la garderie, c'est vrai ? » ; « Qui décide pour l'école de mon enfant ? ».
+**Questions de départ plausibles** (exemples fictifs, à remplacer par les mots réels des entretiens) : « Qu'a décidé le conseil récemment sur les écoles communales ? » (question du scénario, Décidé) ; « Il paraît que ça change pour la garderie, c'est vrai ? ». Retiré le 11 nov. 2026 : « Qui décide pour l'école de mon enfant ? », hors périmètre (voir `Analyse_fonctionnelle.md` §3).

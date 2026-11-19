@@ -1,0 +1,39 @@
+# Carte : conception technique de la V0
+
+Label: wayfinder:map
+Créée le 19 nov. 2026. Tickets : `issues/NN-<slug>.md` (lignes `Type:`, `Status:`, `Blocked by:`).
+
+## Destination
+
+`docs/Conception_technique.md` rédigé, chaque décision marquée Validé (ADR pour celles difficiles à défaire), et **plan jour par jour approuvé explicitement par Benj** (préalables, 10 au 17 déc., points de contrôle du 11 et du 15). Phases 3 et 4 de `~/.ai-context/project-start.md`. Le découpage en tickets d'implémentation (`to-tickets`) est le passage de relais, hors carte.
+
+## Notes
+
+- **Échéances** : carte close au plus tard le **sam. 5 déc. 2026** ; ticket « Conception de la collecte » clos **avant le 28 nov.** (collecte lancée au plus tard le 1er déc.).
+- **Exception assumée à « planifier, pas faire »** : le ticket « Écrire et lancer la collecte de Hannut » (type task) exécute, car la collecte est un préalable validé (Q32) et le prototype de recherche a besoin du vrai corpus.
+- **Contraintes** :
+  - Fournisseur LLM : **Anthropic seul** (compte fourni par la formation), environ **25 $ de crédit** valable jusqu'en 2027, à traiter comme plafond pour tout le projet (développement, évaluation, démo). La note de choix du modèle compare les modèles Anthropic par mesure ; les autres modèles du marché sont décrits sur documentation (objectif de niveau 2).
+  - Anthropic ne propose pas d'embeddings : le modèle d'embeddings est local ou d'un autre fournisseur (candidats établis par « Choix du LLM et du modèle d'embeddings », choix tranché par « Recherche : découpage pour l'index, sémantique ou hybride »). Machine : WSL avec 7 Go de RAM, RTX 4060 (8 Go), Python 3.10, `uv`, Docker.
+  - **Pas de framework d'agent** : boucle écrite à la main avec le SDK Anthropic et Pydantic (validé le 19 nov. 2026).
+  - Périmètre figé : `docs/Cadrage_V0.md`. Vocabulaire : `GLOSSARY.md` (Point, Passage, Citation…).
+- **Skills** : `codebase-design` pour les tickets d'architecture (agent, outils, modules) ; `owasp-llm-security-review` (mode conception) pour l'injection et la vérification des citations ; `data-privacy-review` pour l'envoi des textes au LLM.
+- **Recherche** : branches locales `research/<nom>`, jamais poussées ni fusionnées (pas de dépôt distant).
+- **Sortie** : décisions consolidées en fin de carte dans `docs/Conception_technique.md` (français, Validé / Proposé / Ouvert).
+
+## Decisions so far
+
+<!-- une ligne par ticket clos : [titre](issues/NN-slug.md) : résumé -->
+
+- [Choix du LLM et du modèle d'embeddings (faits)](issues/04-choix-llm-embeddings.md) : Haiku 5.5 environ 20 fois moins cher que Sonnet 5.5, les deux tiennent dans 25 $ pour les campagnes d'évaluation ; embeddings locaux candidats Qwen3-Embedding-0.6B, bge-m3, e5-large-instruct ; Voyage par API possible mais avec une réserve sur l'usage des données.
+- [ChromaDB en local : recherche hybride possible ?](issues/05-chromadb-hybride.md) : non en natif (réservé à Chroma Cloud) ; en local, recherche dense, filtres et sous-chaînes ; vrai hybride possible avec `bm25s` + fusion RRF (nouvelle dépendance) ; dates à stocker en entier.
+
+## Not yet specified
+
+- Format de la table d'orientation et du registre de couverture (probablement absorbé par « Agent et ses 4 outils » ou « Refus »).
+- Prompt système : structure, langue (hypothèse H7, prompts en anglais), few-shot éventuels.
+- Contenu exact du panneau « coulisses » et ce que l'API lui transmet.
+
+## Out of scope
+
+- Contenu du jeu de test, de la table d'orientation et des notes sécurité / modèle : productions, pas décisions techniques (seuls leurs formats sont dans la carte). Repris comme préalables dans le plan.
+- Découpage en tickets d'implémentation (`to-tickets`) : premier acte après la carte.

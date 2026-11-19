@@ -1,8 +1,8 @@
 # Grille d'évaluation : compétences du Masterbadge et projet Séance publique
 
-> Source : `Masterbadge Hardskills Dev IA.pdf` (37 objectifs obligatoires, niveaux de Bloom indiqués). Cette grille sert à vérifier que le projet **met en évidence** les acquis de la formation, et à arbitrer le périmètre de la V0/V1 : une fonctionnalité qui ne démontre aucun objectif est candidate à la coupe. Mise à jour le 24 octobre 2026.
+> Source : `prive/Masterbadge Hardskills Dev IA.pdf` (document de Technobel, non versionné) (37 objectifs obligatoires, niveaux de Bloom indiqués). Cette grille sert à vérifier que le projet **met en évidence** les acquis de la formation, et à arbitrer le périmètre : une fonctionnalité qui ne démontre aucun objectif est candidate à la coupe. Mise à jour le 24 octobre 2026 ; colonne « Version » revue le 19 nov. 2026.
 >
-> Légende « Preuve » : ce qu'on pourra montrer au jury. « Version » : V0, V1, V2 selon `Cadrage_V0.md`.
+> Légende « Preuve » : ce qu'on pourra montrer au jury. « Version » : selon `Cadrage_V0.md` (19 nov. 2026). **V0** = minimum présenté au jury, qui coche chaque objectif obligatoire ; **Oral** = démontré dans la présentation. Tous les objectifs obligatoires sont en V0 ou à l'oral : aucun ne dépend d'un bonus.
 
 ## 1. Partie obligatoire
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | Définir token, fenêtre de contexte, température, embedding | 1 | Présentation orale ; choix de température documenté | Section « choix techniques » de la présentation | Oral |
 | Expliquer le fonctionnement d'un LLM | 2 | Présentation orale | Idem | Oral |
-| Décrire les principaux modèles du marché (coût, performance, confidentialité) | 2 | Choix du modèle (génération vs étiquetage) justifié | Courte note de choix de modèle avec comparaison de coûts | V1 |
+| Décrire les principaux modèles du marché (coût, performance, confidentialité) | 2 | Choix du modèle (génération vs étiquetage) justifié | Courte note de choix de modèle avec comparaison de coûts | V0 |
 | Reconnaître les cas d'usage pertinents d'un LLM | 2 | Justification du RAG + refus plutôt que LLM seul | Présentation (limites du chatbot) | Oral |
 
 ### Python pour le développement IA
@@ -29,14 +29,14 @@
 |---|---|---|---|---|
 | Décrire la structure d'une requête/réponse d'API LLM | 2 | Oral, appui sur un appel réel | Exemple commenté | Oral |
 | Appeler un LLM via API et SDK | 3 | Génération de la réponse | Code | V0 |
-| Produire des sorties structurées conformes à un schéma JSON | 3 | Étiquetage par thème à l'ingestion ; réponse structurée (réponse, citations, refus) | Schéma + validation Pydantic | V0 (réponse), V1 (étiquetage) |
-| Calculer tokens et coût d'un traitement | 3 | Coût d'ingestion et par question | Rapport de coût | V1 |
+| Produire des sorties structurées conformes à un schéma JSON | 3 | Réponse structurée (réponse, citations, refus) ; pas d'étiquetage maison, la matière officielle suffit | Schéma + validation Pydantic | V0 |
+| Calculer tokens et coût d'un traitement | 3 | Coût d'ingestion et par question ; panneau « coulisses » | Rapport de coût | V0 |
 
 ### Prompt engineering
 
 | Objectif | Bloom | Où le démontrer | Preuve | Version |
 |---|---|---|---|---|
-| Citer les techniques (zero-shot, few-shot, CoT) | 1 | Oral ; few-shot dans l'étiquetage | Prompts versionnés | V1 |
+| Citer les techniques (zero-shot, few-shot, CoT) | 1 | Oral ; exemples few-shot dans les prompts de l'agent si utiles | Prompts versionnés | Oral |
 | Rédiger prompt système et instructions | 3 | Prompt de réponse (citations, refus, neutralité) | Prompts dans le dépôt | V0 |
 | Repérer une réponse incorrecte ou une hallucination | 2 | Évaluation sur le jeu de test | Analyse des échecs | V0 |
 
@@ -53,10 +53,10 @@
 
 | Objectif | Bloom | Où le démontrer | Preuve | Version |
 |---|---|---|---|---|
-| Décrire l'appel d'outils | 2 | Oral appuyé sur l'agent | Présentation | V1 |
-| Expliquer le rôle de MCP (clients, serveurs, outils, ressources) | 2 | Oral | Présentation | V1/V2 |
-| **Développer un serveur MCP simple exposant un outil** | 3 | Exposer l'outil de recherche | Serveur MCP minimal | **À arbitrer, voir §3** |
-| Mettre en œuvre un agent utilisant un ou deux outils | 3 | Agent avec outils « thèmes » et « recherche/décisions » | Code + traces | V1 |
+| Décrire l'appel d'outils | 2 | Oral appuyé sur l'agent ; outils visibles dans le panneau « coulisses » | Présentation + traces | V0 |
+| Expliquer le rôle de MCP (clients, serveurs, outils, ressources) | 2 | Oral, appuyé sur le serveur MCP de la V0 | Présentation | Oral |
+| **Développer un serveur MCP simple exposant un outil** | 3 | Exposer l'outil de recherche | Serveur MCP minimal (un outil : la recherche citée) | V0 |
+| Mettre en œuvre un agent utilisant un ou deux outils | 3 | Agent, point d'entrée des questions, avec 4 outils : recherche citée, chronologie, orientation, couverture | Code + traces | V0 |
 
 ### Évaluation et tests
 
@@ -69,17 +69,17 @@
 
 | Objectif | Bloom | Où le démontrer | Preuve | Version |
 |---|---|---|---|---|
-| Citer les risques du Top 10 OWASP LLM | 1 | Note de sécurité | Document | V1 |
-| Protéger secrets et données personnelles | 3 | `.env`, gestion des noms de personnes dans les PV | Note + code | V1 |
-| Expliquer la prompt injection et ses risques | 2 | Document piégé dans le corpus de test | Cas dans le jeu de test | V1 |
+| Citer les risques du Top 10 OWASP LLM | 1 | Note de sécurité | Document | V0 |
+| Protéger secrets et données personnelles | 3 | `.env`, refus des questions centrées sur une personne privée | Note + code | V0 |
+| Expliquer la prompt injection et ses risques | 2 | Document piégé dans le corpus de test | Cas dans le jeu de test | V0 |
 
 ### Déploiement et exploitation
 
 | Objectif | Bloom | Où le démontrer | Preuve | Version |
 |---|---|---|---|---|
-| API REST (FastAPI) | 3 | Endpoints de question, thèmes, couverture | Code | V1 |
-| Conteneuriser avec Docker | 3 | Dockerfile + compose | Build reproductible | V1 |
-| Suivre les appels LLM et leurs coûts | 3 | Journal des appels (tokens, coût, latence) | Log / table | V1 |
+| API REST (FastAPI) | 3 | Endpoints de question et de couverture | Code | V0 |
+| Conteneuriser avec Docker | 3 | Dockerfile + compose, exécution locale | Build reproductible | V0 |
+| Suivre les appels LLM et leurs coûts | 3 | Journal des appels (tokens, coût, latence) | Log / table | V0 |
 
 ### Développement assisté par IA
 
@@ -87,27 +87,29 @@
 |---|---|---|---|---|
 | Utiliser un assistant de code sur un projet réel | 3 | Tout le projet | Historique | V0 |
 | Rédiger des instructions de projet | 3 | `CLAUDE.md` + cadrage avant code | `CLAUDE.md`, `docs/` | Fait (à maintenir) |
-| Relire et tester le code généré | 3 | Revue + tests | Journal de relecture (ce qui a été corrigé) | V0 |
+| Relire et tester le code généré | 3 | Relecture réelle du code produit + tests | Benj explique le code au jury (pas de journal, Q31) | V0 |
 
 ### Cadre légal et éthique
 
 | Objectif | Bloom | Où le démontrer | Preuve | Version |
 |---|---|---|---|---|
-| Citer les obligations AI Act et RGPD du développeur | 1 | Note éthique/légale | Document | V1 |
-| Expliquer biais et risques | 2 | Même note + neutralité du prompt | Document | V1 |
+| Citer les obligations AI Act et RGPD du développeur | 1 | Note éthique/légale | Document | V0 |
+| Expliquer biais et risques | 2 | Même note + neutralité du prompt | Document | V0 |
 
 ### Projet de synthèse
 
 | Objectif | Bloom | Où le démontrer | Preuve | Version |
 |---|---|---|---|---|
 | Présenter son application et ses choix techniques | 3 | Présentation finale | Slides / démo | Fin |
-| **Développer une application IA répondant à un besoin métier** | **6** | Le projet entier | Application fonctionnelle | V0 à V1 |
+| **Développer une application IA répondant à un besoin métier** | **6** | Le projet entier | Application fonctionnelle | V0 |
 
 ## 2. Partie optionnelle : ce que le projet touche déjà
 
 Rien d'obligatoire. Deux objectifs sont couverts « gratuitement » : **rédiger la note de cadrage** (les documents de `docs/`) et **présenter une démonstration et ses limites**. Les autres (Streamlit/Gradio, local, LangChain, cloud, low-code…) ne sont pas visés : l'interface HTML/FastAPI est un choix assumé qui ne rapporte rien côté optionnel, et ce n'est pas un problème.
 
 ## 3. Lecture : conséquences pour le périmètre
+
+> Lecture du 24 oct. 2026, gardée comme trace. Ses points sont **tous tranchés** le 19 nov. 2026 (`Analyse_fonctionnelle.md` Q24 à Q31, `Cadrage_V0.md`) : MCP en V0 ; S'orienter gardé en version minimale ; deuxième commune en bonus V1 ; glossaire du citoyen en bonus V3 ; journal de relecture abandonné ; suivi des coûts, note sécurité/éthique/légale et cas d'injection en V0.
 
 1. **Contradiction à lever : le serveur MCP.** `Cadrage_V0.md` le classe « retirable si retard », alors que « développer un serveur MCP simple exposant un outil » est un objectif **obligatoire** de niveau 3. Recommandation : le garder, mais en version minimale (un seul outil, la recherche citée, réutilisant la fonction déjà écrite pour l'agent). C'est quelques heures, pas un chantier. Ce qui reste retirable : tout le reste de la V2.
 2. **Fonctionnalités qui ne démontrent aucun objectif** : « S'orienter » et la **deuxième commune** n'apparaissent dans aucune ligne de la grille. Ce sont les premières à couper (déjà « si le temps le permet »). Le **glossaire** et la **couverture** non plus ne sont pas indispensables à la grille : garder la version la plus simple (liste de termes en JSON injectée au prompt, registre en un fichier).

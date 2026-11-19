@@ -25,7 +25,7 @@
 | Interface | HTML/CSS/JS servie par FastAPI (Streamlit écarté pour limiter les nouveautés) | Proposé |
 | Registre des communes | Communes wallonnes avec statut disponible / en préparation / non couverte, code Statbel comme identifiant | Proposé |
 | Nom du projet | **Séance publique** (dimension nationale, commune comme premier échelon) | Décidé ; disponibilité non vérifiée |
-| One-pager | Brouillon dans `OnePager_projet.md`, destiné à Simon | En cours |
+| One-pager | Brouillon dans `OnePager_projet.md`, destiné au coordinateur de la formation | En cours |
 
 ## 2. Ce qui a été fait
 

@@ -74,7 +74,7 @@ Les réponses confirment ou corrigent ce persona, et fournissent de vrais mots e
 
 ## 9. Persona principal : parent d'élève de Hannut (brouillon du 26 oct. 2026)
 
-> **Statut : Proposé.** Instance du persona général pour la démonstration au jury (`Analyse_fonctionnelle.md` §2). Chaque trait est marqué **Décidé** (par Benj) ou ⚠️ **Hypothèse** à confirmer par les entretiens (frère et sœur de Benj, parents d'enfants scolarisés en Belgique).
+> **Statut : retenu sans entretiens** (Benj, 19 nov. 2026, `Analyse_fonctionnelle.md` Q39). Instance du persona général pour la démonstration au jury (`Analyse_fonctionnelle.md` §2). Chaque trait est marqué **Décidé** (par Benj) ou ⚠️ **Hypothèse** : les entretiens prévus avec des proches ont été abandonnés, les hypothèses restent annoncées comme une limite au jury.
 
 | Dimension | Trait | Marqueur |
 |---|---|---|

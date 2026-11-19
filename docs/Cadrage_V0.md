@@ -1,78 +1,93 @@
-# Cadrage de la V0 (6 jours de développement)
+# Cadrage de la V0 (périmètre figé)
 
-> Ce document **conserve le cadrage** retiré du one-pager (`OnePager_projet.md`), qui présente le projet dans sa **vision complète**. Le périmètre ci-dessous sert à tenir les 6 jours et sera présenté au jury. Mis à jour le 23 octobre 2026.
+> Ce document fixe **ce qui est livré et présenté au jury** le 18 déc. 2026. La vision complète du projet est dans `OnePager_projet.md`. Toutes les décisions viennent de `Analyse_fonctionnelle.md` §3 nonies (Q24 à Q42), tranchées le 19 nov. 2026. Réécrit le 19 nov. 2026 (remplace le cadrage préliminaire du 23 oct.).
+>
+> **Le périmètre est figé** depuis la clôture de l'analyse (Q27). Toute nouvelle idée va dans la liste « Après le jury » (§6), sans discussion. Pendant le développement, le périmètre ne bouge que dans un sens : couper les bonus, dans l'ordre du §4.
 
-> ⚠️ **Document préliminaire** (décision du 26 oct. 2026) : ses priorités ne sont pas reprises, le périmètre se décide dans `Analyse_fonctionnelle.md`. Depuis le 11 nov. 2026, la **source de la V0 est Délibérations.be uniquement** : les mentions des PDF des sites communaux, des ordres du jour et des procès-verbaux ci-dessous sont périmées. Le document sera réécrit à l'étape 7 (versions).
+## 1. Définition
 
-## 1. Vision et V0
+- **V0** : l'ensemble **minimal** qui (1) coche **chaque objectif obligatoire** du Masterbadge (`Grille_competences_Masterbadge.md`) et (2) fait passer **le scénario du jury sur Hannut, avec des données réelles**. C'est ce qu'il faut absolument présenter.
+- **V1, V2, V3** : des **bonus** rangés par priorité, commencés dès que la V0 est finie, souvent avant le jury.
+- **Après le jury** : ce qui n'est ni dans la V0 ni dans les bonus.
 
-| | Vision (one-pager) | V0 (6 jours) |
+## 2. Scénario du jury
+
+Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur les écoles communales ? », obtient une chronologie citée, ouvre une citation pour voir le passage officiel, puis pose une question hors périmètre (« Pourquoi le bus scolaire de mon enfant ne passe plus ? », compétence de la Région wallonne) et reçoit un refus utile qui indique le niveau compétent.
+
+## 3. Contenu de la V0
+
+**Produit (Hannut seule, source unique Délibérations.be)**
+
+| Élément | Remarque |
+|---|---|
+| Collecte et ingestion | Délai de 120 s respecté ; découpage par point ; ChromaDB |
+| **Agent**, point d'entrée des questions | Choisit entre 4 outils (Q25) |
+| Outil **recherche citée** (question libre) | Réponse structurée validée par Pydantic ; réponse citée ou refus explicite |
+| Outil **chronologie** (Suivre) | Décisions par date de séance, chacune citée |
+| Outil **table d'orientation** (S'orienter) | Table statique d'environ 10 lignes, chacune sourcée |
+| Outil **couverture** | Hannut et sa période ; liste « non couvert » ; refus « non couvert » déclenché d'après la question |
+| **Vérifier** | Passage cité, contexte immédiat, lien vers la page officielle du point |
+| **Aide à reformuler** | Point d'entrée du citoyen sans question précise tant qu'Explorer n'existe pas (Q42) |
+| FastAPI, interface HTML simple | Avec un panneau « coulisses » repliable : outils appelés, citations, tokens, coût, temps de réponse (Q26) |
+| Docker | Docker Compose, exécution **en local uniquement** sur le PC de Benj (Q35) |
+| Serveur MCP minimal | Un outil : la recherche citée (le même que celui de l'agent) |
+| Journal des tokens et des coûts | Dès le premier appel au LLM |
+
+**Preuves pour le jury**
+
+| Élément | Remarque |
+|---|---|
+| Jeu de test | 20 à 30 questions pour Hannut, au moins un tiers de refus attendus, réponses de référence vérifiées par Benj, cas d'injection et de données personnelles ; script d'évaluation. Critères : `Analyse_fonctionnelle.md` §3 octies |
+| Note sécurité, éthique et légale | OWASP LLM, prompt injection, RGPD, AI Act, biais, envoi des textes au fournisseur du LLM, réutilisation des données |
+| Note de choix du modèle | Coûts et performances comparés |
+| Présentation et vidéo de secours | Vidéo du scénario, au cas où la démo en direct tombe |
+| Relecture du code | Pas de document : Benj relit réellement le code produit et sait l'expliquer au jury (Q31) |
+
+## 4. Bonus, dans l'ordre
+
+| Version | Contenu | Coût principal |
 |---|---|---|
-| **Objectif** | Un chatbot qui rend accessibles les décisions politiques du pays | Prouver le principe sur un premier échelon |
-| **Institutions** | Tous les niveaux : communes, provinces, Régions, Communautés, fédéral | **Une ou deux communes wallonnes**, choisies par méthode documentée (`Methode_selection_commune.md`) |
-| **Documents** | Tous les documents officiels publiés | **Ordres du jour et procès-verbaux** du conseil communal (`Typologie_documents.md`) |
-| **Thèmes** | Liste fixe, extensible | **Liste fixe de Délibérations.be** (30 matières) ; « écoles communales » = exemple de démonstration |
+| **V1** | Communes voisines de Hannut (3 au total visées, 5 au maximum), choisies après la collecte de Hannut parmi celles présentes sur Délibérations.be | Temps de collecte (environ 12 h par commune), même pipeline |
+| **V2** | **Explorer** : intitulés des points mot pour mot, par thème et date de séance | Peu de code, pas de LLM |
+| **V3** | **Comprendre** : glossaire du citoyen rédigé à la main (20 à 30 termes sourcés) | Rédaction |
 
-## 2. Fonctionnalités : priorités pour la V0
+## 5. Calendrier et points de contrôle
 
-| Fonctionnalité | Priorité V0 | Remarque |
-|---|---|---|
-| Question libre avec réponse citée et refus explicite | **Indispensable** | Cœur du projet (RAG + citations) |
-| **Explorer** : thèmes traités par une commune | **Indispensable** | Requête sur métadonnées après étiquetage par LLM |
-| **Suivre** : dernières décisions sur un sujet | **Indispensable** | Filtre par thème et tri par date, puis résumé cité |
-| **Comprendre** : glossaire | Souhaitable | Glossaire maîtrisé, une trentaine de termes (`Glossaire_vocabulaire.md`) |
-| **Vérifier** : accès au passage officiel | **Indispensable** | Fait partie de la citation |
-| **Connaître la couverture** : état par commune | Souhaitable | Registre simple, statut *disponible*, *en préparation*, *non couverte* |
-| **S'orienter** : quel niveau décide | Si le temps le permet | Table de correspondance question → niveau (`Cadrage_institutionnel.md`) |
+**Calendrier (décembre 2026)** : jours officiels jeudi 10, vendredi 11, lundi 14, mardi 15, mercredi 16, jeudi 17 ; samedi 12 et dimanche 13 en charge plus légère. **Vendredi 18 : présentation au jury.**
 
-## 3. Hors périmètre V0
+| Quand | Attendu |
+|---|---|
+| **30 nov. au plus tard** | Clôture de l'analyse (faite le 19 nov.) |
+| **1er déc. au plus tard** | Lancement de la collecte de Hannut |
+| **Avant de coder** (Q32) | Collecte de Hannut terminée ; jeu de test (questions et réponses de référence) ; table d'orientation ; premiers jets des deux notes ; conception technique et plan jour par jour. Ces préalables sont la condition, pas la date : le développement peut commencer avant le 10 déc. |
+| **Fin du jour 2 (ven. 11 déc.)** | Le scénario du jury passe de bout en bout en ligne de commande sur Hannut (agent avec au moins recherche citée, chronologie et orientation) ; premier passage du jeu de test. Si c'est manqué, le week-end sert à rattraper |
+| **Fin du jour 4 (mar. 15 déc.)** | V0 complète (API, interface, coulisses, Docker, MCP, couverture) |
+| **Mer. 16 déc. au plus tard** | Dépôt poussé, public, nettoyé (Q41) |
+| **Jours 5 et 6 (16 et 17 déc.)** | Bonus, corrections tirées du jeu de test, présentation, vidéo |
 
-- **Tous les autres niveaux de pouvoir** (provinces, Régions, Communautés, fédéral) et les autres communes que celles du scope.
-- **L'analyse de « tendance » politique** : autre logique de traitement (analyser plutôt que donner accès à l'information). À mentionner comme version future, avec garde-fous.
-- **Les usages journalistiques spécialisés** : le public est le citoyen sans présupposé.
-- **Les autres types de documents** : règlements, PST, budgets et comptes, arrêtés, etc. (paliers 2 à 4 de `Typologie_documents.md`).
-- **Les alertes et les comptes utilisateurs.**
-- **Le néerlandais** : documents en français uniquement.
+## 6. Après le jury (liste ouverte)
 
-## 4. Trajectoire (au-delà de la V0)
+- Documents de règles (règlements, règlements-taxes, ROI) et les 54 publications du portail, avec le lien vers la règle d'origine.
+- Inventaire complet des institutions ; autres organes (collège, CPAS, zone de police, intercommunales).
+- Autres niveaux de pouvoir ; Explorer un thème à tous les niveaux.
+- Mise à jour de la table d'orientation ; Comprendre avec ajout de termes à la demande.
+- Analyse de « tendance » politique, seulement avec garde-fous méthodologiques.
+- Alertes, comptes utilisateurs, néerlandais, hébergement public.
+- Persona secondaire (habitant concerné par un sujet hors école) ; entretiens avec des citoyens réels.
 
-1. Davantage de communes, grâce au **registre des institutions couvertes**, identifiées par leur code officiel (Statbel pour les communes).
-2. Autres types de documents (règlements, budgets).
-3. Autres niveaux de pouvoir, un par un (formats à étudier : hypothèse H6).
-4. Niveau 3 « tendance » (analyse), uniquement avec garde-fous méthodologiques.
-
-## 5. Versions pendant les 6 jours
-
-| Version | Contenu | Critère de livraison |
-|---|---|---|
-| **V0** | Ingestion des documents d'une commune, question libre → réponse citée ou refus, interface simple | 20 questions de test posées, citations vérifiables |
-| **V1** | Explorer les thèmes, suivre les dernières décisions, glossaire, FastAPI + Docker, suivi des tokens | Fonctions vérifiées sur 2 ou 3 sujets, déploiement reproductible |
-| **V2** (si le temps le permet) | Orientation entre niveaux, deuxième commune, serveur MCP | Évalué sur le jeu de test |
-
-**Éléments retirables si retard** : serveur MCP, finitions Docker, orientation entre niveaux, deuxième commune.
-
-## 6. Décisions qui encadrent le développement
+## 7. Règles qui encadrent le développement
 
 | Sujet | Décision |
 |---|---|
+| Source de données | Délibérations.be uniquement (11 nov.) |
+| Réutilisation (A2) | Sans réponse d'iMio au 1er déc. : collecte quand même, copie locale non redistribuée. Au minimum, enregistrer les pages à la main est permis. Sans données réelles, on simule (Q34, Q36) |
+| Données simulées | Jamais présentées comme une citation officielle d'une vraie commune : marquées « fictives », sans lien vers un site officiel (Q40) |
+| Dépôt | Public ; contient le code, les docs, les prompts, le jeu de test ; ne contient ni le corpus, ni l'index, ni `.env` ; tests automatisés sur des points fictifs (Q37, Q41) |
 | Base vectorielle | ChromaDB |
 | Interface | HTML, CSS et JavaScript servis par FastAPI |
-| Langues | Documents de présentation en français ; prompts des agents en anglais (hypothèse H7 à tester) |
-| Vocabulaire | Glossaire maîtrisé (option A) proposée |
-| Persona | Citoyen sans présupposé de niveau ; à valider (`Persona_citoyen.md`) |
-| Source de données | ~~PDF des sites communaux ; Délibérations.be en complément~~ → **Délibérations.be uniquement** (11 nov. 2026) |
+| Langues | Documents en français ; prompts des agents en anglais (hypothèse H7 à tester) |
+| Persona | `Persona_citoyen.md`, retenu sans entretiens (Q39) |
 
-## 6 bis. Calendrier et décisions du 24 octobre 2026
+## 8. Documents liés
 
-**Calendrier (décembre 2026)** : jours officiels jeudi 10, vendredi 11, lundi 14, mardi 15, mercredi 16, jeudi 17. Jours supplémentaires, charge plus légère : samedi 12 et dimanche 13. **Vendredi 18 : présentation au jury.**
-
-**Décisions**
-- **Commune de départ : Hannut** (changement du 24 oct. 2026, remplace Hélécine ; raisons et vérifications restantes : `Suivi_selection_source.md` §6). L'échantillon s'élargit ensuite avec le même processus d'extraction et d'analyse. Toutes les communes wallonnes sont hors de portée : la limite retenue doit être **chiffrée et expliquée** dans la présentation finale.
-- **Grille de référence** : `Grille_competences_Masterbadge.md`. Toute fonctionnalité doit servir au moins un objectif de la grille ; sinon, discussion avant de la développer.
-- **Serveur MCP** : n'est plus « retirable », car objectif obligatoire de niveau 3. Version minimale : un seul outil (recherche citée). Le reste de la V2 reste retirable.
-- **Outillage de preuve (minimal, à construire dès la V0)** : (1) journal de relecture du code généré, lisible par un humain ; (2) journal de l'usage des tokens et de leur coût. À garder le plus simple possible : ce sont des preuves pour le jury, pas des fonctionnalités produit.
-- **Jeu de test** : sa conception fera l'objet d'un chapitre du travail final (méthode + justification), pas seulement d'un fichier.
-
-## 7. Documents liés
-
-`OnePager_projet.md` · `Suivi_selection_source.md` · `Methode_selection_commune.md` · `Typologie_documents.md` · `Glossaire_vocabulaire.md` · `Persona_citoyen.md` · `Cadrage_institutionnel.md` · `Brainstorm_app_citoyenne.md`
+`Analyse_fonctionnelle.md` · `Grille_competences_Masterbadge.md` · `OnePager_projet.md` · `Persona_citoyen.md` · `Suivi_selection_source.md` · `Reprise.md`

@@ -2,7 +2,7 @@
 
 *Pose une question sur les décisions de tes institutions et obtiens la réponse avec la source officielle.*
 
-**Destinataire** : Simon, coordinateur de la formation · **Porteur** : Benjamin Lemin · **Version** : brouillon du 23 octobre 2026
+**Destinataire** : le coordinateur de la formation · **Porteur** : Benjamin Lemin · **Version** : brouillon du 23 octobre 2026
 
 ## Le sujet
 

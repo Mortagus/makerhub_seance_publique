@@ -2,7 +2,7 @@
 
 > Retenue à partir de E5 + A1 (voir `Idees_projets_complementaires.md`). Toujours en **mode brainstorm** : ce document pose des options, des questions et des recommandations provisoires.
 
-**Cadre de lecture** : la fiche de cadrage (`fiche-cadrage-projet-personnel.docx`) n'est **pas un cahier des charges**. C'est une boîte à outils pour réfléchir ; aucune case n'est obligatoire. Le vrai objectif est de **démontrer devant un jury les compétences du Masterbadge**. Chaque choix de ce document se juge donc à une question : *est-ce que ça permet de montrer une compétence de façon convaincante, dans les 6 jours ?*
+**Cadre de lecture** : la fiche de cadrage (`prive/fiche-cadrage-projet-personnel.docx`, document de Technobel non versionné) n'est **pas un cahier des charges**. C'est une boîte à outils pour réfléchir ; aucune case n'est obligatoire. Le vrai objectif est de **démontrer devant un jury les compétences du Masterbadge**. Chaque choix de ce document se juge donc à une question : *est-ce que ça permet de montrer une compétence de façon convaincante, dans les 6 jours ?*
 
 ## 1. Point de départ
 

@@ -4,7 +4,7 @@
 
 ## Contexte du projet
 
-Projet de formation (Masterbadge Hardskills Dev IA, Technobel), porté par Benjamin Lemin. Destinataire du one-pager : Simon (coordinateur de la formation). Nom du projet décidé (« Séance publique »), disponibilité non vérifiée.
+Projet de formation (Masterbadge Hardskills Dev IA, Technobel), porté par Benjamin Lemin. Destinataire du one-pager : le coordinateur de la formation. Nom du projet décidé (« Séance publique »), disponibilité non vérifiée.
 
 Mode de collaboration : projet personnel, pas un exercice de formateur. Benj apprend encore les technologies : expliquer les choix non évidents et les idiomes Python/LLM, sans pédagogie exhaustive. Cadrer et clarifier les spécifications **avant** de produire du code assisté.
 
@@ -35,6 +35,6 @@ Python (venv, Pydantic), extraction du HTML des pages de Délibérations.be (et 
 
 - Marqueurs de fiabilité : ✅ vérifié sur une source, ⚠️ supposition/connaissance générale à vérifier. Les conserver et ne pas promouvoir un ⚠️ en ✅ sans source.
 - `Suivi_selection_source.md` tient le journal des décisions et le statut des hypothèses (H1…H8) : le mettre à jour quand une décision est prise.
-- `OnePager_projet.md` = vision complète ; `Cadrage_V0.md` = cadrage préliminaire (23 oct.), remplacé au fil de `Analyse_fonctionnelle.md`. Ne pas mélanger les deux.
+- `OnePager_projet.md` = vision complète ; `Cadrage_V0.md` = périmètre figé de la V0 (19 nov.), issu de `Analyse_fonctionnelle.md`. Ne pas mélanger les deux.
 - Doc en français ; code, commentaires et commits en anglais.
 - **Reprise de séance** : en début de séance, lire le bloc « Prochaine étape » de `Reprise.md` ; en fin de séance, le mettre à jour sur place. Ne pas créer d'autre document de suivi. Les décisions durables vont dans `Suivi_selection_source.md` (journal), pas dans `CLAUDE.md`.

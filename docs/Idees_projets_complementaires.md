@@ -14,7 +14,7 @@
 
 ---
 
-Contraintes rappelées : 6 jours, doit "parler" à Technobel, doit démontrer des compétences du Masterbadge Hardskills Dev IA (`Masterbadge Hardskills Dev IA.pdf`).
+Contraintes rappelées : 6 jours, doit "parler" à Technobel, doit démontrer des compétences du Masterbadge Hardskills Dev IA (`prive/Masterbadge Hardskills Dev IA.pdf`, document de Technobel non versionné).
 
 Légende compétences (abréviations du Masterbadge) :
 **API** = intégration LLM / sorties JSON / coût tokens · **RAG** = embeddings, base vectorielle, citations · **AGENT** = function calling, agent, serveur MCP · **EVAL** = golden dataset · **SEC** = secrets, prompt injection, RGPD · **DEPLOY** = FastAPI, Docker, suivi des coûts · **PY** = projet Python, Pydantic, Git · **DAI** = dev assisté par IA (CLAUDE.md, relecture) · *(opt.)* = partie optionnelle

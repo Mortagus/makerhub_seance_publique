@@ -1,19 +1,28 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 15 novembre 2026. Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 19 novembre 2026. Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
-**Terminer l'analyse fonctionnelle : étape 7 (versions et jalons)**, puis clore l'analyse (**date butoir : 30 nov. 2026**), avec `/grill-with-docs` **que Benj invoque lui-même** (Claude ne la lance pas de sa propre initiative). Document de référence : `Analyse_fonctionnelle.md` ; vocabulaire dans `GLOSSARY.md`.
+**L'analyse fonctionnelle est close (19 nov. 2026) et le périmètre de la V0 est figé** : `Cadrage_V0.md` (à lire en premier), décisions détaillées dans `Analyse_fonctionnelle.md` §3 nonies (Q24 à Q43). Toute nouvelle idée va dans la liste « Après le jury » de `Cadrage_V0.md`.
 
-Reprise concrète, dans l'ordre :
-1. **Trancher Q22, Q23, Q24** (`Analyse_fonctionnelle.md` §3 nonies, recommandations écrites) : nommer les versions (V0 = livré au jury, jalons J1-J3 à l'intérieur des 6 jours, V1 = après le jury) ; contenu des jalons et ordre de coupe ; écart avec la grille (S'orienter minimal, communes supplémentaires au J3 et coupées en premier).
-2. **Vérifier que l'arbre de décision est vide** et confirmer la compréhension commune, puis clore l'analyse : réécrire `Cadrage_V0.md` (V0 et jalons) et la colonne « Version » de `Grille_competences_Masterbadge.md` (avec la règle de Q22).
-3. **Ensuite (1er au 9 déc.)** : conception technique minimale, plan jour par jour (`Reprise.md` §4), et **première collecte réelle de Hannut au plus tard le 1er déc.** (exception validée au garde-fou).
+Reprise concrète, dans l'ordre (ce sont les **préalables au développement**, Q32 : on peut coder dès qu'ils sont tous prêts, même avant le 10 déc.) :
+1. **Conception technique minimale** : schéma de passage et de citation, découpage par point, agent et ses 4 outils, place du serveur MCP, choix du modèle (avec la note de choix), structure du dépôt (`.gitignore` du corpus, de l'index et de `.env` dès le premier commit de code). Proposer `~/.ai-context/project-start.md` à Benj pour cette phase (Q1 ci-dessous).
+2. **Script de collecte et collecte de Hannut**, lancée **au plus tard le 1er déc.** (environ 10,5 h au délai de 120 s).
+3. **Jeu de test** : 20 à 30 questions pour Hannut, réponses de référence vérifiées par Benj (critères : `Analyse_fonctionnelle.md` §3 octies).
+4. **Table d'orientation** (environ 10 lignes sourcées ; ligne du bus scolaire : relire la page wallonie.be).
+5. **Premiers jets** de la note sécurité, éthique et légale et de la note de choix du modèle.
+6. **Plan jour par jour** avec les points de contrôle de `Cadrage_V0.md` §5 (11 et 15 déc.) et du temps de relecture du code chaque jour.
 
 **Actions de Benj hors séance** :
-- **Envoyer le courrier à iMio** (copie : Ville de Hannut), prévu le 16 nov. : `docs/Brouillon_courrier_iMio.md`, à compléter (nom, contact, date limite, destinataires). Noter ici la date d'envoi, puis la réponse.
-- Relire et commiter (voir « État du dépôt »).
+- ✅ **Courrier à iMio envoyé le 18 nov. 2026** (copie : Ville de Hannut), à partir de `docs/Brouillon_courrier_iMio.md` revu le jour même (copie locale et envoi à un LLM externe mentionnés, collecte au délai de 120 s en attendant, volume d'environ 1 100 à 1 900 pages). Réponse demandée avant le 1er déc. 2026. **Réponse : en attente** (la noter ici, puis dans `Analyse_fonctionnelle.md` §3 sexies et `Suivi_selection_source.md`). Conduite à tenir décidée : Q34, Q36.
+- Relire la page wallonie.be sur le transport scolaire (source de la ligne d'orientation).
+
+**Fait le 19 nov. 2026** :
+- Grilling de l'étape 7, **tout validé par Benj** : V0 = minimum qui coche chaque objectif obligatoire et fait passer le scénario sur Hannut avec des données réelles ; bonus V1 communes voisines, V2 Explorer, V3 Comprendre ; agent à 4 outils comme point d'entrée ; panneau « coulisses » et vidéo de secours ; gel du périmètre ; journal de relecture abandonné ; préalables au développement ; points de contrôle (11 et 15 déc.) ; conduite à tenir sur A2 et données simulées marquées « fictives » ; exécution locale ; dépôt public sans corpus ; persona retenu sans entretiens ; aide à reformuler comme point d'entrée en V0.
+- `Cadrage_V0.md` réécrit ; colonne « Version » de la grille revue (tous les objectifs obligatoires en V0 ou à l'oral).
+- Faits vérifiés par un sous-agent : liste des communes de Délibérations.be, compétence du transport scolaire (voir ci-dessous).
+- Mentions légères retirées des documents (prénom du coordinateur, proches de Benj) ; les deux documents de Technobel déplacés dans `prive/` (ignoré par git) et **retirés de tout l'historique git** (Q41), sauvegarde préalable : `../makerhub-avant-nettoyage.bundle`.
 
 **Fait le 15 nov. 2026** :
 - Alignement des documents sur la source unique (`Contexte_technique_et_conventions.md`, `Cadrage_V0.md` en bandeau, **Citation** par point, Vérifier, Q20).
@@ -22,17 +31,17 @@ Reprise concrète, dans l'ordre :
 - ✅ `robots.txt` revérifié : `Crawl-delay: 120`, pages de décisions non interdites. Aucune API, aucun export ni jeu de données ouvert trouvé.
 
 **Points ouverts à surveiller** :
-- **A2 (réutilisation)** : dépend de la réponse d'iMio. Si la réponse est négative ou absente, en parler avant la collecte.
-- **Liste des communes présentes sur Délibérations.be** : non lue (chargée en JavaScript), à vérifier dans le navigateur avant de choisir les 2 voisines.
-- **Compétence du transport scolaire** (exemple de S'orienter) : à confirmer sur une source officielle.
+- **A2 (réutilisation)** : dépend de la réponse d'iMio (courrier envoyé le 18 nov. 2026, réponse attendue avant le 1er déc.). Conduite à tenir décidée le 19 nov. : sans réponse, collecte quand même (copie locale non redistribuée) ; refus explicite, on en rediscute (`Analyse_fonctionnelle.md` Q34, Q36).
+- ✅ **Liste des communes présentes sur Délibérations.be** (19 nov. 2026, une seule requête sur la page d'accueil, qui contient la liste en JSON : 219 institutions dont 206 communes). Voisines présentes : Hélécine, Lincent, Wasseiges, Braives, Héron, Geer, Berloz, Waremme, Ramillies, Éghezée (aussi Faimes, Donceel, Oreye, Remicourt). **Absentes** : Orp-Jauche, Burdinne. ⚠️ Le volume et l'ancienneté des publications de chaque commune restent à vérifier (une page par commune, au délai de 120 s).
+- ✅ **Compétence du transport scolaire** : Région wallonne (SPW Mobilité + TEC), source dans `Analyse_fonctionnelle.md` §3 ; page à relire par Benj.
 - **Exposé présent sur tous les points ?** Confirmé sur le point 2 seulement (plus bloquant depuis Q15, simple constat).
-- **Entretiens persona** : choisir l'extrait pour `Guide_entretien_persona.md` §4 (un point de Délibérations.be, par exemple du 22 janv. 2026) et contacter les personnes (frère et sœur de Benj, parents).
+- ✅ **Entretiens persona** : abandonnés le 19 nov. 2026 (`Analyse_fonctionnelle.md` Q39), persona retenu tel quel.
 
-**État du dépôt** : les modifications du 11 nov. (5 fichiers + `.gitignore`) et celles du 15 nov. (alignement, décisions, nouveau `docs/Brouillon_courrier_iMio.md`) sont **non commitées**, à relire et commiter par Benj. Le dossier `echantillons/` (pages enregistrées de Délibérations.be et hannut.be, CSV de correspondance des noms de dossiers) est ignoré par git : contenu tiers dont la réutilisation n'est pas établie, ne pas le commiter.
+**État du dépôt** : tout est commité au 19 nov. 2026, historique réécrit (identifiants de commit changés), aucun dépôt distant. Push public au plus tard le mer. 16 déc. (`Cadrage_V0.md` §5). Ignorés par git : `echantillons/` (pages enregistrées de Délibérations.be et hannut.be, contenu tiers) et `prive/` (documents de Technobel).
 
 - **Méthode** : `/grill-with-docs`, questions par tours avec recommandation, résultats dans `docs/` en français, marqués Validé / Proposé / Ouvert.
-- **Ordre validé le 26 oct. 2026** : (1) personas ; (2) fonctionnalités ; (3) règles métier transverses ; (4) entités et vocabulaire ; (5) cas d'échec ; (6) critères de succès ; (7) versions. **Étapes 1 à 6 faites au 15 nov.** (le persona reste « Proposé » jusqu'aux entretiens). `Cadrage_V0.md` est préliminaire jusqu'à sa réécriture.
-- **Garde-fou** : pas de conception technique avant la fin de l'analyse, sauf la première collecte de Hannut (validé le 15 nov.).
+- **Ordre validé le 26 oct. 2026** : (1) personas ; (2) fonctionnalités ; (3) règles métier transverses ; (4) entités et vocabulaire ; (5) cas d'échec ; (6) critères de succès ; (7) versions. **Les 7 étapes sont faites au 19 nov.** (persona retenu sans entretiens).
+- **Garde-fou** : levé le 19 nov. (analyse close). Remplacé par le gel du périmètre (Q27).
 
 **Changements du 24 oct.** Commune de départ : Hannut au lieu d'Hélécine (`Suivi_selection_source.md` §6). Règle de reprise ci-dessus ajoutée à `CLAUDE.md`.
 
@@ -45,8 +54,8 @@ Reprise concrète, dans l'ordre :
 | Q1 | Lancer le workflow `~/.ai-context/project-start.md` en version allégée (consolider phases 1-2, puis conception technique minimale, puis plan jour par jour) ? | Oui : le déroulé général n'est écrit nulle part | **Approuvé le 24 oct. 2026**, lancement à la séance suivante (voir « Prochaine étape ») |
 | Q2 | Faire les vérifications A1 et A3 sur Hélécine avant que le plan soit écrit, ou écrire un plan qui couvre les deux cas ? | Les faire d'abord (environ 15 min) : elles conditionnent « Suivre les dernières décisions » | **Sans objet** : A1 et A3 sont faites (voir Résultats §2) |
 | Q3 | Limite du nombre de communes pour la V0/V1 | 3 visées, 5 maximum, chiffre fixé après la première collecte de Hannut | **Validé le 15 nov. 2026** (`Analyse_fonctionnelle.md` §3, « Communes de la V0 ») |
-| Q4 | Journal de relecture : « lecture » = relecture du code généré ? Format fichier structuré + rendu HTML plutôt qu'interface web dédiée ? | Oui aux deux | **Ouvert** (à confirmer) |
-| Q5 | Préparer le gabarit du jeu de test et un premier lot de questions candidates pour Hannut ? | Oui ; 20 à 30 questions pour Hannut, au moins un tiers de refus attendus, réponses de référence vérifiées par Benj | **Validé le 15 nov. 2026** (critères : `Analyse_fonctionnelle.md` §3 octies) ; à produire (week-end 12-13 déc. au plus tard, idéalement avant) |
+| Q4 | Journal de relecture : « lecture » = relecture du code généré ? Format fichier structuré + rendu HTML plutôt qu'interface web dédiée ? | Oui aux deux | **Abandonné** (Benj, 19 nov. 2026) : pas de journal ; relire réellement le code et savoir l'expliquer au jury (`Analyse_fonctionnelle.md` Q31) |
+| Q5 | Préparer le gabarit du jeu de test et un premier lot de questions candidates pour Hannut ? | Oui ; 20 à 30 questions pour Hannut, au moins un tiers de refus attendus, réponses de référence vérifiées par Benj | **Validé le 15 nov. 2026** (critères : `Analyse_fonctionnelle.md` §3 octies) ; à produire **avant de coder** (préalable, Q32 du 19 nov. 2026) |
 
 ### Analyse fonctionnelle : questions en attente (tour du 26 oct. 2026)
 

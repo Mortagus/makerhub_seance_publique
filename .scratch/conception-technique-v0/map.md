@@ -17,7 +17,7 @@ Créée le 19 nov. 2026. Tickets : `issues/NN-<slug>.md` (lignes `Type:`, `Statu
   - **Pas de framework d'agent** : boucle écrite à la main avec le SDK Anthropic et Pydantic (validé le 19 nov. 2026).
   - Périmètre figé : `docs/Cadrage_V0.md`. Vocabulaire : `GLOSSARY.md` (Point, Passage, Citation…).
 - **Skills** : `codebase-design` pour les tickets d'architecture (agent, outils, modules) ; `owasp-llm-security-review` (mode conception) pour l'injection et la vérification des citations ; `data-privacy-review` pour l'envoi des textes au LLM.
-- **Recherche** : branches locales `research/<nom>`, jamais poussées ni fusionnées (pas de dépôt distant).
+- **Recherche** : branches locales `research/<nom>`, jamais poussées ni fusionnées (seul `main` va sur le dépôt distant).
 - **Sortie** : décisions consolidées en fin de carte dans `docs/Conception_technique.md` (français, Validé / Proposé / Ouvert).
 
 ## Decisions so far

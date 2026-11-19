@@ -38,7 +38,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 
 ### Issue tracker
 
-Issues et specs en markdown local sous `.scratch/<feature>/` (pas de remote git). See `docs/agents/issue-tracker.md`.
+Issues et specs en markdown local sous `.scratch/<feature>/` (versionnées avec le code, pas dans les issues GitHub). See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 

@@ -26,6 +26,7 @@ Créée le 19 nov. 2026. Tickets : `issues/NN-<slug>.md` (lignes `Type:`, `Statu
 
 - [Choix du LLM et du modèle d'embeddings (faits)](issues/04-choix-llm-embeddings.md) : Haiku 5.5 environ 20 fois moins cher que Sonnet 5.5, les deux tiennent dans 25 $ pour les campagnes d'évaluation ; embeddings locaux candidats Qwen3-Embedding-0.6B, bge-m3, e5-large-instruct ; Voyage par API possible mais avec une réserve sur l'usage des données.
 - [ChromaDB en local : recherche hybride possible ?](issues/05-chromadb-hybride.md) : non en natif (réservé à Chroma Cloud) ; en local, recherche dense, filtres et sous-chaînes ; vrai hybride possible avec `bm25s` + fusion RRF (nouvelle dépendance) ; dates à stocker en entier.
+- [Conception de la collecte](issues/01-conception-collecte.md) : HTML brut et journal JSONL, ingestion séparée (ADR 0001) ; découverte par la 1re page du listing puis les liens « Suivant » des points, sans pagination `b_start` ; environ 330 requêtes, 11 h ; essai sur le 22 janv. 2026 d'abord.
 
 ## Not yet specified
 

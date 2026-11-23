@@ -33,7 +33,7 @@ Extrait mot pour mot du texte d'un point (une ou quelques phrases) qui fonde une
 _Avoid_: Extrait, chunk (ce dernier désigne un découpage technique, pas une unité du domaine)
 
 **Citation**:
-Passage d'un document officiel qui fonde une réponse, accompagné de l'institution, de la séance, de la date, du numéro de point et du lien vers la page officielle du point.
+Passage d'un document officiel qui fonde une réponse, accompagné de l'institution, de la séance, de la date, du numéro de point, de la nature du texte (décision ou projet de décision) et du lien vers la page officielle du point.
 _Note_: le numéro de page n'existe que pour un PV en PDF (hors V0) ; la V0 cite par point (source Délibérations.be, 11 nov. 2026).
 
 **Couverture**:

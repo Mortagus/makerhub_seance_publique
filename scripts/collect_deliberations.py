@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -148,6 +149,9 @@ class Collector:
         self.ok: dict[str, Path] = {}  # url -> stored file, for every 200 in the journal
         self.last_request_at: float | None = None  # wall clock, survives restarts
         self._load_journal()
+        # A run killed abruptly may have sent one last request without journaling
+        # it. Waiting a full delay at start-up keeps the 120 s rule in that case too.
+        self.last_request_at = max(self.last_request_at or 0.0, time.time())
         self.client = httpx.Client(
             headers={"User-Agent": USER_AGENT}, timeout=60, follow_redirects=False
         )
@@ -158,13 +162,22 @@ class Collector:
         for line in self.journal_path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
-            entry = json.loads(line)
-            ts = datetime.fromisoformat(entry["timestamp"]).timestamp()
+            try:
+                entry = json.loads(line)
+                ts = datetime.fromisoformat(entry["timestamp"]).timestamp()
+            except (ValueError, KeyError):
+                # Last line cut by a power loss: ignore it, the page is fetched again.
+                print(f"  !! ignoring damaged journal line: {line[:80]!r}", flush=True)
+                continue
             self.last_request_at = max(self.last_request_at or ts, ts)
             if entry.get("status") == 200 and entry.get("path"):
                 path = self.root / entry["path"]
-                if path.exists():
+                # After a power loss the journal line may be on disk while the page
+                # itself is empty or truncated: trust the file only if its hash matches.
+                if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == entry.get("sha256"):
                     self.ok[entry["url"]] = path
+                elif entry["url"] not in self.ok:
+                    print(f"  !! damaged or missing file, will refetch: {entry['path']}", flush=True)
 
     def _log(self, **entry) -> None:
         self.journal_path.parent.mkdir(parents=True, exist_ok=True)
@@ -286,6 +299,9 @@ def collect_session(collector: Collector, session: Session, position: str = "") 
 def run(root: Path, seance_filter: str | None, max_requests: int | None, delay_s: float) -> int:
     collector = Collector(root, delay_s, max_requests)
     reports: dict[str, dict] = {}
+    # "running" stays in bilan.json if the run is killed: with no process alive,
+    # that means "interrupted, just run the script again".
+    _write_report(root, reports, state="running")
     try:
         check_robots(collector)
         sessions = parse_sessions(collector.get(DECISIONS_URL, "_decouverte/decisions.html"))
@@ -310,6 +326,7 @@ def run(root: Path, seance_filter: str | None, max_requests: int | None, delay_s
                     reports[session.uid] = {"label": session.label, "complete": False,
                                             "problems": [f"fetch failed: {exc}"]}
                     failed.append(session)
+                _write_report(root, reports, state="running")
             pending = failed
             if not pending:
                 break
@@ -317,26 +334,35 @@ def run(root: Path, seance_filter: str | None, max_requests: int | None, delay_s
         # Anything unforeseen (parsing error, full disk, Ctrl-C...): never leave a
         # stale bilan.json from a previous run behind, then let the traceback show.
         if not isinstance(exc, StopCollection):
-            _write_report(root, reports, stopped=f"CRASHED: {exc!r}")
+            _write_report(root, reports, state="crashed", detail=repr(exc), show=True)
             raise
         print(f"STOPPED: {exc}", file=sys.stderr)
-        _write_report(root, reports, stopped=str(exc))
+        _write_report(root, reports, state="stopped", detail=str(exc), show=True)
         return 1
     finally:
         collector.client.close()
 
-    _write_report(root, reports, stopped=None)
+    _write_report(root, reports, state="done", show=True)
     return 0 if all(r.get("complete") for r in reports.values()) else 1
 
 
-def _write_report(root: Path, reports: dict, stopped: str | None) -> None:
+def _write_report(
+    root: Path, reports: dict, state: str, detail: str | None = None, show: bool = False
+) -> None:
+    """Write bilan.json atomically: a power loss leaves the old or the new one, never half."""
     summary = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "stopped": stopped,
+        "state": state,  # running | done | stopped | crashed
+        "detail": detail,
         "sessions": list(reports.values()),
     }
     root.mkdir(parents=True, exist_ok=True)
-    (root / "bilan.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp = root / "bilan.json.tmp"
+    tmp.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, root / "bilan.json")
+    if not show:
+        return
+    print(f"STATE: {state}" + (f" ({detail})" if detail else ""), flush=True)
     for r in reports.values():
         status = "OK " if r.get("complete") else "INCOMPLETE"
         print(f"{status} {r['label']}: {r.get('collected', '?')}/{r.get('agenda_count', '?')} {r['problems']}")

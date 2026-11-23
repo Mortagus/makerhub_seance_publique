@@ -105,7 +105,7 @@ def test_full_walk_stores_raw_html_and_journal(monkeypatch, tmp_path):
     journal = [json.loads(l) for l in (tmp_path / "collecte.jsonl").read_text().splitlines()]
     assert len(journal) == 6 and all(e["status"] == 200 and e["sha256"] for e in journal)
     bilan = json.loads((tmp_path / "bilan.json").read_text())
-    assert bilan["sessions"][0]["complete"] is True
+    assert bilan["sessions"][0]["complete"] is True and bilan["state"] == "done"
 
 
 def test_rerun_makes_no_request(monkeypatch, tmp_path):
@@ -125,19 +125,57 @@ def test_429_stops_everything(monkeypatch, tmp_path):
     calls: list[str] = []
     assert run_with(monkeypatch, tmp_path, site_pages(point3_status=429), calls) == 1
     assert calls.count(POINT.format(n=3)) == 1
-    assert "429" in json.loads((tmp_path / "bilan.json").read_text())["stopped"]
+    bilan = json.loads((tmp_path / "bilan.json").read_text())
+    assert bilan["state"] == "stopped" and "429" in bilan["detail"]
 
 
 def test_unexpected_crash_overwrites_previous_bilan(monkeypatch, tmp_path):
-    (tmp_path / "bilan.json").write_text('{"stopped": null, "sessions": []}')
+    (tmp_path / "bilan.json").write_text('{"state": "done", "sessions": []}')
     pages = site_pages()
     pages[cd.DECISIONS_URL] = (200, "<html>no select here</html>")
     with pytest.raises(ValueError):
         run_with(monkeypatch, tmp_path, pages, [])
-    assert "CRASHED" in json.loads((tmp_path / "bilan.json").read_text())["stopped"]
+    assert json.loads((tmp_path / "bilan.json").read_text())["state"] == "crashed"
 
 
 def test_forbidden_urls_are_never_requested(tmp_path):
     collector = cd.Collector(tmp_path, 0, None)
     with pytest.raises(ValueError):
         collector.get(f"{cd.DECISIONS_URL}?a=1&b_start:int=20", "x.html")
+
+
+# --- abrupt interruptions (power loss, kill -9) ----------------------------
+
+
+def test_truncated_page_with_journal_line_is_fetched_again(monkeypatch, tmp_path):
+    run_with(monkeypatch, tmp_path, site_pages(), [])
+    (tmp_path / SESSION / "point-2.html").write_bytes(b"<html>cut")  # data lost on disk
+    calls: list[str] = []
+    assert run_with(monkeypatch, tmp_path, site_pages(), calls) == 0
+    assert calls == [POINT.format(n=2)]
+
+
+def test_cut_last_journal_line_is_ignored(monkeypatch, tmp_path):
+    run_with(monkeypatch, tmp_path, site_pages(), [])
+    journal = tmp_path / "collecte.jsonl"
+    lines = journal.read_text().splitlines()
+    journal.write_text("\n".join(lines[:-1]) + "\n" + lines[-1][:30])  # point 3 line cut
+    calls: list[str] = []
+    assert run_with(monkeypatch, tmp_path, site_pages(), calls) == 0
+    assert calls == [POINT.format(n=3)]
+
+
+def test_restart_waits_a_full_delay_before_first_request(tmp_path, monkeypatch):
+    slept: list[float] = []
+    monkeypatch.setattr(cd.time, "sleep", slept.append)
+    collector = cd.Collector(tmp_path, 120, None)  # empty journal: nothing recorded
+    collector._wait_turn()
+    assert slept and slept[0] > 119
+
+
+def test_bilan_says_running_while_collecting(monkeypatch, tmp_path):
+    states = []
+    real_write = cd._write_report
+    monkeypatch.setattr(cd, "_write_report", lambda root, r, state, **kw: (states.append(state), real_write(root, r, state, **kw)))
+    run_with(monkeypatch, tmp_path, site_pages(), [])
+    assert states[0] == "running" and states[-1] == "done"

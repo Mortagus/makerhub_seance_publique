@@ -22,7 +22,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 |---|---|
 | Collecte et ingestion | Délai de 120 s respecté ; découpage par point ; ChromaDB |
 | **Agent**, point d'entrée des questions | Choisit entre 4 outils (Q25) |
-| Outil **recherche citée** (question libre) | Réponse structurée validée par Pydantic ; réponse citée ou refus explicite |
+| Outil **recherche citée** (question libre) | Réponse structurée validée par Pydantic ; réponse citée ou refus explicite. L'outil est **mince** : il renvoie des passages, sans LLM ; l'agent seul rédige la réponse (précisé le 23 nov. 2026, ticket « Agent et ses 4 outils minces ») |
 | Outil **chronologie** (Suivre) | Décisions par date de séance, chacune citée |
 | Outil **table d'orientation** (S'orienter) | Table statique d'environ 10 lignes, chacune sourcée |
 | Outil **couverture** | Hannut et sa période ; liste « non couvert » ; refus « non couvert » déclenché d'après la question |
@@ -47,6 +47,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 
 | Version | Contenu | Coût principal |
 |---|---|---|
+| **V0+** | **Historique de conversation** (questions de relance). Premier bonus, commencé dès que la V0 est finie ; **ne fait pas partie de la V0 minimale pour le jury** (Benj, 23 nov. 2026) | Gestion du contexte et des tokens, état de session |
 | **V1** | Communes voisines de Hannut (3 au total visées, 5 au maximum), choisies après la collecte de Hannut parmi celles présentes sur Délibérations.be | Temps de collecte (environ 12 h par commune), même pipeline |
 | **V2** | **Explorer** : intitulés des points mot pour mot, par thème et date de séance | Peu de code, pas de LLM |
 | **V3** | **Comprendre** : glossaire du citoyen rédigé à la main (20 à 30 termes sourcés) | Rédaction |

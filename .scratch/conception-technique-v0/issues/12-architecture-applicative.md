@@ -7,3 +7,5 @@ Blocked by: 08
 ## Question
 
 Structure du dépôt et des modules, endpoints FastAPI (question, couverture, Vérifier), transport et emplacement du serveur MCP (un outil : la recherche citée), journal des tokens et des coûts (format, stockage), Docker Compose (services, volumes pour le corpus et l'index), gestion de `.env`. Utiliser `codebase-design`.
+
+Contexte apporté par « Agent et ses 4 outils minces » : orchestrateur `Agent.repondre(question) -> Resultat(reponse, coulisses: Trace)` à dépendances injectées (client LLM avec adapters Anthropic et faux scripté, corpus en mémoire, module de recherche `rechercher(requete, k, depuis, jusqu_a)`). FastAPI, CLI et évaluation appellent `repondre` ; le serveur MCP n'appelle que `rechercher`. La `Trace` alimente le journal des coûts. Fichiers à placer : `data/orientation.json`, `data/non_couvert.json` (dans le dépôt). Sans historique en V0 (bonus V0+). À trancher ici : ce que l'API transmet de la `Trace` à l'interface (panneau « coulisses »).

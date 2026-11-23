@@ -3,3 +3,6 @@ prive/
 .~lock.*
 .claude/skills/
 .idea/
+data/
+.venv/
+__pycache__/

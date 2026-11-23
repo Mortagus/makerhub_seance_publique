@@ -28,6 +28,7 @@ Créée le 19 nov. 2026. Tickets : `issues/NN-<slug>.md` (lignes `Type:`, `Statu
 - [ChromaDB en local : recherche hybride possible ?](issues/05-chromadb-hybride.md) : non en natif (réservé à Chroma Cloud) ; en local, recherche dense, filtres et sous-chaînes ; vrai hybride possible avec `bm25s` + fusion RRF (nouvelle dépendance) ; dates à stocker en entier.
 - [Conception de la collecte](issues/01-conception-collecte.md) : HTML brut et journal JSONL, ingestion séparée (ADR 0001) ; découverte par la 1re page du listing puis les liens « Suivant » des points, sans pagination `b_start` ; environ 330 requêtes, 11 h ; essai sur le 22 janv. 2026 d'abord.
 - [Modèle de données : Séance, Point, Passage, Citation, réponse structurée](issues/03-modele-donnees.md) : statut sur la séance ; texte en paragraphes normalisés a minima (référence mot pour mot), exposé calculé ; corpus en JSONL chargé en mémoire, ChromaDB index dérivé ; le LLM ne renvoie que `point_id` + passage, l'application construit la Citation (avec statut) ; union discriminée à 4 variantes en deux couches (LLM, API).
+- [Vérification des citations mot pour mot](issues/06-verification-citations.md) : sous-chaîne exacte sur une forme de comparaison (espaces, apostrophes, guillemets, tirets unifiés, minuscules), extrait affiché pris dans le corpus ; extrait continu, 80 mots au plus ; retrait des sources et affirmations non vérifiées, un seul essai correctif, sinon refus `citation_non_verifiee` ; fonction pure `trouver_extrait`, soutien jugé à la main.
 
 ## Not yet specified
 

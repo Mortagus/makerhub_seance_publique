@@ -33,3 +33,7 @@ Tranché avec Benj le 23 nov. 2026 (grilling), tout validé.
 10. **Champs obligatoires** : `id`, `seance_id`, `numero`, `intitule`, `url`, `paragraphes` (peut être vide) ; facultatifs : `matiere`, `exposé`. Champ obligatoire manquant → le point est rejeté et signalé, jamais ignoré en silence. Rapport `ingestion.json` (points lus, rejetés, sans exposé, sans matière), qui alimente aussi le registre de couverture.
 
 Glossaire : la Citation précise désormais si le texte est une décision ou un projet de décision. Pas d'ADR : rien ici n'est difficile à défaire (ingestion rejouable).
+
+## Comments
+
+- 23 nov. 2026, depuis « Vérification des citations mot pour mot » : la normalisation minimale de `paragraphes` (décision 3) doit convertir **toutes** les espaces Unicode en espace, pas seulement ` ` (` ` constatée 14 fois dans le corpus).

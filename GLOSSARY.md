@@ -34,6 +34,7 @@ _Avoid_: Extrait, chunk (ce dernier désigne un découpage technique, pas une un
 
 **Citation**:
 Passage d'un document officiel qui fonde une réponse, accompagné de l'institution, de la séance, de la date, du numéro de point, de la nature du texte (décision ou projet de décision) et du lien vers la page officielle du point.
+Une citation n'est montrée que si son passage a été retrouvé mot pour mot dans le texte du point ; le texte affiché est toujours celui du document officiel.
 _Note_: le numéro de page n'existe que pour un PV en PDF (hors V0) ; la V0 cite par point (source Délibérations.be, 11 nov. 2026).
 
 **Couverture**:

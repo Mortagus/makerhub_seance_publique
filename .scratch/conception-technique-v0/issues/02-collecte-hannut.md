@@ -1,12 +1,21 @@
 # Écrire et lancer la collecte de Hannut
 
 Type: task
-Status: claimed
+Status: resolved
 Blocked by: 01
 
 ## Question
 
 Écrire le script décidé par « Conception de la collecte », le tester sur quelques pages, puis lancer la collecte complète de Hannut (environ 10,5 h) **au plus tard le 1er déc.** Résolu quand la collecte est terminée ; la réponse consigne le nombre de séances et de points collectés, les erreurs, l'emplacement du corpus.
+
+## Answer
+
+Collecte complète terminée le 23 nov. 2026 (09:32 à 22:27 UTC), constatée le 29 nov. 2026 dans `bilan.json` (`"state": "done"`) et le journal.
+
+- **11 séances sur 11 complètes, 317 points sur 317** (nombre collecté égal à `<x-meeting-agenda count>` pour chaque séance, aucun problème signalé). Trois séances sont « Projet de décision » (20 nov. 2025, 16 déc. 2025, 19 nov. 2026), les huit autres « Décision ».
+- **333 requêtes journalisées** : 330 en 200 (robots, page des décisions, 11 listings, 317 points) et 3 erreurs réseau, toutes rattrapées par les passes de reprise : deux coupures DNS vers 11:17 UTC, un délai de lecture dépassé vers 20:50 UTC. **Aucun 429 ni 403.**
+- **Corpus** : `data/raw/deliberations/hannut/` (ignoré par git, environ 12 Mo) : un dossier par séance, `_decouverte/` (robots, décisions, listings), `collecte.jsonl` (journal et manifeste), `collecte.log`, `bilan.json`.
+- Les 54 publications (règlements, taxes, ordonnances) ne sont pas collectées : hors de ce ticket.
 
 ## Comments
 

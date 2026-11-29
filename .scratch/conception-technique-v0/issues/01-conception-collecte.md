@@ -31,3 +31,12 @@ Tranché avec Benj le 23 nov. 2026 (grilling).
 9. **Périmètre** : pages de décisions du conseil communal de Hannut uniquement (ni publications, ni pièces jointes, ni hannut.be).
 10. **Essai** : séance du 22 janv. 2026 d'abord (22 points, environ 45 min), vérification, puis les 10 autres, au plus tard le 1er déc.
 11. **Dépendances** : projet `uv`, `httpx` (requêtes) et `beautifulsoup4` (liens de découverte, puis ingestion).
+
+## Comments
+
+**29 nov. 2026, extension à plusieurs communes** (Benj ; la collecte tournera sans interruption sur un serveur prêté par un proche). Amende les décisions 3, 6 et 9 :
+- **Périmètre (9)** : Hannut et **4 communes voisines**, séances **depuis le 1er nov. 2025** (ce qui a été annoncé à iMio), décisions seulement (ni publications ni pièces jointes). Choix des 4 communes : à trancher par Benj.
+- **Format (3)** : inchangé par commune, `data/raw/deliberations/<commune>/` (séances, `_decouverte/`, `collecte.jsonl`, `bilan.json` avec un champ `commune`). Le corpus de Hannut reste en place tel quel.
+- **Reprise et erreurs (6)** : avec `--persist`, les erreurs passagères (réseau, 5xx) sont réessayées sans fin après les 2 passes immédiates, avec des attentes de 10 min, 30 min, puis 1 h. Les erreurs définitives (404 et autres 4xx) ne le sont pas. 429 et 403 arrêtent toujours tout, **sans relance automatique**.
+- Le délai de 120 s vaut pour le site entier : les communes sont collectées l'une après l'autre, et jamais deux exécutions en même temps (même sur deux machines).
+- ⚠️ Non vérifié : la page `/<commune>/decisions` des autres communes contient-elle seulement le conseil communal, comme pour Hannut ? Les intitulés des séances dans `bilan.json` le montreront.

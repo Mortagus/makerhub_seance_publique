@@ -2,7 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Le dépôt ne contient pour l'instant que de la documentation (en français, dans `docs/`), pas de code. Quand le code arrivera, mettre à jour ce fichier avec les vraies commandes.
+Le dépôt contient surtout de la documentation (en français, dans `docs/`) et, pour l'instant, un seul script : la collecte de Délibérations.be (`scripts/collect_deliberations.py`, projet `uv`).
+
+- Tests : `uv run pytest`
+- Collecte : `uv run python scripts/collect_deliberations.py --commune <slug> [--commune <slug>…] [--persist]` (aide : `--help`). Délai de 120 s par requête, jamais deux exécutions en même temps. Corpus brut dans `data/raw/deliberations/<commune>/` (ignoré par git).
 
 ## Le projet
 

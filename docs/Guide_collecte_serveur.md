@@ -17,21 +17,14 @@ Résultat attendu : environ 50 Mo de pages HTML dans `data/raw/deliberations/<co
 
 ## 1. Récupérer le projet (une seule fois)
 
-Le dépôt est privé : l'accès se fait par une **clé de déploiement en lecture seule**.
+Le dépôt est privé : Benj t'invite comme collaborateur sur GitHub. Accepte l'invitation (e-mail ou https://github.com/notifications), puis clone avec ton compte :
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/seance_publique_deploy -N ""
-cat ~/.ssh/seance_publique_deploy.pub   # à envoyer à Benj
-```
-
-Benj ajoute cette clé publique au dépôt (GitHub, Settings, Deploy keys, sans cocher « Allow write access »). Ensuite :
-
-```bash
-GIT_SSH_COMMAND="ssh -i ~/.ssh/seance_publique_deploy" \
-  git clone git@github.com:Mortagus/makerhub_seance_publique.git seance-publique
+git clone git@github.com:Mortagus/makerhub_seance_publique.git seance-publique
 cd seance-publique
-git config core.sshCommand "ssh -i ~/.ssh/seance_publique_deploy"   # pour les git pull suivants
 ```
+
+Ton accès permet aussi d'écrire dans le dépôt : n'y pousse rien, tout passe par Benj.
 
 ## 2. Préparer le dossier des données
 
@@ -91,7 +84,7 @@ Les coupures réseau ne sont pas des plantages : le script réessaie seul (atten
 
 **Après un redémarrage du serveur** : ⚠️ selon la configuration de Docker, le conteneur ne repart pas forcément seul. Vérifier avec `docker compose ps` ; s'il est arrêté alors que la collecte n'est pas finie, `docker compose up -d` (sans risque : le script reprend où il en était et attend d'abord 120 s).
 
-**Si Benj envoie une correction du script** : `git pull`, puis `docker compose up -d --build`. Le conteneur en cours est remplacé ; la collecte reprend sans rien perdre.
+**Si Benj annonce une correction du script** : `git pull`, puis `docker compose up -d --build`. Le conteneur en cours est remplacé ; la collecte reprend sans rien perdre.
 
 ## 6. Envoyer les données à Benj
 

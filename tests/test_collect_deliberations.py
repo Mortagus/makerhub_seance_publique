@@ -109,6 +109,7 @@ def run_with(monkeypatch, tmp_path, pages, calls, **kwargs):
         kwargs.get("max_requests"),
         0,
         kwargs.get("persist", False),
+        kwargs.get("resume_after_refusal", False),
     )
 
 
@@ -140,7 +141,7 @@ def test_429_stops_everything(monkeypatch, tmp_path):
     assert run_with(monkeypatch, tmp_path, site_pages(point3_status=429), calls) == 1
     assert calls.count(POINT.format(n=3)) == 1
     bilan = json.loads((tmp_path / HANNUT / "bilan.json").read_text())
-    assert bilan["state"] == "stopped" and "429" in bilan["detail"]
+    assert bilan["state"] == "stopped" and "429" in bilan["detail"] and bilan["site_refused"] is True
 
 
 def test_unexpected_crash_overwrites_previous_bilan(monkeypatch, tmp_path):
@@ -261,5 +262,30 @@ def test_persist_retries_transient_errors_until_success(monkeypatch, tmp_path):
 def test_persist_does_not_retry_permanent_errors_forever(monkeypatch, tmp_path):
     calls: list[str] = []
     monkeypatch.setattr(cd.time, "sleep", lambda s: pytest.fail("should not wait"))
-    assert run_with(monkeypatch, tmp_path, site_pages(point3_status=404), calls, persist=True) == 1
+    assert run_with(monkeypatch, tmp_path, site_pages(point3_status=404), calls, persist=True) == 0
     assert calls.count(POINT.format(n=3)) == 1 + cd.MAX_RETRY_PASSES
+    bilan = json.loads((tmp_path / HANNUT / "bilan.json").read_text())
+    assert bilan["state"] == "done" and bilan["sessions"][0]["complete"] is False
+
+
+def test_after_site_refusal_next_run_refuses_to_start(monkeypatch, tmp_path):
+    run_with(monkeypatch, tmp_path, site_pages(point3_status=429), [])
+    calls: list[str] = []
+    assert run_with(monkeypatch, tmp_path, site_pages(), calls) == 1
+    assert calls == []
+    assert run_with(monkeypatch, tmp_path, site_pages(), calls, resume_after_refusal=True) == 0
+    assert calls == [POINT.format(n=3)]
+
+
+def test_request_budget_stop_is_not_a_site_refusal(monkeypatch, tmp_path):
+    run_with(monkeypatch, tmp_path, site_pages(), [], max_requests=2)
+    bilan = json.loads((tmp_path / HANNUT / "bilan.json").read_text())
+    assert bilan["state"] == "stopped" and bilan["site_refused"] is False
+    assert run_with(monkeypatch, tmp_path, site_pages(), []) == 0
+
+
+def test_persist_exits_zero_on_normal_ends_so_docker_does_not_restart(monkeypatch, tmp_path):
+    monkeypatch.setattr(cd.time, "sleep", lambda s: None)
+    assert run_with(monkeypatch, tmp_path / "a", site_pages(point3_status=429), [], persist=True) == 0
+    assert run_with(monkeypatch, tmp_path / "a", site_pages(), [], persist=True) == 0  # refuses, quietly
+    assert run_with(monkeypatch, tmp_path / "b", site_pages(point3_status=404), [], persist=True) == 0

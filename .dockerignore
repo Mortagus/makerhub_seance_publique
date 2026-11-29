@@ -1,0 +1,5 @@
+# Only what the collection needs goes into the image (never the corpus).
+*
+!pyproject.toml
+!uv.lock
+!scripts/

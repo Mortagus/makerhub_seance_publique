@@ -60,7 +60,13 @@ FRENCH_MONTHS = {
 
 
 class StopCollection(Exception):
-    """Raised on 429 or 403: the site is pushing back, we stop entirely."""
+    """Stops the whole collection: the site pushes back, or our request budget is spent."""
+
+    def __init__(self, message: str, site_refused: bool):
+        super().__init__(message)
+        # True on 429, 403 or a longer Crawl-delay: later runs refuse to start
+        # until a human has looked (see --resume-after-refusal).
+        self.site_refused = site_refused
 
 
 class FetchFailed(Exception):
@@ -190,7 +196,7 @@ class Throttle:
 
     def acquire(self) -> None:
         if self.max_requests is not None and self.requests_done >= self.max_requests:
-            raise StopCollection(f"--max-requests {self.max_requests} reached")
+            raise StopCollection(f"--max-requests {self.max_requests} reached", site_refused=False)
         wait = self.last_request_at + self.delay_s - time.time()
         if wait > 0:
             print(f"  ... waiting {wait:.0f} s", flush=True)
@@ -256,7 +262,7 @@ class Collector:
         if resp.status_code != 200:
             self._log(url=url, status=resp.status_code, timestamp=stamp, path=None, sha256=None)
             if resp.status_code in (403, 429):
-                raise StopCollection(f"HTTP {resp.status_code} on {url}")
+                raise StopCollection(f"HTTP {resp.status_code} on {url}", site_refused=True)
             raise FetchFailed(f"HTTP {resp.status_code} on {url}", transient=resp.status_code >= 500)
 
         # Store the bytes exactly as received; decode only to navigate.
@@ -284,7 +290,9 @@ def check_robots(collector: Collector) -> None:
     text = collector.get(ROBOTS_URL, "_decouverte/robots.txt")
     delays = [int(m) for m in re.findall(r"(?im)^\s*crawl-delay\s*:\s*(\d+)", text)]
     if delays and max(delays) > collector.throttle.delay_s:
-        raise StopCollection(f"robots.txt asks Crawl-delay {max(delays)} > {collector.throttle.delay_s}")
+        raise StopCollection(
+            f"robots.txt asks Crawl-delay {max(delays)} > {collector.throttle.delay_s}", site_refused=True
+        )
 
 
 def collect_session(collector: Collector, commune: str, session: Session, position: str = "") -> dict:
@@ -417,10 +425,28 @@ def run(
     max_requests: int | None,
     delay_s: float,
     persist: bool = False,
+    resume_after_refusal: bool = False,
 ) -> int:
+    """Exit code: 0 all complete, 1 problems or stopped, 2 no session matched.
+
+    With persist (unattended, e.g. Docker restart: on-failure) every normal end
+    returns 0, so that only a crash makes the container restart; bilan.json
+    tells what happened.
+    """
+    code = _run(root, communes, seance_filter, since, max_requests, delay_s, persist, resume_after_refusal)
+    return 0 if persist else code
+
+
+def _run(root, communes, seance_filter, since, max_requests, delay_s, persist, resume_after_refusal) -> int:
     for c in communes:
         if not COMMUNE_RE.match(c):
             raise ValueError(f"Invalid commune slug: {c!r}")
+    if not resume_after_refusal:
+        refused = [c for c in communes if _previous_refusal(root / c)]
+        if refused:
+            print(f"REFUSED TO START: the site refused a previous run for {refused}. "
+                  "Check bilan.json, then rerun with --resume-after-refusal.", file=sys.stderr)
+            return 1
     throttle = Throttle(delay_s, max_requests)
     client = httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=60, follow_redirects=False)
     runs = [CommuneRun(c, Collector(root / c, throttle, client)) for c in communes]
@@ -451,7 +477,7 @@ def run(
             _write_all(runs, "crashed", detail=repr(exc))
             raise
         print(f"STOPPED: {exc}", file=sys.stderr)
-        _write_all(runs, "stopped", detail=str(exc))
+        _write_all(runs, "stopped", detail=str(exc), site_refused=exc.site_refused)
         return 1
     finally:
         client.close()
@@ -465,12 +491,20 @@ def run(
     return 0 if ok else 1
 
 
-def _write_bilan(run_: CommuneRun, state: str, detail: str | None = None) -> None:
+def _previous_refusal(commune_root: Path) -> bool:
+    try:
+        return bool(json.loads((commune_root / "bilan.json").read_text(encoding="utf-8")).get("site_refused"))
+    except (OSError, ValueError):
+        return False
+
+
+def _write_bilan(run_: CommuneRun, state: str, detail: str | None = None, site_refused: bool = False) -> None:
     """Write <commune>/bilan.json atomically: a power loss leaves the old or the new one, never half."""
     summary = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "state": state,  # running | done | stopped | crashed
         "detail": detail,
+        "site_refused": site_refused,
         "commune": run_.slug,
         "problems": run_.problems,
         "sessions": list(run_.reports.values()),
@@ -482,10 +516,10 @@ def _write_bilan(run_: CommuneRun, state: str, detail: str | None = None) -> Non
     os.replace(tmp, root / "bilan.json")
 
 
-def _write_all(runs: list[CommuneRun], state: str, detail: str | None = None) -> None:
+def _write_all(runs: list[CommuneRun], state: str, detail: str | None = None, site_refused: bool = False) -> None:
     print(f"STATE: {state}" + (f" ({detail})" if detail else ""), flush=True)
     for run_ in runs:
-        _write_bilan(run_, state, detail)
+        _write_bilan(run_, state, detail, site_refused)
         points = sum(r.get("collected", 0) for r in run_.reports.values())
         print(f"## {run_.slug}: {len(run_.reports)} sessions, {points} points {run_.problems}")
         for r in run_.reports.values():
@@ -503,11 +537,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--all-dates", action="store_true", help="ignore --since")
     parser.add_argument("--max-requests", type=int, help="stop after this many HTTP requests")
     parser.add_argument("--persist", action="store_true",
-                        help="retry network errors and 5xx forever (unattended server)")
+                        help="unattended server: retry network errors and 5xx forever; "
+                             "exit 0 on every normal end, non-zero only on a crash")
+    parser.add_argument("--resume-after-refusal", action="store_true",
+                        help="start even if the site refused (429/403) a previous run")
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="one sub-folder per commune")
     args = parser.parse_args(argv)
     since = None if args.all_dates else args.since
-    return run(args.root, args.commune, args.seance, since, args.max_requests, MIN_DELAY_S, args.persist)
+    return run(args.root, args.commune, args.seance, since, args.max_requests, MIN_DELAY_S,
+               args.persist, args.resume_after_refusal)
 
 
 if __name__ == "__main__":

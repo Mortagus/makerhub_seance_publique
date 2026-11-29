@@ -6,6 +6,7 @@ Le dépôt contient surtout de la documentation (en français, dans `docs/`) et,
 
 - Tests : `uv run pytest`
 - Collecte : `uv run python scripts/collect_deliberations.py --commune <slug> [--commune <slug>…] [--persist]` (aide : `--help`). Délai de 120 s par requête, jamais deux exécutions en même temps. Corpus brut dans `data/raw/deliberations/<commune>/` (ignoré par git).
+- Collecte sur serveur (Docker, `compose.yaml`) : `docs/Guide_collecte_serveur.md`, lié depuis `README.md`.
 
 ## Le projet
 

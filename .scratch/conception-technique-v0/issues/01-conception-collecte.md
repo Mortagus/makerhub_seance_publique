@@ -35,8 +35,9 @@ Tranché avec Benj le 23 nov. 2026 (grilling).
 ## Comments
 
 **29 nov. 2026, extension à plusieurs communes** (Benj ; la collecte tournera sans interruption sur un serveur prêté par un proche). Amende les décisions 3, 6 et 9 :
-- **Périmètre (9)** : Hannut et **4 communes voisines**, séances **depuis le 1er nov. 2025** (ce qui a été annoncé à iMio), décisions seulement (ni publications ni pièces jointes). Choix des 4 communes : à trancher par Benj.
+- **Périmètre (9)** : Hannut et **4 communes voisines**, séances **depuis le 1er nov. 2025** (ce qui a été annoncé à iMio), décisions seulement (ni publications ni pièces jointes). Communes choisies par Benj : Hélécine, Lincent, Braives, Wasseiges.
 - **Format (3)** : inchangé par commune, `data/raw/deliberations/<commune>/` (séances, `_decouverte/`, `collecte.jsonl`, `bilan.json` avec un champ `commune`). Le corpus de Hannut reste en place tel quel.
 - **Reprise et erreurs (6)** : avec `--persist`, les erreurs passagères (réseau, 5xx) sont réessayées sans fin après les 2 passes immédiates, avec des attentes de 10 min, 30 min, puis 1 h. Les erreurs définitives (404 et autres 4xx) ne le sont pas. 429 et 403 arrêtent toujours tout, **sans relance automatique**.
 - Le délai de 120 s vaut pour le site entier : les communes sont collectées l'une après l'autre, et jamais deux exécutions en même temps (même sur deux machines).
 - ⚠️ Non vérifié : la page `/<commune>/decisions` des autres communes contient-elle seulement le conseil communal, comme pour Hannut ? Les intitulés des séances dans `bilan.json` le montreront.
+- **Serveur et Docker** (29 nov., suite) : `compose.yaml` en `restart: on-failure` ; avec `--persist`, toute fin normale sort en 0 pour que seul un plantage relance le conteneur. Un refus du site (429, 403, `Crawl-delay` augmenté) est noté `site_refused` dans `bilan.json`, et le script refuse ensuite de démarrer sans `--resume-after-refusal`. Mode d'emploi : `docs/Guide_collecte_serveur.md`.

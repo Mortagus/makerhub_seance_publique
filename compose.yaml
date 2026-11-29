@@ -1,0 +1,14 @@
+# Unattended collection of deliberations.be. See docs/Guide_collecte_serveur.md.
+services:
+  collecte:
+    build: .
+    image: seance-publique-collecte
+    # Files written in ./data belong to this user (default 1000:1000, see the guide).
+    user: "${COLLECTE_UID:-1000}:${COLLECTE_GID:-1000}"
+    # Restart only after a crash. Every normal end (done, or stopped because the
+    # site refused us) exits 0 with --persist, so the container stays down.
+    restart: on-failure
+    volumes:
+      - ./data:/app/data
+    # Communes chosen on 29 Nov 2026 (Hannut is collected elsewhere).
+    command: ["--persist", "--commune", "helecine", "--commune", "lincent", "--commune", "braives", "--commune", "wasseiges"]

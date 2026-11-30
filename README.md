@@ -15,6 +15,17 @@ uv run pytest
 
 Le site demande 120 s entre deux requêtes : jamais deux collectes en même temps, même sur deux machines. Le corpus collecté (`data/`) n'est jamais versionné ni redistribué.
 
+## Application (en cours de développement)
+
+Python 3.14, sur le poste avec le GPU (torch CUDA) :
+
+```bash
+uv sync --group app --group gpu
+uv run seance-publique --help
+```
+
+Image Docker de l'application (processeur seul) : `docker build --target app -t seance-publique-app .`. Copier `.env.example` en `.env` pour la configuration (clé API, modèle, plafond de dépense).
+
 ## Documentation
 
 - Périmètre de la première version : [`docs/Cadrage_V0.md`](docs/Cadrage_V0.md)

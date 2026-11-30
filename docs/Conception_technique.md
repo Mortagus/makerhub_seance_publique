@@ -19,7 +19,7 @@ Délibérations.be ──collecte (120 s)──▶ data/raw/ (HTML brut)        
         CLI · FastAPI (JSON + SSE) · interface HTML · MCP (/mcp, rechercher seul) · évaluation
 ```
 
-Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comme plafond pour tout le projet ; pas de framework d'agent ([ADR 0003](adr/0003-boucle-agent-sans-framework.md)) ; **Python 3.14** pour l'application (3.12 pour l'image de collecte tant qu'elle tourne) ; exécution locale uniquement (WSL, 7 Go de RAM, RTX 4060).
+Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comme plafond pour tout le projet ; pas de framework d'agent ([ADR 0003](adr/0003-boucle-agent-sans-framework.md)) ; **Python 3.14** pour l'application et pour l'image de collecte (cible `collecte` passée en 3.14 en E0, validé par Benj le 30 nov. 2026 ; le conteneur en cours sur le serveur n'est pas reconstruit tant que sa collecte tourne) ; exécution locale uniquement (WSL, 7 Go de RAM, RTX 4060).
 
 ## 1. Collecte — Validé
 

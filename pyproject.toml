@@ -1,16 +1,57 @@
 [project]
 name = "seance-publique"
 version = "0.1.0"
-requires-python = ">=3.10"
+requires-python = ">=3.14,<3.15"
+# Base dependencies: only what the collection image needs.
 dependencies = [
     "beautifulsoup4>=4.15.0",
     "httpx>=0.28.1",
 ]
 
+[project.scripts]
+seance-publique = "seance_publique.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14"]
+build-backend = "uv_build"
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
 ]
+# The application (API, agent, search). Always paired with `cpu` or `gpu`.
+app = [
+    "anthropic>=2.14.0",
+    "chromadb>=1.5.9",
+    "fastapi>=0.165.0",
+    "mcp>=2.3.0",
+    "pydantic-settings>=2.16.3",
+    "sentence-transformers>=6.3.0",
+    "uvicorn>=0.55.0",
+]
+# torch for the Docker image (CPU only, smaller).
+cpu = ["torch>=2.15.0"]
+# torch for the workstation (CUDA, RTX 4060) to build the index.
+gpu = ["torch>=2.15.0"]
+
+[tool.uv]
+conflicts = [[{ group = "cpu" }, { group = "gpu" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", group = "cpu" },
+    { index = "pytorch-cu132", group = "gpu" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
 
 [tool.pytest.ini_options]
 pythonpath = ["scripts"]

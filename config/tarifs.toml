@@ -1,0 +1,18 @@
+# Claude API prices used to estimate costs (indicative only).
+# Source: https://platform.claude.com/docs/en/about-claude/pricing
+# Update by hand: change the date and the prices together.
+# Units: USD per million tokens (MTok), first-party Claude API, global routing.
+
+date_releve = 2026-11-30
+
+[modeles.claude-haiku-5-5]
+# Rates for prompts up to 100,000 tokens. Above that, Haiku 5.5 costs
+# 0.50 / 2.50 / 0.05: our prompts stay far below the threshold.
+entree = 0.10
+sortie = 0.50
+lecture_cache = 0.01
+
+[modeles.claude-sonnet-5-5]
+entree = 2.00
+sortie = 10.00
+lecture_cache = 0.10

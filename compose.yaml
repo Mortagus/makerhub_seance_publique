@@ -1,7 +1,9 @@
 # Unattended collection of deliberations.be. See docs/Guide_collecte_serveur.md.
 services:
   collecte:
-    build: .
+    build:
+      context: .
+      target: collecte
     image: seance-publique-collecte
     # Files written in ./data belong to this user (default 1000:1000, see the guide).
     user: "${COLLECTE_UID:-1000}:${COLLECTE_GID:-1000}"

@@ -86,6 +86,8 @@ Les coupures réseau ne sont pas des plantages : le script réessaie seul (atten
 
 **Si Benj annonce une correction du script** : `git pull`, puis `docker compose up -d --build`. Le conteneur en cours est remplacé ; la collecte reprend sans rien perdre.
 
+**Sinon, ne pas reconstruire l'image pendant la collecte.** Un `git pull` seul ne touche pas au conteneur en cours. Depuis le 30 nov. 2026, le `Dockerfile` a deux cibles (`collecte` et `app`, l'application) et la collecte tourne en Python 3.14 ; `compose.yaml` ne construit que la cible `collecte`.
+
 ## 6. Envoyer les données à Benj
 
 La collecte est finie quand **tous** les `bilan.json` sont en `"state": "done"` et que `docker compose ps` montre le conteneur arrêté. Alors :

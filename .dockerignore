@@ -1,5 +1,9 @@
-# Only what the collection needs goes into the image (never the corpus).
+# Only what the images need goes in (never the corpus, data or secrets).
 *
 !pyproject.toml
 !uv.lock
 !scripts/
+!src/
+!config/
+!tests/
+**/__pycache__

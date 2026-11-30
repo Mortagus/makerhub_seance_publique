@@ -55,13 +55,14 @@ L'avance gagnée avant le 10 sert de **marge**, pas à ajouter des fonctionnalit
 ## Étapes
 
 ### E0 — Socle Python 3.14, paquet et image Docker
-Statut : à faire
+Statut : faite (30 nov. 2026), à relire par Benj
 - **Livrable** : `requires-python = ">=3.14,<3.15"`, `.python-version`, paquet `src/seance_publique/` vide avec la commande `seance-publique` (sous-commandes déclarées), groupes `app` / `cpu` / `gpu` (torch CPU ou CUDA, conflit déclaré, un seul `uv.lock`), `.env.example`, `config/tarifs.toml` (tarifs relevés le jour même) ; **cible `app` du Dockerfile** (image Python 3.14, `uv sync --group app --group cpu`, poids des modèles non embarqués).
 - **Points d'attention** :
   - **Collecte sur le serveur du proche** : il fait `git pull` sur `main` et construit `compose.yaml` (service `collecte`, `build: .`, Dockerfile actuel en Python 3.12). Passer `requires-python` à `>=3.14` casse `uv sync --frozen` dans une image 3.12. À confirmer avec Benj au début d'E0, recommandation : la cible `collecte` passe aussi sur l'image `uv` Python 3.14, le service `collecte` reçoit `target: collecte`, et le proche ne reconstruit pas tant que sa collecte tourne (le conteneur en cours n'est pas touché). Revérifier `docs/Guide_collecte_serveur.md`.
   - **Tarifs** : relever les prix de Haiku 5.5 et Sonnet 5.5 (entrée, sortie, lecture de cache) avec le skill `claude-api`, jamais de mémoire, et noter la date du relevé dans `config/tarifs.toml`.
 - **Dépend de** : approbation du plan.
 - **Vérification** : `uv sync --group app --group gpu` passe ; `uv run pytest` (tests de la collecte) vert ; `torch.cuda.is_available()` vrai sur le poste ; **image `app` construite, `seance-publique --help` et `uv run pytest` passent dans le conteneur**, taille de l'image relevée. Repli si une dépendance manque en 3.14 : Python 3.13.
+- **Résultat (30 nov. 2026)** : tout passe en Python 3.14.8, sans repli. torch 2.15.0 (`+cu132` sur le poste, `+cpu` dans l'image) ; `torch.cuda.is_available()` vrai (RTX 4060) ; 29 tests verts sur le poste et dans le conteneur (hors réseau). Image `app` : 2,67 Go (couche des dépendances 1,92 Go, dont torch environ 0,8 Go). Image `collecte` : 255 Mo, Python 3.14, relecture hors réseau de la copie de Hannut en `done` (11 séances, 317 points). **Point d'attention tranché par Benj** : cible `collecte` en 3.14, `compose.yaml` en `target: collecte`, guide complété (ne pas reconstruire pendant la collecte). Tarifs relevés le 30 nov. sur la page officielle des prix (Haiku 5.5 : 0,10 / 0,50 / 0,01 $ par MTok jusqu'à 100 000 tokens de prompt ; Sonnet 5.5 : 2 / 10 / 0,10).
 
 ### E1 — Corpus et ingestion
 Statut : à faire

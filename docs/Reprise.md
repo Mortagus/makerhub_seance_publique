@@ -1,10 +1,10 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 30 novembre 2026 (soir, après E1). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 30 novembre 2026 (soir, après E2). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
-> **Maintenant (30 nov. 2026 au soir) : phase d'implémentation.** La conception est close et le plan approuvé. E0 relue. **E1 faite, en attente de la relecture de Benj** (bloc « 30 nov. 2026 (suite 6) » ci-dessous). **Prochaine action : relecture d'E1, puis étape E2** de `Plan_implementation.md` (lire d'abord ses « Règles de travail », puis la fiche de l'étape ; décisions dans `Conception_technique.md`). L'avancement se suit dans les lignes `Statut` du plan. Les blocs datés ci-dessous sont l'historique.
+> **Maintenant (30 nov. 2026 au soir) : phase d'implémentation.** E0 et E1 relues. **E2 en cours : code fait, mesure du conteneur en float32 à refaire** (bloc « 30 nov. 2026 (suite 7) » ci-dessous). **Prochaine action : finir E2 (mesure du conteneur), relecture d'E2, puis étape E3** de `Plan_implementation.md` (lire d'abord ses « Règles de travail », puis la fiche de l'étape ; décisions dans `Conception_technique.md`). L'avancement se suit dans les lignes `Statut` du plan. Les blocs datés ci-dessous sont l'historique.
 
 **L'analyse fonctionnelle est close (19 nov. 2026) et le périmètre de la V0 est figé** : `Cadrage_V0.md` (à lire en premier), décisions détaillées dans `Analyse_fonctionnelle.md` §3 nonies (Q24 à Q43). Toute nouvelle idée va dans la liste « Après le jury » de `Cadrage_V0.md`.
 
@@ -169,3 +169,12 @@ Sans PV après 2023 ni accès exploitable à Délibérations.be, Hélécine ne p
 **Pour la prochaine séance (préparé le 30 nov. 2026 après E1)** :
 1. **Benj relit E1** : `src/seance_publique/ingestion.py` (découpage en paragraphes, exposé, rejets), `corpus.py` (modèles, registre de couverture), `data/non_couvert.json`, `tests/test_ingestion.py`. Choix faits seuls à valider : libellés du statut tels que sur le site ; heure lue sur la page ; liste des motifs suspects (`MOTIFS_SUSPECTS`, un simple compteur). Puis passer le statut d'E1 à `relue` dans le plan. ✅ Pendant la relecture : avertissements de l'IDE confirmés par mypy (10 erreurs de typage, sans effet à l'exécution), corrigés ; **mypy ajouté au groupe `dev`** (validé par Benj), `uv run mypy` obligatoire avant chaque commit ; sortie de l'ingestion identique octet pour octet.
 2. **Puis E2 (recherche et index)** : lire la fiche E2 du plan, `Conception_technique.md` §3 et le ticket « Recherche : découpage pour l'index » (prototype sur la branche locale `prototype/recherche`). Image `app` à éprouver sur processeur.
+
+**30 nov. 2026 (suite 7) : E1 relue par Benj** (pendant la relecture : mypy ajouté au groupe `dev`, erreurs de typage corrigées sans changement de sortie), **puis étape E2 faite** (résultat chiffré dans la fiche E2 de `Plan_implementation.md`). `recherche/` (découpage, expansion, encodeur Qwen3, index ChromaDB, `Recherche.rechercher`), `couts.py`, `seance-publique indexer`. Rappel identique au prototype : 29/29 obligatoires dans les 40 premiers points pour « écoles communales ». ⚠️ Le modèle tournait en bfloat16 au lieu de float32 (indexation dans le conteneur arrêtée après 27 min) : corrigé, index GPU reconstruit en float32 (166 s), rappel inchangé ; mesures du conteneur à refaire en float32.
+
+**Pour la prochaine séance (préparé le 30 nov. 2026 après E2)** :
+1. **Finir E2** : `docker build --target app -t seance-publique-app .`, puis dans le conteneur (`docker run --rm -u 1000:1000 -e HF_HOME=/hf -v $HOME/.cache/huggingface:/hf -v $PWD/data:/app/data …`) : une requête `rechercher` (mêmes premiers résultats que sur le poste, RAM) et `indexer` sur une **copie** de `data/` (durée sur processeur) ; reporter les chiffres dans la fiche E2 et passer son statut à `faite`.
+2. **Benj relit E2** : `src/seance_publique/recherche/` (surtout `index.py` : `construire_index`, contrôle des métadonnées, `rechercher`), `expansion.py` (table écrite à la main), `couts.py`, `tests/test_recherche.py`. Choix faits seuls à valider (liste dans la fiche E2) ; **à décider** : versionner la liste de référence traduite en chemins canoniques (aujourd’hui `data/reference_ecoles.json`, ignoré par git, mesure par `data/rappel_reference.py`), par exemple dans `eval/` pour E6. Puis passer E2 à `relue`.
+3. **Puis E3 (vérification des citations)** : lire la fiche E3, `Conception_technique.md` §4 et le ticket « Vérification des citations mot pour mot ».
+4. Rappels : après tout `uv add`, relancer `uv sync --group app --group gpu` (sinon torch perd CUDA) ; dans le conteneur, mypy avec `--cache-dir=/tmp/mypy`.
+

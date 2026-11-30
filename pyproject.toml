@@ -26,6 +26,7 @@ app = [
     "chromadb>=1.5.9",
     "fastapi>=0.165.0",
     "mcp>=2.3.0",
+    "numpy>=2.5.5",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "sentence-transformers>=6.3.0",
@@ -57,6 +58,8 @@ explicit = true
 
 [tool.pytest.ini_options]
 pythonpath = ["scripts"]
+# chromadb uses an API deprecated in Python 3.14: not ours to fix.
+filterwarnings = ["ignore::DeprecationWarning:chromadb.*"]
 
 [tool.mypy]
 files = ["src"]

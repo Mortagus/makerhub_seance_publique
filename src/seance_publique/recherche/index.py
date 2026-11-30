@@ -1,0 +1,207 @@
+"""ChromaDB index over the corpus, and `rechercher()`.
+
+The index is derived from the corpus (ADR 0001): it is rebuilt from scratch
+by `seance-publique indexer`. Its collection metadata records the embedding
+model, the fragment size and a fingerprint of the corpus; opening an index
+that does not match them fails, so a stale index is never served.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import time
+from dataclasses import dataclass
+from pathlib import Path
+import chromadb
+from chromadb.api import ClientAPI
+from chromadb.api.types import Metadata
+from chromadb.base_types import LiteralValue, LogicalOperator, Where, WhereOperator
+from chromadb.config import Settings
+from pydantic import BaseModel
+
+from seance_publique.corpus import Corpus, Statut
+from seance_publique.recherche.decoupage import TAILLE_FRAGMENT_MOTS, decouper
+from seance_publique.recherche.encodeur import Encodeur
+from seance_publique.recherche.expansion import etendre
+
+COLLECTION = "fragments"
+# One branch of chromadb's OperatorExpression union, named so mypy can type
+# a literal like {"$gte": 20260101} (it cannot pick a branch of the union).
+Comparaison = dict[WhereOperator | LogicalOperator, LiteralValue]
+TAILLE_LOT_AJOUT = 500
+
+
+class IndexIncompatible(Exception):
+    """The index on disk does not match the corpus or the configuration."""
+
+
+class Fragment(BaseModel):
+    """One search result, with everything a citation needs."""
+
+    id: str
+    point_id: str
+    seance_id: str
+    date: str  # ISO date of the session
+    numero: int
+    intitule: str
+    matiere: str | None
+    statut: Statut
+    texte: str
+    score: float  # cosine similarity, higher is closer
+
+
+@dataclass(frozen=True)
+class StatsIndexation:
+    fragments: int
+    mots_moyen: int
+    mots_max: int
+    duree_s: float
+
+
+def empreinte(corpus: Corpus) -> str:
+    """Changes whenever any point changes (text, title, metadata)."""
+    h = hashlib.sha256()
+    for point_id in sorted(corpus.points):
+        h.update(corpus.points[point_id].model_dump_json().encode())
+        h.update(corpus.seance_de(corpus.points[point_id]).model_dump_json().encode())
+    return h.hexdigest()
+
+
+def _metadonnees_attendues(corpus: Corpus, encodeur: Encodeur) -> dict[str, str | int]:
+    return {
+        "modele": encodeur.nom,
+        "taille_fragment_mots": TAILLE_FRAGMENT_MOTS,
+        "empreinte_corpus": empreinte(corpus),
+    }
+
+
+def _client(index_dir: Path) -> ClientAPI:
+    return chromadb.PersistentClient(
+        path=index_dir, settings=Settings(anonymized_telemetry=False)
+    )
+
+
+def _date_entier(iso: str) -> int:
+    return int(iso.replace("-", ""))
+
+
+def construire_index(corpus: Corpus, encodeur: Encodeur, index_dir: Path) -> StatsIndexation:
+    """Rebuild the index from scratch."""
+    debut = time.perf_counter()
+    fragments = [f for p in corpus.points.values() for f in decouper(p)]
+    textes = [f.texte_a_encoder(corpus.points[f.point_id].intitule) for f in fragments]
+    vecteurs = encodeur.encoder_documents(textes)
+
+    client = _client(index_dir)
+    if COLLECTION in [c.name for c in client.list_collections()]:
+        client.delete_collection(COLLECTION)
+    collection = client.create_collection(
+        COLLECTION,
+        metadata=_metadonnees_attendues(corpus, encodeur),
+        configuration={"hnsw": {"space": "cosine"}},
+        embedding_function=None,  # vectors come from our encoder only
+    )
+    for i in range(0, len(fragments), TAILLE_LOT_AJOUT):
+        lot = fragments[i : i + TAILLE_LOT_AJOUT]
+        metadonnees: list[Metadata] = []
+        for f in lot:
+            point = corpus.points[f.point_id]
+            seance = corpus.seance_de(point)
+            metadonnees.append(
+                {
+                    "point_id": point.id,
+                    "seance_id": seance.id,
+                    "commune": seance.commune,
+                    "date": _date_entier(seance.date.isoformat()),
+                    "numero": point.numero,
+                    "matiere": point.matiere or "",
+                    "statut": seance.statut,
+                }
+            )
+        collection.add(
+            ids=[f.id for f in lot],
+            embeddings=vecteurs[i : i + TAILLE_LOT_AJOUT],
+            documents=[f.texte for f in lot],
+            metadatas=metadonnees,
+        )
+    mots = [len(t.split()) for t in textes]
+    return StatsIndexation(
+        fragments=len(fragments),
+        mots_moyen=round(sum(mots) / len(mots)) if mots else 0,
+        mots_max=max(mots, default=0),
+        duree_s=round(time.perf_counter() - debut, 1),
+    )
+
+
+class Recherche:
+    """Dense search over the index, with query expansion. Shared by the
+    agent's tools and the MCP server."""
+
+    def __init__(self, corpus: Corpus, encodeur: Encodeur, index_dir: Path):
+        try:
+            collection = _client(index_dir).get_collection(COLLECTION)
+        except Exception as e:  # chromadb raises a NotFoundError subclass
+            raise IndexIncompatible(
+                f"Aucun index dans {index_dir} : lancer « seance-publique indexer »."
+            ) from e
+        attendues = _metadonnees_attendues(corpus, encodeur)
+        trouvees = {k: (collection.metadata or {}).get(k) for k in attendues}
+        if trouvees != attendues:
+            ecarts = [k for k in attendues if trouvees[k] != attendues[k]]
+            raise IndexIncompatible(
+                f"L'index ne correspond pas ({', '.join(ecarts)}) : "
+                "relancer « seance-publique indexer »."
+            )
+        self._corpus = corpus
+        self._encodeur = encodeur
+        self._collection = collection
+
+    def rechercher(
+        self,
+        requete: str,
+        k: int,
+        depuis: str | None = None,
+        jusqu_a: str | None = None,
+    ) -> list[Fragment]:
+        """The k closest fragments, best first. Dates are ISO, inclusive."""
+        filtres: list[Where] = []
+        if depuis:
+            debut: Comparaison = {"$gte": _date_entier(depuis)}
+            filtres.append({"date": debut})
+        if jusqu_a:
+            fin: Comparaison = {"$lte": _date_entier(jusqu_a)}
+            filtres.append({"date": fin})
+        where: Where | None = (
+            None if not filtres else filtres[0] if len(filtres) == 1 else {"$and": filtres}
+        )
+        n = min(k, self._collection.count())
+        if n <= 0:
+            return []
+        res = self._collection.query(
+            query_embeddings=self._encodeur.encoder_requete(etendre(requete)).reshape(1, -1),
+            n_results=n,
+            where=where,
+            include=["documents", "distances"],
+        )
+        ids = res["ids"][0]
+        documents = (res["documents"] or [[]])[0]
+        distances = (res["distances"] or [[]])[0]
+        fragments = []
+        for fid, texte, distance in zip(ids, documents, distances, strict=True):
+            point = self._corpus.points[fid.rsplit("#", 1)[0]]
+            seance = self._corpus.seance_de(point)
+            fragments.append(
+                Fragment(
+                    id=fid,
+                    point_id=point.id,
+                    seance_id=seance.id,
+                    date=seance.date.isoformat(),
+                    numero=point.numero,
+                    intitule=point.intitule,
+                    matiere=point.matiere,
+                    statut=seance.statut,
+                    texte=texte,
+                    score=round(1 - distance, 4),
+                )
+            )
+        return fragments

@@ -60,9 +60,46 @@ def ingerer(args: argparse.Namespace) -> int:
     return 0
 
 
+def _args_indexer(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--data-dir", type=Path, default=Path("data"), help="défaut : data")
+    p.add_argument("--appareil", help="cuda ou cpu ; défaut : cuda s'il est disponible")
+
+
+def indexer(args: argparse.Namespace) -> int:
+    import time
+
+    from seance_publique.corpus import charger_corpus
+    from seance_publique.couts import LigneIndexation, ajouter_au_journal
+    from seance_publique.recherche import EncodeurQwen, construire_index
+
+    corpus = charger_corpus(args.data_dir / "processed")
+    encodeur = EncodeurQwen(args.appareil)
+    debut = time.perf_counter()
+    appareil = encodeur.appareil  # loads the model
+    chargement = time.perf_counter() - debut
+    stats = construire_index(corpus, encodeur, args.data_dir / "index")
+    ajouter_au_journal(
+        args.data_dir / "logs" / "couts.jsonl",
+        LigneIndexation(
+            horodatage=dt.datetime.now(dt.UTC),
+            modele=encodeur.nom,
+            appareil=appareil,
+            fragments=stats.fragments,
+            duree_s=stats.duree_s,
+        ),
+    )
+    print(
+        f"Index construit : {len(corpus.points)} points, {stats.fragments} fragments "
+        f"({stats.mots_moyen} mots en moyenne, {stats.mots_max} au plus), "
+        f"sur {appareil} en {stats.duree_s} s (chargement du modèle : {chargement:.1f} s)."
+    )
+    return 0
+
+
 # name -> (argument setup, handler) for implemented subcommands
 IMPLEMENTED: dict[str, tuple[Callable[[argparse.ArgumentParser], None], Callable[[argparse.Namespace], int]]] = {
     "ingerer": (_args_ingerer, ingerer),
+    "indexer": (_args_indexer, indexer),
 }
 
 

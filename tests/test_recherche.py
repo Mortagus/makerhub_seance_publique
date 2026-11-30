@@ -1,0 +1,199 @@
+import datetime as dt
+import json
+import zlib
+
+import numpy as np
+import pytest
+from numpy.typing import NDArray
+
+import seance_publique.recherche as recherche
+from seance_publique.cli import main
+from seance_publique.corpus import Corpus, Point, Seance, ecrire_jsonl
+from seance_publique.couts import LigneIndexation, ajouter_au_journal
+from seance_publique.recherche import IndexIncompatible, Recherche, construire_index
+from seance_publique.recherche.decoupage import decouper
+from seance_publique.recherche.expansion import etendre, sans_accents
+
+
+class FauxEncodeur:
+    """Bag of words hashed into 256 dimensions: same words, close vectors."""
+
+    def __init__(self, nom: str = "faux-encodeur"):
+        self._nom = nom
+
+    @property
+    def nom(self) -> str:
+        return self._nom
+
+    @property
+    def appareil(self) -> str:
+        return "cpu"
+
+    def _vecteur(self, texte: str) -> NDArray[np.float32]:
+        v = np.zeros(256, dtype=np.float32)
+        for mot in sans_accents(texte).split():
+            v[zlib.crc32(mot.encode()) % 256] += 1
+        return v / (np.linalg.norm(v) or 1)
+
+    def encoder_documents(self, textes: list[str]) -> NDArray[np.float32]:
+        return np.stack([self._vecteur(t) for t in textes])
+
+    def encoder_requete(self, texte: str) -> NDArray[np.float32]:
+        return self._vecteur(texte)
+
+
+def mots(n: int, mot: str = "mot") -> str:
+    return " ".join([mot] * n)
+
+
+def point(slug: str, seance: Seance, numero: int, intitule: str, paragraphes: list[str]) -> Point:
+    pid = f"fictiville/decisions/{seance.id.split('/')[1]}/{slug}"
+    return Point(id=pid, seance_id=seance.id, numero=numero, intitule=intitule,
+                 matiere="Sport", paragraphes=paragraphes, url=f"https://www.deliberations.be/{pid}")
+
+
+def seance(slug: str, jour: dt.date, statut: str = "Décision") -> Seance:
+    return Seance.model_validate({
+        "id": f"fictiville/{slug}", "commune": "fictiville", "date": jour, "heure": dt.time(19, 30),
+        "statut": statut, "nb_points_annonces": 2, "url": f"https://www.deliberations.be/fictiville/decisions/{slug}",
+    })
+
+
+@pytest.fixture
+def corpus() -> Corpus:
+    mars = seance("3-mars-2031-19-30", dt.date(2031, 3, 3))
+    juin = seance("9-juin-2031-19-30", dt.date(2031, 6, 9), "Projet de décision")
+    points = [
+        point("piscine", mars, 1, "Piscine communale - Tarifs", ["Les tarifs de la piscine changent.", "Vu le Code ;"]),
+        point("voirie", mars, 2, "Voirie - Réfection", ["Réfection de la rue du Moulin."]),
+        point("piscine-bis", juin, 1, "Piscine communale - Horaires", ["Nouveaux horaires de la piscine."]),
+        point("information-s", juin, 2, "Information(s)", []),
+    ]
+    return Corpus(seances={s.id: s for s in (mars, juin)}, points={p.id: p for p in points})
+
+
+# --- Chunking ---
+
+
+def test_paragraphs_are_grouped_up_to_300_words_and_never_split(corpus):
+    p = point("long", next(iter(corpus.seances.values())), 9, "Titre",
+              [mots(100), mots(150), mots(100), mots(10), mots(500)])
+    fragments = decouper(p)
+    assert [len(f.texte.split()) for f in fragments] == [250, 110, 500]
+    assert [f.id for f in fragments] == [f"{p.id}#0", f"{p.id}#1", f"{p.id}#2"]
+    assert fragments[0].texte == mots(100) + "\n" + mots(150)
+
+
+def test_title_is_encoded_in_front_but_not_stored_in_the_text(corpus):
+    p = corpus.points["fictiville/decisions/3-mars-2031-19-30/piscine"]
+    (f,) = decouper(p)
+    assert f.texte == "Les tarifs de la piscine changent.\nVu le Code ;"
+    assert f.texte_a_encoder(p.intitule) == "Piscine communale - Tarifs\n" + f.texte
+
+
+def test_point_without_text_keeps_one_fragment_for_its_title(corpus):
+    p = corpus.points["fictiville/decisions/9-juin-2031-19-30/information-s"]
+    (f,) = decouper(p)
+    assert f.texte == "" and f.texte_a_encoder(p.intitule) == "Information(s)"
+
+
+# --- Query expansion ---
+
+
+@pytest.mark.parametrize("requete", ["écoles communales", "Ecole de Merdorp", "enseignement", "rentrée scolaire"])
+def test_school_queries_also_bring_out_childcare(requete):
+    etendue = etendre(requete)
+    assert etendue.startswith(requete + " ")
+    assert "accueil temps libre ATL" in etendue and "académie" in etendue
+
+
+def test_childcare_query_gets_childcare_terms_only():
+    assert etendre("garderies") == "garderies accueil temps libre ATL extrascolaire garderies"
+
+
+@pytest.mark.parametrize("requete", ["voirie", "atlas des chemins vicinaux"])
+def test_other_queries_are_unchanged(requete):
+    assert etendre(requete) == requete
+
+
+# --- Index and search ---
+
+
+def test_search_returns_closest_fragments_with_citation_fields(corpus, tmp_path):
+    stats = construire_index(corpus, FauxEncodeur(), tmp_path)
+    assert stats.fragments == 4
+    resultats = Recherche(corpus, FauxEncodeur(), tmp_path).rechercher("tarifs de la piscine", k=2)
+    assert [r.point_id.rsplit("/", 1)[1] for r in resultats] == ["piscine", "piscine-bis"]
+    r = resultats[0]
+    assert (r.id, r.seance_id, r.date, r.numero) == (
+        "fictiville/decisions/3-mars-2031-19-30/piscine#0", "fictiville/3-mars-2031-19-30", "2031-03-03", 1)
+    assert (r.intitule, r.matiere, r.statut) == ("Piscine communale - Tarifs", "Sport", "Décision")
+    assert r.texte == "Les tarifs de la piscine changent.\nVu le Code ;"
+    assert resultats[0].score >= resultats[1].score
+
+
+def test_date_bounds_are_inclusive(corpus, tmp_path):
+    construire_index(corpus, FauxEncodeur(), tmp_path)
+    r = Recherche(corpus, FauxEncodeur(), tmp_path)
+    assert {f.date for f in r.rechercher("piscine", k=10, depuis="2031-06-09")} == {"2031-06-09"}
+    assert {f.date for f in r.rechercher("piscine", k=10, jusqu_a="2031-03-03")} == {"2031-03-03"}
+    assert r.rechercher("piscine", k=10, depuis="2031-04-01", jusqu_a="2031-05-01") == []
+    both = r.rechercher("piscine", k=10, depuis="2031-03-03", jusqu_a="2031-06-09")
+    assert len(both) == 4
+
+
+def test_k_larger_than_the_index_returns_everything(corpus, tmp_path):
+    construire_index(corpus, FauxEncodeur(), tmp_path)
+    assert len(Recherche(corpus, FauxEncodeur(), tmp_path).rechercher("piscine", k=100)) == 4
+
+
+def test_rebuilding_replaces_the_index(corpus, tmp_path):
+    construire_index(corpus, FauxEncodeur(), tmp_path)
+    construire_index(corpus, FauxEncodeur(), tmp_path)
+    assert len(Recherche(corpus, FauxEncodeur(), tmp_path).rechercher("piscine", k=100)) == 4
+
+
+def test_missing_index_is_refused(corpus, tmp_path):
+    with pytest.raises(IndexIncompatible, match="indexer"):
+        Recherche(corpus, FauxEncodeur(), tmp_path)
+
+
+def test_index_built_with_another_model_is_refused(corpus, tmp_path):
+    construire_index(corpus, FauxEncodeur("autre-modele"), tmp_path)
+    with pytest.raises(IndexIncompatible, match="modele"):
+        Recherche(corpus, FauxEncodeur(), tmp_path)
+
+
+def test_index_of_another_corpus_is_refused(corpus, tmp_path):
+    construire_index(corpus, FauxEncodeur(), tmp_path)
+    pid = "fictiville/decisions/3-mars-2031-19-30/voirie"
+    modifie = corpus.points[pid].model_copy(update={"paragraphes": ["Texte corrigé."]})
+    autre = Corpus(seances=corpus.seances, points={**corpus.points, pid: modifie})
+    with pytest.raises(IndexIncompatible, match="empreinte_corpus"):
+        Recherche(autre, FauxEncodeur(), tmp_path)
+
+
+# --- Cost log and command ---
+
+
+def test_cost_log_appends_one_line_per_event(tmp_path):
+    journal = tmp_path / "logs" / "couts.jsonl"
+    for n in (10, 20):
+        ajouter_au_journal(journal, LigneIndexation(
+            horodatage=dt.datetime(2031, 4, 1, tzinfo=dt.UTC), modele="m", appareil="cpu", fragments=n, duree_s=1.5))
+    lignes = [json.loads(line) for line in journal.read_text().splitlines()]
+    assert [(x["origine"], x["fragments"], x["cout_usd"]) for x in lignes] == [("indexation", 10, 0.0), ("indexation", 20, 0.0)]
+
+
+def test_cli_indexer_builds_the_index_and_logs_it(corpus, tmp_path, monkeypatch, capsys):
+    commune = tmp_path / "processed" / "fictiville"
+    commune.mkdir(parents=True)
+    ecrire_jsonl(commune / "seances.jsonl", list(corpus.seances.values()))
+    ecrire_jsonl(commune / "points.jsonl", list(corpus.points.values()))
+    monkeypatch.setattr(recherche, "EncodeurQwen", lambda appareil=None: FauxEncodeur())
+
+    assert main(["indexer", "--data-dir", str(tmp_path)]) == 0
+    assert "4 points, 4 fragments" in capsys.readouterr().out
+    (ligne,) = (tmp_path / "logs" / "couts.jsonl").read_text().splitlines()
+    assert json.loads(ligne)["fragments"] == 4
+    assert len(Recherche(corpus, FauxEncodeur(), tmp_path / "index").rechercher("voirie", k=1)) == 1

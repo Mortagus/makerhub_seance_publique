@@ -37,3 +37,7 @@ Tranché avec Benj le 23 nov. 2026 (grilling), tout validé.
 9. **`Trace` (coulisses)** : par appel d'outil, nom, arguments, nombre de résultats, durée ; par appel au LLM, tokens en entrée, en sortie, lus en cache, coût calculé ; durée totale ; bilan de vérification (vérifiées au 1er essai, retirées, essai correctif fait ou non, « cité sans avoir été récupéré », passages de moins de 5 mots) ; modèle utilisé. La même `Trace` alimente le journal des coûts et le script d'évaluation. L'affichage précis relève de l'implémentation.
 
 Glossaire : pas de nouveau terme du domaine (outils, `Trace`, `Fragment` sont des notions techniques). Pas d'ADR : la forme de l'agent se change sans migration de données (une boucle et des adapters), et le choix des outils minces suit directement le périmètre validé.
+
+## Comments
+
+- 30 nov. 2026, depuis « Défenses contre l'injection » : `data/orientation.json` reçoit un champ `id` par ligne (référencé par `orientation_id` dans le refus) ; arguments d'outils validés par Pydantic (`query` / `topic` ≤ 200 caractères, dates ISO), un argument invalide renvoie une erreur d'outil qui compte dans les 4 tours.

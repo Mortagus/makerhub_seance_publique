@@ -37,3 +37,4 @@ Glossaire : la Citation précise désormais si le texte est une décision ou un 
 ## Comments
 
 - 23 nov. 2026, depuis « Vérification des citations mot pour mot » : la normalisation minimale de `paragraphes` (décision 3) doit convertir **toutes** les espaces Unicode en espace, pas seulement ` ` (` ` constatée 14 fois dans le corpus).
+- 30 nov. 2026, depuis « Défenses contre l'injection » : dans la couche LLM, `Refus.message` et `AideReformuler.message` disparaissent (messages composés par le code depuis un gabarit par motif) ; `niveau_competent` (texte libre) devient `orientation_id` (identifiant d'une ligne de la table d'orientation, qui reçoit un champ `id`) ; `texte` d'une affirmation ou d'une entrée de chronologie limité à 300 caractères.

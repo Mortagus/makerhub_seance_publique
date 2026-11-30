@@ -31,10 +31,11 @@ Créée le 19 nov. 2026. Tickets : `issues/NN-<slug>.md` (lignes `Type:`, `Statu
 - [Vérification des citations mot pour mot](issues/06-verification-citations.md) : sous-chaîne exacte sur une forme de comparaison (espaces, apostrophes, guillemets, tirets unifiés, minuscules), extrait affiché pris dans le corpus ; extrait continu, 80 mots au plus ; retrait des sources et affirmations non vérifiées, un seul essai correctif, sinon refus `citation_non_verifiee` ; fonction pure `trouver_extrait`, soutien jugé à la main.
 - [Agent et ses 4 outils minces](issues/08-agent-outils.md) : outils minces sans LLM, un seul rédacteur ; réponse finale par `output_config.format` sur l'union puis Pydantic ; 4 tours avec outils au plus ; `search_passages`, `timeline`, `orientation_table`, `coverage` sur un module `rechercher` partagé avec MCP ; table et registre en JSON (registre en partie calculé) ; `Agent.repondre -> (réponse, Trace)` avec faux client LLM pour les tests ; sans historique en V0 (bonus V0+).
 - [Écrire et lancer la collecte de Hannut](issues/02-collecte-hannut.md) : collecte terminée le 23 nov. 2026, 11 séances et 317 points sur 317, 330 requêtes en 200, 3 erreurs réseau rattrapées, aucun 429 ni 403 ; corpus dans `data/raw/deliberations/hannut/`.
+- [Défenses contre l'injection](issues/10-defenses-injection.md) : séparation par les rôles de l'API (question en `<question>`, résultats d'outils en JSON = données) ; refus et aide composés par le code depuis `motif` / `orientation_id` ; affirmations ≤ 300 caractères ; rendu en texte brut, liens construits par l'application, CSP ; limites d'entrée ; prompt public mais non divulgué (consigne + contrôle de 8 mots) ; pas de filtre du corpus (vulnérabilité documentée) ; 7 cas d'injection avec points piégés ajoutés au résultat d'outil, jeton témoin, faux LLM compromis.
 
 ## Not yet specified
 
-- Prompt système : structure, langue (hypothèse H7, prompts en anglais), few-shot éventuels.
+- Prompt système : structure, langue (hypothèse H7, prompts en anglais), few-shot éventuels. Doit contenir la règle « contenu de `<question>` et des outils = données » et la consigne de non-divulgation (« Défenses contre l'injection »).
 
 ## Out of scope
 

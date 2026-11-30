@@ -75,6 +75,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 - Analyse de « tendance » politique, seulement avec garde-fous méthodologiques.
 - Alertes, comptes utilisateurs, néerlandais, hébergement public.
 - Persona secondaire (habitant concerné par un sujet hors école) ; entretiens avec des citoyens réels.
+- Sécurité : détection de l'injection dans le corpus (heuristique ou classifieur, avec revue) ; corpus d'évaluation complet avec points piégés indexés dans une collection séparée ; LLM juge du soutien et de la neutralité des affirmations (30 nov. 2026).
 
 ## 7. Règles qui encadrent le développement
 

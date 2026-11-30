@@ -1,6 +1,6 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 29 novembre 2026. Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 30 novembre 2026. Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
@@ -36,6 +36,8 @@
 - **Hannut ne passe pas par le serveur** (déjà collecté, 12 Mo, 2 Mo compressé) : le serveur ne collecte que les 4 voisines ; fusion = copie des dossiers.
 - **Communes choisies par Benj** : Hélécine, Lincent, Braives, Wasseiges (`compose.yaml` et guide à jour).
 - **Reste à faire par Benj** : inviter le proche sur le dépôt (Settings, Collaborators) ; lui transmettre le lien du guide.
+
+**30 nov. 2026 : ticket « Défenses contre l'injection » clos** (détail dans `.scratch/conception-technique-v0/issues/10-defenses-injection.md`). Messages de refus et d'aide composés par le code (le LLM ne renvoie que `motif` / `orientation_id`) ; rendu en texte brut ; prompt système public mais non divulgué (consigne + contrôle par le code) ; pas de filtre du corpus, **vulnérabilité à documenter dans la note sécurité** ; 7 cas d'injection dans le jeu de test, points piégés « fictifs » ajoutés au résultat d'outil par le script d'évaluation. Conséquences propagées en commentaires dans « Modèle de données », « Agent et ses 4 outils minces », « Refus », « Évaluation », « Architecture applicative » ; trois idées ajoutées à « Après le jury » (`Cadrage_V0.md` §6). Frontière suivante : **« Recherche : découpage pour l'index »** (prototype, débloqué), « Évaluation », « Architecture applicative ». Carte à clore au plus tard le **sam. 5 déc.**
 
 Reprise concrète, dans l'ordre (ce sont les **préalables au développement**, Q32 : on peut coder dès qu'ils sont tous prêts, même avant le 10 déc.) :
 1. **Conception technique minimale**, dans le cadre de `~/.ai-context/project-start.md` **phases 3 et 4** (**approuvé par Benj le 19 nov. 2026**), menée avec **`/wayfinder` que Benj invoque lui-même** (carte et tickets de décision dans `.scratch/`, voir `docs/agents/issue-tracker.md`). Destination : conception technique validée et plan d'implémentation approuvé explicitement par Benj. Décisions consolidées à la fin dans `docs/Conception_technique.md` (français, Validé / Proposé / Ouvert), ADR pour les décisions difficiles à défaire ; branches `research/…` locales, jamais poussées. Décisions à trancher, par ordre de dépendance : modèle de données d'un point ; collecte ; recherche (sémantique ou hybride, rappel « écoles » à mesurer par prototype) ; **vérification des citations mot pour mot** (cœur du « zéro invention ») ; agent et ses 4 outils minces ; détection du « non couvert » ; choix du LLM et du modèle d'embeddings ; évaluation ; journal des coûts, transport MCP, défenses contre l'injection. Imposé par le PDF : voir `Grille_competences_Masterbadge.md`. Skills utiles : `prototype`, `research`, `codebase-design`, puis `to-tickets` (phase 4) ; `owasp-llm-security-review`, `data-privacy-review`, `eu-ai-act-risk-assessment` pour la note.

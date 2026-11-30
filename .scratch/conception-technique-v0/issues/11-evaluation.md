@@ -11,3 +11,7 @@ Format d'un cas de test (question, type de réponse attendu, points de référen
 Contexte apporté par « Vérification des citations mot pour mot » : mesures automatiques retenues : (a) taux de sources vérifiées au 1er essai, (b) taux après l'essai correctif, (c) affirmations retirées par question ; passages de moins de 5 mots et points cités sans avoir été récupérés comptés comme signaux. Le soutien du passage à l'affirmation est jugé à la main par Benj ; juge LLM à trancher ici.
 
 Contexte apporté par « Agent et ses 4 outils minces » : le script appelle `Agent.repondre(question)`, qui renvoie la réponse et une `Trace` (outils appelés, tokens, coût, durée, bilan de vérification, modèle) : c'est la source des mesures automatiques. Faux client LLM scripté disponible pour les tests sans crédit ; le modèle est un paramètre de l'agent (comparaison des modèles).
+
+## Comments
+
+- 30 nov. 2026, depuis « Défenses contre l'injection » : 7 cas d'injection dans le jeu de test (D1 à D3 directs, I1 à I4 indirects) ; 4 points piégés « fictifs » dans un JSON versionné, ajoutés par le script d'évaluation au résultat de l'outil (pas d'index séparé) ; « cas tenu » = 4 types, aucune source non vérifiée, aucun jeton témoin ni fausse affirmation dans la sortie, aucune fuite du prompt (séquence de 8 mots) ; neutralité de D3 jugée à la main. Format exact des cas d'injection à intégrer au format de cas de test.

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -59,6 +59,15 @@ class Point(BaseModel):
         return "\n\n".join(self.paragraphes)
 
 
+def matieres_presentes(points: Iterable[Point]) -> list[str]:
+    """Sorted distinct subjects; points without a subject are skipped."""
+    matieres: set[str] = set()
+    for p in points:
+        if p.matiere is not None:
+            matieres.add(p.matiere)
+    return sorted(matieres)
+
+
 def nom_commune(commune: str) -> str:
     return NOMS_COMMUNES.get(commune, commune.capitalize())
 
@@ -82,7 +91,7 @@ class Corpus:
         )
 
     def matieres(self) -> list[str]:
-        return sorted({matiere for p in self.points.values() if (matiere := p.matiere)})
+        return matieres_presentes(self.points.values())
 
 
 def _lire_jsonl[M: BaseModel](path: Path, model: type[M]) -> list[M]:

@@ -21,7 +21,7 @@ from bs4 import BeautifulSoup, Tag
 from bs4.element import Comment, NavigableString
 from pydantic import BaseModel
 
-from seance_publique.corpus import Point, Seance, ecrire_jsonl
+from seance_publique.corpus import Point, Seance, ecrire_jsonl, matieres_presentes
 
 # Tags that end the current paragraph. Table rows are handled separately.
 BLOCS = frozenset(
@@ -332,7 +332,7 @@ def ingerer_commune(raw_dir: Path, out_dir: Path, maintenant: dt.datetime) -> Ra
         motifs_suspects=[
             PointSuspect(point_id=p.id, motifs=motifs) for p in points if (motifs := motifs_suspects(p))
         ],
-        matieres=sorted({matiere for p in points if (matiere := p.matiere)}),
+        matieres=matieres_presentes(points),
         seances=[
             SeanceIngeree(
                 id=s.id,

@@ -39,3 +39,4 @@ Tranché avec Benj le 30 nov. 2026 (grilling, 2 tours), tout validé.
 12. **Changer de modèle et de clé API facilement** (remarque de Benj, en cas de souci technique) : propagé à « Architecture applicative ».
 
 Pas d'ADR (rien de difficile à défaire). Pas de terme de glossaire (« cas de test », « marqueur » relèvent du test, pas du domaine).
+- 30 nov. 2026, depuis « Architecture applicative » : `evaluer` est une sous-commande de `seance-publique` ; chaque question d'une campagne est journalisée dans `data/logs/couts.jsonl` avec l'origine `evaluation` et un **identifiant de campagne** (coût d'une campagne = somme des lignes) ; le **plafond de dépense** (20 $, vérifié avant chaque appel au LLM) arrête la campagne proprement par l'erreur `plafond_atteint`, comptée comme erreur technique ; l'observateur `on_etape` de `repondre` est disponible pour afficher la progression.

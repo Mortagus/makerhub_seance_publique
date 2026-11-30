@@ -28,7 +28,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 | Outil **couverture** | Hannut et sa période ; liste « non couvert » ; refus « non couvert » déclenché d'après la question |
 | **Vérifier** | Passage cité, contexte immédiat, lien vers la page officielle du point |
 | **Aide à reformuler** | Point d'entrée du citoyen sans question précise tant qu'Explorer n'existe pas (Q42) |
-| FastAPI, interface HTML simple | Avec un panneau « coulisses » repliable : outils appelés, citations, tokens, coût, temps de réponse (Q26) |
+| FastAPI, interface HTML simple | Avec un panneau « coulisses » repliable : outils appelés, citations, tokens, coût, temps de réponse (Q26). **Progression diffusée en direct (SSE)**, réponse vérifiée affichée d'un bloc (Benj, 30 nov. 2026, ticket « Architecture applicative ») ; coûts affichés comme indicatifs, avec la date du relevé des tarifs |
 | Docker | Docker Compose, exécution **en local uniquement** sur le PC de Benj (Q35) |
 | Serveur MCP minimal | Un outil : la recherche citée (le même que celui de l'agent) |
 | Journal des tokens et des coûts | Dès le premier appel au LLM |
@@ -76,6 +76,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 - Alertes, comptes utilisateurs, néerlandais, hébergement public.
 - Persona secondaire (habitant concerné par un sujet hors école) ; entretiens avec des citoyens réels.
 - Sécurité : détection de l'injection dans le corpus (heuristique ou classifieur, avec revue) ; corpus d'évaluation complet avec points piégés indexés dans une collection séparée ; LLM juge du soutien et de la neutralité des affirmations (30 nov. 2026).
+- Réponse diffusée affirmation par affirmation (streaming), chacune vérifiée avant d'apparaître (30 nov. 2026).
 
 ## 7. Règles qui encadrent le développement
 

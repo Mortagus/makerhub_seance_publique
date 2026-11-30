@@ -55,7 +55,7 @@ L'avance gagnée avant le 10 sert de **marge**, pas à ajouter des fonctionnalit
 ## Étapes
 
 ### E0 — Socle Python 3.14, paquet et image Docker
-Statut : faite (30 nov. 2026), à relire par Benj
+Statut : relue (30 nov. 2026)
 - **Livrable** : `requires-python = ">=3.14,<3.15"`, `.python-version`, paquet `src/seance_publique/` vide avec la commande `seance-publique` (sous-commandes déclarées), groupes `app` / `cpu` / `gpu` (torch CPU ou CUDA, conflit déclaré, un seul `uv.lock`), `.env.example`, `config/tarifs.toml` (tarifs relevés le jour même) ; **cible `app` du Dockerfile** (image Python 3.14, `uv sync --group app --group cpu`, poids des modèles non embarqués).
 - **Points d'attention** :
   - **Collecte sur le serveur du proche** : il fait `git pull` sur `main` et construit `compose.yaml` (service `collecte`, `build: .`, Dockerfile actuel en Python 3.12). Passer `requires-python` à `>=3.14` casse `uv sync --frozen` dans une image 3.12. À confirmer avec Benj au début d'E0, recommandation : la cible `collecte` passe aussi sur l'image `uv` Python 3.14, le service `collecte` reçoit `target: collecte`, et le proche ne reconstruit pas tant que sa collecte tourne (le conteneur en cours n'est pas touché). Revérifier `docs/Guide_collecte_serveur.md`.

@@ -11,6 +11,7 @@ Quels modèles Pydantic représentent Séance, Point (numéro, intitulé, matiè
 Contexte apporté par « ChromaDB en local : recherche hybride possible ? » : les filtres de comparaison n'acceptent que des nombres, donc la date de séance va dans les métadonnées sous forme d'entier (ex. 20250312).
 
 Contexte apporté par « Conception de la collecte » : la page d'un point contient seule numéro, « N sur M », statut, matière, séance et date, exposé et texte ; pas d'UID de point, l'identifiant est le chemin canonique `hannut/decisions/<séance>/<slug>`.
+- 30 nov. 2026, depuis « Refus » : couche LLM, `Refus.orientation_id` permis seulement pour `non_couvert` et `rien_de_pertinent` (validateur) ; nouveau champ `Refus.sujet` facultatif (≤ 80 caractères, texte brut, motif `opinion` seulement) ; booléen `question_pas_en_francais` commun aux 4 variantes. Couche API : ligne de couverture calculée sous chaque réponse courte et chronologie. Échecs techniques = erreur distincte, jamais un `Refus`.
 
 ## Answer
 

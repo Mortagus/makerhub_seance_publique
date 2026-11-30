@@ -11,6 +11,7 @@ Forme de l'agent et de ses 4 outils (recherche citée, chronologie, table d'orie
 Contexte apporté par « Modèle de données » : corpus servi depuis `points.jsonl` / `seances.jsonl` en mémoire (ChromaDB = index dérivé) ; sortie du LLM en union discriminée à 4 variantes (sources = `point_id` + passage), enrichie en `Citation` par l'application ; chronologie triée par le code ; rapport `ingestion.json` comme entrée possible du registre de couverture.
 
 Contexte apporté par « Vérification des citations mot pour mot » : la vérification est une fonction pure du domaine `trouver_extrait(point, passage) -> Extrait | None`, appelée par l'orchestrateur après validation Pydantic de la sortie du LLM et avant la construction des `Citation` ; l'orchestrateur retire sources et affirmations non vérifiées et fait **un seul** essai correctif (liste des passages introuvables renvoyée au LLM). Passage : extrait continu, 80 mots au plus. Aucune restriction sur l'origine du `point_id` (signal journalisé seulement).
+- 30 nov. 2026, depuis « Refus » : pas de routeur ; `coverage()` appelé avant toute recherche si la question nomme une commune, une institution ou une période ; `personne_privee` et `opinion` décidés sans outil ; au tour forcé, mêmes règles. `Trace` : drapeaux `refus_sans_recherche` et `budget_epuise`, champ `erreur`.
 
 ## Answer
 

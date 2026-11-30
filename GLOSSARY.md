@@ -58,7 +58,8 @@ Réponse brève à une question, dont chaque affirmation renvoie à une citation
 Réponse qui liste, par date de séance, les décisions retrouvées sur une question, chacune avec sa citation.
 
 **Refus explicite**:
-Réponse qui dit que l'information n'est pas dans les documents couverts, avec le motif, sans rien inventer.
+Réponse qui dit pourquoi l'application ne répond pas, par un motif parmi : hors couverture, rien trouvé dans les documents, personne privée, demande d'opinion, passage non vérifiable. Elle n'invente rien et indique, quand c'est possible, le niveau de pouvoir compétent.
+_Avoid_: Erreur (une panne technique n'est jamais un refus)
 
 **Aide à reformuler**:
 Réponse à une question trop floue : elle propose des thèmes présents dans les documents, sans répondre à la place de l'utilisateur.

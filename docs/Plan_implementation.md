@@ -57,6 +57,9 @@ L'avance gagnée avant le 10 sert de **marge**, pas à ajouter des fonctionnalit
 ### E0 — Socle Python 3.14, paquet et image Docker
 Statut : à faire
 - **Livrable** : `requires-python = ">=3.14,<3.15"`, `.python-version`, paquet `src/seance_publique/` vide avec la commande `seance-publique` (sous-commandes déclarées), groupes `app` / `cpu` / `gpu` (torch CPU ou CUDA, conflit déclaré, un seul `uv.lock`), `.env.example`, `config/tarifs.toml` (tarifs relevés le jour même) ; **cible `app` du Dockerfile** (image Python 3.14, `uv sync --group app --group cpu`, poids des modèles non embarqués).
+- **Points d'attention** :
+  - **Collecte sur le serveur du proche** : il fait `git pull` sur `main` et construit `compose.yaml` (service `collecte`, `build: .`, Dockerfile actuel en Python 3.12). Passer `requires-python` à `>=3.14` casse `uv sync --frozen` dans une image 3.12. À confirmer avec Benj au début d'E0, recommandation : la cible `collecte` passe aussi sur l'image `uv` Python 3.14, le service `collecte` reçoit `target: collecte`, et le proche ne reconstruit pas tant que sa collecte tourne (le conteneur en cours n'est pas touché). Revérifier `docs/Guide_collecte_serveur.md`.
+  - **Tarifs** : relever les prix de Haiku 5.5 et Sonnet 5.5 (entrée, sortie, lecture de cache) avec le skill `claude-api`, jamais de mémoire, et noter la date du relevé dans `config/tarifs.toml`.
 - **Dépend de** : approbation du plan.
 - **Vérification** : `uv sync --group app --group gpu` passe ; `uv run pytest` (tests de la collecte) vert ; `torch.cuda.is_available()` vrai sur le poste ; **image `app` construite, `seance-publique --help` et `uv run pytest` passent dans le conteneur**, taille de l'image relevée. Repli si une dépendance manque en 3.14 : Python 3.13.
 

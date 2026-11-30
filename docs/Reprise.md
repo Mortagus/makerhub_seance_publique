@@ -4,6 +4,8 @@
 
 ## Prochaine étape (à lire en premier)
 
+> **Maintenant (30 nov. 2026 au soir) : phase d'implémentation.** La conception est close et le plan approuvé. **Prochaine action : étape E0** de `Plan_implementation.md` (lire d'abord ses « Règles de travail », puis la fiche E0 ; décisions dans `Conception_technique.md`). L'avancement se suit dans les lignes `Statut` du plan. Les blocs datés ci-dessous sont l'historique.
+
 **L'analyse fonctionnelle est close (19 nov. 2026) et le périmètre de la V0 est figé** : `Cadrage_V0.md` (à lire en premier), décisions détaillées dans `Analyse_fonctionnelle.md` §3 nonies (Q24 à Q43). Toute nouvelle idée va dans la liste « Après le jury » de `Cadrage_V0.md`.
 
 **Carte de conception tracée le 19 nov. 2026** : `.scratch/conception-technique-v0/map.md` (13 tickets, frontière : « Conception de la collecte » à clore avant le 28 nov., « Modèle de données » ; deux recherches lancées sur des branches locales `research/choix-llm-embeddings` et `research/chromadb-hybride`). Reprendre avec `/wayfinder .scratch/conception-technique-v0/map.md`.

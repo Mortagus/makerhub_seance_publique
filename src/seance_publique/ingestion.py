@@ -188,14 +188,18 @@ def lire_point(html: str) -> PointLu:
     jour, mois, annee, heure, minute = m.groups()
 
     try:
-        seance = Seance(
-            id=f"{commune}/{seance_slug}",
-            commune=commune,
-            date=dt.date(int(annee), MOIS[mois.lower()], int(jour)),
-            heure=dt.time(int(heure), int(minute)),
-            statut=statut,
-            nb_points_annonces=int(str(agenda.get("count", ""))),
-            url=str(agenda.get("meeting-url", "")),
+        # Raw values read from the page: Pydantic validates and converts them
+        # (status label, announced count), hence model_validate on a dict.
+        seance = Seance.model_validate(
+            {
+                "id": f"{commune}/{seance_slug}",
+                "commune": commune,
+                "date": dt.date(int(annee), MOIS[mois.lower()], int(jour)),
+                "heure": dt.time(int(heure), int(minute)),
+                "statut": statut,
+                "nb_points_annonces": agenda.get("count"),
+                "url": agenda.get("meeting-url"),
+            }
         )
     except ValueError as e:  # includes pydantic.ValidationError
         raise PointRejete(f"informations de séance invalides : {e}") from e
@@ -326,9 +330,9 @@ def ingerer_commune(raw_dir: Path, out_dir: Path, maintenant: dt.datetime) -> Ra
         avec_tableaux=acc.avec_tableaux,
         avec_images=acc.avec_images,
         motifs_suspects=[
-            PointSuspect(point_id=p.id, motifs=m) for p in points if (m := motifs_suspects(p))
+            PointSuspect(point_id=p.id, motifs=motifs) for p in points if (motifs := motifs_suspects(p))
         ],
-        matieres=sorted({p.matiere for p in points if p.matiere}),
+        matieres=sorted({matiere for p in points if (matiere := p.matiere)}),
         seances=[
             SeanceIngeree(
                 id=s.id,

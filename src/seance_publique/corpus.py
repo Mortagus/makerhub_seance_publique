@@ -82,7 +82,7 @@ class Corpus:
         )
 
     def matieres(self) -> list[str]:
-        return sorted({p.matiere for p in self.points.values() if p.matiere})
+        return sorted({matiere for p in self.points.values() if (matiere := p.matiere)})
 
 
 def _lire_jsonl[M: BaseModel](path: Path, model: type[M]) -> list[M]:

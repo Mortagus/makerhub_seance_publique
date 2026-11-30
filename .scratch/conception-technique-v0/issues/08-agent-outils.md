@@ -41,3 +41,4 @@ Glossaire : pas de nouveau terme du domaine (outils, `Trace`, `Fragment` sont de
 ## Comments
 
 - 30 nov. 2026, depuis « Défenses contre l'injection » : `data/orientation.json` reçoit un champ `id` par ligne (référencé par `orientation_id` dans le refus) ; arguments d'outils validés par Pydantic (`query` / `topic` ≤ 200 caractères, dates ISO), un argument invalide renvoie une erreur d'outil qui compte dans les 4 tours.
+- 30 nov. 2026, depuis « Recherche : découpage pour l'index » : `search_passages` renvoie k = 8 fragments ; `timeline` au plus 40 points, chaque entrée = intitulé + meilleur fragment ; `rechercher` applique une **table d'expansion de requête** écrite à la main (motif → termes) avant l'encodage, recherche dense seule (Qwen3-Embedding-0.6B local), fragments d'environ 300 mots avec intitulé en tête.

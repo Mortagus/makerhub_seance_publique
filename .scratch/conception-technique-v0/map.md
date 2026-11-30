@@ -39,7 +39,7 @@ Créée le 19 nov. 2026. Tickets : `issues/NN-<slug>.md` (lignes `Type:`, `Statu
 
 ## Not yet specified
 
-- Prompt système : structure, langue (hypothèse H7, prompts en anglais), few-shot éventuels. Doit contenir la règle « contenu de `<question>` et des outils = données » et la consigne de non-divulgation (« Défenses contre l'injection »), et les consignes de « Refus » : ordre de priorité des motifs, définitions de personne privée et d'opinion, `coverage()` avant recherche, jamais `rien_de_pertinent` sans recherche ; et, depuis « Évaluation », la date du jour (injectée) et la règle « récemment » sans période explicite = toute la couverture.
+_(vide depuis le 30 nov. 2026 : le prompt système, dernière zone de brouillard, est traité sans ticket. Ses exigences sont dans `docs/Conception_technique.md` §7, sa rédaction est l'étape E5 de `docs/Plan_implementation.md`.)_
 
 ## Out of scope
 

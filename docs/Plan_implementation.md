@@ -1,0 +1,152 @@
+# Plan d'implémentation de la V0
+
+> Plan ordonné de la V0, issu du ticket « Plan jour par jour et consolidation » (`.scratch/conception-technique-v0/issues/13-plan-jour-par-jour.md`). Décisions techniques : `Conception_technique.md`. Périmètre : `Cadrage_V0.md`. **Statut du plan : Proposé, en attente de l'approbation explicite de Benj.**
+>
+> Chaque étape est une **unité de travail** : on met à jour sa ligne `Statut` au fur et à mesure (`à faire`, `en cours`, `faite`, `relue`). Une étape peut demander plusieurs sessions.
+
+## Règles de travail (Validé, 30 nov. 2026)
+
+- **Une seule session Claude Code à la fois** sur le projet.
+- Claude implémente ; **Benj relit à la fin de chaque étape** (un commit par étape, puis relecture, puis étape suivante). Environ 1 h 30 de relecture par jour officiel. Priorité de relecture : `agent/`, `verification.py`, la boucle et ses outils (ce que le jury fera expliquer).
+- On ne code que des décisions **Validé** de `Conception_technique.md`. Une vérification qui échoue prend le repli prévu (§11 de la conception) et est signalée ; tout autre écart est discuté avant d'être codé.
+- Tests automatisés sur des points **fictifs** uniquement (dépôt public, Q37) ; `uv run pytest` vert avant chaque commit.
+- Fin de séance : `Reprise.md` mis à jour, statuts de ce fichier à jour.
+
+## Préalables
+
+Chaque préalable doit être prêt avant l'étape qui s'en sert, pas avant toute ligne de code (Q32 révisée le 30 nov. 2026).
+
+| Préalable | Qui | Nécessaire avant | Statut |
+|---|---|---|---|
+| Conception et plan approuvés | Benj | E0 | à faire |
+| Table d'orientation (`data/orientation.json`, environ 10 lignes sourcées ; relire la page wallonie.be du transport scolaire) | Benj | E5 (E4 utilise une table fictive) | à faire |
+| Limite de dépense dans la Console Anthropic (vérifier rôle et disponibilité) | Benj | E5 | à faire |
+| Jeu de test (`eval/jeu_de_test.toml`, `eval/pieges.toml`, 30 cas au plus) | Benj (Claude prépare le gabarit en E6) | premier passage d'E6 | à faire |
+| Premiers jets de la note sécurité, éthique et légale et de la note de choix du modèle | Benj + Claude | ne bloque aucun code ; au plus tard dim. 13 déc. | à faire |
+
+## Calendrier
+
+| Quand | Étapes | Benj, en parallèle |
+|---|---|---|
+| **Mar. 1er déc.** (soir) | Approbation du plan ; E0 | Relire et approuver ; commencer la table d'orientation |
+| **Mer. 2 et jeu. 3** (soirs) | E1, E2, E3 | Relire E1 à E3 ; jeu de test |
+| **Ven. 4** (soir) | E4 | Finir la table d'orientation et le jeu de test |
+| **Sam. 5 et dim. 6** | E5 | Relire E4 et E5 (agent et citations en priorité) |
+| **Lun. 7 au mer. 9** (soirs) | E6, corrections | Premiers jets des notes si le temps le permet |
+| 🎯 **Mer. 9 déc., cible interne** | Scénario du jury en ligne de commande + premier passage du jeu de test | |
+| **J1, jeu. 10** | E7, E8 | |
+| **J2, ven. 11** | E8 (fin), E9 | |
+| ⛳ **Ven. 11, butoir** (`Cadrage_V0.md` §5) | Si la cible du 9 a été manquée, J1 et J2 servent d'abord à la rattraper | |
+| **Sam. 12 et dim. 13** (léger) | Rattrapage ; sinon jugements à la main d'une campagne de développement | Notes, premiers jets au plus tard ici |
+| **J3, lun. 14** | E10, E11 | |
+| **J4, mar. 15** | Marge, corrections | |
+| ⛳ **Mar. 15, butoir** | V0 complète, scénario rejoué depuis le conteneur | |
+| **J5, mer. 16** | E12, E13 | Jugements à la main (2 à 3 h) ; notes finalisées |
+| **J6, jeu. 17** | E14, puis bonus s'il reste du temps | Présentation, vidéo de secours |
+| **Ven. 18** | Jury | |
+
+Charge estimée pour Benj avant le 10 : relecture environ 7 h, jeu de test environ 5 h, table environ 2 h, documents environ 1 h, notes environ 3 h, soit environ 18 h sur les 24 h disponibles. Les notes sont les premières à glisser (jusqu'au 13).
+
+L'avance gagnée avant le 10 sert de **marge**, pas à ajouter des fonctionnalités.
+
+## Étapes
+
+### E0 — Socle Python 3.14 et paquet
+Statut : à faire
+- **Livrable** : `requires-python = ">=3.14,<3.15"`, `.python-version`, paquet `src/seance_publique/` vide avec la commande `seance-publique` (sous-commandes déclarées), groupes `app` / `cpu` / `gpu` (torch CPU ou CUDA, conflit déclaré, un seul `uv.lock`), `.env.example`, `config/tarifs.toml` (tarifs relevés le jour même).
+- **Dépend de** : approbation du plan.
+- **Vérification** : `uv sync --group app --group gpu` passe ; `uv run pytest` (tests de la collecte) vert ; `torch.cuda.is_available()` vrai sur le poste. Repli si une dépendance manque en 3.14 : Python 3.13.
+
+### E1 — Corpus et ingestion
+Statut : à faire
+- **Livrable** : modèles Pydantic `Seance`, `Point` ; `seance-publique ingerer` (HTML brut → `data/processed/hannut/seances.jsonl`, `points.jsonl`, `ingestion.json` avec rejets et compteur de motifs suspects) ; chargement du corpus en mémoire ; registre de couverture calculé + `data/non_couvert.json`.
+- **Dépend de** : E0.
+- **Vérification** : tests sur des pages HTML fictives (typographie réelle : espaces insécables et fines, apostrophes mêlées) ; ingestion réelle : 11 séances, 317 points, rejets listés et expliqués.
+
+### E2 — Recherche et index
+Statut : à faire
+- **Livrable** : découpage (~300 mots, intitulé en tête), encodage Qwen3-Embedding-0.6B, `seance-publique indexer` (ChromaDB `data/index/`, métadonnées d'index et contrôle au démarrage, ligne `indexation` dans `couts.jsonl`), table d'expansion de requête, `rechercher(requete, k, depuis, jusqu_a)`.
+- **Dépend de** : E1.
+- **Vérification** : tests du découpage et de l'expansion sur des points fictifs ; sur le vrai corpus, les 29 points obligatoires de la liste de référence dans les 40 premiers rangs pour « écoles communales » (comme le prototype) ; **durée d'indexation GPU mesurée**.
+
+### E3 — Vérification des citations
+Statut : à faire
+- **Livrable** : `verification.py` avec `trouver_extrait(point, passage) -> Extrait | None` (positions, indice du paragraphe), écrit en TDD.
+- **Dépend de** : E1 (modèle `Point`).
+- **Vérification** : tests sur des paragraphes fictifs : chaque règle typographique, casse, chevauchement de paragraphes, passage dans un autre point (rejeté), plus de 80 mots (rejeté), moins de 5 mots (accepté et signalé).
+
+### E4 — Réponses, outils et agent avec le faux client
+Statut : à faire
+- **Livrable** : `reponses.py` (unions LLM et API, gabarits des refus et de l'aide) ; 4 outils et validation de leurs arguments ; `Agent.repondre` (boucle, budget de 4 tours, vérification, retraits, essai correctif, construction des `Citation`, tri de la chronologie, ligne de couverture, contrôle des 8 mots, `Trace`, `on_etape`) ; `couts.py` (lecture de `config/tarifs.toml`, journal, plafond) ; faux client LLM.
+- **Dépend de** : E2, E3 (table d'orientation fictive suffisante).
+- **Vérification** : `uv run pytest` sans crédit, dont les scénarios du **faux LLM compromis** (`point_id` inventé, `orientation_id` inconnu, HTML ou Markdown, affirmation > 300 caractères, extrait du prompt, 5 tours, arguments invalides) et le plafond atteint.
+
+### E5 — Agent réel et ligne de commande
+Statut : à faire
+- **Livrable** : adapter Anthropic, prompt système en anglais (exigences : `Conception_technique.md` §7), `seance-publique demander "<question>"` (réponse + `Trace` lisible).
+- **Dépend de** : E4, table d'orientation réelle, limite de dépense vérifiée.
+- **Vérification** : premier appel réel → combinaison `output_config.format` + outils confirmée ou repli pris ; **scénario du jury en ligne de commande** : « Qu'a décidé le conseil récemment sur les écoles communales ? » → chronologie citée ; une citation ouverte par son `point_id` ; question hors périmètre (compétence de la Région) → refus avec orientation ; une ligne par question dans `couts.jsonl`.
+
+### E6 — Script d'évaluation et premier passage
+Statut : à faire
+- **Livrable** : gabarit commenté du jeu de test (fourni à Benj dès E4 si possible) ; `seance-publique evaluer` (`--modele`, `--cas`, `--repetitions`, `--plafond-usd`), points piégés ajoutés au résultat d'outil, `resultats.jsonl`, `rapport.md`, `jugements.csv`, `--synthese`, résumé dans `eval/resumes/`.
+- **Dépend de** : E5, jeu de test.
+- **Vérification** : une campagne Haiku complète sur le jeu de test ; rapport avec verdicts C1 à C5 ; coût de la campagne lu dans `couts.jsonl`. 🎯 **Cible interne du 9 déc. atteinte** si E5 et E6 sont faites.
+
+### E7 — API JSON
+Statut : à faire
+- **Livrable** : `seance-publique servir` ; *lifespan* (chargement unique, `Agent` partagé) ; `POST /api/questions`, `GET /api/couverture`, `GET /api/points/{point_id:path}` ; erreurs 422 / 502 / 503 ; CSP.
+- **Dépend de** : E5.
+- **Vérification** : tests avec `TestClient` et le faux client ; le scénario passe par `curl`.
+
+### E8 — Interface HTML, coulisses, Vérifier
+Statut : à faire
+- **Livrable** : `static/` (HTML, CSS, JS sans build, sans script en ligne) : question, réponse en texte brut, citations, ligne de couverture, panneau « coulisses » repliable et lisible, Vérifier (paragraphe et voisins, extrait en évidence, lien officiel), avertissement sur l'envoi de la question au fournisseur.
+- **Dépend de** : E7.
+- **Vérification** : scénario du jury joué dans le navigateur ; aucune erreur CSP dans la console.
+
+### E9 — Progression en direct (SSE)
+Statut : à faire — **1er élément coupé en cas de retard** (repli : JSON seul)
+- **Livrable** : `POST /api/questions/flux` (thread, `queue.Queue`, événements `etape`, `reponse`, `erreur`), lecture par `fetch` en flux dans l'interface.
+- **Dépend de** : E8, et après le butoir du jour 2.
+- **Vérification** : étapes visibles au fil de la réponse ; question trop longue → vrai 422 avant l'ouverture du flux.
+
+### E10 — Serveur MCP
+Statut : à faire — **2e élément coupé** (repli : stdio)
+- **Livrable** : `mcp_server.py`, transport HTTP monté à `/mcp`, outil `search_passages`.
+- **Dépend de** : E7.
+- **Vérification** : un client MCP (Claude Code) appelle `search_passages` et reçoit les fragments ; *lifespan* chaîné ou repli stdio pris et signalé.
+
+### E11 — Docker
+Statut : à faire
+- **Livrable** : cible `app` du Dockerfile (Python 3.14, groupe `cpu`), service `app` dans `compose.yaml` (`127.0.0.1:8000`, volumes `./data` et `hf-cache`, `.env`).
+- **Dépend de** : E7 (E9 et E10 s'ils sont faits).
+- **Vérification** : ⛳ **scénario rejoué depuis le conteneur** ; RAM du conteneur relevée ; durée d'indexation sur processeur mesurée (`docker compose run --rm app indexer`, secours).
+
+### E12 — Dépôt public
+Statut : à faire — **mer. 16 déc. au plus tard**
+- **Livrable** : relecture des fichiers suivis (Q41 ; `Brouillon_courrier_iMio.md` retiré tant qu'iMio n'a pas répondu), README à jour, dépôt passé en public.
+- **Dépend de** : E11.
+- **Vérification** : ni corpus, ni index, ni `.env`, ni résultats d'évaluation dans l'arbre ni dans l'historique (`git log --all -- data eval/resultats .env` vide).
+
+### E13 — Campagnes finales et notes
+Statut : à faire
+- **Livrable** : campagne Haiku × 3 répétitions, 2 campagnes Sonnet 5.5 (note de choix du modèle ; la 2e est coupée en cas de retard, 4e élément de repli) ; jugements à la main ; résumés versionnés ; note sécurité, éthique et légale et note de choix du modèle finalisées.
+- **Dépend de** : E11, jeu de test.
+- **Vérification** : `eval/resumes/` contient les 3 résumés avec les taux des jugements ; coût total cumulé < 20 $.
+
+### E14 — Corrections, présentation, vidéo
+Statut : à faire
+- **Livrable** : corrections tirées du jeu de test, présentation, vidéo de secours du scénario.
+- **Dépend de** : E13.
+- **Vérification** : scénario rejoué de bout en bout sur la version finale ; vidéo enregistrée.
+
+## Ordre de repli (Validé)
+
+En cas de retard au jour 4, on coupe dans cet ordre : (1) SSE (E9) ; (2) MCP en HTTP → stdio (E10) ; (3) finitions de l'interface (E8) ; (4) campagnes Sonnet réduites à une seule (E13). **Jamais coupés** : vérification des citations, refus, Docker, journal des coûts et plafond, jeu de test.
+
+## Bonus (après E14 et les tâches du J5)
+
+- **V0+, historique de conversation** : ne démarre que si la V0 est complète **et** les tâches du J5 (E12, E13) sont faites ; abandonné plutôt que montré à moitié. Version minimale : le navigateur renvoie les 3 derniers échanges (question + affirmations et `point_id`), serveur sans état, `coverage()` repassé sur chaque relance, échanges précédents traités comme données non fiables, 2 à 3 cas de relance au jeu de test. Environ une demi-journée.
+- **V1, communes voisines** : seulement si la collecte des 4 voisines est terminée et rapatriée ; `ingerer` + `indexer` + registre de couverture.
+- **H7** : campagne avec un prompt traduit en français, seulement s'il reste du temps et plus de 5 $ de crédit.

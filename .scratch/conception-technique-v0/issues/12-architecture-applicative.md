@@ -58,3 +58,4 @@ Périmètre : le SSE de progression entre dans la V0 (`Cadrage_V0.md` §3, ligne
 - La `Trace` en mémoire liste les `point_id` renvoyés par chaque outil ; les coulisses peuvent les afficher (identifiants seulement) ; le journal persisté reste sans fragments.
 
 Glossaire : pas de nouveau terme du domaine. Pas d'ADR : rien ici n'est difficile à défaire (structure, transport MCP et répartition CPU/GPU se changent sans migration de données).
+- 30 nov. 2026, depuis « Plan jour par jour » : point Proposé **validé** par Benj (modèle absent de la table des tarifs : coût « inconnu », compté au tarif le plus cher pour le plafond). **Décision 7 modifiée** : les tarifs ne sont plus en code mais dans `config/tarifs.toml` (versionné, modifiable à la main, date du relevé incluse), relu à chaque démarrage ; fichier invalide = démarrage refusé.

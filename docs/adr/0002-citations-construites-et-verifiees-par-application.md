@@ -1,0 +1,9 @@
+# Citations construites et vérifiées par l'application, jamais par le LLM
+
+Statut : accepté (23 nov. 2026, tickets « Modèle de données » et « Vérification des citations mot pour mot » ; consigné le 30 nov. 2026)
+
+Pour chaque source d'une affirmation, le LLM ne renvoie que deux choses : l'identifiant du point (`point_id`) et le passage qu'il cite. Tout le reste de la Citation (institution, séance, date, numéro, statut décision ou projet, lien officiel) est construit par l'application depuis le corpus. Avant tout affichage, l'application retrouve le passage **mot pour mot** dans le texte du point désigné (sous-chaîne exacte sur une forme de comparaison qui ne tolère que la typographie et la casse) et affiche l'extrait tiré du corpus, jamais la version du LLM. Une source introuvable est retirée, une affirmation sans source aussi ; un seul essai correctif est permis, puis, si rien ne survit, la réponse devient un refus `citation_non_verifiee`.
+
+Raison : « jamais d'invention » est le principe non négociable du projet. Faire confiance aux métadonnées ou au texte cité par le LLM laisserait passer des dates, des numéros ou des phrases inventés, y compris sous l'effet d'une injection dans le corpus. Les alternatives écartées : laisser le LLM produire la Citation complète (rapide, invérifiable) ; une similarité approximative (laisse passer une reformulation qui change le sens) ; restreindre les `point_id` à ceux renvoyés par les outils (n'ajoute rien, le contrôle porte sur le corpus).
+
+Conséquences : le texte des points est stocké avec une normalisation minimale et n'est plus jamais retouché, car c'est la référence de la comparaison. Le code garantit l'**existence** du passage, pas qu'il **soutient** l'affirmation : le soutien est jugé à la main pendant l'évaluation. Changer cette règle toucherait le modèle de réponse, l'orchestrateur, l'interface et tout le jeu de test.

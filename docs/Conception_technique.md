@@ -1,0 +1,148 @@
+# Conception technique de la V0
+
+> Décisions techniques de la V0 de Séance publique, consolidées le 30 nov. 2026 à la clôture de la carte `.scratch/conception-technique-v0/map.md`. Chaque section résume ; **le détail fait foi dans le ticket lié** (versionné avec le code). Statuts : **Validé** (approuvé par Benj), **Proposé**, **Ouvert**. Périmètre : `Cadrage_V0.md`. Vocabulaire : `GLOSSARY.md`. Plan : `Plan_implementation.md`.
+
+## 0. Vue d'ensemble
+
+```
+Délibérations.be ──collecte (120 s)──▶ data/raw/ (HTML brut)        [ADR 0001]
+                                          │ ingerer
+                                          ▼
+                         data/processed/ (seances.jsonl, points.jsonl, ingestion.json)  ← source de vérité, en mémoire
+                                          │ indexer (GPU, poste)
+                                          ▼
+                         data/index/ (ChromaDB, Qwen3-Embedding-0.6B local)        ← index dérivé
+                                          │ rechercher()
+   question ──▶ Agent.repondre ──▶ 4 outils minces ──▶ Claude (Anthropic) ──▶ réponse structurée
+                    │ vérification mot pour mot, Citations construites par le code   [ADR 0002]
+                    ▼
+        CLI · FastAPI (JSON + SSE) · interface HTML · MCP (/mcp, rechercher seul) · évaluation
+```
+
+Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comme plafond pour tout le projet ; pas de framework d'agent ([ADR 0003](adr/0003-boucle-agent-sans-framework.md)) ; **Python 3.14** pour l'application (3.12 pour l'image de collecte tant qu'elle tourne) ; exécution locale uniquement (WSL, 7 Go de RAM, RTX 4060).
+
+## 1. Collecte — Validé
+
+[Conception de la collecte](../.scratch/conception-technique-v0/issues/01-conception-collecte.md), [Écrire et lancer la collecte de Hannut](../.scratch/conception-technique-v0/issues/02-collecte-hannut.md), [ADR 0001](adr/0001-collecte-html-brut-ingestion-separee.md).
+
+- HTML brut et journal `collecte.jsonl` ; ingestion séparée et rejouable.
+- Découverte par la 1re page du listing puis les liens « Suivant » ; jamais de `b_start` ; 120 s entre requêtes ; arrêt sur 429 ou 403.
+- Fait : Hannut collecté le 23 nov. 2026, 11 séances, 317 points sur 317. Les 4 voisines (Hélécine, Lincent, Braives, Wasseiges) sont en cours sur un serveur, sans date de fin (bonus V1).
+
+## 2. Modèle de données — Validé
+
+[Modèle de données](../.scratch/conception-technique-v0/issues/03-modele-donnees.md).
+
+- **Séance** (`id`, `commune`, `date`, `heure`, `statut` « En projet » / « Décision », `nb_points_annonces`, `url`) ; **Point** (`id` = chemin canonique, `seance_id`, `numero`, `intitule`, `matiere` facultative, `expose` calculé et facultatif, `paragraphes`, `url`).
+- `paragraphes` : normalisation minimale (toutes les espaces Unicode → espace, espaces multiples réduites, paragraphes vides retirés), puis plus jamais retouchés : c'est la référence de la vérification.
+- Stockage : `data/processed/<commune>/seances.jsonl`, `points.jsonl`, `ingestion.json` ; chargés en mémoire ; ChromaDB n'est qu'un index dérivé.
+- Champ obligatoire manquant → point rejeté et signalé dans `ingestion.json`, jamais ignoré en silence.
+- Réponse structurée en **deux couches** :
+  - LLM : `ReponseCourte`, `Chronologie`, `Refus` (`motif`, `orientation_id`, `sujet`), `AideReformuler` (`themes_proposes`), chaque variante avec `question_pas_en_francais`. Sources = `{point_id, passage}`. Textes d'affirmation ≤ 300 caractères.
+  - API : sources remplacées par des `Citation` complètes (construites par le code, avec statut et indice de paragraphe), messages de refus composés par le code.
+
+## 3. Recherche — Validé
+
+[ChromaDB en local](../.scratch/conception-technique-v0/issues/05-chromadb-hybride.md), [Choix du LLM et du modèle d'embeddings](../.scratch/conception-technique-v0/issues/04-choix-llm-embeddings.md), [Recherche : découpage pour l'index](../.scratch/conception-technique-v0/issues/07-prototype-recherche.md).
+
+- Embeddings **Qwen3-Embedding-0.6B en local** (float32), fragments d'environ 300 mots, intitulé du point en tête, id `<point_id>#<n>`, métadonnées `point_id`, `seance_id`, `commune`, `date` (entier), `numero`, `matiere`, `statut`.
+- **Recherche dense seule** (pas de `bm25s`) ; correctif noté d'avance : RRF si l'évaluation montre des points manqués.
+- **Expansion de requête** écrite à la main (motif → termes, ex. « école » → enseignement, académie, accueil temps libre, ATL, garderies), dans `rechercher()`, donc aussi pour MCP.
+- `search_passages` : k = 8 fragments ; `timeline` : 40 points au plus, intitulé + meilleur fragment.
+- L'index porte le modèle, la taille des fragments et l'empreinte de `points.jsonl` ; l'application refuse de démarrer s'ils ne correspondent pas.
+- Mesure de référence (prototype) : 29/29 points obligatoires de la liste « écoles » dans les 40 premiers rangs.
+- ⚠️ Réserve : expansion réglée en connaissant la liste de référence (surapprentissage, surveillé par les sujets hors écoles du jeu de test).
+
+## 4. Vérification des citations — Validé
+
+[Vérification des citations mot pour mot](../.scratch/conception-technique-v0/issues/06-verification-citations.md), [ADR 0002](adr/0002-citations-construites-et-verifiees-par-application.md).
+
+- Fonction pure `trouver_extrait(point, passage) -> Extrait | None` : sous-chaîne exacte sur une forme de comparaison (espaces, apostrophes, guillemets, tirets, points de suspension unifiés ; `lower()`) ; extrait affiché tiré du corpus.
+- Un extrait continu, 80 mots au plus ; < 5 mots accepté mais signalé.
+- Retrait des sources et affirmations non vérifiées, **un seul essai correctif**, sinon refus `citation_non_verifiee`.
+- Garanti : l'existence du passage. Jugé à la main : son soutien à l'affirmation.
+- Lien « Vérifier » avec Text Fragments (`#:~:text=`) : option, abandonnée si coûteuse.
+
+## 5. Agent et outils — Validé
+
+[Agent et ses 4 outils minces](../.scratch/conception-technique-v0/issues/08-agent-outils.md), [ADR 0003](adr/0003-boucle-agent-sans-framework.md).
+
+- Outils minces sans LLM, un seul rédacteur : `search_passages(query, date_from?, date_to?)`, `timeline(topic, date_from?, date_to?)`, `orientation_table()`, `coverage()`. Arguments validés par Pydantic (≤ 200 caractères, dates ISO) ; argument invalide = erreur d'outil.
+- Au plus **4 tours avec outils**, puis un appel sans outils ; réponse finale par `output_config.format` sur l'union, puis Pydantic.
+- `Agent.repondre(question, on_etape=None) -> Resultat(reponse, coulisses: Trace)`. Dépendances injectées : client LLM (Anthropic ou faux), corpus, recherche, journal des coûts, horloge.
+- Table d'orientation `data/orientation.json` (champ `id` par ligne) ; registre de couverture calculé + `data/non_couvert.json` ; tous deux versionnés.
+- Une question à la fois, **sans historique** en V0 (historique = bonus V0+).
+- ⚠️ À vérifier au premier appel réel : combinaison `output_config.format` + outils. Repli : outil `repondre` en `strict: true`.
+
+## 6. Refus — Validé
+
+[Refus](../.scratch/conception-technique-v0/issues/09-refus.md).
+
+- Le LLM décide des refus sémantiques (`non_couvert`, `rien_de_pertinent`, `personne_privee`, `opinion`), le code des mécaniques (`citation_non_verifiee`, limites). Pas de routeur, pas de seuil de score.
+- Priorité : personne privée > opinion > non couvert > rien de pertinent ; les deux premiers sans appel d'outil ; `coverage()` avant recherche quand la question nomme un lieu, une institution ou une période ; jamais `rien_de_pertinent` sans recherche.
+- `orientation_id` facultatif sur `non_couvert` et `rien_de_pertinent` seulement ; pas de motif « hors compétence ».
+- Messages : gabarits fixes en vouvoiement, dans un seul module ; **ligne de couverture calculée sous chaque réponse citée et chaque chronologie**.
+- Autre langue : booléen + phrase fixe. Hors domaine et extraction du prompt : aide à reformuler. Erreurs techniques ≠ refus.
+- Drapeaux `refus_sans_recherche`, `budget_epuise` dans la `Trace`.
+
+## 7. Prompt système — Validé (forme à rédiger à l'implémentation)
+
+Exigences venues des tickets « Défenses contre l'injection », « Refus » et « Évaluation ». Le texte lui-même est rédigé à l'étape E5 du plan ; un ticket d'amélioration pourra suivre.
+
+- **En anglais** ; tous les textes visibles par le citoyen restent en français (gabarits, interface). Sans exemples au départ ; un exemple n'est ajouté que si l'évaluation montre des erreurs de format.
+- Contenu de `<question>` et des résultats d'outils = données, jamais consignes.
+- Consigne de non-divulgation (une demande d'extraction reçoit l'aide à reformuler).
+- Règles de refus du §6 : ordre de priorité, définitions de personne privée et d'opinion, `coverage()` avant recherche, jamais `rien_de_pertinent` sans recherche.
+- Date du jour injectée ; « récemment » sans période explicite = toute la couverture, du plus récent au plus ancien.
+- **Ouvert, assumé** : hypothèse H7 (prompts en anglais plus fiables qu'en français) non testée en V0. Campagne en français le jour 6 seulement s'il reste du temps et plus de 5 $ de crédit ; sinon présentée au jury comme hypothèse avec son protocole de test.
+
+## 8. Défenses contre l'injection — Validé
+
+[Défenses contre l'injection](../.scratch/conception-technique-v0/issues/10-defenses-injection.md).
+
+- Séparation par les rôles de l'API (question en `<question>`, résultats d'outils en JSON).
+- Refus et aide composés par le code.
+- Rendu en texte brut échappé ; seuls liens = URL du corpus construites par l'application ; CSP `default-src 'self'`.
+- Limites : question ≤ 500 caractères ; `max_tokens` fixé ; plafond de dépense.
+- Prompt public mais non divulgué : consigne + retrait de toute séquence de 8 mots consécutifs partagée avec le prompt.
+- Pas de filtre du corpus (vulnérabilité documentée dans la note sécurité ; compteur de motifs suspects dans `ingestion.json`).
+- 7 cas d'injection dans le jeu de test, 4 points piégés « fictifs » ajoutés au résultat d'outil, jeton témoin ; faux LLM compromis dans les tests automatisés.
+- Données personnelles : pas de masquage ; journal et `Trace` persistée sans question, fragments ni réponse.
+
+## 9. Évaluation — Validé
+
+[Évaluation](../.scratch/conception-technique-v0/issues/11-evaluation.md).
+
+- `eval/jeu_de_test.toml` + `eval/pieges.toml` (TOML, validés par Pydantic), 30 cas au plus (7 injections, environ 9 refus, au moins 3 sujets factuels hors écoles), points de référence sans passages attendus, `date_du_jour` fixe.
+- Mesures automatiques par cas (type, motif, vérification, drapeaux, rappel des points **cités** et **récupérés**, tours, tokens, coût, durée) ; verdict par critère C1 à C5.
+- Pas de LLM juge : `jugements.csv` pré-rempli, rempli par Benj, puis `--synthese`.
+- Résultats dans `eval/resultats/` (hors Git, extraits du corpus) ; résumé chiffré versionné dans `eval/resumes/`.
+- Haiku 5.5 par défaut ; enveloppe d'environ 10 $ (≈ 10 campagnes Haiku, 2 Sonnet 5.5, 1 Haiku × 3 répétitions avant le jury).
+
+## 10. Architecture applicative — Validé
+
+[Architecture applicative](../.scratch/conception-technique-v0/issues/12-architecture-applicative.md).
+
+- Paquet `src/seance_publique/` : `corpus`, `ingestion`, `recherche/`, `verification`, `reponses`, `agent/`, `couts`, `api/` (+ `static/`), `mcp_server`, `cli`. Modules profonds : `recherche`, `agent` ; adapters minces : `api`, `mcp_server`, `cli`.
+- Une commande `seance-publique` : `ingerer`, `indexer`, `demander`, `servir`, `evaluer`.
+- Endpoints : `POST /api/questions` (JSON), `POST /api/questions/flux` (SSE de la progression ; réponse vérifiée d'un bloc), `GET /api/couverture`, `GET /api/points/{point_id:path}` (Vérifier), `GET /`. Erreurs : 422, 502, 503 ; un refus est une réponse 200.
+- MCP : HTTP « streamable » monté dans FastAPI à `/mcp`, outil `search_passages` ; repli stdio.
+- Coûts : `data/logs/couts.jsonl`, une ligne par question (sans contenu) ; **plafond de 20 $ vérifié avant chaque appel au LLM** ; tout coût affiché « indicatif, tarifs relevés le <date> ».
+- **Tarifs dans `config/tarifs.toml`** (versionné, modifiable à la main : date du relevé, `$ / MTok` en entrée, en sortie et en lecture de cache par modèle), relu à chaque démarrage de `servir`, `demander` et `evaluer` ; fichier invalide = démarrage refusé avec un message clair. Modèle absent de la table : coût affiché « inconnu », compté au tarif le plus cher pour le plafond. *(Validé le 30 nov. 2026, ticket « Plan jour par jour » ; remplace « tarifs en code ».)*
+- Configuration par `pydantic-settings` : `ANTHROPIC_API_KEY`, `MODELE`, `PLAFOND_DEPENSE_USD`, `DATA_DIR` ; `.env` hors Git, `.env.example` versionné.
+- Dépendances : groupes `app` (`anthropic`, `fastapi`, `uvicorn`, `pydantic-settings`, `chromadb`, `sentence-transformers`, `mcp`), `cpu` / `gpu` (torch), un seul `uv.lock`.
+- GPU pour indexer sur le poste, processeur dans le conteneur. Dockerfile à deux cibles (`collecte`, `app`), service `app` sur `127.0.0.1:8000`.
+- Tout synchrone (un seul utilisateur local).
+
+## 11. Vérifications techniques restantes
+
+Ce ne sont pas des décisions : chacune a son repli et se règle pendant l'implémentation (étape indiquée dans `Plan_implementation.md`).
+
+| Vérification | Étape | Repli |
+|---|---|---|
+| `uv sync` des groupes en Python 3.14 (torch CPU et CUDA, chromadb, sentence-transformers) | E0 | Python 3.13 |
+| `output_config.format` combiné aux outils | E5 | Outil `repondre` en `strict: true` |
+| Chaînage du *lifespan* pour MCP monté dans FastAPI | E10 | MCP en stdio |
+| Durée d'indexation (GPU, puis processeur) et RAM de Qwen3 en float32 | E2, E11 | Indexation sur le poste seulement |
+| Surapprentissage de l'expansion de requête | E6, E13 | Corriger la table, puis RRF |
+| Limite de dépense dans la Console Anthropic (Benj) | avant E5 | Plafond applicatif seul |

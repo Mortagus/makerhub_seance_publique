@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -89,7 +90,7 @@ def _lire_jsonl[M: BaseModel](path: Path, model: type[M]) -> list[M]:
         return [model.model_validate_json(line) for line in f if line.strip()]
 
 
-def ecrire_jsonl(path: Path, items: list[BaseModel]) -> None:
+def ecrire_jsonl(path: Path, items: Sequence[BaseModel]) -> None:
     with path.open("w", encoding="utf-8") as f:
         for item in items:
             f.write(item.model_dump_json() + "\n")

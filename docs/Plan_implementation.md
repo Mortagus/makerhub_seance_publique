@@ -10,7 +10,7 @@
 - Claude implémente ; **Benj relit à la fin de chaque étape** (un commit par étape, puis relecture, puis étape suivante). Environ 1 h 30 de relecture par jour officiel. Priorité de relecture : `agent/`, `verification.py`, la boucle et ses outils (ce que le jury fera expliquer).
 - On ne code que des décisions **Validé** de `Conception_technique.md`. Une vérification qui échoue prend le repli prévu (§11 de la conception) et est signalée ; tout autre écart est discuté avant d'être codé.
 - **Docker** : on développe et on teste sur le poste (`uv`, GPU) ; l'image `app` n'est reconstruite qu'aux étapes qui la vérifient (E0, E2, E11) et avant chaque jalon.
-- Tests automatisés sur des points **fictifs** uniquement (dépôt public, Q37) ; `uv run pytest` vert avant chaque commit.
+- Tests automatisés sur des points **fictifs** uniquement (dépôt public, Q37) ; `uv run pytest` vert et `uv run mypy` sans erreur avant chaque commit (mypy ajouté au groupe `dev` le 30 nov. 2026, validé par Benj).
 - Fin de séance : `Reprise.md` mis à jour, statuts de ce fichier à jour.
 
 ## Préalables

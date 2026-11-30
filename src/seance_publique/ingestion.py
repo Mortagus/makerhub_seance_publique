@@ -83,7 +83,7 @@ def _texte_plat(node: Tag) -> str:
         if isinstance(d, NavigableString):
             if not isinstance(d, Comment):
                 parts.append(str(d))
-        elif d.name == "br" or d.name in BLOCS or d.name in ("td", "th", "tr"):
+        elif isinstance(d, Tag) and (d.name == "br" or d.name in BLOCS or d.name in ("td", "th", "tr")):
             parts.append(" ")
     return normaliser("".join(parts))
 
@@ -107,9 +107,13 @@ def extraire_paragraphes(corps: Tag) -> list[str]:
 
     def parcourir(node: Tag) -> None:
         for enfant in node.children:
+            # A child is text (NavigableString) or an element (Tag); bs4 types
+            # it as their common base, PageElement, hence the explicit checks.
             if isinstance(enfant, NavigableString):
                 if not isinstance(enfant, Comment):
                     tampon.append(str(enfant))
+            elif not isinstance(enfant, Tag):
+                continue
             elif enfant.name == "br":
                 tampon.append(" ")
             elif enfant.name == "tr":
@@ -190,7 +194,7 @@ def lire_point(html: str) -> PointLu:
             date=dt.date(int(annee), MOIS[mois.lower()], int(jour)),
             heure=dt.time(int(heure), int(minute)),
             statut=statut,
-            nb_points_annonces=int(agenda.get("count", "")),
+            nb_points_annonces=int(str(agenda.get("count", ""))),
             url=str(agenda.get("meeting-url", "")),
         )
     except ValueError as e:  # includes pydantic.ValidationError

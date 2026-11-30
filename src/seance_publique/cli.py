@@ -7,8 +7,10 @@ implemented in the step named in its help text (docs/Plan_implementation.md).
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from pathlib import Path
 
 # name -> (help text, implementation step)
 SUBCOMMANDS: dict[str, tuple[str, str]] = {
@@ -20,6 +22,50 @@ SUBCOMMANDS: dict[str, tuple[str, str]] = {
 }
 
 
+def _args_ingerer(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--data-dir", type=Path, default=Path("data"), help="défaut : data")
+    p.add_argument(
+        "--commune",
+        action="append",
+        help="slug de la commune (à répéter) ; défaut : toutes celles de data/raw/deliberations",
+    )
+
+
+def ingerer(args: argparse.Namespace) -> int:
+    from seance_publique.ingestion import IncoherenceSeance, ingerer_commune
+
+    raw_root = args.data_dir / "raw" / "deliberations"
+    communes = args.commune or sorted(p.name for p in raw_root.iterdir() if p.is_dir())
+    for commune in communes:
+        raw_dir = raw_root / commune
+        if not raw_dir.is_dir():
+            print(f"{commune} : dossier introuvable ({raw_dir})", file=sys.stderr)
+            return 1
+        try:
+            r = ingerer_commune(
+                raw_dir, args.data_dir / "processed" / commune, dt.datetime.now(dt.UTC)
+            )
+        except IncoherenceSeance as e:
+            print(f"{commune} : ingestion arrêtée, rien n'est écrit. {e}", file=sys.stderr)
+            return 1
+        incompletes = [s.id for s in r.seances if not s.complete]
+        print(
+            f"{commune} : {len(r.seances)} séances, {r.points_acceptes} points acceptés "
+            f"sur {r.fichiers_lus} fichiers, {len(r.rejets)} rejetés, "
+            f"séances incomplètes : {incompletes or 'aucune'}, "
+            f"points à motifs suspects : {len(r.motifs_suspects)}"
+        )
+        for rejet in r.rejets:
+            print(f"  rejeté : {rejet.fichier} ({rejet.motif})")
+    return 0
+
+
+# name -> (argument setup, handler) for implemented subcommands
+IMPLEMENTED: dict[str, tuple[Callable[[argparse.ArgumentParser], None], Callable[[argparse.Namespace], int]]] = {
+    "ingerer": (_args_ingerer, ingerer),
+}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="seance-publique",
@@ -27,12 +73,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="commande", metavar="COMMANDE", required=True)
     for name, (help_text, step) in SUBCOMMANDS.items():
-        sub.add_parser(name, help=f"{help_text} (étape {step})", description=help_text)
+        p = sub.add_parser(name, help=f"{help_text} (étape {step})", description=help_text)
+        if name in IMPLEMENTED:
+            IMPLEMENTED[name][0](p)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.commande in IMPLEMENTED:
+        return IMPLEMENTED[args.commande][1](args)
     _, step = SUBCOMMANDS[args.commande]
     print(f"« {args.commande} » n'est pas encore implémenté (étape {step}).", file=sys.stderr)
     return 2

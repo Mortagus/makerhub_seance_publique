@@ -3,7 +3,9 @@ prive/
 .~lock.*
 .claude/skills/
 .idea/
-data/
+data/*
+!data/non_couvert.json
+!data/orientation.json
 .venv/
 __pycache__/
 .env

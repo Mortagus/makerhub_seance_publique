@@ -1,0 +1,9 @@
+[
+  {"id": "college", "libelle": "Décisions du Collège communal (seul le Conseil communal publie ses décisions sur Délibérations.be)"},
+  {"id": "cpas", "libelle": "Conseil de l'action sociale du CPAS"},
+  {"id": "zone_police", "libelle": "Zone de police"},
+  {"id": "intercommunales", "libelle": "Intercommunales"},
+  {"id": "asbl_communales", "libelle": "ASBL communales"},
+  {"id": "autres_communes", "libelle": "Communes absentes de la couverture"},
+  {"id": "autres_niveaux", "libelle": "Autres niveaux de pouvoir (province, région, communauté, fédéral)"}
+]

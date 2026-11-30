@@ -65,10 +65,11 @@ Statut : relue (30 nov. 2026)
 - **Résultat (30 nov. 2026)** : tout passe en Python 3.14.8, sans repli. torch 2.15.0 (`+cu132` sur le poste, `+cpu` dans l'image) ; `torch.cuda.is_available()` vrai (RTX 4060) ; 29 tests verts sur le poste et dans le conteneur (hors réseau). Image `app` : 2,67 Go (couche des dépendances 1,92 Go, dont torch environ 0,8 Go). Image `collecte` : 255 Mo, Python 3.14, relecture hors réseau de la copie de Hannut en `done` (11 séances, 317 points). **Point d'attention tranché par Benj** : cible `collecte` en 3.14, `compose.yaml` en `target: collecte`, guide complété (ne pas reconstruire pendant la collecte). Tarifs relevés le 30 nov. sur la page officielle des prix (Haiku 5.5 : 0,10 / 0,50 / 0,01 $ par MTok jusqu'à 100 000 tokens de prompt ; Sonnet 5.5 : 2 / 10 / 0,10).
 
 ### E1 — Corpus et ingestion
-Statut : à faire
+Statut : faite (30 nov. 2026), à relire par Benj
 - **Livrable** : modèles Pydantic `Seance`, `Point` ; `seance-publique ingerer` (HTML brut → `data/processed/hannut/seances.jsonl`, `points.jsonl`, `ingestion.json` avec rejets et compteur de motifs suspects) ; chargement du corpus en mémoire ; registre de couverture calculé + `data/non_couvert.json`.
 - **Dépend de** : E0.
 - **Vérification** : tests sur des pages HTML fictives (typographie réelle : espaces insécables et fines, apostrophes mêlées) ; ingestion réelle : 11 séances, 317 points, rejets listés et expliqués.
+- **Résultat (30 nov. 2026)** : `corpus.py` (`Seance`, `Point`, `charger_corpus`, registre de couverture), `ingestion.py`, `seance-publique ingerer [--commune …] [--data-dir …]`, `data/non_couvert.json` (7 entrées, versionné : `.gitignore` passe de `data/` à `data/*` avec exceptions). Ingestion réelle : **11 séances, 317 points sur 317, 0 rejet**, aucune séance incomplète, 0 motif suspect, 20 matières, 299 exposés trouvés (18 sans), 73 points avec tableaux, 7 avec images (contenu absent du texte, listés dans `ingestion.json`), 3 points « Information(s) » au corps vide (fidèle à la source). 62 tests verts (33 nouveaux, pages fictives). **Tranché par Benj** : une ligne de tableau = un paragraphe. Choix faits seuls : statut avec les libellés du site (« Projet de décision », pas « En projet ») ; heure lue sur la page ; `pydantic` déclaré explicitement dans le groupe `app`. ⚠️ `uv add` resynchronise sans le groupe `gpu` : relancer `uv sync --group app --group gpu` ensuite.
 
 ### E2 — Recherche et index
 Statut : à faire

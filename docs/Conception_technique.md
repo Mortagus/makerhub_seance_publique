@@ -33,8 +33,9 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 
 [Modèle de données](../.scratch/conception-technique-v0/issues/03-modele-donnees.md).
 
-- **Séance** (`id`, `commune`, `date`, `heure`, `statut` « En projet » / « Décision », `nb_points_annonces`, `url`) ; **Point** (`id` = chemin canonique, `seance_id`, `numero`, `intitule`, `matiere` facultative, `expose` calculé et facultatif, `paragraphes`, `url`).
+- **Séance** (`id`, `commune`, `date`, `heure`, `statut` « Projet de décision » / « Décision » (libellés du site, constatés en E1), `nb_points_annonces`, `url`) ; **Point** (`id` = chemin canonique, `seance_id`, `numero`, `intitule`, `matiere` facultative, `expose` calculé et facultatif, `paragraphes`, `url`).
 - `paragraphes` : normalisation minimale (toutes les espaces Unicode → espace, espaces multiples réduites, paragraphes vides retirés), puis plus jamais retouchés : c'est la référence de la vérification.
+- Découpage en paragraphes (précisé en E1, validé par Benj le 30 nov. 2026) : un paragraphe = le texte entre deux frontières de bloc (`<p>`, `<li>`…), donc un `<li>` qui contient des `<p>` ne double pas et le texte hors `<p>` est gardé ; `<br>` = espace ; **une ligne de tableau = un paragraphe**, cellules non vides jointes par « | » (73 points sur 317 ont des tableaux). Heure de la séance lue sur la page, pas dans le slug (ils diffèrent pour le 21 mai 2026).
 - Stockage : `data/processed/<commune>/seances.jsonl`, `points.jsonl`, `ingestion.json` ; chargés en mémoire ; ChromaDB n'est qu'un index dérivé.
 - Champ obligatoire manquant → point rejeté et signalé dans `ingestion.json`, jamais ignoré en silence.
 - Réponse structurée en **deux couches** :

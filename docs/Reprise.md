@@ -1,10 +1,10 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 30 novembre 2026 (soir, après E0). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 30 novembre 2026 (soir, après E1). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
-> **Maintenant (30 nov. 2026 au soir) : phase d'implémentation.** La conception est close et le plan approuvé. **E0 faite, en attente de la relecture de Benj** (bloc « 30 nov. 2026 (suite 5) » ci-dessous). **Prochaine action : relecture d'E0, puis étape E1** de `Plan_implementation.md` (lire d'abord ses « Règles de travail », puis la fiche de l'étape ; décisions dans `Conception_technique.md`). L'avancement se suit dans les lignes `Statut` du plan. Les blocs datés ci-dessous sont l'historique.
+> **Maintenant (30 nov. 2026 au soir) : phase d'implémentation.** La conception est close et le plan approuvé. E0 relue. **E1 faite, en attente de la relecture de Benj** (bloc « 30 nov. 2026 (suite 6) » ci-dessous). **Prochaine action : relecture d'E1, puis étape E2** de `Plan_implementation.md` (lire d'abord ses « Règles de travail », puis la fiche de l'étape ; décisions dans `Conception_technique.md`). L'avancement se suit dans les lignes `Statut` du plan. Les blocs datés ci-dessous sont l'historique.
 
 **L'analyse fonctionnelle est close (19 nov. 2026) et le périmètre de la V0 est figé** : `Cadrage_V0.md` (à lire en premier), décisions détaillées dans `Analyse_fonctionnelle.md` §3 nonies (Q24 à Q43). Toute nouvelle idée va dans la liste « Après le jury » de `Cadrage_V0.md`.
 
@@ -163,3 +163,9 @@ Sans PV après 2023 ni accès exploitable à Délibérations.be, Hélécine ne p
 - Plan d'implémentation sur les jours 10, 11, 14, 15, 16, 17 (+ 12 et 13 en charge légère), avec critères de vérification liés à `Grille_competences_Masterbadge.md`.
 - Checklist d'inventaire par commune (types de documents, URL, période, format).
 - Journal de relecture du code généré, journal tokens et coûts, note sécurité / éthique / légale.
+
+**30 nov. 2026 (suite 6) : E0 relue par Benj (recommandations validées : champ `ecriture_cache` dans `config/tarifs.toml`, relevé sur la page officielle ; tarif Haiku au-delà de 100 000 tokens laissé en commentaire), puis étape E1 faite** (résultat chiffré dans la fiche E1 de `Plan_implementation.md`). `corpus.py`, `ingestion.py`, `seance-publique ingerer` ; ingestion réelle de Hannut : 11 séances, 317 points sur 317, 0 rejet. **Décision de Benj** : une ligne de tableau = un paragraphe (cellules jointes par « | »), consignée dans `Conception_technique.md` §2. `data/non_couvert.json` versionné (premier jet, 7 entrées, à relire).
+
+**Pour la prochaine séance (préparé le 30 nov. 2026 après E1)** :
+1. **Benj relit E1** : `src/seance_publique/ingestion.py` (découpage en paragraphes, exposé, rejets), `corpus.py` (modèles, registre de couverture), `data/non_couvert.json`, `tests/test_ingestion.py`. Choix faits seuls à valider : libellés du statut tels que sur le site ; heure lue sur la page ; liste des motifs suspects (`MOTIFS_SUSPECTS`, un simple compteur). Puis passer le statut d'E1 à `relue` dans le plan.
+2. **Puis E2 (recherche et index)** : lire la fiche E2 du plan, `Conception_technique.md` §3 et le ticket « Recherche : découpage pour l'index » (prototype sur la branche locale `prototype/recherche`). Image `app` à éprouver sur processeur.

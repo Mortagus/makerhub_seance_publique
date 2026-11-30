@@ -37,15 +37,17 @@ Chaque préalable doit être prêt avant l'étape qui s'en sert, pas avant toute
 | **J1, jeu. 10** | E7, E8 | |
 | **J2, ven. 11** | E8 (fin), E9 | |
 | ⛳ **Ven. 11, butoir** (`Cadrage_V0.md` §5) | Si la cible du 9 a été manquée, J1 et J2 servent d'abord à la rattraper | |
-| **Sam. 12 et dim. 13** (léger) | Rattrapage ; sinon jugements à la main d'une campagne de développement | Notes, premiers jets au plus tard ici |
+| **Sam. 12 et dim. 13** (léger) | Rattrapage ; sinon jugements à la main d'une campagne de développement ; squelette de la présentation (E15) | Notes, premiers jets au plus tard ici ; plan de la présentation (environ 1 h 30) |
 | **J3, lun. 14** | E10, E11 | |
-| **J4, mar. 15** | Marge, corrections | |
+| **J4, mar. 15** | Marge, corrections | Brouillon des diapositives (E15) si la V0 est complète |
 | ⛳ **Mar. 15, butoir** | V0 complète, scénario rejoué depuis le conteneur | |
-| **J5, mer. 16** | E12, E13 | Jugements à la main (2 à 3 h) ; notes finalisées |
-| **J6, jeu. 17** | E14, puis bonus s'il reste du temps | Présentation, vidéo de secours |
+| **J5, mer. 16** | E12, E13 | Jugements à la main (2 à 3 h) ; notes finalisées ; diapositives terminées le soir (E15) |
+| **J6, jeu. 17** | E14, puis bonus s'il reste du temps | Chiffres finaux dans les diapositives, répétition chronométrée, vidéo de secours |
 | **Ven. 18** | Jury | |
 
 Charge estimée pour Benj avant le 10 : relecture environ 7 h, jeu de test environ 5 h, table environ 2 h, documents environ 1 h, notes environ 3 h, soit environ 18 h sur les 24 h disponibles. Les notes sont les premières à glisser (jusqu'au 13).
+
+Après le 10, la **présentation** (E15) demande environ 8 h à Benj, réparties du 12 au 17 : elle n'est pas un à-côté du J6, car une dizaine d'objectifs de la grille ne sont évalués qu'à l'oral (`Grille_competences_Masterbadge.md`, colonne « Version » = Oral).
 
 L'avance gagnée avant le 10 sert de **marge**, pas à ajouter des fonctionnalités.
 
@@ -135,11 +137,18 @@ Statut : à faire
 - **Dépend de** : E11, jeu de test.
 - **Vérification** : `eval/resumes/` contient les 3 résumés avec les taux des jugements ; coût total cumulé < 20 $.
 
-### E14 — Corrections, présentation, vidéo
+### E14 — Corrections et vidéo
 Statut : à faire
-- **Livrable** : corrections tirées du jeu de test, présentation, vidéo de secours du scénario.
+- **Livrable** : corrections tirées du jeu de test, vidéo de secours du scénario.
 - **Dépend de** : E13.
 - **Vérification** : scénario rejoué de bout en bout sur la version finale ; vidéo enregistrée.
+
+### E15 — Présentation au jury
+Statut : à faire — mené par Benj, Claude prépare et relit
+- **Livrable** : diapositives et déroulé de la démo (scénario du jury, coulisses, Vérifier, refus). Elles couvrent les objectifs évalués à l'oral (token, fenêtre de contexte, température, fonctionnement d'un LLM, embeddings et recherche sémantique, RAG et refus, appel d'outils, MCP, limites des tests classiques) et les choix techniques (ADR, note de choix du modèle, coûts, sécurité).
+- **Étapes** : (1) 12-13 déc. : plan, avec en appui un tableau objectifs de la grille → diapositive préparé par Claude ; (2) 15 déc. : brouillon ; (3) 16 déc. au soir : diapositives terminées ; (4) 17 déc. : chiffres finaux d'E13, répétition chronométrée.
+- **Dépend de** : E5 pour le plan (le scénario doit tourner), E13 pour les chiffres finaux.
+- **Vérification** : chaque objectif « Oral » de la grille a sa diapositive ou son moment de démo ; une répétition complète tient dans le temps imparti ; la vidéo d'E14 peut remplacer la démo sans changer le déroulé.
 
 ## Ordre de repli (Validé)
 

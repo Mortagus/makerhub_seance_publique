@@ -1,6 +1,6 @@
 # Plan d'implémentation de la V0
 
-> Plan ordonné de la V0, issu du ticket « Plan jour par jour et consolidation » (`.scratch/conception-technique-v0/issues/13-plan-jour-par-jour.md`). Décisions techniques : `Conception_technique.md`. Périmètre : `Cadrage_V0.md`. **Statut du plan : Proposé, en attente de l'approbation explicite de Benj.**
+> Plan ordonné de la V0, issu du ticket « Plan jour par jour et consolidation » (`.scratch/conception-technique-v0/issues/13-plan-jour-par-jour.md`). Décisions techniques : `Conception_technique.md`. Périmètre : `Cadrage_V0.md`. **Statut du plan : Validé, approuvé explicitement par Benj le 30 nov. 2026.**
 >
 > Chaque étape est une **unité de travail** : on met à jour sa ligne `Statut` au fur et à mesure (`à faire`, `en cours`, `faite`, `relue`). Une étape peut demander plusieurs sessions.
 
@@ -19,7 +19,7 @@ Chaque préalable doit être prêt avant l'étape qui s'en sert, pas avant toute
 
 | Préalable | Qui | Nécessaire avant | Statut |
 |---|---|---|---|
-| Conception et plan approuvés | Benj | E0 | à faire |
+| Conception et plan approuvés | Benj | E0 | ✅ fait (30 nov. 2026) |
 | Table d'orientation (`data/orientation.json`, environ 10 lignes sourcées ; relire la page wallonie.be du transport scolaire) | Benj | E5 (E4 utilise une table fictive) | à faire |
 | Limite de dépense dans la Console Anthropic (vérifier rôle et disponibilité) | Benj | E5 | à faire |
 | Jeu de test (`eval/jeu_de_test.toml`, `eval/pieges.toml`, 30 cas au plus) | Benj (Claude prépare le gabarit en E6) | premier passage d'E6 | à faire |

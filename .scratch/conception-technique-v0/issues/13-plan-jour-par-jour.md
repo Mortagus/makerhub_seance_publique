@@ -1,7 +1,7 @@
 # Plan jour par jour et consolidation
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12
 
 ## Question
@@ -16,9 +16,9 @@ Consolider les décisions dans `docs/Conception_technique.md` (Validé / Propos�
 - 30 nov. 2026, réponses de Benj au tour 1 : Q2 (deux documents), Q3 (ADR 0002 à 0004), Q6 (relecture par étape), Q7 (ordre de repli : SSE, MCP HTTP, finitions UI, campagnes Sonnet) **validés**. Q1 : prompt système en anglais, textes publics en français ; un ticket dédié à l'amélioration du prompt pourra suivre l'implémentation. Q4 : cours du 1er au 9 déc., environ 24 h effectives (soirées) + quelques heures le week-end des 5-6 déc. ; commencer l'implémentation avant le 10 déc. ; Python 3.14 jugé sans risque (wheels déjà vérifiées sur PyPI par « Évaluation »). Q5 : découpage approuvé mais à redécaler pour démarrer avant le 10. Q8 : en suspens, Benj veut comprendre le coût de l'historique ; V1 reste incertaine (collecte des voisines non confirmée). Q9 : validé, avec tarifs dans un fichier modifiable à la main (et non plus en code). Tour 2 posé.
 - 30 nov. 2026, tour 3 : R2-Q1 à R2-Q6 validés (H7 Ouvert assumé ; Q32 révisée ; calendrier avancé au 1er déc. ; cible interne le 9 déc., butoirs du 11 et du 15 maintenus ; V0+ seulement après les tâches du J5 ; tarifs dans `config/tarifs.toml`). R3 : **une seule session à la fois** (Benj craint les complications, et il ne reste aucune décision Proposé à affiner) ; pas de `to-tickets` (skill appelable par Benj seulement), les étapes du plan sont les unités de travail. Compréhension partagée confirmée ; documents rédigés, **en attente de l'approbation explicite du plan**.
 
-## Answer (projet, à confirmer à l'approbation)
+## Answer
 
-Tranché avec Benj le 30 nov. 2026 (grilling, 3 tours).
+Tranché avec Benj le 30 nov. 2026 (grilling, 3 tours) ; **plan approuvé explicitement par Benj le 30 nov. 2026**, après deux ajouts demandés à la relecture : étape **E15 — Présentation au jury** (environ 8 h du 12 au 17 déc., objectifs évalués à l'oral ; durée de l'oral encore à préciser par Benj) et **image Docker dès E0**, éprouvée sur processeur en E2 (RAM, durée d'indexation), E11 réduite au service `compose` et au scénario rejoué depuis le conteneur.
 
 - **Consolidation** : `docs/Conception_technique.md` (décisions par composant, résumées, ticket lié faisant foi) ; ADR [0002](../../../docs/adr/0002-citations-construites-et-verifiees-par-application.md) (citations construites et vérifiées par l'application) et [0003](../../../docs/adr/0003-boucle-agent-sans-framework.md) (boucle d'agent sans framework). L'ADR 0004 prévu (corpus JSONL source de vérité, ChromaDB dérivé) n'est pas écrit : il répète la conséquence de l'ADR 0001, et « Modèle de données » l'avait jugé facile à défaire.
 - **Plan** : `docs/Plan_implementation.md`, étapes E0 à E14 avec livrable, dépendances, vérification et ligne `Statut` (unités de travail, pas de `to-tickets`).

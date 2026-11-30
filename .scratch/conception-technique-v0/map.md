@@ -37,6 +37,10 @@ Créée le 19 nov. 2026. Tickets : `issues/NN-<slug>.md` (lignes `Type:`, `Statu
 - [Évaluation : format du jeu de test et script](issues/11-evaluation.md) : `eval/jeu_de_test.toml` + `eval/pieges.toml` validés par Pydantic, 30 cas au plus, sans passages attendus ; rappel des points cités (C3) et récupérés (diagnostic) ; verdict par critère C1 à C5 ; pas de LLM juge, `jugements.csv` pré-rempli + `--synthese` ; résultats hors Git, résumé chiffré versionné ; Haiku par défaut, ~10 $ d'enveloppe ; Python 3.14 pour le projet.
 - [Architecture applicative : dépôt, FastAPI, MCP, coûts, Docker](issues/12-architecture-applicative.md) : paquet `src/seance_publique/` (`recherche` et `agent` profonds, `api` / `mcp_server` / `cli` minces), une commande à 5 sous-commandes ; endpoints JSON + flux SSE de la progression (réponse vérifiée d'un bloc), `GET /api/points/…` pour Vérifier ; MCP en HTTP monté dans FastAPI (repli stdio) ; `couts.jsonl` une ligne par question, coûts indicatifs datés, plafond 20 $ vérifié avant chaque appel au LLM, pas de clé Admin ; GPU pour indexer sur le poste, CPU dans le conteneur ; groupes `app` / `cpu` / `gpu` ; Docker à deux cibles, `127.0.0.1:8000`.
 
+- [Plan jour par jour et consolidation](issues/13-plan-jour-par-jour.md) : `docs/Conception_technique.md` (tout Validé sauf H7, Ouvert assumé), ADR 0002 et 0003, `docs/Plan_implementation.md` (E0 à E15) **approuvé par Benj le 30 nov. 2026** ; Q32 révisée, développement dès le 1er déc., cible interne 9 déc., une seule session à la fois, Docker dès E0, présentation en E15.
+
+**Carte close le 30 nov. 2026** : destination atteinte, aucun ticket ouvert. Suite : `docs/Plan_implementation.md`.
+
 ## Not yet specified
 
 _(vide depuis le 30 nov. 2026 : le prompt système, dernière zone de brouillard, est traité sans ticket. Ses exigences sont dans `docs/Conception_technique.md` §7, sa rédaction est l'étape E5 de `docs/Plan_implementation.md`.)_

@@ -51,4 +51,10 @@ Tranché avec Benj le 30 nov. 2026 (grilling, skill `codebase-design`), tout val
 
 Périmètre : le SSE de progression entre dans la V0 (`Cadrage_V0.md` §3, ligne « FastAPI, interface ») et le streaming affirmation par affirmation dans « Après le jury » (§6), validé par Benj le 30 nov. 2026.
 
+**Intégration du commentaire venu d'« Évaluation »** (ajouté par l'autre séance pendant ce grilling, repris ici à la clôture) :
+- **Python 3.14** pour l'application : la cible `app` du Dockerfile part d'une image 3.14 ; la cible `collecte` reste en 3.12 tant que la collecte tourne sur le serveur du proche. ⚠️ Wheels de torch (CPU et CUDA) en 3.14 à vérifier à la mise en place des groupes.
+- **Modèle et clé changeables sans toucher au code** : `MODELE` et `ANTHROPIC_API_KEY` dans `.env` (décision 12), option `--modele` pour `evaluer`. Modèle absent de la table des tarifs : **Proposé** (non discuté avec Benj) : le coût est affiché « inconnu » et le plafond compte l'appel au tarif le plus cher de la table (prudent).
+- **Horloge injectée** dans l'Agent (dépendance de plus, à côté du client LLM, du corpus, de la recherche et du journal), fixée par l'évaluation.
+- La `Trace` en mémoire liste les `point_id` renvoyés par chaque outil ; les coulisses peuvent les afficher (identifiants seulement) ; le journal persisté reste sans fragments.
+
 Glossaire : pas de nouveau terme du domaine. Pas d'ADR : rien ici n'est difficile à défaire (structure, transport MCP et répartition CPU/GPU se changent sans migration de données).

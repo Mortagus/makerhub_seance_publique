@@ -9,6 +9,7 @@
 - **Une seule session Claude Code à la fois** sur le projet.
 - Claude implémente ; **Benj relit à la fin de chaque étape** (un commit par étape, puis relecture, puis étape suivante). Environ 1 h 30 de relecture par jour officiel. Priorité de relecture : `agent/`, `verification.py`, la boucle et ses outils (ce que le jury fera expliquer).
 - On ne code que des décisions **Validé** de `Conception_technique.md`. Une vérification qui échoue prend le repli prévu (§11 de la conception) et est signalée ; tout autre écart est discuté avant d'être codé.
+- **Docker** : on développe et on teste sur le poste (`uv`, GPU) ; l'image `app` n'est reconstruite qu'aux étapes qui la vérifient (E0, E2, E11) et avant chaque jalon.
 - Tests automatisés sur des points **fictifs** uniquement (dépôt public, Q37) ; `uv run pytest` vert avant chaque commit.
 - Fin de séance : `Reprise.md` mis à jour, statuts de ce fichier à jour.
 
@@ -53,11 +54,11 @@ L'avance gagnée avant le 10 sert de **marge**, pas à ajouter des fonctionnalit
 
 ## Étapes
 
-### E0 — Socle Python 3.14 et paquet
+### E0 — Socle Python 3.14, paquet et image Docker
 Statut : à faire
-- **Livrable** : `requires-python = ">=3.14,<3.15"`, `.python-version`, paquet `src/seance_publique/` vide avec la commande `seance-publique` (sous-commandes déclarées), groupes `app` / `cpu` / `gpu` (torch CPU ou CUDA, conflit déclaré, un seul `uv.lock`), `.env.example`, `config/tarifs.toml` (tarifs relevés le jour même).
+- **Livrable** : `requires-python = ">=3.14,<3.15"`, `.python-version`, paquet `src/seance_publique/` vide avec la commande `seance-publique` (sous-commandes déclarées), groupes `app` / `cpu` / `gpu` (torch CPU ou CUDA, conflit déclaré, un seul `uv.lock`), `.env.example`, `config/tarifs.toml` (tarifs relevés le jour même) ; **cible `app` du Dockerfile** (image Python 3.14, `uv sync --group app --group cpu`, poids des modèles non embarqués).
 - **Dépend de** : approbation du plan.
-- **Vérification** : `uv sync --group app --group gpu` passe ; `uv run pytest` (tests de la collecte) vert ; `torch.cuda.is_available()` vrai sur le poste. Repli si une dépendance manque en 3.14 : Python 3.13.
+- **Vérification** : `uv sync --group app --group gpu` passe ; `uv run pytest` (tests de la collecte) vert ; `torch.cuda.is_available()` vrai sur le poste ; **image `app` construite, `seance-publique --help` et `uv run pytest` passent dans le conteneur**, taille de l'image relevée. Repli si une dépendance manque en 3.14 : Python 3.13.
 
 ### E1 — Corpus et ingestion
 Statut : à faire
@@ -69,7 +70,7 @@ Statut : à faire
 Statut : à faire
 - **Livrable** : découpage (~300 mots, intitulé en tête), encodage Qwen3-Embedding-0.6B, `seance-publique indexer` (ChromaDB `data/index/`, métadonnées d'index et contrôle au démarrage, ligne `indexation` dans `couts.jsonl`), table d'expansion de requête, `rechercher(requete, k, depuis, jusqu_a)`.
 - **Dépend de** : E1.
-- **Vérification** : tests du découpage et de l'expansion sur des points fictifs ; sur le vrai corpus, les 29 points obligatoires de la liste de référence dans les 40 premiers rangs pour « écoles communales » (comme le prototype) ; **durée d'indexation GPU mesurée**.
+- **Vérification** : tests du découpage et de l'expansion sur des points fictifs ; sur le vrai corpus, les 29 points obligatoires de la liste de référence dans les 40 premiers rangs pour « écoles communales » (comme le prototype) ; **durée d'indexation GPU mesurée**. **Dans le conteneur** (image reconstruite) : Qwen3 chargé sur processeur, une requête `rechercher` sur l'index construit sur le poste donne les mêmes premiers résultats, **RAM relevée**, **indexation sur processeur chronométrée** (`docker compose run --rm app indexer` sur une copie de l'index).
 
 ### E3 — Vérification des citations
 Statut : à faire
@@ -119,11 +120,11 @@ Statut : à faire — **2e élément coupé** (repli : stdio)
 - **Dépend de** : E7.
 - **Vérification** : un client MCP (Claude Code) appelle `search_passages` et reçoit les fragments ; *lifespan* chaîné ou repli stdio pris et signalé.
 
-### E11 — Docker
+### E11 — Service Docker
 Statut : à faire
-- **Livrable** : cible `app` du Dockerfile (Python 3.14, groupe `cpu`), service `app` dans `compose.yaml` (`127.0.0.1:8000`, volumes `./data` et `hf-cache`, `.env`).
+- **Livrable** : service `app` dans `compose.yaml` (commande `servir`, `127.0.0.1:8000`, volumes `./data` et `hf-cache`, `.env`) ; l'image existe depuis E0 et a été éprouvée en E2.
 - **Dépend de** : E7 (E9 et E10 s'ils sont faits).
-- **Vérification** : ⛳ **scénario rejoué depuis le conteneur** ; RAM du conteneur relevée ; durée d'indexation sur processeur mesurée (`docker compose run --rm app indexer`, secours).
+- **Vérification** : ⛳ **scénario rejoué depuis le conteneur** (interface et API) ; RAM du conteneur en service relevée.
 
 ### E12 — Dépôt public
 Statut : à faire — **mer. 16 déc. au plus tard**

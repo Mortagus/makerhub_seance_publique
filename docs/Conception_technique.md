@@ -140,9 +140,9 @@ Ce ne sont pas des décisions : chacune a son repli et se règle pendant l'impl�
 
 | Vérification | Étape | Repli |
 |---|---|---|
-| `uv sync` des groupes en Python 3.14 (torch CPU et CUDA, chromadb, sentence-transformers) | E0 | Python 3.13 |
+| `uv sync` des groupes en Python 3.14 (torch CPU et CUDA, chromadb, sentence-transformers), sur le poste et dans l'image | E0 | Python 3.13 |
 | `output_config.format` combiné aux outils | E5 | Outil `repondre` en `strict: true` |
 | Chaînage du *lifespan* pour MCP monté dans FastAPI | E10 | MCP en stdio |
-| Durée d'indexation (GPU, puis processeur) et RAM de Qwen3 en float32 | E2, E11 | Indexation sur le poste seulement |
+| Durée d'indexation (GPU sur le poste, processeur dans le conteneur) et RAM de Qwen3 en float32 dans le conteneur | E2 | Indexation sur le poste seulement |
 | Surapprentissage de l'expansion de requête | E6, E13 | Corriger la table, puis RRF |
 | Limite de dépense dans la Console Anthropic (Benj) | avant E5 | Plafond applicatif seul |

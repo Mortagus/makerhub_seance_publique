@@ -83,7 +83,9 @@ def _texte_plat(node: Tag) -> str:
         if isinstance(d, NavigableString):
             if not isinstance(d, Comment):
                 parts.append(str(d))
-        elif isinstance(d, Tag) and (d.name == "br" or d.name in BLOCS or d.name in ("td", "th", "tr")):
+        elif isinstance(d, Tag) and (
+            d.name == "br" or d.name in BLOCS or d.name in ("td", "th", "tr")
+        ):
             parts.append(" ")
     return normaliser("".join(parts))
 
@@ -296,9 +298,7 @@ def _ajouter(acc: _Accumulateur, lu: PointLu, fichier: str) -> None:
 def ingerer_commune(raw_dir: Path, out_dir: Path, maintenant: dt.datetime) -> RapportIngestion:
     """Ingest one commune folder. Writes nothing if IncoherenceSeance is raised."""
     commune = raw_dir.name
-    fichiers = sorted(
-        f for f in raw_dir.glob("*/*.html") if not f.parent.name.startswith("_")
-    )
+    fichiers = sorted(f for f in raw_dir.glob("*/*.html") if not f.parent.name.startswith("_"))
     acc = _Accumulateur()
     for f in fichiers:
         rel = str(f.relative_to(raw_dir))
@@ -308,7 +308,9 @@ def ingerer_commune(raw_dir: Path, out_dir: Path, maintenant: dt.datetime) -> Ra
             acc.rejets.append(Rejet(fichier=rel, motif=e.motif))
             continue
         if lu.seance.commune != commune:
-            acc.rejets.append(Rejet(fichier=rel, motif=f"commune {lu.seance.commune!r} hors du dossier"))
+            acc.rejets.append(
+                Rejet(fichier=rel, motif=f"commune {lu.seance.commune!r} hors du dossier")
+            )
             continue
         _ajouter(acc, lu, rel)
 
@@ -330,7 +332,9 @@ def ingerer_commune(raw_dir: Path, out_dir: Path, maintenant: dt.datetime) -> Ra
         avec_tableaux=acc.avec_tableaux,
         avec_images=acc.avec_images,
         motifs_suspects=[
-            PointSuspect(point_id=p.id, motifs=motifs) for p in points if (motifs := motifs_suspects(p))
+            PointSuspect(point_id=p.id, motifs=motifs)
+            for p in points
+            if (motifs := motifs_suspects(p))
         ],
         matieres=matieres_presentes(points),
         seances=[

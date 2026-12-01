@@ -23,7 +23,9 @@ def processed(tmp_path):
     ]:
         (raw / seance).mkdir(parents=True)
         for i, slug in enumerate(slugs, 1):
-            html = page_point(seance=seance, slug=slug, titre_seance=titre, numero=str(i), annonces=annonces)
+            html = page_point(
+                seance=seance, slug=slug, titre_seance=titre, numero=str(i), annonces=annonces
+            )
             (raw / seance / f"{slug}.html").write_text(html, encoding="utf-8")
     out = tmp_path / "processed"
     ingerer_commune(raw, out / "fictiville", dt.datetime(2031, 4, 1, tzinfo=dt.UTC))

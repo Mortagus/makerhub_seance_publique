@@ -171,7 +171,9 @@ def calculer_couverture(corpus: Corpus, non_couvert: list[NonCouvert]) -> Couver
                 nb_seances=len(seances),
                 nb_points=sum(nb_points_par_seance.get(s.id, 0) for s in seances),
                 seances_incompletes=[
-                    s.id for s in seances if nb_points_par_seance.get(s.id, 0) < s.nb_points_annonces
+                    s.id
+                    for s in seances
+                    if nb_points_par_seance.get(s.id, 0) < s.nb_points_annonces
                 ],
             )
         )

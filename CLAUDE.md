@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Le dépôt contient surtout de la documentation (en français, dans `docs/`) et, pour l'instant, un seul script : la collecte de Délibérations.be (`scripts/collect_deliberations.py`, projet `uv`).
 
-- Tests : `uv run pytest` ; types : `uv run mypy` (configuré sur `src/`, plugin pydantic) ; les deux passent avant chaque commit
+- Tests : `uv run pytest` ; types : `uv run mypy` (configuré sur `src/`, plugin pydantic) ; style : `uv run ruff format` puis `uv run ruff check` ; les quatre passent avant chaque commit
 - Collecte : `uv run python scripts/collect_deliberations.py --commune <slug> [--commune <slug>…] [--persist]` (aide : `--help`). Délai de 120 s par requête, jamais deux exécutions en même temps. Corpus brut dans `data/raw/deliberations/<commune>/` (ignoré par git).
 - Collecte sur serveur (Docker, `compose.yaml`) : `docs/Guide_collecte_serveur.md`, lié depuis `README.md`.
 

@@ -30,7 +30,7 @@ import sys
 import time
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
@@ -54,8 +54,18 @@ COMMUNE_RE = re.compile(r"^[a-z0-9-]+$")
 FORBIDDEN_RE = re.compile(r"b_start|@@get_item")
 
 FRENCH_MONTHS = {
-    "janvier": 1, "fevrier": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6,
-    "juillet": 7, "aout": 8, "septembre": 9, "octobre": 10, "novembre": 11, "decembre": 12,
+    "janvier": 1,
+    "fevrier": 2,
+    "mars": 3,
+    "avril": 4,
+    "mai": 5,
+    "juin": 6,
+    "juillet": 7,
+    "aout": 8,
+    "septembre": 9,
+    "octobre": 10,
+    "novembre": 11,
+    "decembre": 12,
 }
 
 
@@ -131,7 +141,11 @@ def parse_sessions(html: str) -> list[Session]:
             continue  # the "Tous (317)" option
         m = re.search(r"\((\d+)\)\s*$", option.get_text(strip=True))
         sessions.append(
-            Session(uid=uid, label=option.get("title", "").strip(), announced=int(m.group(1)) if m else None)
+            Session(
+                uid=uid,
+                label=option.get("title", "").strip(),
+                announced=int(m.group(1)) if m else None,
+            )
         )
     return sessions
 
@@ -225,7 +239,7 @@ class Collector:
             try:
                 entry = json.loads(line)
                 datetime.fromisoformat(entry["timestamp"])
-            except (ValueError, KeyError):
+            except ValueError, KeyError:
                 # Last line cut by a power loss: ignore it, the page is fetched again.
                 print(f"  !! ignoring damaged journal line: {line[:80]!r}", flush=True)
                 continue
@@ -233,10 +247,14 @@ class Collector:
                 path = self.root / entry["path"]
                 # After a power loss the journal line may be on disk while the page
                 # itself is empty or truncated: trust the file only if its hash matches.
-                if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == entry.get("sha256"):
+                if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == entry.get(
+                    "sha256"
+                ):
                     self.ok[entry["url"]] = path
                 elif entry["url"] not in self.ok:
-                    print(f"  !! damaged or missing file, will refetch: {entry['path']}", flush=True)
+                    print(
+                        f"  !! damaged or missing file, will refetch: {entry['path']}", flush=True
+                    )
 
     def _log(self, **entry) -> None:
         self.journal_path.parent.mkdir(parents=True, exist_ok=True)
@@ -252,18 +270,22 @@ class Collector:
 
         self.throttle.acquire()
         print(f"GET {progress}{url}", flush=True)
-        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        stamp = datetime.now(UTC).isoformat(timespec="seconds")
         try:
             resp = self.client.get(url)
         except httpx.HTTPError as exc:
-            self._log(url=url, status=None, timestamp=stamp, path=None, sha256=None, error=repr(exc))
+            self._log(
+                url=url, status=None, timestamp=stamp, path=None, sha256=None, error=repr(exc)
+            )
             raise FetchFailed(f"{url}: {exc!r}", transient=True) from exc
 
         if resp.status_code != 200:
             self._log(url=url, status=resp.status_code, timestamp=stamp, path=None, sha256=None)
             if resp.status_code in (403, 429):
                 raise StopCollection(f"HTTP {resp.status_code} on {url}", site_refused=True)
-            raise FetchFailed(f"HTTP {resp.status_code} on {url}", transient=resp.status_code >= 500)
+            raise FetchFailed(
+                f"HTTP {resp.status_code} on {url}", transient=resp.status_code >= 500
+            )
 
         # Store the bytes exactly as received; decode only to navigate.
         path = self.root / rel_path
@@ -291,11 +313,14 @@ def check_robots(collector: Collector) -> None:
     delays = [int(m) for m in re.findall(r"(?im)^\s*crawl-delay\s*:\s*(\d+)", text)]
     if delays and max(delays) > collector.throttle.delay_s:
         raise StopCollection(
-            f"robots.txt asks Crawl-delay {max(delays)} > {collector.throttle.delay_s}", site_refused=True
+            f"robots.txt asks Crawl-delay {max(delays)} > {collector.throttle.delay_s}",
+            site_refused=True,
         )
 
 
-def collect_session(collector: Collector, commune: str, session: Session, position: str = "") -> dict:
+def collect_session(
+    collector: Collector, commune: str, session: Session, position: str = ""
+) -> dict:
     """Walk one session: listing -> point 1 -> "Suivant" links until N of N."""
     listing_url = f"{decisions_url(commune)}/@@faceted_query?{urlencode({'seance[]': session.uid})}"
     listing = collector.get(listing_url, f"_decouverte/listing-{session.uid}.html")
@@ -359,7 +384,9 @@ class CommuneRun:
     failed: dict[str, bool] = field(default_factory=dict)  # session uid -> transient?
 
 
-def select_sessions(sessions: list[Session], seance_filter: str | None, since: date | None) -> tuple[list[Session], list[str]]:
+def select_sessions(
+    sessions: list[Session], seance_filter: str | None, since: date | None
+) -> tuple[list[Session], list[str]]:
     """Sessions in scope, plus a note for each session whose date cannot be read."""
     notes = []
     kept = []
@@ -376,7 +403,9 @@ def select_sessions(sessions: list[Session], seance_filter: str | None, since: d
     return kept, notes
 
 
-def collect_pass(runs: list[CommuneRun], seance_filter: str | None, since: date | None, transient_only: bool) -> bool:
+def collect_pass(
+    runs: list[CommuneRun], seance_filter: str | None, since: date | None, transient_only: bool
+) -> bool:
     """One pass over every commune; returns True if something still failed."""
     for i, run_ in enumerate(runs):
         tag = f"{run_.slug} {i + 1}/{len(runs)}"
@@ -386,7 +415,9 @@ def collect_pass(runs: list[CommuneRun], seance_filter: str | None, since: date 
             print(f"#### {tag}: discovery", flush=True)
             try:
                 check_robots(run_.collector)
-                found = parse_sessions(run_.collector.get(decisions_url(run_.slug), "_decouverte/decisions.html"))
+                found = parse_sessions(
+                    run_.collector.get(decisions_url(run_.slug), "_decouverte/decisions.html")
+                )
             except FetchFailed as exc:
                 print(f"  !! {exc} (retry later)", flush=True)
                 run_.problems = [f"discovery failed: {exc}"]
@@ -406,12 +437,17 @@ def collect_pass(runs: list[CommuneRun], seance_filter: str | None, since: date 
             position = f"{tag} · séance {j + 1}/{len(run_.sessions)} · "
             print(f"== {session.label} ({position.rstrip(' ·')})", flush=True)
             try:
-                run_.reports[session.uid] = collect_session(run_.collector, run_.slug, session, position)
+                run_.reports[session.uid] = collect_session(
+                    run_.collector, run_.slug, session, position
+                )
                 run_.failed.pop(session.uid, None)
             except FetchFailed as exc:
                 print(f"  !! {exc} (retry later)", flush=True)
-                run_.reports[session.uid] = {"label": session.label, "complete": False,
-                                             "problems": [f"fetch failed: {exc}"]}
+                run_.reports[session.uid] = {
+                    "label": session.label,
+                    "complete": False,
+                    "problems": [f"fetch failed: {exc}"],
+                }
                 run_.failed[session.uid] = exc.transient
             _write_bilan(run_, "running")
     return any(r.discovery_failure is not None or r.failed for r in runs)
@@ -433,19 +469,26 @@ def run(
     returns 0, so that only a crash makes the container restart; bilan.json
     tells what happened.
     """
-    code = _run(root, communes, seance_filter, since, max_requests, delay_s, persist, resume_after_refusal)
+    code = _run(
+        root, communes, seance_filter, since, max_requests, delay_s, persist, resume_after_refusal
+    )
     return 0 if persist else code
 
 
-def _run(root, communes, seance_filter, since, max_requests, delay_s, persist, resume_after_refusal) -> int:
+def _run(
+    root, communes, seance_filter, since, max_requests, delay_s, persist, resume_after_refusal
+) -> int:
     for c in communes:
         if not COMMUNE_RE.match(c):
             raise ValueError(f"Invalid commune slug: {c!r}")
     if not resume_after_refusal:
         refused = [c for c in communes if _previous_refusal(root / c)]
         if refused:
-            print(f"REFUSED TO START: the site refused a previous run for {refused}. "
-                  "Check bilan.json, then rerun with --resume-after-refusal.", file=sys.stderr)
+            print(
+                f"REFUSED TO START: the site refused a previous run for {refused}. "
+                "Check bilan.json, then rerun with --resume-after-refusal.",
+                file=sys.stderr,
+            )
             return 1
     throttle = Throttle(delay_s, max_requests)
     client = httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=60, follow_redirects=False)
@@ -462,12 +505,12 @@ def _run(root, communes, seance_filter, since, max_requests, delay_s, persist, r
         while collect_pass(runs, seance_filter, since, transient_only=attempt > MAX_RETRY_PASSES):
             attempt += 1
             if attempt > MAX_RETRY_PASSES:
-                transient_left = any(
-                    r.discovery_failure or any(r.failed.values()) for r in runs
-                )
+                transient_left = any(r.discovery_failure or any(r.failed.values()) for r in runs)
                 if not (persist and transient_left):
                     break
-                wait = PERSIST_BACKOFF_S[min(attempt - MAX_RETRY_PASSES - 1, len(PERSIST_BACKOFF_S) - 1)]
+                wait = PERSIST_BACKOFF_S[
+                    min(attempt - MAX_RETRY_PASSES - 1, len(PERSIST_BACKOFF_S) - 1)
+                ]
                 print(f"  ... transient failures left, next pass in {wait} s", flush=True)
                 time.sleep(wait)
     except BaseException as exc:
@@ -487,21 +530,29 @@ def _run(root, communes, seance_filter, since, max_requests, delay_s, persist, r
         _write_all(runs, "done")
         return 2
     _write_all(runs, "done")
-    ok = all(not r.problems and all(rep.get("complete") for rep in r.reports.values()) for r in runs)
+    ok = all(
+        not r.problems and all(rep.get("complete") for rep in r.reports.values()) for r in runs
+    )
     return 0 if ok else 1
 
 
 def _previous_refusal(commune_root: Path) -> bool:
     try:
-        return bool(json.loads((commune_root / "bilan.json").read_text(encoding="utf-8")).get("site_refused"))
-    except (OSError, ValueError):
+        return bool(
+            json.loads((commune_root / "bilan.json").read_text(encoding="utf-8")).get(
+                "site_refused"
+            )
+        )
+    except OSError, ValueError:
         return False
 
 
-def _write_bilan(run_: CommuneRun, state: str, detail: str | None = None, site_refused: bool = False) -> None:
+def _write_bilan(
+    run_: CommuneRun, state: str, detail: str | None = None, site_refused: bool = False
+) -> None:
     """Write <commune>/bilan.json atomically: a power loss leaves the old or the new one, never half."""
     summary = {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "state": state,  # running | done | stopped | crashed
         "detail": detail,
         "site_refused": site_refused,
@@ -516,7 +567,9 @@ def _write_bilan(run_: CommuneRun, state: str, detail: str | None = None, site_r
     os.replace(tmp, root / "bilan.json")
 
 
-def _write_all(runs: list[CommuneRun], state: str, detail: str | None = None, site_refused: bool = False) -> None:
+def _write_all(
+    runs: list[CommuneRun], state: str, detail: str | None = None, site_refused: bool = False
+) -> None:
     print(f"STATE: {state}" + (f" ({detail})" if detail else ""), flush=True)
     for run_ in runs:
         _write_bilan(run_, state, detail, site_refused)
@@ -524,28 +577,54 @@ def _write_all(runs: list[CommuneRun], state: str, detail: str | None = None, si
         print(f"## {run_.slug}: {len(run_.reports)} sessions, {points} points {run_.problems}")
         for r in run_.reports.values():
             status = "OK " if r.get("complete") else "INCOMPLETE"
-            print(f"{status} {r['label']}: {r.get('collected', '?')}/{r.get('agenda_count', '?')} {r['problems']}")
+            print(
+                f"{status} {r['label']}: {r.get('collected', '?')}/{r.get('agenda_count', '?')} {r['problems']}"
+            )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--commune", action="append", required=True,
-                        help="commune slug as in the site URLs (repeat for several)")
+    parser.add_argument(
+        "--commune",
+        action="append",
+        required=True,
+        help="commune slug as in the site URLs (repeat for several)",
+    )
     parser.add_argument("--seance", help="only sessions whose label contains this text")
-    parser.add_argument("--since", type=date.fromisoformat, default=DEFAULT_SINCE,
-                        help=f"only sessions on or after this date (default {DEFAULT_SINCE})")
+    parser.add_argument(
+        "--since",
+        type=date.fromisoformat,
+        default=DEFAULT_SINCE,
+        help=f"only sessions on or after this date (default {DEFAULT_SINCE})",
+    )
     parser.add_argument("--all-dates", action="store_true", help="ignore --since")
     parser.add_argument("--max-requests", type=int, help="stop after this many HTTP requests")
-    parser.add_argument("--persist", action="store_true",
-                        help="unattended server: retry network errors and 5xx forever; "
-                             "exit 0 on every normal end, non-zero only on a crash")
-    parser.add_argument("--resume-after-refusal", action="store_true",
-                        help="start even if the site refused (429/403) a previous run")
-    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="one sub-folder per commune")
+    parser.add_argument(
+        "--persist",
+        action="store_true",
+        help="unattended server: retry network errors and 5xx forever; "
+        "exit 0 on every normal end, non-zero only on a crash",
+    )
+    parser.add_argument(
+        "--resume-after-refusal",
+        action="store_true",
+        help="start even if the site refused (429/403) a previous run",
+    )
+    parser.add_argument(
+        "--root", type=Path, default=DEFAULT_ROOT, help="one sub-folder per commune"
+    )
     args = parser.parse_args(argv)
     since = None if args.all_dates else args.since
-    return run(args.root, args.commune, args.seance, since, args.max_requests, MIN_DELAY_S,
-               args.persist, args.resume_after_refusal)
+    return run(
+        args.root,
+        args.commune,
+        args.seance,
+        since,
+        args.max_requests,
+        MIN_DELAY_S,
+        args.persist,
+        args.resume_after_refusal,
+    )
 
 
 if __name__ == "__main__":

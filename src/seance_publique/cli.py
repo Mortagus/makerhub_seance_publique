@@ -97,7 +97,9 @@ def indexer(args: argparse.Namespace) -> int:
 
 
 # name -> (argument setup, handler) for implemented subcommands
-IMPLEMENTED: dict[str, tuple[Callable[[argparse.ArgumentParser], None], Callable[[argparse.Namespace], int]]] = {
+IMPLEMENTED: dict[
+    str, tuple[Callable[[argparse.ArgumentParser], None], Callable[[argparse.Namespace], int]]
+] = {
     "ingerer": (_args_ingerer, ingerer),
     "indexer": (_args_indexer, indexer),
 }

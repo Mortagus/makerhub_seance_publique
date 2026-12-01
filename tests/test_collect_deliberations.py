@@ -1,9 +1,8 @@
 import json
 
+import collect_deliberations as cd
 import httpx
 import pytest
-
-import collect_deliberations as cd
 
 REAL_CLIENT = httpx.Client
 
@@ -117,7 +116,9 @@ def test_full_walk_stores_raw_html_and_journal(monkeypatch, tmp_path):
     calls: list[str] = []
     assert run_with(monkeypatch, tmp_path, site_pages(), calls) == 0
     assert (tmp_path / HANNUT / SESSION / "point-3.html").exists()
-    journal = [json.loads(l) for l in (tmp_path / HANNUT / "collecte.jsonl").read_text().splitlines()]
+    journal = [
+        json.loads(l) for l in (tmp_path / HANNUT / "collecte.jsonl").read_text().splitlines()
+    ]
     assert len(journal) == 6 and all(e["status"] == 200 and e["sha256"] for e in journal)
     bilan = json.loads((tmp_path / HANNUT / "bilan.json").read_text())
     assert bilan["sessions"][0]["complete"] is True and bilan["state"] == "done"
@@ -141,7 +142,9 @@ def test_429_stops_everything(monkeypatch, tmp_path):
     assert run_with(monkeypatch, tmp_path, site_pages(point3_status=429), calls) == 1
     assert calls.count(POINT.format(n=3)) == 1
     bilan = json.loads((tmp_path / HANNUT / "bilan.json").read_text())
-    assert bilan["state"] == "stopped" and "429" in bilan["detail"] and bilan["site_refused"] is True
+    assert (
+        bilan["state"] == "stopped" and "429" in bilan["detail"] and bilan["site_refused"] is True
+    )
 
 
 def test_unexpected_crash_overwrites_previous_bilan(monkeypatch, tmp_path):
@@ -191,7 +194,9 @@ def test_restart_waits_a_full_delay_before_first_request(tmp_path, monkeypatch):
 def test_bilan_says_running_while_collecting(monkeypatch, tmp_path):
     states = []
     real_write = cd._write_bilan
-    monkeypatch.setattr(cd, "_write_bilan", lambda r, state, *a: (states.append(state), real_write(r, state, *a)))
+    monkeypatch.setattr(
+        cd, "_write_bilan", lambda r, state, *a: (states.append(state), real_write(r, state, *a))
+    )
     run_with(monkeypatch, tmp_path, site_pages(), [])
     assert states[0] == "running" and states[-1] == "done"
 
@@ -254,7 +259,9 @@ def test_persist_retries_transient_errors_until_success(monkeypatch, tmp_path):
 
     slept: list[float] = []
     monkeypatch.setattr(cd.time, "sleep", slept.append)
-    monkeypatch.setattr(cd.httpx, "Client", lambda **kw: REAL_CLIENT(transport=httpx.MockTransport(flaky), **kw))
+    monkeypatch.setattr(
+        cd.httpx, "Client", lambda **kw: REAL_CLIENT(transport=httpx.MockTransport(flaky), **kw)
+    )
     assert cd.run(tmp_path, [HANNUT], "janvier", None, None, 0, persist=True) == 0
     assert slept == [600, 1800, 3600]
 
@@ -286,6 +293,12 @@ def test_request_budget_stop_is_not_a_site_refusal(monkeypatch, tmp_path):
 
 def test_persist_exits_zero_on_normal_ends_so_docker_does_not_restart(monkeypatch, tmp_path):
     monkeypatch.setattr(cd.time, "sleep", lambda s: None)
-    assert run_with(monkeypatch, tmp_path / "a", site_pages(point3_status=429), [], persist=True) == 0
-    assert run_with(monkeypatch, tmp_path / "a", site_pages(), [], persist=True) == 0  # refuses, quietly
-    assert run_with(monkeypatch, tmp_path / "b", site_pages(point3_status=404), [], persist=True) == 0
+    assert (
+        run_with(monkeypatch, tmp_path / "a", site_pages(point3_status=429), [], persist=True) == 0
+    )
+    assert (
+        run_with(monkeypatch, tmp_path / "a", site_pages(), [], persist=True) == 0
+    )  # refuses, quietly
+    assert (
+        run_with(monkeypatch, tmp_path / "b", site_pages(point3_status=404), [], persist=True) == 0
+    )

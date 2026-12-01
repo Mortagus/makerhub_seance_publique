@@ -13,9 +13,13 @@ import unicodedata
 
 EXPANSION: list[tuple[re.Pattern[str], str]] = [
     (
-        re.compile(r"ecol|enseignement|scolaire"),
-        "école enseignement fondamental maternel primaire scolaire académie "
-        "accueil temps libre ATL extrascolaire garderies",
+        # « ecol » followed by e or i: école(s), écolier(s), écolière(s),
+        # but not écologie, écologique or Écolo.
+        re.compile(r"\becol[ei]|enseignement|scolaire"),
+        (
+            "école enseignement fondamental maternel primaire scolaire académie "
+            "accueil temps libre ATL extrascolaire garderies"
+        ),
     ),
     (
         re.compile(r"\batl\b|accueil temps libre|extrascolaire|garderie"),

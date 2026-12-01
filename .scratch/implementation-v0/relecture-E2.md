@@ -1,6 +1,6 @@
 # Relecture d'E2 — Recherche et index
 
-Préparée le 30 nov. 2026 (soir). Commit `4d6f6ea` plus les corrections du 30 nov. au soir (non commitées au moment de la rédaction). Environ 620 lignes, dont 220 de tests.
+**Relecture terminée le 1er déc. 2026 : E2 validée par Benj** (filtre chromadb gardé, pas de barre de progression ; `index.py` refactoré sans changement de comportement, voir la fiche E2 du plan). Préparée le 30 nov. 2026 (soir). Commit `4d6f6ea` plus les corrections du 30 nov. au soir (non commitées au moment de la rédaction). Environ 620 lignes, dont 220 de tests.
 
 ## Déjà tranché par Benj (30 nov. 2026, soir)
 

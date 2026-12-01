@@ -1,10 +1,10 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 30 novembre 2026 (fin de soirée, mesures d'E2 faites). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 1er décembre 2026 (E2 relue). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
-> **Maintenant (30 nov. 2026 au soir) : phase d'implémentation.** E0 et E1 relues. **E2 faite, relecture par Benj à faire** (bloc « 30 nov. 2026 (suite 8) » ci-dessous ; liste de relecture : `.scratch/implementation-v0/relecture-E2.md`). **Prochaine action : relecture d'E2, commit des corrections, puis étape E3** de `Plan_implementation.md` (lire d'abord ses « Règles de travail », puis la fiche de l'étape ; décisions dans `Conception_technique.md`). L'avancement se suit dans les lignes `Statut` du plan. Les blocs datés ci-dessous sont l'historique.
+> **Maintenant (1er déc. 2026) : phase d'implémentation.** E0, E1 et E2 relues. **Prochaine action : étape E3 (vérification des citations)** de `Plan_implementation.md` (lire d'abord ses « Règles de travail », puis la fiche de l'étape ; décisions dans `Conception_technique.md` §4 ; ticket « Vérification des citations mot pour mot »). L'avancement se suit dans les lignes `Statut` du plan. Les blocs datés ci-dessous sont l'historique.
 
 **L'analyse fonctionnelle est close (19 nov. 2026) et le périmètre de la V0 est figé** : `Cadrage_V0.md` (à lire en premier), décisions détaillées dans `Analyse_fonctionnelle.md` §3 nonies (Q24 à Q43). Toute nouvelle idée va dans la liste « Après le jury » de `Cadrage_V0.md`.
 
@@ -183,4 +183,10 @@ Sans PV après 2023 ni accès exploitable à Délibérations.be, Hélécine ne p
 1. **Benj relit E2** avec `.scratch/implementation-v0/relecture-E2.md` (ordre de lecture, décisions déjà prises). **Point ouvert** : garder le filtre ciblé de l'avertissement de dépréciation de chromadb dans pytest (recommandé : il vient du code de chromadb, Python 3.14 bloqué) ou le retirer. **Proposition** : afficher la progression pendant `indexer` (`show_progress_bar`, utile sur processeur). Puis commit des corrections et statut d'E2 à `relue`.
 2. **Puis E3 (vérification des citations)** : lire la fiche E3, `Conception_technique.md` §4 et le ticket « Vérification des citations mot pour mot ».
 3. Rappels : après tout `uv add`, relancer `uv sync --group app --group gpu` (sinon torch perd CUDA) ; dans le conteneur, mypy avec `--cache-dir=/tmp/mypy`.
+
+**1er déc. 2026 : E2 relue par Benj** :
+- `index.py` rendu plus lisible sans changement de comportement (`_filtre_dates`, `_metadonnees_fragment`, `point_id` lu dans les métadonnées de ChromaDB) ; rappel « écoles communales » et résultats de 4 requêtes réelles identiques avant et après.
+- **ruff ajouté au groupe `dev`** (validé par Benj) : `uv run ruff format` puis `uv run ruff check` avant chaque commit, avec pytest et mypy ; code existant reformaté.
+- Décisions : filtre de l'avertissement chromadb **gardé** ; **pas** de barre de progression pour `indexer` ; avertissement de type de PyCharm sur `_filtre_dates` laissé (faux positif, mypy et pyright acceptent).
+- **Prochaine séance : E3** (fiche E3, `Conception_technique.md` §4, ticket « Vérification des citations mot pour mot »).
 

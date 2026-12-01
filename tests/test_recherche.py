@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-import seance_publique.recherche as recherche
+from seance_publique import recherche
 from seance_publique.cli import main
 from seance_publique.corpus import Corpus, Point, Seance, ecrire_jsonl
 from seance_publique.couts import LigneIndexation, ajouter_au_journal
@@ -48,15 +48,29 @@ def mots(n: int, mot: str = "mot") -> str:
 
 def point(slug: str, seance: Seance, numero: int, intitule: str, paragraphes: list[str]) -> Point:
     pid = f"fictiville/decisions/{seance.id.split('/')[1]}/{slug}"
-    return Point(id=pid, seance_id=seance.id, numero=numero, intitule=intitule,
-                 matiere="Sport", paragraphes=paragraphes, url=f"https://www.deliberations.be/{pid}")
+    return Point(
+        id=pid,
+        seance_id=seance.id,
+        numero=numero,
+        intitule=intitule,
+        matiere="Sport",
+        paragraphes=paragraphes,
+        url=f"https://www.deliberations.be/{pid}",
+    )
 
 
 def seance(slug: str, jour: dt.date, statut: str = "Décision") -> Seance:
-    return Seance.model_validate({
-        "id": f"fictiville/{slug}", "commune": "fictiville", "date": jour, "heure": dt.time(19, 30),
-        "statut": statut, "nb_points_annonces": 2, "url": f"https://www.deliberations.be/fictiville/decisions/{slug}",
-    })
+    return Seance.model_validate(
+        {
+            "id": f"fictiville/{slug}",
+            "commune": "fictiville",
+            "date": jour,
+            "heure": dt.time(19, 30),
+            "statut": statut,
+            "nb_points_annonces": 2,
+            "url": f"https://www.deliberations.be/fictiville/decisions/{slug}",
+        }
+    )
 
 
 @pytest.fixture
@@ -64,9 +78,21 @@ def corpus() -> Corpus:
     mars = seance("3-mars-2031-19-30", dt.date(2031, 3, 3))
     juin = seance("9-juin-2031-19-30", dt.date(2031, 6, 9), "Projet de décision")
     points = [
-        point("piscine", mars, 1, "Piscine communale - Tarifs", ["Les tarifs de la piscine changent.", "Vu le Code ;"]),
+        point(
+            "piscine",
+            mars,
+            1,
+            "Piscine communale - Tarifs",
+            ["Les tarifs de la piscine changent.", "Vu le Code ;"],
+        ),
         point("voirie", mars, 2, "Voirie - Réfection", ["Réfection de la rue du Moulin."]),
-        point("piscine-bis", juin, 1, "Piscine communale - Horaires", ["Nouveaux horaires de la piscine."]),
+        point(
+            "piscine-bis",
+            juin,
+            1,
+            "Piscine communale - Horaires",
+            ["Nouveaux horaires de la piscine."],
+        ),
         point("information-s", juin, 2, "Information(s)", []),
     ]
     return Corpus(seances={s.id: s for s in (mars, juin)}, points={p.id: p for p in points})
@@ -76,8 +102,13 @@ def corpus() -> Corpus:
 
 
 def test_paragraphs_are_grouped_up_to_300_words_and_never_split(corpus):
-    p = point("long", next(iter(corpus.seances.values())), 9, "Titre",
-              [mots(100), mots(150), mots(100), mots(10), mots(500)])
+    p = point(
+        "long",
+        next(iter(corpus.seances.values())),
+        9,
+        "Titre",
+        [mots(100), mots(150), mots(100), mots(10), mots(500)],
+    )
     fragments = decouper(p)
     assert [len(f.texte.split()) for f in fragments] == [250, 110, 500]
     assert [f.id for f in fragments] == [f"{p.id}#0", f"{p.id}#1", f"{p.id}#2"]
@@ -100,7 +131,10 @@ def test_point_without_text_keeps_one_fragment_for_its_title(corpus):
 # --- Query expansion ---
 
 
-@pytest.mark.parametrize("requete", ["écoles communales", "Ecole de Merdorp", "enseignement", "rentrée scolaire"])
+@pytest.mark.parametrize(
+    "requete",
+    ["écoles communales", "Ecole de Merdorp", "enseignement", "rentrée scolaire", "les écoliers"],
+)
 def test_school_queries_also_bring_out_childcare(requete):
     etendue = etendre(requete)
     assert etendue.startswith(requete + " ")
@@ -111,7 +145,9 @@ def test_childcare_query_gets_childcare_terms_only():
     assert etendre("garderies") == "garderies accueil temps libre ATL extrascolaire garderies"
 
 
-@pytest.mark.parametrize("requete", ["voirie", "atlas des chemins vicinaux"])
+@pytest.mark.parametrize(
+    "requete", ["voirie", "atlas des chemins vicinaux", "projets écologiques", "Écolo"]
+)
 def test_other_queries_are_unchanged(requete):
     assert etendre(requete) == requete
 
@@ -126,7 +162,11 @@ def test_search_returns_closest_fragments_with_citation_fields(corpus, tmp_path)
     assert [r.point_id.rsplit("/", 1)[1] for r in resultats] == ["piscine", "piscine-bis"]
     r = resultats[0]
     assert (r.id, r.seance_id, r.date, r.numero) == (
-        "fictiville/decisions/3-mars-2031-19-30/piscine#0", "fictiville/3-mars-2031-19-30", "2031-03-03", 1)
+        "fictiville/decisions/3-mars-2031-19-30/piscine#0",
+        "fictiville/3-mars-2031-19-30",
+        "2031-03-03",
+        1,
+    )
     assert (r.intitule, r.matiere, r.statut) == ("Piscine communale - Tarifs", "Sport", "Décision")
     assert r.texte == "Les tarifs de la piscine changent.\nVu le Code ;"
     assert resultats[0].score >= resultats[1].score
@@ -173,16 +213,48 @@ def test_index_of_another_corpus_is_refused(corpus, tmp_path):
         Recherche(autre, FauxEncodeur(), tmp_path)
 
 
+def test_index_interrupted_while_adding_is_refused(corpus, tmp_path, monkeypatch):
+    from chromadb.api.models.Collection import Collection
+
+    ajout_reel = Collection.add
+    appels = 0
+
+    def ajout_qui_plante(self, *args, **kwargs):
+        nonlocal appels
+        appels += 1
+        if appels == 2:
+            raise KeyboardInterrupt  # the process stops between two batches
+        return ajout_reel(self, *args, **kwargs)
+
+    monkeypatch.setattr("seance_publique.recherche.index.TAILLE_LOT_AJOUT", 2)
+    monkeypatch.setattr(Collection, "add", ajout_qui_plante)
+    with pytest.raises(KeyboardInterrupt):
+        construire_index(corpus, FauxEncodeur(), tmp_path)
+    with pytest.raises(IndexIncompatible, match="incomplet"):
+        Recherche(corpus, FauxEncodeur(), tmp_path)
+
+
 # --- Cost log and command ---
 
 
 def test_cost_log_appends_one_line_per_event(tmp_path):
     journal = tmp_path / "logs" / "couts.jsonl"
     for n in (10, 20):
-        ajouter_au_journal(journal, LigneIndexation(
-            horodatage=dt.datetime(2031, 4, 1, tzinfo=dt.UTC), modele="m", appareil="cpu", fragments=n, duree_s=1.5))
+        ajouter_au_journal(
+            journal,
+            LigneIndexation(
+                horodatage=dt.datetime(2031, 4, 1, tzinfo=dt.UTC),
+                modele="m",
+                appareil="cpu",
+                fragments=n,
+                duree_s=1.5,
+            ),
+        )
     lignes = [json.loads(line) for line in journal.read_text().splitlines()]
-    assert [(x["origine"], x["fragments"], x["cout_usd"]) for x in lignes] == [("indexation", 10, 0.0), ("indexation", 20, 0.0)]
+    assert [(x["origine"], x["fragments"], x["cout_usd"]) for x in lignes] == [
+        ("indexation", 10, 0.0),
+        ("indexation", 20, 0.0),
+    ]
 
 
 def test_cli_indexer_builds_the_index_and_logs_it(corpus, tmp_path, monkeypatch, capsys):

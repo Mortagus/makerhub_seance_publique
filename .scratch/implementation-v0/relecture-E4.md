@@ -65,6 +65,12 @@ Les noms des tests se lisent comme une spécification. Deux communes fictives, u
 2. **« transport scolaire »** est toujours étendu en termes scolaires (relecture d'E2) : sans changement en E4 ; à observer avec le jeu de test (E6) et la ligne « transport scolaire » de la vraie table d'orientation.
 3. **Prompt système provisoire** (`agent/prompt.py`) : quelques lignes pour faire tourner l'agent ; le vrai texte est l'objet d'E5 (§7 de la conception).
 
+## Limites connues (reportées dans les fiches E5 et E6 du plan)
+
+- **Adaptateur Anthropic absent** (E5) : la combinaison `output_config.format` + outils et `max_tokens` = 16 000 (choix 11) ne seront vérifiés qu'au premier appel réel. Repli prévu (§11 de la conception) si la combinaison échoue.
+- **Prompt système provisoire** et **`</question>`** : points ouverts 1 et 3, à traiter en E5.
+- **« transport scolaire »** : point ouvert 2, à juger en E6.
+
 ## Vérifié sur le vrai corpus (faux LLM, aucun crédit)
 
 - `eval/rappel_reference.py` passe désormais par le vrai filtre `communes` : 29/29 dans les 40 premiers (rang 40 ; 36 pour la question du scénario), 4 bonus, identique à E2.

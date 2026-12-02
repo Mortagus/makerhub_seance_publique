@@ -61,11 +61,11 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 | **30 nov. au plus tard** | Clôture de l'analyse (faite le 19 nov.) |
 | **1er déc. au plus tard** | Lancement de la collecte de Hannut |
 | **Avant l'étape qui s'en sert** (Q32, révisée le 30 nov. 2026) | Conception technique et plan approuvés avant tout code ; table d'orientation avant l'agent réel ; jeu de test avant le premier passage de l'évaluation ; premiers jets des deux notes au plus tard le 13 déc. Le développement commence le **1er déc.** (soirées et week-end des 5-6 déc.), détail dans `Plan_implementation.md` |
-| **Mer. 9 déc. (cible interne)** | Scénario du jury en ligne de commande et premier passage du jeu de test ; l'avance sur le butoir du 11 sert de marge |
-| **Fin du jour 2 (ven. 11 déc.)** | Le scénario du jury passe de bout en bout en ligne de commande sur Hannut (agent avec au moins recherche citée, chronologie et orientation) ; premier passage du jeu de test. Si c'est manqué, le week-end sert à rattraper |
-| **Fin du jour 4 (mar. 15 déc.)** | V0 complète (API, interface, coulisses, Docker, MCP, couverture) |
+| **Mer. 9 déc. (cible interne)** | Scénario du jury en ligne de commande et premier passage du jeu de test ; scénario rejoué depuis le conteneur (calendrier révisé le 2 déc. 2026) |
+| **Fin du jour 2 (ven. 11 déc.)** | **V0 complète** (API, interface, coulisses, Docker, MCP, couverture), avancée du 15 au 11 déc. le 2 déc. 2026 (on demande d'être pratiquement prêt le 11 ; validé par Benj). Si c'est manqué, le week-end des 12-13 sert à rattraper |
+| **Jours 3 à 6 (14 au 17 déc.)** | Présentation, campagnes finales et jugements, corrections tirées du jeu de test, vidéo de secours |
 | **Mer. 16 déc. au plus tard** | Dépôt poussé, public, nettoyé (Q41) |
-| **Jours 5 et 6 (16 et 17 déc.)** | Campagnes finales et jugements, corrections tirées du jeu de test, présentation, vidéo ; bonus seulement après ces tâches (V0+ seulement si celles du jour 5 sont faites) |
+| **Bonus** | Seulement après les tâches des jours 3 à 6 (V0+ seulement si elles sont faites) |
 
 ## 6. Après le jury (liste ouverte)
 

@@ -7,7 +7,7 @@
 ## Règles de travail (Validé, 30 nov. 2026)
 
 - **Une seule session Claude Code à la fois** sur le projet.
-- Claude implémente ; **Benj relit à la fin de chaque étape** (un commit par étape, puis relecture, puis étape suivante). Environ 1 h 30 de relecture par jour officiel. Priorité de relecture : `agent/`, `verification.py`, la boucle et ses outils (ce que le jury fera expliquer).
+- Claude implémente ; **Benj relit à la fin de chaque étape** (un commit par étape, puis relecture, puis étape suivante ; relecture allégée pour E7 à E11 depuis le 2 déc. 2026, voir le calendrier révisé). Environ 1 h 30 de relecture par jour officiel. Priorité de relecture : `agent/`, `verification.py`, la boucle et ses outils (ce que le jury fera expliquer).
 - On ne code que des décisions **Validé** de `Conception_technique.md`. Une vérification qui échoue prend le repli prévu (§11 de la conception) et est signalée ; tout autre écart est discuté avant d'être codé.
 - **Docker** : on développe et on teste sur le poste (`uv`, GPU) ; l'image `app` n'est reconstruite qu'aux étapes qui la vérifient (E0, E2, E11) et avant chaque jalon.
 - Tests automatisés sur des points **fictifs** uniquement (dépôt public, Q37) ; `uv run pytest` vert, `uv run mypy` sans erreur, `uv run ruff format` appliqué et `uv run ruff check` sans erreur avant chaque commit (mypy ajouté au groupe `dev` le 30 nov. 2026, ruff le 1er déc. 2026, validés par Benj).
@@ -25,7 +25,30 @@ Chaque préalable doit être prêt avant l'étape qui s'en sert, pas avant toute
 | Jeu de test (`eval/jeu_de_test.toml`, `eval/pieges.toml`, 30 cas au plus) | Benj (gabarit préparé par Claude) | premier passage d'E6 | gabarit prêt (2 déc. 2026) : `eval/jeu_de_test.toml` (28 cas, dont S01 complet et les cas d'injection), `eval/pieges.toml` (4 points piégés) ; « À COMPLÉTER » à remplir par Benj |
 | Premiers jets de la note sécurité, éthique et légale et de la note de choix du modèle | Benj + Claude | ne bloque aucun code ; au plus tard dim. 13 déc. | à faire |
 
-## Calendrier
+## Calendrier révisé (Validé par Benj le 2 déc. 2026 au soir)
+
+Nouvelle contrainte annoncée par Benj le 2 déc. : être **pratiquement prêt le ven. 11 déc.**, pour consacrer les jours suivants à la présentation. Le butoir « V0 complète » passe donc du mar. 15 au **ven. 11**. Le goulot n'est pas le code mais le temps de Benj : sa part est allégée (approuvé par Benj le 2 déc.) : Claude propose le jeu de test complet (Benj relit au lieu d'écrire), relecture d'E4 faite ensemble et ciblée, premiers jets des notes rédigés par Claude.
+
+**Règle de relecture allégée (Validé, 2 déc. 2026)** : relecture approfondie seulement pour E5 (prompt système, adaptateur) et E6 (verdicts de l'évaluation), comme E3 et E4 ; pour E7 à E11, relecture courte : résumé de Claude, démo qui marche, tests verts (environ 30 min par étape). Toujours un commit par étape.
+
+| Quand | Claude | Benj | Charge Benj |
+|---|---|---|---|
+| **Mer. 2** (soir) | ✅ table d'orientation, limite de dépense, calendrier révisé | ✅ préalables d'E5 faits | — |
+| **Jeu. 3** (soir) | Jeu de test complet proposé (questions tirées du corpus, points attendus) | Relecture d'E4 avec Claude (`agent.py` et les 14 choix) | 1 h 30 |
+| **Ven. 4** (soir) | E5 : adaptateur Anthropic, vrai prompt, `demander` ; premier appel réel | Relit le prompt système, joue le scénario en ligne de commande | 1 h 30 |
+| **Sam. 5 et dim. 6** | E6 (évaluation et premier passage), E7 (API JSON) | Relit le jeu de test proposé, relit E6 et E7 | 4 h |
+| **Lun. 7** (soir) | E8 (interface, coulisses, Vérifier) | Joue le scénario dans le navigateur | 1 h |
+| **Mar. 8** (soir) | E10 (MCP), E9 (SSE) seulement si tout le reste est à l'heure | Relecture courte | 1 h |
+| **Mer. 9** (soir) | E11 (service Docker) ; premiers jets des deux notes | 🎯 scénario rejoué depuis le conteneur | 1 h |
+| **J1, jeu. 10** | Corrections tirées du premier passage ; campagne Haiku × 3 (E13) | Jugements à la main d'une campagne ; relit les notes | journée |
+| **J2, ven. 11** | Campagne Sonnet (E13), préparation du dépôt public (E12) | ⛳ **V0 complète** ; plan de la présentation (E15) | journée |
+| **Sam. 12 et dim. 13** (léger) | Tableau objectifs → diapositives ; rattrapage s'il le faut | Notes finalisées ; plan de la présentation | 3 h |
+| **J3 à J6, 14 au 17** | Vidéo de secours (E14), chiffres finaux, relecture des diapositives | Présentation (E15), répétitions ; dépôt public le 16 au plus tard | journées |
+| **Ven. 18** | | Jury | |
+
+Charge de Benj avant le 10 : environ **10 h** au lieu de 18 h. Si un jour glisse, l'ordre de repli s'applique tel quel (SSE, puis MCP en stdio, puis finitions de l'interface, puis une seule campagne Sonnet). Jalons reportés dans `Cadrage_V0.md` §5.
+
+## Calendrier (version du 30 nov. 2026, remplacée le 2 déc. 2026 par le calendrier révisé ci-dessus ; gardée pour l'historique)
 
 | Quand | Étapes | Benj, en parallèle |
 |---|---|---|

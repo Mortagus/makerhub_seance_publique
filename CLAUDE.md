@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Le dépôt contient surtout de la documentation (en français, dans `docs/`) et, pour l'instant, un seul script : la collecte de Délibérations.be (`scripts/collect_deliberations.py`, projet `uv`).
+Le dépôt contient la documentation (en français, dans `docs/`), le script de collecte de Délibérations.be (`scripts/collect_deliberations.py`, projet `uv`) et l'application en cours d'implémentation (paquet `src/seance_publique/`, commande `uv run seance-publique --help` ; avancement dans `docs/Plan_implementation.md`).
 
 - Tests : `uv run pytest` ; types : `uv run mypy` (configuré sur `src/`, plugin pydantic) ; style : `uv run ruff format` puis `uv run ruff check` ; les quatre passent avant chaque commit
 - Collecte : `uv run python scripts/collect_deliberations.py --commune <slug> [--commune <slug>…] [--persist]` (aide : `--help`). Délai de 120 s par requête, jamais deux exécutions en même temps. Corpus brut dans `data/raw/deliberations/<commune>/` (ignoré par git).
@@ -30,7 +30,7 @@ Principes non négociables :
 
 ## Scénario de test (validé par Benj le 26 oct. 2026)
 
-Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur les écoles communales ? », obtient une chronologie citée, ouvre une citation pour voir le passage officiel, puis pose une question hors périmètre (compétence de la Région) et reçoit un refus utile qui indique le niveau compétent.
+Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur les écoles communales ? », choisit Hannut parmi les communes couvertes (la question ne nomme pas la commune ; étape ajoutée le 2 déc. 2026, `Conception_technique.md` §5 bis), obtient une chronologie citée, ouvre une citation pour voir le passage officiel, puis pose une question hors périmètre (compétence de la Région) et reçoit un refus utile qui indique le niveau compétent.
 
 ## Pour aller plus loin
 

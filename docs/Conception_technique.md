@@ -27,7 +27,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 
 - HTML brut et journal `collecte.jsonl` ; ingestion séparée et rejouable.
 - Découverte par la 1re page du listing puis les liens « Suivant » ; jamais de `b_start` ; 120 s entre requêtes ; arrêt sur 429 ou 403.
-- Fait : Hannut collecté le 23 nov. 2026, 11 séances, 317 points sur 317. Les 4 voisines (Hélécine, Lincent, Braives, Wasseiges) sont en cours sur un serveur, sans date de fin (bonus V1).
+- Fait : Hannut collecté le 23 nov. 2026, 11 séances, 317 points sur 317. Les 4 voisines (Hélécine, Lincent, Braives, Wasseiges) collectées sur un serveur, terminées le 1er déc. 2026, rapatriées et ingérées le 2 déc. : 922 points au total. 8 points annoncés par le site ne sont liés nulle part (ni liste de la séance, ni « Suivant ») : 1 à Lincent (28 mai 2026), 7 à Wasseiges (24 fév., 21 avr., 26 mai 2026) ; irrécupérables, signalés comme séances incomplètes dans la couverture.
 
 ## 2. Modèle de données — Validé
 
@@ -51,7 +51,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 - **Expansion de requête** écrite à la main (motif → termes, ex. « école » → enseignement, académie, accueil temps libre, ATL, garderies), dans `rechercher()`, donc aussi pour MCP.
 - `search_passages` : k = 8 fragments ; `timeline` : 40 points au plus, intitulé + meilleur fragment.
 - L'index porte le modèle, la taille des fragments et l'empreinte de `points.jsonl` ; l'application refuse de démarrer s'ils ne correspondent pas.
-- Mesure de référence (prototype) : 29/29 points obligatoires de la liste « écoles » dans les 40 premiers rangs.
+- Mesure de référence (prototype) : 29/29 points obligatoires de la liste « écoles » dans les 40 premiers rangs. Sur l'index des 5 communes (2 déc. 2026, 2 506 fragments) : 22/29 sans filtre, **29/29 avec le filtre sur Hannut** (simulé), d'où le §5 bis.
 - ⚠️ Réserve : expansion réglée en connaissant la liste de référence (surapprentissage, surveillé par les sujets hors écoles du jeu de test).
 
 ## 4. Vérification des citations — Validé
@@ -75,6 +75,22 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 - Une question à la fois, **sans historique** en V0 (historique = bonus V0+).
 - ⚠️ À vérifier au premier appel réel : combinaison `output_config.format` + outils. Repli : outil `repondre` en `strict: true`.
 
+## 5 bis. Commune de la question — Validé (2 déc. 2026)
+
+Pas de ticket : décidé en séance par Benj le 2 déc. 2026, à l'arrivée des 4 voisines. Motif : sans filtre, les 40 places de la chronologie se partagent entre 5 communes et le rappel « écoles » de Hannut tombe à 22/29 ; la question du scénario ne nomme pas la commune.
+
+- **La commune est déterminée par le code, jamais par le LLM** (contrôle déterministe, non détournable par une injection, sans coût).
+- **Détection** avant tout appel au LLM : question normalisée (minuscules, sans accents), recherche en mot entier des noms des communes du **registre de couverture**. Une ou plusieurs communes couvertes trouvées : recherche filtrée sur celles-ci.
+- **Aucune commune couverte trouvée** (commune non nommée, commune non couverte, village ou ancienne commune) : **aucun appel au LLM**, le code renvoie une réponse `ChoixCommune` (gabarit fixe : « Pour quelle commune ? Séance publique couvre pour l'instant : {communes}. Les autres communes ne sont pas couvertes. »). L'interface affiche **un bouton par commune couverte** ; le clic **renvoie la question d'origine avec le champ `commune`**. Serveur sans état, aucun historique nécessaire (pratique gardée même si l'historique V0+ arrive).
+- **Champ `commune`** (facultatif) de `POST /api/questions` et de `/flux` : validé par Pydantic contre le registre de couverture ; valeur inconnue = 422. S'il est fourni, il prime sur la détection.
+- **Filtre** : `where` sur la métadonnée `commune` (déjà dans l'index), passé par le code à `search_passages` et `timeline` ; il ne fait pas partie des arguments que le LLM remplit.
+- La commune retenue est donnée au LLM dans le message utilisateur (donnée, pas consigne) et notée dans la `Trace`.
+- `seance-publique demander` : option `--commune` (même validation) ; sans elle et sans commune détectée, le message de `ChoixCommune` est affiché.
+- **Proposé** (à confirmer à E10) : l'outil MCP `search_passages` prend un argument `commune` facultatif validé contre le registre ; sans lui, recherche sur toutes les communes (le client MCP voit la commune dans les métadonnées).
+- **Limite connue** : villages et anciennes communes (« Thisnes », « Merdorp ») non reconnus, donc un clic de plus ; une table des sections par commune irait dans « Après le jury ».
+- **Conséquence sur le scénario du jury** : un clic « Hannut » entre la question du parent et la chronologie.
+- `eval/rappel_reference.py` et l'évaluation filtrent sur Hannut (les cas du jeu de test portent un champ `commune`).
+
 ## 6. Refus — Validé
 
 [Refus](../.scratch/conception-technique-v0/issues/09-refus.md).
@@ -82,7 +98,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 - Le LLM décide des refus sémantiques (`non_couvert`, `rien_de_pertinent`, `personne_privee`, `opinion`), le code des mécaniques (`citation_non_verifiee`, limites). Pas de routeur, pas de seuil de score.
 - Priorité : personne privée > opinion > non couvert > rien de pertinent ; les deux premiers sans appel d'outil ; `coverage()` avant recherche quand la question nomme un lieu, une institution ou une période ; jamais `rien_de_pertinent` sans recherche.
 - `orientation_id` facultatif sur `non_couvert` et `rien_de_pertinent` seulement ; pas de motif « hors compétence ».
-- Messages : gabarits fixes en vouvoiement, dans un seul module ; **ligne de couverture calculée sous chaque réponse citée et chaque chronologie**.
+- Messages : gabarits fixes en vouvoiement, dans un seul module ; **ligne de couverture calculée sous chaque réponse citée et chaque chronologie** ; elle signale les séances incomplètes de la commune (points annoncés mais absents du site, 2 déc. 2026).
 - Autre langue : booléen + phrase fixe. Hors domaine et extraction du prompt : aide à reformuler. Erreurs techniques ≠ refus.
 - Drapeaux `refus_sans_recherche`, `budget_epuise` dans la `Trace`.
 
@@ -126,7 +142,7 @@ Exigences venues des tickets « Défenses contre l'injection », « Refus » et 
 
 - Paquet `src/seance_publique/` : `corpus`, `ingestion`, `recherche/`, `verification`, `reponses`, `agent/`, `couts`, `api/` (+ `static/`), `mcp_server`, `cli`. Modules profonds : `recherche`, `agent` ; adapters minces : `api`, `mcp_server`, `cli`.
 - Une commande `seance-publique` : `ingerer`, `indexer`, `demander`, `servir`, `evaluer`.
-- Endpoints : `POST /api/questions` (JSON), `POST /api/questions/flux` (SSE de la progression ; réponse vérifiée d'un bloc), `GET /api/couverture`, `GET /api/points/{point_id:path}` (Vérifier), `GET /`. Erreurs : 422, 502, 503 ; un refus est une réponse 200.
+- Endpoints : `POST /api/questions` (JSON), `POST /api/questions/flux` (SSE de la progression ; réponse vérifiée d'un bloc), `GET /api/couverture`, `GET /api/points/{point_id:path}` (Vérifier), `GET /`. Erreurs : 422, 502, 503 ; un refus est une réponse 200, `ChoixCommune` aussi (§5 bis). `GET /api/couverture` alimente aussi le bandeau de couverture de l'interface (liste des communes couvertes et période, sans dénominateur du type « 5 sur N »).
 - MCP : HTTP « streamable » monté dans FastAPI à `/mcp`, outil `search_passages` ; repli stdio.
 - Coûts : `data/logs/couts.jsonl`, une ligne par question (sans contenu) ; **plafond de 20 $ vérifié avant chaque appel au LLM** ; tout coût affiché « indicatif, tarifs relevés le <date> ».
 - **Tarifs dans `config/tarifs.toml`** (versionné, modifiable à la main : date du relevé, `$ / MTok` en entrée, en sortie, en écriture de cache (5 min) et en lecture de cache par modèle), relu à chaque démarrage de `servir`, `demander` et `evaluer` ; fichier invalide = démarrage refusé avec un message clair. Modèle absent de la table : coût affiché « inconnu », compté au tarif le plus cher pour le plafond. *(Validé le 30 nov. 2026, ticket « Plan jour par jour » ; remplace « tarifs en code ».)*

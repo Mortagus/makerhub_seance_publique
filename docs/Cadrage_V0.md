@@ -12,7 +12,7 @@
 
 ## 2. Scénario du jury
 
-Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur les écoles communales ? », obtient une chronologie citée, ouvre une citation pour voir le passage officiel, puis pose une question hors périmètre (« Pourquoi le bus scolaire de mon enfant ne passe plus ? », compétence de la Région wallonne) et reçoit un refus utile qui indique le niveau compétent.
+Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur les écoles communales ? », choisit Hannut parmi les communes couvertes (la question ne nomme pas la commune ; étape ajoutée le 2 déc. 2026, `Conception_technique.md` §5 bis), obtient une chronologie citée, ouvre une citation pour voir le passage officiel, puis pose une question hors périmètre (« Pourquoi le bus scolaire de mon enfant ne passe plus ? », compétence de la Région wallonne) et reçoit un refus utile qui indique le niveau compétent.
 
 ## 3. Contenu de la V0
 
@@ -48,7 +48,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 | Version | Contenu | Coût principal |
 |---|---|---|
 | **V0+** | **Historique de conversation** (questions de relance). Premier bonus, commencé dès que la V0 est finie ; **ne fait pas partie de la V0 minimale pour le jury** (Benj, 23 nov. 2026) | Gestion du contexte et des tokens, état de session |
-| **V1** | Communes voisines de Hannut (3 au total visées, 5 au maximum), choisies après la collecte de Hannut parmi celles présentes sur Délibérations.be | Temps de collecte (environ 12 h par commune), même pipeline |
+| **V1** | Communes voisines de Hannut (3 au total visées, 5 au maximum), choisies après la collecte de Hannut parmi celles présentes sur Délibérations.be. **Données collectées, ingérées et indexées le 2 déc. 2026** (Hélécine, Lincent, Braives, Wasseiges) ; choix de la commune de la question validé (`Conception_technique.md` §5 bis) | Temps de collecte (environ 12 h par commune), même pipeline |
 | **V2** | **Explorer** : intitulés des points mot pour mot, par thème et date de séance | Peu de code, pas de LLM |
 | **V3** | **Comprendre** : glossaire du citoyen rédigé à la main (20 à 30 termes sourcés) | Rédaction |
 

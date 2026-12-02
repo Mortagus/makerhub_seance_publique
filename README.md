@@ -1,6 +1,6 @@
 # Séance publique
 
-Chatbot qui répond aux questions des citoyens sur les décisions des conseils communaux belges, en citant le passage officiel exact, ou qui refuse explicitement quand l'information n'est pas dans les documents. Projet de formation (Masterbadge Hardskills Dev IA, Technobel), en cours de conception.
+Chatbot qui répond aux questions des citoyens sur les décisions des conseils communaux belges, en citant le passage officiel exact, ou qui refuse explicitement quand l'information n'est pas dans les documents. Projet de formation (Masterbadge Hardskills Dev IA, Technobel), en cours d'implémentation.
 
 ## Lancer la collecte des pages
 

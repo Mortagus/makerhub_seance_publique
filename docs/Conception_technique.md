@@ -78,7 +78,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 
 ## 5 bis. Commune de la question — Validé (2 déc. 2026)
 
-Pas de ticket : décidé en séance par Benj le 2 déc. 2026, à l'arrivée des 4 voisines. Motif : sans filtre, les 40 places de la chronologie se partagent entre 5 communes et le rappel « écoles » de Hannut tombe à 22/29 ; la question du scénario ne nomme pas la commune.
+Pas de ticket : décidé en séance par Benj le 2 déc. 2026, à l'arrivée des 4 voisines ; précisions de mise en œuvre ci-dessous (priorité du champ `commune`, commune donnée au LLM et notée dans la `Trace`, `demander --commune`, champ `commune` du jeu de test) validées par Benj le même jour. Seul l'argument MCP reste **Proposé**. Motif : sans filtre, les 40 places de la chronologie se partagent entre 5 communes et le rappel « écoles » de Hannut tombe à 22/29 ; la question du scénario ne nomme pas la commune.
 
 - **La commune est déterminée par le code, jamais par le LLM** (contrôle déterministe, non détournable par une injection, sans coût).
 - **Détection** avant tout appel au LLM : question normalisée (minuscules, sans accents), recherche en mot entier des noms des communes du **registre de couverture**. Une ou plusieurs communes couvertes trouvées : recherche filtrée sur celles-ci.

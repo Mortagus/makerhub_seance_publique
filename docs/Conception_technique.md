@@ -41,6 +41,8 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 - Réponse structurée en **deux couches** :
   - LLM : `ReponseCourte`, `Chronologie`, `Refus` (`motif`, `orientation_id`, `sujet`), `AideReformuler` (`themes_proposes`), chaque variante avec `question_pas_en_francais`. Sources = `{point_id, passage}`. Textes d'affirmation ≤ 300 caractères.
   - API : sources remplacées par des `Citation` complètes (construites par le code, avec statut et indice de paragraphe), messages de refus composés par le code.
+  - **Limites par élément** (Validé par Benj le 2 déc. 2026) : Pydantic ne valide que la structure de la sortie du LLM ; un passage de plus de 80 mots ou une affirmation de plus de 300 caractères retire la source ou l'affirmation (comme une citation non vérifiée, donc compté pour l'essai correctif), un `orientation_id` sur un motif qui l'interdit ou un `sujet` de plus de 80 caractères retire le champ (journalisé). Une seule limite dépassée ne fait plus perdre toute la réponse.
+  - **Chronologie** triée par le code **du plus récent au plus ancien** (Validé par Benj le 2 déc. 2026).
 
 ## 3. Recherche — Validé
 
@@ -70,7 +72,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 [Agent et ses 4 outils minces](../.scratch/conception-technique-v0/issues/08-agent-outils.md), [ADR 0003](adr/0003-boucle-agent-sans-framework.md).
 
 - Outils minces sans LLM, un seul rédacteur : `search_passages(query, date_from?, date_to?)`, `timeline(topic, date_from?, date_to?)`, `orientation_table()`, `coverage()`. Arguments validés par Pydantic (≤ 200 caractères, dates ISO) ; argument invalide = erreur d'outil.
-- Au plus **4 tours avec outils**, puis un appel sans outils ; réponse finale par `output_config.format` sur l'union, puis Pydantic.
+- Au plus **4 tours avec outils**, puis un appel sans outils ; réponse finale par `output_config.format` sur l'union, puis Pydantic. **Sortie structurellement invalide** (JSON cassé, type inconnu, champ manquant, `stop_reason` autre que `end_turn`) : un seul appel de reformulation sans outils, hors budget, puis erreur technique `sortie_invalide` (Validé par Benj le 2 déc. 2026 ; distinct de l'essai correctif des citations).
 - `Agent.repondre(question, on_etape=None) -> Resultat(reponse, coulisses: Trace)`. Dépendances injectées : client LLM (Anthropic ou faux), corpus, recherche, journal des coûts, horloge.
 - Table d'orientation `data/orientation.json` (champ `id` par ligne) ; registre de couverture calculé + `data/non_couvert.json` ; tous deux versionnés.
 - Une question à la fois, **sans historique** en V0 (historique = bonus V0+).

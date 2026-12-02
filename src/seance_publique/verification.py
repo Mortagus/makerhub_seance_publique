@@ -76,13 +76,22 @@ def _sur_bords_de_mots(forme: str, position: int, longueur: int) -> bool:
     return not (coupe_au_debut or coupe_a_la_fin)
 
 
+def _compter(forme: str) -> int:
+    # Quotes are glued to their neighbours in the comparison form: split there too.
+    return len(forme.replace('"', " ").split())
+
+
+def compter_mots(passage: str) -> int:
+    """Words of a passage, counted as `trouver_extrait` counts them."""
+    return _compter(_forme_de_comparaison(passage)[0])
+
+
 def trouver_extrait(point: Point, passage: str) -> Extrait | None:
     texte = point.texte
     forme, origines = _forme_de_comparaison(texte)
     cherche, _ = _forme_de_comparaison(passage)
     cherche = cherche.strip()
-    # Quotes are glued to their neighbours in the comparison form: split there too.
-    nb_mots = len(cherche.replace('"', " ").split())
+    nb_mots = _compter(cherche)
     if nb_mots == 0 or nb_mots > MAX_MOTS:
         return None
     position = forme.find(cherche)

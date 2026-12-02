@@ -10,13 +10,20 @@ from __future__ import annotations
 
 import hashlib
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 import chromadb
 from chromadb.api import ClientAPI
 from chromadb.api.types import Metadata
-from chromadb.base_types import LiteralValue, LogicalOperator, Where, WhereOperator
+from chromadb.base_types import (
+    InclusionExclusionOperator,
+    LiteralValue,
+    LogicalOperator,
+    Where,
+    WhereOperator,
+)
 from chromadb.config import Settings
 from pydantic import BaseModel
 
@@ -29,6 +36,7 @@ COLLECTION = "fragments"
 # One branch of chromadb's OperatorExpression union, named so mypy can type
 # a literal like {"$gte": 20260101} (it cannot pick a branch of the union).
 Comparaison = dict[WhereOperator | LogicalOperator, LiteralValue]
+Inclusion = dict[InclusionExclusionOperator, list[LiteralValue]]
 TAILLE_LOT_AJOUT = 500
 CLE_EMPREINTE = "empreinte_corpus"
 
@@ -43,6 +51,7 @@ class Fragment(BaseModel):
     id: str
     point_id: str
     seance_id: str
+    commune: str
     date: str  # ISO date of the session
     numero: int
     intitule: str
@@ -175,15 +184,20 @@ class Recherche:
         k: int,
         depuis: str | None = None,
         jusqu_a: str | None = None,
+        communes: Sequence[str] | None = None,
     ) -> list[Fragment]:
-        """The k closest fragments, best first. Dates are ISO, inclusive."""
+        """The k closest fragments, best first. Dates are ISO, inclusive.
+
+        `communes` restricts the search to these communes (§5 bis: chosen by
+        the code, never by the LLM); None searches every commune.
+        """
         n = min(k, self._collection.count())
-        if n <= 0:
+        if n <= 0 or (communes is not None and not communes):  # chromadb refuses an empty $in
             return []
         res = self._collection.query(
             query_embeddings=self._encodeur.encoder_requete(etendre(requete)).reshape(1, -1),
             n_results=n,
-            where=_filtre_dates(depuis, jusqu_a),
+            where=_filtre(depuis, jusqu_a, communes),
             include=["documents", "metadatas", "distances"],
         )
         # One query sent, so one result list per field. chromadb types the
@@ -205,6 +219,7 @@ class Recherche:
                     id=fid,
                     point_id=point.id,
                     seance_id=seance.id,
+                    commune=seance.commune,
                     date=seance.date.isoformat(),
                     numero=point.numero,
                     intitule=point.intitule,
@@ -217,9 +232,14 @@ class Recherche:
         return fragments
 
 
-def _filtre_dates(depuis: str | None, jusqu_a: str | None) -> Where | None:
-    """ChromaDB filter on the session date, bounds included."""
+def _filtre(
+    depuis: str | None, jusqu_a: str | None, communes: Sequence[str] | None
+) -> Where | None:
+    """ChromaDB filter on the session date (bounds included) and the commune."""
     filtres: list[Where] = []
+    if communes is not None:
+        dans: Inclusion = {"$in": list(communes)}
+        filtres.append({"commune": dans})
     if depuis:
         debut: Comparaison = {"$gte": _date_entier(depuis)}
         filtres.append({"date": debut})

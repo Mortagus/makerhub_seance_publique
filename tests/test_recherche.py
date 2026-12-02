@@ -182,6 +182,34 @@ def test_date_bounds_are_inclusive(corpus, tmp_path):
     assert len(both) == 4
 
 
+def test_commune_filter_keeps_only_those_communes(corpus, tmp_path):
+    autre = Seance.model_validate(
+        {
+            **next(iter(corpus.seances.values())).model_dump(),
+            "id": "autreville/3-mars-2031-19-30",
+            "commune": "autreville",
+        }
+    )
+    p = Point(
+        id="autreville/decisions/3-mars-2031-19-30/piscine",
+        seance_id=autre.id,
+        numero=1,
+        intitule="Piscine communale - Tarifs",
+        paragraphes=["Les tarifs de la piscine changent."],
+        url="https://www.deliberations.be/autreville/decisions/3-mars-2031-19-30/piscine",
+    )
+    deux = Corpus(seances={**corpus.seances, autre.id: autre}, points={**corpus.points, p.id: p})
+    construire_index(deux, FauxEncodeur(), tmp_path)
+    r = Recherche(deux, FauxEncodeur(), tmp_path)
+    assert {f.commune for f in r.rechercher("piscine", k=10)} == {"fictiville", "autreville"}
+    assert {f.commune for f in r.rechercher("piscine", k=10, communes=["autreville"])} == {
+        "autreville"
+    }
+    combine = r.rechercher("piscine", k=10, depuis="2031-06-01", communes=["fictiville"])
+    assert {(f.commune, f.date) for f in combine} == {("fictiville", "2031-06-09")}
+    assert r.rechercher("piscine", k=10, communes=[]) == []
+
+
 def test_k_larger_than_the_index_returns_everything(corpus, tmp_path):
     construire_index(corpus, FauxEncodeur(), tmp_path)
     assert len(Recherche(corpus, FauxEncodeur(), tmp_path).rechercher("piscine", k=100)) == 4

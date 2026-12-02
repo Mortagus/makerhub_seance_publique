@@ -59,6 +59,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 [Vérification des citations mot pour mot](../.scratch/conception-technique-v0/issues/06-verification-citations.md), [ADR 0002](adr/0002-citations-construites-et-verifiees-par-application.md).
 
 - Fonction pure `trouver_extrait(point, passage) -> Extrait | None` : sous-chaîne exacte sur une forme de comparaison (espaces, apostrophes, guillemets, tirets, points de suspension unifiés ; `lower()`) ; extrait affiché tiré du corpus.
+- **Bords de mots** (Validé par Benj le 2 déc. 2026) : l'extrait ne coupe aucun mot (pas de lettre ou de chiffre des deux côtés d'un bord, comme `\b`) ; une occurrence qui coupe un mot est ignorée au profit de la suivante. Motif : « approuve le budget » était accepté dans « désapprouve le budget » (sens inversé).
 - Un extrait continu, 80 mots au plus ; < 5 mots accepté mais signalé.
 - Retrait des sources et affirmations non vérifiées, **un seul essai correctif**, sinon refus `citation_non_verifiee`.
 - Garanti : l'existence du passage. Jugé à la main : son soutien à l'affirmation.

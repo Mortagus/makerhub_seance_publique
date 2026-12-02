@@ -1,0 +1,155 @@
+[
+  {
+    "id": "transport_scolaire",
+    "sujet": "Droit au transport scolaire, circuits de ramassage, incidents sur un circuit (pas les écoles communales ni leurs sorties scolaires)",
+    "exemples": ["mon enfant a-t-il droit au ramassage scolaire", "demander une place sur un circuit scolaire", "signaler un incident sur un circuit scolaire"],
+    "niveau": "région",
+    "organisme": "Service public de Wallonie Mobilité et Infrastructures (droit au transport), mis en œuvre par l'Opérateur de Transport de Wallonie",
+    "source_url": "https://spw.wallonie.be/administrations/departement-de-lexploitation-des-infrastructures/direction-du-transport-et-des-deplacements-scolaires",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "enseignement_programmes",
+    "sujet": "Calendrier scolaire, référentiels et programmes, statut, nomination et barèmes des enseignants (pas les bâtiments ni les décisions de la commune comme pouvoir organisateur de ses écoles)",
+    "exemples": ["qui fixe les congés scolaires", "qui définit les référentiels d'apprentissage", "règles de nomination d'un enseignant", "barèmes du personnel enseignant"],
+    "niveau": "communauté",
+    "organisme": "Fédération Wallonie-Bruxelles (Communauté française)",
+    "source_url": "https://www.enseignement.be/professionnels-de-lenseignement/gerer-la-carriere",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "accueil_petite_enfance",
+    "sujet": "Autorisation, normes et contrôle des milieux d'accueil de la petite enfance, consultations ONE (pas le service Petite Enfance ni la prime de naissance de la commune)",
+    "exemples": ["qui autorise l'ouverture d'une crèche", "qui contrôle le taux d'encadrement d'une crèche", "où trouver une consultation ONE"],
+    "niveau": "communauté",
+    "organisme": "Office de la Naissance et de l'Enfance (ONE)",
+    "source_url": "https://www.one.be/familles/perinatalite/role-de-lone",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "bus_tec",
+    "sujet": "Lignes, itinéraires, horaires et perturbations des bus publics (pas les aménagements de la commune sur ses voiries)",
+    "exemples": ["quand passe le prochain bus", "pourquoi ma ligne change d'itinéraire", "qui décide de desservir mon village"],
+    "niveau": "région",
+    "organisme": "Opérateur de Transport de Wallonie (TEC)",
+    "source_url": "https://presse.groupe.letec.be/letec-lance-de-nouvelles-fonctionnalites-sur-son-site-pour-les-voyageurs",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "routes_regionales",
+    "sujet": "Entretien et travaux des routes régionales (routes N) et autoroutes (pas les voiries communales : chaussées, trottoirs, avaloirs, service d'hiver)",
+    "exemples": ["qui répare un nid-de-poule sur une route N", "qui entretient l'E40", "éclairage d'une route régionale", "comment savoir qui gère une route"],
+    "niveau": "région",
+    "organisme": "Service public de Wallonie Mobilité et Infrastructures, et SOFICO pour une partie du réseau",
+    "source_url": "https://www.wallonie.be/fr/demarches/identifier-une-route-regionale-route-communale",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "allocations_familiales",
+    "sujet": "Montant, suppléments et paiement des allocations familiales (pas la prime de naissance de la commune)",
+    "exemples": ["quel montant d'allocations familiales", "ai-je droit à un supplément social", "comment changer de caisse d'allocations familiales"],
+    "niveau": "région",
+    "organisme": "AVIQ (règles et contrôle) ; paiement par votre caisse d'allocations familiales, dont FAMIWAL, la caisse publique",
+    "source_url": "https://www.aviq.be/fr/missions-et-vision-de-laviq",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "primes_logement_energie",
+    "sujet": "Aides régionales à la rénovation et à l'énergie du logement : prêts Rénopack et Rénoprêt, anciennes primes Habitation (pas les aides ni le service Énergie de la commune)",
+    "exemples": ["puis-je demander un Rénopack", "puis-je encore introduire une ancienne prime", "quel logement est éligible au nouveau régime"],
+    "niveau": "région",
+    "organisme": "Service public de Wallonie Territoire, Logement, Patrimoine, Énergie",
+    "source_url": "https://www.wallonie.be/fr/demarches/beneficier-du-financement-de-vos-travaux-de-renovation",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "emploi_formation",
+    "sujet": "Inscription comme demandeur d'emploi, accompagnement, formation professionnelle (pas les offres d'emploi de la commune)",
+    "exemples": ["comment m'inscrire comme demandeur d'emploi", "quelle formation professionnelle suivre", "obtenir un accompagnement du Forem"],
+    "niveau": "région",
+    "organisme": "Le Forem",
+    "source_url": "https://www.wallonie.be/fr/acteurs-et-institutions/wallonie/autres-acteurs-publics-de-la-wallonie/office-wallon-de-la-formation-professionnelle-et-de-lemploi-le-forem",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "chomage",
+    "sujet": "Droit, montant et paiement des allocations de chômage",
+    "exemples": ["ai-je droit au chômage", "pourquoi mon droit est-il suspendu", "qui fixe le montant du chômage"],
+    "niveau": "fédéral",
+    "organisme": "Office national de l'Emploi (ONEM) ; paiement par la CAPAC ou votre syndicat",
+    "source_url": "https://www.onem.be/citoyens/chomage-complet/comment-devez-vous-demander-les-allocations-/a-quels-organismes-devez-vous-vous-adresser-",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "pensions",
+    "sujet": "Âge, montant, demande et paiement de la pension de retraite",
+    "exemples": ["à quel âge puis-je prendre ma pension", "quel sera le montant de ma pension", "comment demander ma pension"],
+    "niveau": "fédéral",
+    "organisme": "Service fédéral des Pensions",
+    "source_url": "https://www.sfpd.fgov.be/files/3460/recueil-pensions-de-fonctionnaires-juin-2025.pdf",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "impot_revenus",
+    "sujet": "Déclaration, calcul, remboursement et contestation de l'impôt des personnes physiques (pas le taux de la taxe additionnelle communale, voté par le conseil)",
+    "exemples": ["comment corriger ma déclaration d'impôts", "quand serai-je remboursé", "avertissement-extrait de rôle", "contester le calcul de mon impôt"],
+    "niveau": "fédéral",
+    "organisme": "SPF Finances",
+    "source_url": "https://finances.belgium.be/fr/particuliers/declaration-impot/rentrer-declaration/declaration-impot",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "amenagement_territoire",
+    "sujet": "Plan de secteur et règles régionales du Code du développement territorial (pas les permis d'urbanisme ni les outils d'aménagement de la commune)",
+    "exemples": ["affectation de ma parcelle au plan de secteur", "qui peut réviser le plan de secteur", "que permet le CoDT en zone agricole"],
+    "niveau": "région",
+    "organisme": "Service public de Wallonie Territoire, Logement, Patrimoine, Énergie",
+    "source_url": "https://territoire.wallonie.be/fr/page/plan-de-secteur",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "permis_conduire_examens",
+    "sujet": "Formation à la conduite et examens théorique et pratique du permis de conduire (pas la délivrance du permis par l'administration communale)",
+    "exemples": ["où passer mon examen théorique", "conditions pour l'examen pratique", "qui agrée les centres d'examen"],
+    "niveau": "région",
+    "organisme": "Service public de Wallonie Mobilité et Infrastructures",
+    "source_url": "https://www.wallonie.be/fr/demarches/passer-le-permis-de-conduire-pratique-categorie-b",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "aides_agricoles_pac",
+    "sujet": "Déclaration de superficie et aides agricoles de la politique agricole commune (pas les voiries rurales ni les règlements de la commune)",
+    "exemples": ["introduire ma déclaration de superficie", "ai-je droit à un éco-régime", "qui contrôle les aides PAC"],
+    "niveau": "région",
+    "organisme": "Organisme payeur de Wallonie (SPW Agriculture, Ressources naturelles et Environnement)",
+    "source_url": "https://agriculture.wallonie.be/fr/demandes/3930_introduire-une-declaration-de-superficie-et-faire-une-demande-unique-d-aides.html",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "remboursement_soins_sante",
+    "sujet": "Remboursement des soins de santé par l'assurance obligatoire, intervention majorée",
+    "exemples": ["cette consultation est-elle remboursée", "comment fonctionne l'intervention majorée", "qui fixe les conditions de remboursement"],
+    "niveau": "fédéral",
+    "organisme": "INAMI (règles) ; votre mutualité pour votre dossier",
+    "source_url": "https://www.inami.fgov.be/fr/faq/citoyens/que-fait-et-ne-fait-pas-l-inami-en-matiere-de-remboursements-des-soins-de-sante",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "immatriculation_vehicules",
+    "sujet": "Immatriculation, plaques et radiation des véhicules (pas le stationnement ni la circulation sur les voiries communales)",
+    "exemples": ["comment faire radier ma plaque", "qui tient le registre d'immatriculation"],
+    "niveau": "fédéral",
+    "organisme": "SPF Mobilité et Transports, Direction pour l'Immatriculation des Véhicules (DIV)",
+    "source_url": "https://mobilit.belgium.be/sites/default/files/documents/publications/2025/29.07.25_Folder_radiation_FR.pdf",
+    "consulte_le": "2026-12-02"
+  },
+  {
+    "id": "aides_handicap",
+    "sujet": "Aides et services wallons pour les personnes en situation de handicap (pas la reconnaissance générale du handicap ni les allocations fédérales)",
+    "exemples": ["quelles aides AVIQ puis-je demander", "demander une aide individuelle à l'intégration", "qui agrée les services d'accompagnement"],
+    "niveau": "région",
+    "organisme": "AVIQ",
+    "source_url": "https://www.aviq.be/fr/faire-reconnaitre-mon-handicap",
+    "consulte_le": "2026-12-02"
+  }
+]

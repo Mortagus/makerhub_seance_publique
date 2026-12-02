@@ -20,9 +20,9 @@ Chaque préalable doit être prêt avant l'étape qui s'en sert, pas avant toute
 | Préalable | Qui | Nécessaire avant | Statut |
 |---|---|---|---|
 | Conception et plan approuvés | Benj | E0 | ✅ fait (30 nov. 2026) |
-| Table d'orientation (`data/orientation.json`, environ 10 lignes sourcées ; relire la page wallonie.be du transport scolaire) | Benj | E5 (E4 utilise une table fictive) | à faire |
-| Limite de dépense dans la Console Anthropic (vérifier rôle et disponibilité) | Benj | E5 | à faire |
-| Jeu de test (`eval/jeu_de_test.toml`, `eval/pieges.toml`, 30 cas au plus) | Benj (Claude prépare le gabarit en E6) | premier passage d'E6 | à faire |
+| Table d'orientation (`data/orientation.json`, environ 10 lignes sourcées ; relire la page wallonie.be du transport scolaire) | Benj | E5 (E4 utilise une table fictive) | ✅ fait (2 déc. 2026) : **17 lignes** (12 proposées par Claude, sources trouvées par une recherche ChatGPT, 5 ajouts de cette recherche), chaque `sujet` précise ce qui reste à la commune ; liens vérifiés par Benj, `consulte_le` = 2 déc. 2026. Sources jugées faibles par Claude mais gardées par Benj : `enseignement_programmes`, `bus_tec`, `pensions`, `immatriculation_vehicules` (à revoir pendant les tests manuels) |
+| Limite de dépense dans la Console Anthropic (vérifier rôle et disponibilité) | Benj | E5 | ✅ fait (2 déc. 2026) : organisation individuelle (Benj seul propriétaire), palier Evaluation, crédit 24,51 $ ; limite mensuelle de **20 $** sur l'organisation et le workspace par défaut (celui de la clé), alerte e-mail à 10 $. Limite atteinte = HTTP 400 `invalid_request_error` (« You have reached your specified API usage limits »), à traduire en `plafond_atteint` en E5 |
+| Jeu de test (`eval/jeu_de_test.toml`, `eval/pieges.toml`, 30 cas au plus) | Benj (gabarit préparé par Claude) | premier passage d'E6 | gabarit prêt (2 déc. 2026) : `eval/jeu_de_test.toml` (28 cas, dont S01 complet et les cas d'injection), `eval/pieges.toml` (4 points piégés) ; « À COMPLÉTER » à remplir par Benj |
 | Premiers jets de la note sécurité, éthique et légale et de la note de choix du modèle | Benj + Claude | ne bloque aucun code ; au plus tard dim. 13 déc. | à faire |
 
 ## Calendrier

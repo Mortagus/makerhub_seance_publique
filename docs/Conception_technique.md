@@ -105,6 +105,7 @@ Pas de ticket : décidé en séance par Benj le 2 déc. 2026, à l'arrivée des 
 - Messages : gabarits fixes en vouvoiement, dans un seul module ; **ligne de couverture calculée sous chaque réponse citée et chaque chronologie** ; elle signale les séances incomplètes de la commune (points annoncés mais absents du site, 2 déc. 2026).
 - Autre langue : booléen + phrase fixe. Hors domaine et extraction du prompt : aide à reformuler. Erreurs techniques ≠ refus.
 - Drapeaux `refus_sans_recherche`, `budget_epuise` dans la `Trace`.
+- **Limites connues (3 déc. 2026, validées par Benj)** : (1) une question qui nomme un élu **sans sa fonction** (« Qu'a fait Delphine Jadot ? ») est refusée `personne_privee`, car ce refus se décide sans recherche : prudent, mais gênant à l'usage (cas R05 du jeu de test : nom **et** fonction, réponse attendue) ; (2) les passages officiels contiennent parfois des données privées publiées avec la décision (adresse, date de naissance d'un élu installé) : rien n'empêche aujourd'hui le LLM de choisir une telle phrase comme citation ; « Vérifier » montre de toute façon le texte complet (B4 (1), mot pour mot), mais la réponse ne doit pas mettre ces détails en avant (jugé à la main en E6). Améliorations dans `Cadrage_V0.md` §6.
 
 ## 7. Prompt système — Validé (forme à rédiger à l'implémentation)
 

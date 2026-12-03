@@ -135,11 +135,13 @@ def construire_agent(reglages: Reglages, client: ClientLLM | None = None) -> Age
     tarifs = charger_tarifs(CHEMIN_TARIFS)
     journal = JournalCouts(data / "logs" / "couts.jsonl", reglages.plafond_depense_usd)
     corpus = charger_corpus(data / "processed")
+    recherche = Recherche(corpus, EncodeurQwen(), data / "index")
+    recherche.prechauffer()  # load the model now, not during the first question
     return Agent(
         client=client or ClientAnthropic(reglages.modele, api_key=reglages.cle_api()),
         corpus=corpus,
         couverture=calculer_couverture(corpus, charger_non_couvert(data / "non_couvert.json")),
-        recherche=Recherche(corpus, EncodeurQwen(), data / "index"),
+        recherche=recherche,
         orientation=charger_orientation(data / "orientation.json"),
         journal=journal,
         tarifs=tarifs,

@@ -155,6 +155,18 @@ def test_other_queries_are_unchanged(requete):
 # --- Index and search ---
 
 
+def test_warm_up_runs_one_search_before_any_question(corpus, tmp_path):
+    construire_index(corpus, FauxEncodeur(), tmp_path)
+    encodeur = FauxEncodeur()
+    requetes = []
+    encodeur.encoder_requete = lambda texte: requetes.append(texte) or encodeur._vecteur(texte)
+    recherche = Recherche(corpus, encodeur, tmp_path)
+    assert requetes == []  # opening the index does not load the model
+    recherche.prechauffer()
+    assert len(requetes) == 1
+    assert len(recherche.rechercher("piscine", k=2)) == 2
+
+
 def test_search_returns_closest_fragments_with_citation_fields(corpus, tmp_path):
     stats = construire_index(corpus, FauxEncodeur(), tmp_path)
     assert stats.fragments == 4

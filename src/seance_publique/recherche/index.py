@@ -178,6 +178,17 @@ class Recherche:
         self._encodeur = encodeur
         self._collection = collection
 
+    def prechauffer(self) -> None:
+        """Run one search before the first question.
+
+        Without it, the first search pays for loading the embedding model
+        (about 16 s on the workstation, more with the Hugging Face Hub check),
+        starting CUDA, and Chroma loading its vector index on the first query
+        (about 1 s): the first question is slow and the duration of its first
+        tool, in the trace, is wrong.
+        """
+        self.rechercher("préchauffage", k=1)
+
     def rechercher(
         self,
         requete: str,

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol, Self
 
@@ -113,7 +113,8 @@ OUTILS: dict[str, _Outil] = {
     "coverage": _Outil(
         SansArguments,
         "What Séance publique covers: communes and periods, what is not covered, "
-        "and the subjects present in the documents.",
+        "and the subjects present in the documents of the selected commune, most "
+        "frequent first.",
     ),
 }
 
@@ -127,10 +128,23 @@ def definitions_outils() -> list[DefinitionOutil]:
 
 @dataclass(frozen=True)
 class ResultatExecution:
-    contenu: str  # JSON sent back to the LLM
-    nb_resultats: int
-    point_ids: list[str]
-    erreur: str | None = None
+    """Result of one tool call, for the LLM and for the trace.
+
+    `contenu` is the JSON sent back to the LLM; its shape depends on the tool:
+    - `search_passages`: list of passages (see `_passage`), best first;
+    - `timeline`: list of passages, one per agenda item, most recent first;
+    - `orientation_table`: list of orientation rows (`LigneOrientation`);
+    - `coverage`: object with `covered`, `not_covered` and `subjects`
+      (see `Outils._couverture_json`);
+    - any error: `{"error": "<message>"}`, and `erreur` holds the same message.
+    The other fields are for the trace only (`EtapeOutil`), the LLM never
+    sees them.
+    """
+
+    contenu: str
+    nb_resultats: int  # passages, rows or communes returned
+    point_ids: list[str]  # points the LLM has seen, in order, without duplicates
+    erreur: str | None = None  # None when the call succeeded
 
 
 def _json(donnees: object) -> str:
@@ -138,6 +152,11 @@ def _json(donnees: object) -> str:
 
 
 def _passage(f: Fragment) -> dict[str, object]:
+    """One passage as the LLM sees it: where it comes from, then its text.
+
+    `point_id` is what the LLM must copy in its sources; `texte` is the only
+    place a quoted passage can come from (checked word for word afterwards).
+    """
     return {
         "point_id": f.point_id,
         "commune": f.commune,
@@ -151,6 +170,7 @@ def _passage(f: Fragment) -> dict[str, object]:
 
 
 def _erreur(message: str) -> ResultatExecution:
+    """An error the LLM can read and react to (unknown tool, invalid arguments)."""
     return ResultatExecution(
         contenu=_json({"error": message}), nb_resultats=0, point_ids=[], erreur=message
     )
@@ -161,9 +181,16 @@ class Outils:
         self,
         recherche: Rechercheur,
         couverture: Couverture,
-        matieres: list[str],
+        matieres: Mapping[str, list[str]],
         orientation: list[LigneOrientation],
     ):
+        """
+        Args:
+            recherche: the hybrid search (`recherche.Recherche`), or a fake one.
+            couverture: covered communes and periods, and what is not covered.
+            matieres: subjects of each commune (slug), most frequent first.
+            orientation: rows of the orientation table.
+        """
         self._recherche = recherche
         self._couverture = couverture
         self._matieres = matieres
@@ -192,7 +219,7 @@ class Outils:
         if appel.nom == "orientation_table":
             lignes = [ligne.model_dump(mode="json") for ligne in self._orientation]
             return ResultatExecution(_json(lignes), len(lignes), [])
-        return self._couverture_json()
+        return self._couverture_json(communes)
 
     def _passages(self, args: ArgumentsPassages, communes: Sequence[str]) -> ResultatExecution:
         fragments = self._recherche.rechercher(
@@ -221,11 +248,14 @@ class Outils:
             _json([_passage(f) for f in points]), len(points), [f.point_id for f in points]
         )
 
-    def _couverture_json(self) -> ResultatExecution:
+    def _couverture_json(self, communes: Sequence[str]) -> ResultatExecution:
+        """All covered communes (to answer "not covered" usefully), but only the
+        subjects of the selected communes: they differ a lot between communes.
+        """
         donnees = {
             "covered": [c.model_dump(mode="json") for c in self._couverture.communes],
             "not_covered": [n.model_dump(mode="json") for n in self._couverture.non_couvert],
-            "subjects": self._matieres,
+            "subjects": {commune: self._matieres.get(commune, []) for commune in communes},
         }
         return ResultatExecution(_json(donnees), len(self._couverture.communes), [])
 

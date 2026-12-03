@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -68,6 +69,12 @@ def matieres_presentes(points: Iterable[Point]) -> list[str]:
     return sorted(matieres)
 
 
+def matieres_par_frequence(points: Iterable[Point]) -> list[str]:
+    """Distinct subjects, most frequent first, ties in alphabetical order."""
+    compte = Counter(p.matiere for p in points if p.matiere is not None)
+    return sorted(compte, key=lambda m: (-compte[m], m))
+
+
 def nom_commune(commune: str) -> str:
     return NOMS_COMMUNES.get(commune, commune.capitalize())
 
@@ -92,6 +99,13 @@ class Corpus:
 
     def matieres(self) -> list[str]:
         return matieres_presentes(self.points.values())
+
+    def matieres_par_commune(self) -> dict[str, list[str]]:
+        """Subjects of each commune, most frequent first."""
+        par_commune: dict[str, list[Point]] = {}
+        for point in self.points.values():
+            par_commune.setdefault(self.seance_de(point).commune, []).append(point)
+        return {commune: matieres_par_frequence(points) for commune, points in par_commune.items()}
 
 
 def _lire_jsonl[M: BaseModel](path: Path, model: type[M]) -> list[M]:

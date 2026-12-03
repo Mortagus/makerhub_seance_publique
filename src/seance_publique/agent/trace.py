@@ -10,7 +10,9 @@ from __future__ import annotations
 import datetime as dt
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
+
+from seance_publique.reponses import CodeErreur, Motif, TypeReponse
 
 
 class EtapeCommune(BaseModel):
@@ -91,6 +93,12 @@ Etape = Annotated[
 
 
 class Trace(BaseModel):
+    """Totals are computed from the steps, never stored: they cannot drift.
+
+    `@computed_field` puts them in `model_dump()` / `model_dump_json()` too
+    (a bare `@property` would be left out of the JSON).
+    """
+
     modele: str
     date_du_jour: dt.date
     communes: list[str] = []
@@ -98,41 +106,48 @@ class Trace(BaseModel):
     refus_sans_recherche: bool = False
     budget_epuise: bool = False
     essai_correctif: bool = False
-    erreur: str | None = None
-    type_reponse: str | None = None
-    motif: str | None = None
+    erreur: CodeErreur | None = None
+    type_reponse: TypeReponse | None = None
+    motif: Motif | None = None
     duree_s: float = 0.0
 
     @property
     def appels_llm(self) -> list[EtapeLLM]:
         return [e for e in self.etapes if isinstance(e, EtapeLLM)]
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def tokens_entree(self) -> int:
         return sum(e.entree for e in self.appels_llm)
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def tokens_sortie(self) -> int:
         return sum(e.sortie for e in self.appels_llm)
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def tokens_lecture_cache(self) -> int:
         return sum(e.lecture_cache for e in self.appels_llm)
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def cout_usd(self) -> float | None:
         """None when a model is missing from the price table."""
         couts = [e.cout_usd for e in self.appels_llm]
         return None if None in couts else sum(c for c in couts if c is not None)
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def cout_plafond_usd(self) -> float:
         return sum(e.cout_plafond_usd for e in self.appels_llm)
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def tours_avec_outils(self) -> int:
         return sum(1 for e in self.appels_llm if e.outils_demandes)
 
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def points_recuperes(self) -> list[str]:
         vus = [p for e in self.etapes if isinstance(e, EtapeOutil) for p in e.point_ids]

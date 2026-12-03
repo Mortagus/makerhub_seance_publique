@@ -77,3 +77,39 @@ Les noms des tests se lisent comme une spécification. Deux communes fictives, u
 - `timeline` sur la question du scénario, filtre Hannut : 400 fragments = 200 points distincts, et **les mêmes 40 premiers points** que le classement complet.
 - Scénario : `ChoixCommune` (Braives, Hannut, Hélécine, Lincent, Wasseiges), puis `commune="hannut"` → 5 passages copiés des résultats de `timeline`, tous vérifiés, chronologie du 19 nov. au 15 oct. 2026.
 - Lignes de couverture réelles : séances incomplètes de Lincent (28 mai) et de Wasseiges (24 fév., 21 avr., 26 mai 2026).
+
+## Décisions de la relecture (3 déc. 2026, avec Benj)
+
+- **Exception inattendue dans `repondre`** (Validé) : journalisée dans le journal des coûts (issue `erreur_interne`) puis relancée ; principe général : toute erreur ou exception est journalisée, sans message technique vers l'interface.
+- **Journalisation des erreurs** (Validé) : module `logging` (un *logger* par module), pile d'appels écrite pour l'exception inattendue, jamais la question, les fragments ni la réponse ; en E7, gestionnaire global de l'API = message générique en vouvoiement.
+- **Attribut `code`** de `_Interruption` et `ErreurAgent` déclaré au niveau de la classe (avertissement PyCharm, mypy ne signalait rien) : modification faite par Benj pendant la relecture.
+- **Docstrings** (Validé) : style Google (`Args:`, `Returns:`, `Raises:`), obligatoires sur les méthodes publiques et les fonctions de plus de 3 paramètres ; appliquées au code d'E4 et aux étapes suivantes ; E0 à E3 rattrapées plus tard par Benj. À noter dans `Contexte_technique_et_conventions.md`.
+- **Choix 2** (journalisation de `ChoixCommune` et des erreurs) : Validé.
+- **Choix 12** (date UTC) : Validé, avec la règle : tout horodatage affiché dans l'interface est converti dans le fuseau du navigateur (heure belge).
+- **Point ouvert 1 (`</question>`)** : option A validée (`<` et `>` remplacés par `‹` et `›`), plus un nettoyage de la question à la réception : module `agent/question.py`, 6 étapes validées (entités HTML décodées, balises retirées, caractères invisibles retirés, NFC, espaces réduits, `<` `>` remplacés), contrôles de vide et de longueur sur le texte nettoyé.
+- **Avertissement PyCharm** sur `raise ErreurAgent(e.code, …)` : faux positif (PyCharm élargit le `Literal` en `str`), `# noinspection PyTypeChecker` commenté, ajouté par Benj.
+- **Choix 3** : Validé. Ajouter un commentaire sur le contrôle de la ligne `raise _Interruption("sortie_invalide")` du dernier tour (défensif : empêche une boucle infinie si l'interdiction des outils n'est pas respectée).
+- **`_appeler` et `_boucle`** : docstrings explicatives à ajouter (fonctions centrales, à présenter au jury) ; le docstring de `_boucle` définit le **tour** : un tour = un appel au LLM, qui peut demander plusieurs outils à la fois ; tous sont exécutés et comptent pour un seul tour. Pas de changement dans `Conception_technique.md`.
+- **Choix 11** (`max_tokens` = 16 000) : à confirmer avec les vrais appels d'E5.
+- **À surveiller en E6** : nombre d'appels d'outils par tour (les résultats font grossir les jetons d'entrée) ; maximum par tour à ajouter si besoin.
+- **`_traiter`** : relu, Validé.
+- **Choix 4 modifié** (Validé) : si la première réponse a des affirmations vérifiées et que la correction change de type (refus, aide à reformuler), les survivants de la première réponse sont gardés ; condition dans `_citee`, avec un test.
+- **Choix 5 et 8** : Validés.
+- **`essai`** de `_verifier` annoté `Literal[1, 2]` (fin de l'expression conditionnelle de la ligne 476) ; docstring sur `_extrait_du_prompt` qui explique les suites de 8 mots.
+- **À surveiller en E5** : seuil de 8 mots si le vrai prompt contient des exemples en français (faux retraits possibles).
+- **À juger en E6** : points cités sans avoir été récupérés par un outil (`cites_sans_recuperation`).
+- **Choix 7** : Validé, avec un repli corrigé : les **8 matières les plus fréquentes** de la commune (et non les 8 premières par ordre alphabétique) ; docstring de `_aide` qui dit qu'elle applique le principe « jamais d'invention » aux thèmes proposés.
+- **Fait pendant la relecture** : docstring et commentaires de `_aide` ; repli sur les matières les plus fréquentes (`corpus.matieres_par_frequence`, 2 tests) ; gabarit `REFUS_OPINION` reformulé (« Je peux chercher ce que le conseil a décidé sur « {sujet} » ») pour ne pas promettre des décisions sur un sujet non vérifié (à revoir pendant les tests manuels).
+- **Choix 6 et 9** : Validés.
+- **Identifiants en français** (remarque de Benj, priorité basse, non bloquant) : écart par rapport à `Contexte_technique_et_conventions.md` (code en anglais). Si le temps le permet après la V0 : renommer les identifiants internes en anglais ; les champs et valeurs qui sortent du code (API, journal, corpus JSONL) sont une décision à part (migration ou réingestion). D'ici là, le nouveau code suit le style existant. Même chantier : retirer les abréviations (`ech`, `res`, `r`…), règle ajoutée à `~/.ai-context/profile.md` le 3 déc. 2026.
+- **`outils.py`** : relu par Benj, Validé. Fait pendant la relecture : docstrings sur les formes de résultat (`ResultatExecution`, `_passage`, `_erreur`, constructeur d'`Outils`).
+- **Choix 10 modifié** (Validé) : `coverage()` liste toujours toutes les communes couvertes, mais ne donne que les matières **des communes choisies**, par fréquence (`subjects` = `{commune: [matières]}`, `Corpus.matieres_par_commune`) ; 2 tests ajoutés, 1 test adapté.
+- **`client.py` et `faux_client.py`** : relus. **Choix 1** (seam à nous) : Validé. Fait pendant la relecture : docstrings et commentaires des types de `client.py`.
+- **À faire en E5** : sous-classe d'`ErreurClientLLM` pour la limite de dépense de la Console (HTTP 400) traduite en `plafond_atteint` ; comparer `ReponseClient.modele` au modèle configuré et journaliser une alerte s'ils diffèrent (Validé).
+- **`reponses.py`** : relu, Validé. À ajouter avec le correctif du journal : code `erreur_interne` et son message générique. **Limite à énoncer devant le jury** : la vérification garantit que chaque passage cité existe mot pour mot, pas que l'affirmation du LLM le résume fidèlement (passage affiché sous chaque affirmation ; fidélité mesurée en E6).
+- **`trace.py`** : relu, Validé. Fait pendant la relecture : totaux en `@computed_field` (présents dans le JSON, 1 test), `erreur` / `type_reponse` / `motif` typés en `Literal`. **À faire en E6** : la `Trace` écrite sur disque exclut `EtapeOutil.arguments` (requête dérivée de la question) et `SourceRetiree.passage` (`Conception_technique.md:130`).
+- **`couts.py`** : relu, Validé. Fait : `JournalInvalide` (ligne illisible = démarrage refusé, avec le numéro de ligne), `issue` / `motif` typés. Limites connues : deux processus simultanés ne partagent pas le total ; seuil de 100 000 jetons de Haiku 5.5 à vérifier en E6.
+
+## Bilan (3 déc. 2026)
+
+Relecture terminée avec Benj ; toutes les corrections décidées sont dans un commit séparé (201 tests verts, mypy et ruff sans erreur). Ce qui reste est reporté dans les fiches E5, E6 et E7 de `Plan_implementation.md`.

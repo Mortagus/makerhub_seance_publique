@@ -8,6 +8,7 @@ import pytest
 
 from seance_publique.couts import (
     JournalCouts,
+    JournalInvalide,
     LigneQuestion,
     TarifsInvalides,
     Usage,
@@ -117,3 +118,13 @@ def test_journal_in_memory_writes_nothing(tmp_path):
     journal.ajouter(ligne(1.0))
     assert journal.plafond_atteint() and len(journal.lignes) == 1
     assert list(tmp_path.iterdir()) == []
+
+
+def test_unreadable_log_line_stops_the_start_with_its_line_number(tmp_path):
+    chemin = tmp_path / "couts.jsonl"
+    chemin.write_text(
+        json.dumps({"cout_plafond_usd": 1.0}) + "\n" + '{"cout_plafond_usd": 0.' + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(JournalInvalide, match="ligne 2"):
+        JournalCouts(chemin, plafond_usd=20.0)

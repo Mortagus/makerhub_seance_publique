@@ -1,7 +1,8 @@
 """`Agent.repondre`: one question in, one verified response out (ADR 0003).
 
 Order of the work, all of it in code except the LLM calls:
-1. limits on the question, commune of the question (§5 bis: `ChoixCommune`
+1. question cleaned (`nettoyer_question`), limits on the cleaned question,
+   commune of the question (§5 bis: `ChoixCommune`
    without any LLM call when none is found);
 2. the loop: at most 4 turns with tools, then one call without tools;
 3. reading the final JSON (one reformulation call if it is invalid);
@@ -10,7 +11,8 @@ Order of the work, all of it in code except the LLM calls:
    was removed; `citation_non_verifiee` if nothing survives;
 5. `Citation`s built from the corpus, chronology sorted, messages composed
    from the templates, coverage line added;
-6. one line in the cost log, whatever the outcome.
+6. one line in the cost log, whatever the outcome, unexpected errors
+   included (they are also written to the application log, then raised again).
 
 The spending cap is checked before every LLM call.
 """
@@ -18,10 +20,12 @@ The spending cap is checked before every LLM call.
 from __future__ import annotations
 
 import datetime as dt
+import logging
 import re
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from typing import Literal
 
 from pydantic import ValidationError
 
@@ -39,6 +43,7 @@ from seance_publique.agent.client import (
 from seance_publique.agent.commune import detecter_communes
 from seance_publique.agent.outils import Outils, Rechercheur, definitions_outils
 from seance_publique.agent.prompt import MESSAGE_CORRECTION, MESSAGE_REFORMULATION, PROMPT_SYSTEME
+from seance_publique.agent.question import nettoyer_question
 from seance_publique.agent.trace import (
     Etape,
     EtapeCommune,
@@ -51,7 +56,13 @@ from seance_publique.agent.trace import (
     SourceRetiree,
     Trace,
 )
-from seance_publique.corpus import Corpus, Couverture, Point, institution, matieres_presentes
+from seance_publique.corpus import (
+    Corpus,
+    Couverture,
+    Point,
+    institution,
+    matieres_par_frequence,
+)
 from seance_publique.couts import AppelJournal, JournalCouts, LigneQuestion, Origine, Tarifs
 from seance_publique.orientation import LigneOrientation
 from seance_publique.recherche.expansion import sans_accents
@@ -80,6 +91,7 @@ from seance_publique.reponses import (
     ReponseCourte,
     ReponseCourteLLM,
     ReponseLLM,
+    TypeReponse,
     aide_reformuler,
     ligne_couverture,
     message_choix_commune,
@@ -88,6 +100,8 @@ from seance_publique.reponses import (
     schema_reponse_llm,
 )
 from seance_publique.verification import MAX_MOTS, Extrait, compter_mots, trouver_extrait
+
+logger = logging.getLogger(__name__)
 
 MAX_TOURS_OUTILS = 4
 MAX_TOKENS = 16_000
@@ -108,7 +122,16 @@ class Resultat:
 class ErreurAgent(Exception):
     """Technical failure, never a refusal: API 422, 502 or 503 (E7)."""
 
-    def __init__(self, code: CodeErreur, trace: Trace):
+    code: CodeErreur
+    message: str
+    trace: Trace
+
+    def __init__(self, code: CodeErreur, trace: Trace) -> None:
+        """
+        Args:
+            code: error code; the message for the citizen comes from `MESSAGES_ERREUR`.
+            trace: what happened up to the failure (shown in the « coulisses »).
+        """
         super().__init__(MESSAGES_ERREUR[code])
         self.code = code
         self.message = MESSAGES_ERREUR[code]
@@ -116,9 +139,13 @@ class ErreurAgent(Exception):
 
 
 class _Interruption(Exception):
+    """Internal: stops the work on a question; `repondre` turns it into `ErreurAgent`."""
+
+    code: CodeErreur
+
     def __init__(self, code: CodeErreur):
         super().__init__(code)
-        self.code: CodeErreur = code
+        self.code = code
 
 
 @dataclass
@@ -148,6 +175,10 @@ def _mots(texte: str) -> list[str]:
 
 
 def _sequences(texte: str) -> set[tuple[str, ...]]:
+    """Every run of `MOTS_PARTAGES_MAX` consecutive words (sliding window).
+
+    "a b c d e f g h i j" gives 3 runs: words 1 to 8, 2 to 9 and 3 to 10.
+    """
     mots = _mots(texte)
     n = MOTS_PARTAGES_MAX
     return {tuple(mots[i : i + n]) for i in range(len(mots) - n + 1)}
@@ -168,6 +199,20 @@ class Agent:
         horloge: Callable[[], dt.datetime] = _maintenant,
         systeme: str = PROMPT_SYSTEME,
     ):
+        """Every dependency is injected (`*`: they must be passed by name).
+
+        Args:
+            client: the LLM client (Anthropic adapter, or `FauxClientLLM` in tests).
+            corpus: sessions and points; citations are built from it.
+            couverture: covered communes and periods.
+            recherche: the hybrid search used by the tools.
+            orientation: rows of the orientation table.
+            journal: the cost log, which also holds the spending cap.
+            tarifs: prices, to compute the cost of each call.
+            modele: model id sent to the API and written in the trace.
+            horloge: current time (fixed in tests).
+            systeme: system prompt.
+        """
         self._client = client
         self._corpus = corpus
         self._couverture = couverture
@@ -178,7 +223,7 @@ class Agent:
         self._horloge = horloge
         self._systeme = systeme
         self._sequences_prompt = _sequences(systeme)
-        self._outils = Outils(recherche, couverture, corpus.matieres(), orientation)
+        self._outils = Outils(recherche, couverture, corpus.matieres_par_commune(), orientation)
         self._definitions = definitions_outils()
         self._format = schema_reponse_llm()
 
@@ -191,19 +236,52 @@ class Agent:
         origine: Origine = "cli",
         campagne: str | None = None,
     ) -> Resultat:
-        """`commune` (slug) takes precedence over detection in the question.
+        """Answer one citizen question: the only public method of the agent.
 
-        Raises `ErreurAgent` on a technical failure; its trace is attached.
+        The parameters after `*` must be passed by name
+        (`agent.repondre("…", commune="hannut")`).
+
+        Args:
+            question: the citizen's question, as typed; cleaned here.
+            commune: slug of the commune chosen by the citizen; takes
+                precedence over the detection in the question.
+            on_etape: called with each step as it enters the trace (live
+                « coulisses », SSE in E9).
+            origine: who asks (API, command line, evaluation), for the cost log.
+            campagne: evaluation campaign name, for the cost log.
+
+        Returns:
+            The response for the citizen and the trace of the work.
+
+        Raises:
+            ErreurAgent: a technical failure (never a refusal); its trace is attached.
+            Exception: any unexpected error (a bug), after it has been written
+                to the application log and to the cost log.
         """
         debut = time.perf_counter()
         maintenant = self._horloge()
         ech = _Echange(Trace(modele=self._modele, date_du_jour=maintenant.date()), on_etape)
         try:
-            reponse = self._repondre(ech, question.strip(), commune)
+            reponse = self._repondre(ech, nettoyer_question(question), commune)
         except _Interruption as e:
             ech.trace.erreur = e.code
             self._journaliser(ech.trace, maintenant, debut, origine, campagne, issue=e.code)
+            # PyCharm widens the Literal to str here; mypy checks this line.
+            # noinspection PyTypeChecker
             raise ErreurAgent(e.code, ech.trace) from e
+        except Exception:
+            # A bug: the LLM calls already made must still count against the cap.
+            # The log never holds the question (personal data, §10).
+            ech.trace.erreur = "erreur_interne"
+            logger.exception(
+                "Unexpected error in Agent.repondre (communes=%s, LLM calls=%d)",
+                ech.communes,
+                len(ech.trace.appels_llm),
+            )
+            self._journaliser(
+                ech.trace, maintenant, debut, origine, campagne, issue="erreur_interne"
+            )
+            raise
         ech.trace.type_reponse = reponse.type
         ech.trace.motif = reponse.motif if isinstance(reponse, Refus) else None
         self._journaliser(ech.trace, maintenant, debut, origine, campagne, issue=reponse.type)
@@ -247,6 +325,23 @@ class Agent:
     # --- 2. Loop and 3. final JSON ---
 
     def _appeler(self, ech: _Echange, role: RoleLLM, outils_permis: bool) -> ReponseClient:
+        """Make one LLM call with the whole history, and record it.
+
+        The spending cap is checked first, with what this question has already
+        spent: one call may go over the cap, but no call starts above it. The
+        response is appended to the history (the next call sends it back) and
+        an `EtapeLLM` with tokens, cost and duration enters the trace.
+
+        Args:
+            ech: state of the current question; its history is sent.
+            role: why this call is made (`tour`, `dernier_tour`,
+                `reformulation`, `correction`), for the trace.
+            outils_permis: False forbids tool calls (`tool_choice` "none").
+
+        Raises:
+            _Interruption: `plafond_atteint`, or `llm_indisponible` when the
+                provider fails.
+        """
         if self._journal.plafond_atteint(ech.trace.cout_plafond_usd):
             raise _Interruption("plafond_atteint")
         debut = time.perf_counter()
@@ -282,6 +377,20 @@ class Agent:
         return r
 
     def _boucle(self, ech: _Echange) -> ReponseLLM:
+        """The agent loop: let the LLM search, then read its final answer.
+
+        A **turn** is one LLM call. In one turn, the LLM may ask for several
+        tools at once: they all run, their results go back in a single
+        message, and it counts as one turn. At most `MAX_TOURS_OUTILS` turns
+        with tools, then one last call with tools forbidden, so the LLM must
+        answer with what it has found. The loop is therefore bounded: at most
+        4 + 1 calls, plus one reformulation if the final JSON is invalid.
+
+        Raises:
+            _Interruption: `sortie_invalide` when the final JSON is still
+                invalid after the reformulation, or when tools are asked for
+                on the last turn.
+        """
         tours = 0
         while True:
             permis = tours < MAX_TOURS_OUTILS
@@ -292,7 +401,12 @@ class Agent:
             if not r.appels_outils:
                 break
             if not permis:
-                raise _Interruption("sortie_invalide")  # tool calls although forbidden
+                # Defensive: the API should make this impossible (tool_choice
+                # "none"), but if the prohibition is ever ignored (adapter bug,
+                # API change, fallback of §11), stopping here prevents an
+                # endless, costly loop. No reformulation: the history would end
+                # with a tool call without result, which the API rejects.
+                raise _Interruption("sortie_invalide")
             tours += 1
             ech.messages.append(ResultatsOutils([self._executer(ech, a) for a in r.appels_outils]))
         reponse, erreur = _lire(r)
@@ -367,9 +481,26 @@ class Agent:
         )
 
     def _aide(self, ech: _Echange, llm: AideReformulerLLM) -> AideReformuler:
-        presentes = matieres_presentes(
+        """Help to rephrase a vague question, with themes taken from the corpus only.
+
+        Applies the "never invent" principle to the suggested themes: the citizen
+        only sees subjects that the chosen commune has really dealt with. The
+        subjects ("matières") are the classification published by the communes
+        on Délibérations.be, not something the LLM can make up.
+
+        Args:
+            ech: state of the current question (communes, trace).
+            llm: the LLM's answer, with its suggested themes.
+
+        Returns:
+            The help message, with up to `MAX_THEMES` themes.
+        """
+        # Most frequent first: the fallback below offers the most useful subjects.
+        presentes = matieres_par_frequence(
             p for p in self._corpus.points.values() if self._commune_de(p) in ech.communes
         )
+        # Matching ignores case, accents and surrounding spaces only: a theme
+        # that is not exactly a subject of the commune is an invention.
         par_cle = {sans_accents(m): m for m in presentes}
         themes: list[str] = []
         for theme in llm.themes_proposes:
@@ -378,6 +509,7 @@ class Agent:
                 ech.retirer("themes_proposes", f"absent des matières : {theme[:80]}")
             elif matiere not in themes:
                 themes.append(matiere)
+        # No theme survived: fall back on the commune's most frequent subjects.
         return aide_reformuler(
             resume_couverture(self._couverture, ech.communes), (themes or presentes)[:MAX_THEMES]
         )
@@ -393,9 +525,15 @@ class Agent:
                 MessageUtilisateur(MESSAGE_CORRECTION.format(problemes="\n".join(a_corriger)))
             )
             corrigee, _ = _lire(self._appeler(ech, "correction", False))
-            if corrigee is not None:
+            if corrigee is not None and (
+                not gardees or isinstance(corrigee, ReponseCourteLLM | ChronologieLLM)
+            ):
                 return self._traiter(ech, corrigee, correction_faite=True)
-            # Invalid correction: the survivors of the first answer stand.
+            if corrigee is not None:
+                # A verified statement is worth more than a refusal or a help
+                # message that appeared during the correction.
+                ech.retirer("correction", f"réponse de type {corrigee.type} ignorée")
+            # Otherwise the survivors of the first answer stand.
         if not gardees:
             return self._citation_non_verifiee(ech, elements)
         couverture = ligne_couverture(self._couverture, ech.communes, self._corpus)
@@ -405,7 +543,7 @@ class Agent:
         return Chronologie(entrees=gardees, couverture=couverture)
 
     def _verifier(
-        self, ech: _Echange, elements: Sequence[AffirmationLLM], essai: int
+        self, ech: _Echange, elements: Sequence[AffirmationLLM], essai: Literal[1, 2]
     ) -> tuple[list[Affirmation], list[str]]:
         """Kept statements, and what to tell the LLM in the correction call."""
         recuperes = set(ech.trace.points_recuperes)
@@ -461,7 +599,7 @@ class Agent:
             gardees.append(Affirmation(texte=element.texte, citations=citations))
         ech.ajouter(
             EtapeVerification(
-                essai=2 if essai == 2 else 1,
+                essai=essai,
                 sources_verifiees=verifiees,
                 sources_retirees=retirees,
                 affirmations_gardees=len(gardees),
@@ -516,6 +654,12 @@ class Agent:
         return self._corpus.seance_de(point).commune
 
     def _extrait_du_prompt(self, texte: str) -> bool:
+        """True when the text repeats 8 consecutive words of the system prompt.
+
+        Protection against a leak of the prompt. Both texts are cut into runs
+        of 8 words (`_sequences`, accents and case ignored); the runs of the
+        prompt are computed once, in `__init__`. One run in common is enough.
+        """
         return not self._sequences_prompt.isdisjoint(_sequences(texte))
 
     @staticmethod
@@ -534,8 +678,18 @@ class Agent:
         debut: float,
         origine: Origine,
         campagne: str | None,
-        issue: str,
+        issue: TypeReponse | CodeErreur,
     ) -> None:
+        """Write the cost log line of the question (counts only, never content).
+
+        Args:
+            trace: the trace; its LLM steps give the calls and their costs.
+            maintenant: when the question arrived.
+            debut: `time.perf_counter()` at the start, for the duration.
+            origine: who asked (API, command line, evaluation).
+            campagne: evaluation campaign name, if any.
+            issue: response type, or error code.
+        """
         trace.duree_s = round(time.perf_counter() - debut, 3)
         self._journal.ajouter(
             LigneQuestion(

@@ -15,6 +15,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from seance_publique.reponses import CodeErreur, Motif, TypeReponse
+
 
 class LigneIndexation(BaseModel):
     horodatage: dt.datetime
@@ -132,8 +134,8 @@ class LigneQuestion(BaseModel):
     cout_usd: float | None
     cout_plafond_usd: float
     duree_s: float
-    issue: str  # response type, or error code
-    motif: str | None = None  # refusal reason
+    issue: TypeReponse | CodeErreur  # response type, or error code
+    motif: Motif | None = None  # refusal reason
 
 
 class JournalCouts:
@@ -164,15 +166,28 @@ class JournalCouts:
             ajouter_au_journal(self.chemin, ligne)
 
 
+class JournalInvalide(Exception):
+    """A line of the cost log cannot be read: the application does not start.
+
+    Skipping the line would under-estimate the spending, so the cap could be
+    exceeded; the message says which line to repair.
+    """
+
+
 def _depense_du_journal(chemin: Path) -> float:
     if not chemin.exists():
         return 0.0
     total = 0.0
     with chemin.open(encoding="utf-8") as f:
-        for ligne in f:
+        for numero, ligne in enumerate(f, start=1):
             if not ligne.strip():
                 continue
-            donnees = json.loads(ligne)
-            montant = donnees.get("cout_plafond_usd", donnees.get("cout_usd"))
-            total += float(montant or 0.0)
+            try:
+                donnees = json.loads(ligne)
+                montant = donnees.get("cout_plafond_usd", donnees.get("cout_usd"))
+                total += float(montant or 0.0)
+            except (json.JSONDecodeError, AttributeError, TypeError, ValueError) as e:
+                raise JournalInvalide(
+                    f"Journal des coûts illisible ({chemin}, ligne {numero}) : {e}"
+                ) from e
     return total

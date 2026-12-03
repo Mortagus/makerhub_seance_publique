@@ -16,16 +16,20 @@ from seance_publique.couts import Usage
 
 @dataclass(frozen=True)
 class DefinitionOutil:
+    """A tool as the LLM sees it: its name, what it does, its arguments."""
+
     nom: str
-    description: str
+    description: str  # read by the LLM to decide when to call the tool
     schema: dict[str, object]  # JSON schema of the arguments
 
 
 @dataclass(frozen=True)
 class AppelOutil:
-    id: str
+    """A tool call asked by the LLM; the arguments are not validated yet."""
+
+    id: str  # given by the provider; the result must carry it back (`ResultatOutil`)
     nom: str
-    arguments: dict[str, object]
+    arguments: dict[str, object]  # as written by the LLM, validated by `Outils`
 
 
 @dataclass(frozen=True)
@@ -44,14 +48,20 @@ class ReponseClient:
 
 @dataclass(frozen=True)
 class MessageUtilisateur:
+    """A user message written by the code: the question, or an instruction to
+    rephrase or correct the final answer. Never the raw text of the citizen alone.
+    """
+
     texte: str
 
 
 @dataclass(frozen=True)
 class ResultatOutil:
-    appel_id: str
-    contenu: str  # JSON
-    erreur: bool = False
+    """The result of one tool call, sent back to the LLM."""
+
+    appel_id: str  # id of the `AppelOutil` it answers
+    contenu: str  # JSON (see `outils.ResultatExecution`)
+    erreur: bool = False  # True: `contenu` holds an error the LLM can react to
 
 
 @dataclass(frozen=True)
@@ -66,6 +76,8 @@ Message = MessageUtilisateur | ReponseClient | ResultatsOutils
 
 @dataclass(frozen=True)
 class RequeteLLM:
+    """Everything one LLM call needs; the adapter translates it to the API."""
+
     systeme: str
     messages: list[Message]
     outils: list[DefinitionOutil]  # always sent: the history may hold tool calls
@@ -79,4 +91,12 @@ class ErreurClientLLM(Exception):
 
 
 class ClientLLM(Protocol):
-    def creer(self, requete: RequeteLLM) -> ReponseClient: ...
+    """The contract of an LLM client (structural: no need to inherit from it)."""
+
+    def creer(self, requete: RequeteLLM) -> ReponseClient:
+        """Send one request and return the assistant's turn.
+
+        Raises:
+            ErreurClientLLM: the provider could not answer.
+        """
+        ...

@@ -86,7 +86,7 @@ def test_timeline_keeps_the_best_fragment_of_40_points_most_recent_first():
     fragments = [
         fragment(f"p{i}", f"2031-{1 + i % 12:02d}-01", i, n) for i in range(50) for n in range(2)
     ]
-    outils = Outils(RechercheScriptee(fragments), COUVERTURE, [], ORIENTATION)
+    outils = Outils(RechercheScriptee(fragments), COUVERTURE, {}, ORIENTATION)
     points = executer(outils, "timeline", {"topic": "écoles"})
     assert len(points) == MAX_POINTS_CHRONOLOGIE
     assert {p["point_id"] for p in points} == {f"p{i}" for i in range(40)}
@@ -97,7 +97,7 @@ def test_timeline_keeps_the_best_fragment_of_40_points_most_recent_first():
 
 def test_search_passes_dates_and_the_commune_of_the_code():
     recherche = FauxRecherche()
-    outils = Outils(recherche, COUVERTURE, CORPUS.matieres(), ORIENTATION)
+    outils = Outils(recherche, COUVERTURE, CORPUS.matieres_par_commune(), ORIENTATION)
     passages = executer(
         outils,
         "search_passages",
@@ -124,3 +124,11 @@ def test_orientation_table_is_validated_and_ids_are_unique(tmp_path):
     chemin.write_text(json.dumps([{**ligne, "niveau": "galaxie"}]), encoding="utf-8")
     with pytest.raises(ValueError):
         charger_orientation(chemin)
+
+
+def test_coverage_lists_every_commune_but_only_the_subjects_of_the_selected_one():
+    outils = Outils(FauxRecherche(), COUVERTURE, CORPUS.matieres_par_commune(), ORIENTATION)
+    res = outils.executer(AppelOutil("a", "coverage", {}), ["autreville"], AUJOURD_HUI.date())
+    donnees = json.loads(res.contenu)
+    assert [c["commune"] for c in donnees["covered"]] == ["autreville", "fictiville"]
+    assert donnees["subjects"] == {"autreville": ["Enseignement"]}

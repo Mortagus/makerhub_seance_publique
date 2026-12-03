@@ -2,12 +2,16 @@ import datetime as dt
 from pathlib import Path
 
 import pytest
+from agent_fictif import CORPUS as CORPUS_FICTIF
 from pages_fictives import page_point
 
 from seance_publique.corpus import (
+    Corpus,
+    Point,
     calculer_couverture,
     charger_corpus,
     charger_non_couvert,
+    matieres_par_frequence,
 )
 from seance_publique.ingestion import ingerer_commune
 
@@ -56,3 +60,25 @@ def test_versioned_not_covered_list_is_valid():
     ids = [e.id for e in entries]
     assert len(ids) == len(set(ids))
     assert {"college", "cpas", "autres_niveaux"} <= set(ids)
+
+
+def test_subjects_are_sorted_by_frequency_then_alphabetically():
+    corpus = Corpus(
+        seances={},
+        points={
+            str(i): Point(
+                id=str(i), seance_id="s", numero=i, intitule="x", matiere=m, paragraphes=[], url="u"
+            )
+            for i, m in enumerate(
+                ["Travaux", "Sport", "Travaux", "Culture", None, "Sport", "Travaux"]
+            )
+        },
+    )
+    assert matieres_par_frequence(corpus.points.values()) == ["Travaux", "Sport", "Culture"]
+
+
+def test_subjects_are_grouped_by_commune():
+    assert CORPUS_FICTIF.matieres_par_commune() == {
+        "fictiville": ["Enseignement", "Sport", "Travaux"],
+        "autreville": ["Enseignement"],
+    }

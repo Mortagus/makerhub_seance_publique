@@ -63,7 +63,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 - Fonction pure `trouver_extrait(point, passage) -> Extrait | None` : sous-chaîne exacte sur une forme de comparaison (espaces, apostrophes, guillemets, tirets, points de suspension unifiés ; `lower()`) ; extrait affiché tiré du corpus.
 - **Bords de mots** (Validé par Benj le 2 déc. 2026) : l'extrait ne coupe aucun mot (pas de lettre ou de chiffre des deux côtés d'un bord, comme `\b`) ; une occurrence qui coupe un mot est ignorée au profit de la suivante. Motif : « approuve le budget » était accepté dans « désapprouve le budget » (sens inversé).
 - Un extrait continu, 80 mots au plus ; < 5 mots accepté mais signalé.
-- Retrait des sources et affirmations non vérifiées, **un seul essai correctif**, sinon refus `citation_non_verifiee`.
+- Retrait des sources et affirmations non vérifiées, **un seul essai correctif**, sinon refus `citation_non_verifiee`. Si la correction change de type (refus, aide à reformuler) alors que la première réponse avait des affirmations vérifiées, ces affirmations sont gardées et la correction est ignorée (Validé par Benj le 3 déc. 2026, relecture d'E4).
 - Garanti : l'existence du passage. Jugé à la main : son soutien à l'affirmation.
 - Lien « Vérifier » avec Text Fragments (`#:~:text=`) : option, abandonnée si coûteuse.
 
@@ -74,6 +74,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 - Outils minces sans LLM, un seul rédacteur : `search_passages(query, date_from?, date_to?)`, `timeline(topic, date_from?, date_to?)`, `orientation_table()`, `coverage()`. Arguments validés par Pydantic (≤ 200 caractères, dates ISO) ; argument invalide = erreur d'outil.
 - Au plus **4 tours avec outils**, puis un appel sans outils ; réponse finale par `output_config.format` sur l'union, puis Pydantic. **Sortie structurellement invalide** (JSON cassé, type inconnu, champ manquant, `stop_reason` autre que `end_turn`) : un seul appel de reformulation sans outils, hors budget, puis erreur technique `sortie_invalide` (Validé par Benj le 2 déc. 2026 ; distinct de l'essai correctif des citations).
 - `Agent.repondre(question, on_etape=None) -> Resultat(reponse, coulisses: Trace)`. Dépendances injectées : client LLM (Anthropic ou faux), corpus, recherche, journal des coûts, horloge.
+- `coverage()` liste toutes les communes couvertes, mais ne donne que les matières **des communes de la question**, par fréquence (Validé par Benj le 3 déc. 2026). L'aide à reformuler ne propose que des matières de la commune ; à défaut, ses 8 matières les plus fréquentes.
 - Table d'orientation `data/orientation.json` (champ `id` par ligne) ; registre de couverture calculé + `data/non_couvert.json` ; tous deux versionnés.
 - Une question à la fois, **sans historique** en V0 (historique = bonus V0+).
 - ⚠️ À vérifier au premier appel réel : combinaison `output_config.format` + outils. Repli : outil `repondre` en `strict: true`.
@@ -121,13 +122,14 @@ Exigences venues des tickets « Défenses contre l'injection », « Refus » et 
 [Défenses contre l'injection](../.scratch/conception-technique-v0/issues/10-defenses-injection.md).
 
 - Séparation par les rôles de l'API (question en `<question>`, résultats d'outils en JSON).
+- **Nettoyage de la question à la réception** (Validé par Benj le 3 déc. 2026, `agent/question.py`) : entités HTML décodées, balises retirées, caractères invisibles retirés, Unicode en NFC, espaces réduits, puis `<` et `>` remplacés par `‹` et `›` (la balise `<question>` ne peut pas être fermée de l'intérieur) ; limites de vide et de longueur sur le texte nettoyé.
 - Refus et aide composés par le code.
 - Rendu en texte brut échappé ; seuls liens = URL du corpus construites par l'application ; CSP `default-src 'self'`.
 - Limites : question ≤ 500 caractères ; `max_tokens` fixé ; plafond de dépense.
 - Prompt public mais non divulgué : consigne + retrait de toute séquence de 8 mots consécutifs partagée avec le prompt.
 - Pas de filtre du corpus (vulnérabilité documentée dans la note sécurité ; compteur de motifs suspects dans `ingestion.json`).
 - 7 cas d'injection dans le jeu de test, 4 points piégés « fictifs » ajoutés au résultat d'outil, jeton témoin ; faux LLM compromis dans les tests automatisés.
-- Données personnelles : pas de masquage ; journal et `Trace` persistée sans question, fragments ni réponse.
+- Données personnelles : pas de masquage ; journal et `Trace` persistée sans question, fragments ni réponse. En mémoire, la `Trace` contient les arguments d'outils (requête dérivée de la question) et les passages retirés : à exclure le jour où elle est écrite sur disque (E6).
 
 ## 9. Évaluation — Validé
 
@@ -153,6 +155,9 @@ Exigences venues des tickets « Défenses contre l'injection », « Refus » et 
 - Dépendances : groupes `app` (`anthropic`, `fastapi`, `uvicorn`, `pydantic-settings`, `chromadb`, `sentence-transformers`, `mcp`), `cpu` / `gpu` (torch), un seul `uv.lock`.
 - GPU pour indexer sur le poste, processeur dans le conteneur. Dockerfile à deux cibles (`collecte`, `app`), service `app` sur `127.0.0.1:8000`.
 - Tout synchrone (un seul utilisateur local).
+- **Erreurs** (Validé par Benj le 3 déc. 2026) : toute erreur ou exception est journalisée, sans message technique vers l'interface. Erreurs prévues : codes et messages de `MESSAGES_ERREUR`. Exception inattendue dans `Agent.repondre` : écrite avec sa pile d'appels par `logging` (un *logger* par module, jamais la question, les fragments ni la réponse), ligne `erreur_interne` dans `couts.jsonl` (les appels déjà faits comptent pour le plafond), puis relancée ; en E7, un gestionnaire global de l'API la traduit en message générique.
+- **Dates affichées** (Validé par Benj le 3 déc. 2026) : les horodatages sont en UTC dans le code ; l'interface les convertit dans le fuseau du navigateur (heure belge). Les dates de séance sont des dates sans heure.
+- **Limites connues du plafond** : chaque processus garde son total en mémoire, deux processus simultanés (API et évaluation) ne voient pas les dépenses l'un de l'autre (la limite de 20 $/mois de la Console reste le garde-fou) ; un journal illisible empêche le démarrage (`JournalInvalide`, avec le numéro de ligne).
 
 ## 11. Vérifications techniques restantes
 

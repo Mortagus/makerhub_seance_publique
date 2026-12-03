@@ -171,6 +171,7 @@ ReponseAPI = Annotated[
     ReponseCourte | Chronologie | Refus | AideReformuler | ChoixCommune,
     Field(discriminator="type"),
 ]
+TypeReponse = Literal["reponse_courte", "chronologie", "refus", "aide_reformuler", "choix_commune"]
 
 
 # --- Templates ---
@@ -256,7 +257,9 @@ REFUS_PERSONNE_PRIVEE = (
 )
 REFUS_OPINION = (
     "Je ne donne pas d'avis : j'informe sur les décisions, sans les juger. "
-    "Je peux vous montrer les décisions du conseil sur « {sujet} » : demandez par "
+    # The LLM's subject is not checked against the corpus: the wording must not
+    # promise that decisions exist on it.
+    "Je peux chercher ce que le conseil a décidé sur « {sujet} » : demandez par "
     "exemple « Qu'a décidé le conseil sur {sujet} ? »"
 )
 REFUS_OPINION_SANS_SUJET = (
@@ -302,7 +305,18 @@ def refus(
     sujet: str | None = None,
     points: Sequence[PointConsulte] = (),
 ) -> Refus:
-    """`couverture`: output of `resume_couverture`."""
+    """Compose a refusal from its template; the LLM never writes the message.
+
+    Args:
+        motif: reason of the refusal.
+        couverture: output of `resume_couverture`, quoted in some templates.
+        orientation: orientation row, adds "this subject is usually handled by…".
+        sujet: subject of an opinion question (checked by the agent beforehand).
+        points: points to consult directly (`citation_non_verifiee` only).
+
+    Returns:
+        The refusal, with its message.
+    """
     match motif:
         case "non_couvert":
             message = REFUS_NON_COUVERT.format(couverture=couverture)
@@ -338,6 +352,7 @@ CodeErreur = Literal[
     "plafond_atteint",
     "llm_indisponible",
     "sortie_invalide",
+    "erreur_interne",  # unexpected exception (a bug): logged, then raised again
 ]
 
 MESSAGES_ERREUR: dict[CodeErreur, str] = {
@@ -355,4 +370,5 @@ MESSAGES_ERREUR: dict[CodeErreur, str] = {
     "sortie_invalide": (
         "Je n'ai pas réussi à produire une réponse valide. Réessayez ou reformulez la question."
     ),
+    "erreur_interne": "Une erreur inattendue s'est produite. Réessayez dans quelques minutes.",
 }

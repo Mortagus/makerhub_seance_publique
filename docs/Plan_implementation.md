@@ -40,13 +40,13 @@ Nouvelle contrainte annoncée par Benj le 2 déc. : être **pratiquement prêt l
 | **Lun. 7** (soir) | E8 (interface, coulisses, Vérifier) | Joue le scénario dans le navigateur | 1 h |
 | **Mar. 8** (soir) | E10 (MCP), E9 (SSE) seulement si tout le reste est à l'heure | Relecture courte | 1 h |
 | **Mer. 9** (soir) | E11 (service Docker) ; premiers jets des deux notes | 🎯 scénario rejoué depuis le conteneur | 1 h |
-| **J1, jeu. 10** | Corrections tirées du premier passage ; campagne Haiku × 3 (E13) | Jugements à la main d'une campagne ; relit les notes | journée |
-| **J2, ven. 11** | Campagne Sonnet (E13), préparation du dépôt public (E12) | ⛳ **V0 complète** ; plan de la présentation (E15) | journée |
-| **Sam. 12 et dim. 13** (léger) | Tableau objectifs → diapositives ; rattrapage s'il le faut | Notes finalisées ; plan de la présentation | 3 h |
-| **J3 à J6, 14 au 17** | Vidéo de secours (E14), chiffres finaux, relecture des diapositives | Présentation (E15), répétitions ; dépôt public le 16 au plus tard | journées |
+| **J1, jeu. 10** | Corrections tirées du premier passage ; campagne Haiku × 3 (E13) ; plan du dossier projet (E16) ; support provisoire pour la simulation du 11 (E15) | Jugements à la main d'une campagne ; relit les notes | journée |
+| **J2, ven. 11** | Campagne Sonnet (E13), préparation du dépôt public (E12) | ⛳ **V0 complète** ; 🎤 **1re simulation de jury** (support provisoire) ; plan de la présentation (E15) ; valide le plan du dossier (E16) | journée |
+| **Sam. 12 et dim. 13** (léger) | Tableau objectifs → diapositives ; premiers jets des parties du dossier (E16) ; rattrapage s'il le faut | Notes finalisées ; plan de la présentation | 3 h |
+| **J3 à J6, 14 au 17** | Vidéo de secours (E14), chiffres finaux, relecture des diapositives ; dossier : brouillon complet le 14, PDF final le 16 au matin (E16) | Présentation (E15), répétitions ; relecture du dossier (14-15) ; dépôt public le 16 au matin au plus tard (E12) ; 📦 **rendu le mer. 16 avant 16 h** (dossier PDF, CV PDF, lien Git) ; 🎤 **2e simulation de jury le 16** | journées |
 | **Ven. 18** | | Jury | |
 
-Charge de Benj avant le 10 : environ **10 h** au lieu de 18 h. Si un jour glisse, l'ordre de repli s'applique tel quel (SSE, puis MCP en stdio, puis finitions de l'interface, puis une seule campagne Sonnet). Jalons reportés dans `Cadrage_V0.md` §5.
+Charge de Benj avant le 10 : environ **10 h** au lieu de 18 h. Le dossier projet (E16, ajouté le 3 déc. 2026) demande en plus environ 5 h à Benj du 11 au 16 (estimation de Claude : validation du plan, relecture et réécriture des parties, captures, CV). Si un jour glisse, l'ordre de repli s'applique tel quel (SSE, puis MCP en stdio, puis finitions de l'interface, puis une seule campagne Sonnet). Jalons reportés dans `Cadrage_V0.md` §5.
 
 ## Calendrier (version du 30 nov. 2026, remplacée le 2 déc. 2026 par le calendrier révisé ci-dessus ; gardée pour l'historique)
 
@@ -162,7 +162,7 @@ Statut : à faire
 - **Vérification** : ⛳ **scénario rejoué depuis le conteneur** (interface et API) ; RAM du conteneur en service relevée.
 
 ### E12 — Dépôt public
-Statut : à faire — **mer. 16 déc. au plus tard**
+Statut : à faire — **mer. 16 déc. au matin au plus tard** (le lien Git fait partie du rendu de 16 h, E16)
 - **Livrable** : relecture des fichiers suivis (Q41 ; `Brouillon_courrier_iMio.md` retiré tant qu'iMio n'a pas répondu), README à jour, dépôt passé en public.
 - **Dépend de** : E11.
 - **Vérification** : ni corpus, ni index, ni `.env`, ni résultats d'évaluation dans l'arbre ni dans l'historique (`git log --all -- data eval/resultats .env` vide).
@@ -184,8 +184,17 @@ Statut : à faire — mené par Benj, Claude prépare et relit
 - **Livrable** : diapositives et déroulé de la démo (scénario du jury, coulisses, Vérifier, refus). Elles couvrent les objectifs évalués à l'oral (token, fenêtre de contexte, température, fonctionnement d'un LLM, embeddings et recherche sémantique, RAG et refus, appel d'outils, MCP, limites des tests classiques) et les choix techniques (ADR, note de choix du modèle, coûts, sécurité).
 - **Schémas** (demandés par Benj le 3 déc. 2026, après la V0) : cas d'utilisation et architecture du projet, pour la présentation et pour Benj.
 - **Étapes** : (1) 12-13 déc. : plan, avec en appui un tableau objectifs de la grille → diapositive préparé par Claude ; (2) 15 déc. : brouillon ; (3) 16 déc. au soir : diapositives terminées ; (4) 17 déc. : chiffres finaux d'E13, répétition chronométrée.
+- **Simulations de jury** (consignes Technobel, ajouté le 3 déc. 2026) : ven. 11 déc. avec un support provisoire, mer. 16 déc. avec le brouillon avancé.
 - **Dépend de** : E5 pour le plan (le scénario doit tourner), E13 pour les chiffres finaux.
 - **Vérification** : chaque objectif « Oral » de la grille a sa diapositive ou son moment de démo ; une répétition complète tient dans le temps imparti ; la vidéo d'E14 peut remplacer la démo sans changer le déroulé.
+
+### E16 — Dossier projet (rendu écrit)
+Statut : à faire — **PDF déposé le mer. 16 déc. avant 16 h** (ajouté le 3 déc. 2026, approuvé par Benj)
+- **Livrable** : dossier projet en PDF, distinct des diapositives, avec les 7 parties minimales des consignes (présentation, périmètre réalisé, données utilisées, solution technique et IA, réalisation, tests et évaluation de l'IA, bilan et perspectives) ; déposé dans `DEVIA_Projet` avec le CV en PDF et le lien vers le dépôt Git. Contenu détaillé et matière existante par partie : `Checklist_livrable.md`.
+- **Partage** : Claude propose le plan et rédige les premiers jets à partir des docs existants ; Benj valide le plan, relit et réécrit (il le défend devant le jury) ; le CV est à la charge de Benj.
+- **Étapes** : (1) 10-11 déc. : plan validé ; (2) 12-13 déc. : premiers jets des parties ; (3) 14 déc. : brouillon complet, captures d'écran comprises ; (4) 15 déc. : relecture de Benj ; (5) 16 déc. au matin : chiffres d'E13 intégrés, PDF final, marge avant 16 h.
+- **Dépend de** : E8 pour les captures, E12 pour le lien Git, E13 pour les résultats de l'évaluation, les deux notes (sécurité, choix du modèle).
+- **Vérification** : chaque case de la section 2 de `Checklist_livrable.md` est cochée ; le PDF se lit seul sur tablette (captures plutôt que renvoi à la démo, liens cliquables) ; il distingue ce qui fonctionne de ce qui est simulé et montre les échecs de l'évaluation ; le lien Git ouvre le dépôt public.
 
 ## Ordre de repli (Validé)
 

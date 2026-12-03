@@ -352,6 +352,7 @@ CodeErreur = Literal[
     "plafond_atteint",
     "llm_indisponible",
     "sortie_invalide",
+    "configuration_invalide",  # the provider rejects our request or our key (400, 401, 403, 404)
     "erreur_interne",  # unexpected exception (a bug): logged, then raised again
 ]
 
@@ -369,6 +370,10 @@ MESSAGES_ERREUR: dict[CodeErreur, str] = {
     ),
     "sortie_invalide": (
         "Je n'ai pas réussi à produire une réponse valide. Réessayez ou reformulez la question."
+    ),
+    "configuration_invalide": (
+        "Le service est mal configuré. Le problème a été noté ; réessayer ne servira à rien "
+        "tant qu'il n'est pas corrigé."
     ),
     "erreur_interne": "Une erreur inattendue s'est produite. Réessayez dans quelques minutes.",
 }

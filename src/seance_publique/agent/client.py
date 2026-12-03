@@ -90,6 +90,13 @@ class ErreurClientLLM(Exception):
     """The provider could not answer (network, 5xx, rate limit after retries)."""
 
 
+class ConfigurationInvalide(ErreurClientLLM):
+    """The provider rejects our request or our credentials (bad schema or
+    parameter, invalid key, no access, unknown model): retrying cannot help,
+    the configuration or the code must be fixed.
+    """
+
+
 class LimiteFournisseurAtteinte(ErreurClientLLM):
     """The spending limit set at the provider (Anthropic Console) is reached.
 

@@ -97,7 +97,8 @@ def texte_trace(trace: Trace) -> str:
         )
         if actif
     ]
-    cout = "inconnu" if trace.cout_usd is None else f"{trace.cout_usd:.5f} $"
+    total_usd = trace.cout_usd  # a computed property: read once, then narrowed
+    cout = "inconnu" if total_usd is None else f"{total_usd:.5f} $"
     lignes.append(
         f"  total : {len(trace.appels_llm)} appels LLM, {trace.tours_avec_outils} tours avec "
         f"outils, {trace.tokens_entree} jetons en entrée, {trace.tokens_sortie} en sortie, "

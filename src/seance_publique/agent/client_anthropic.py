@@ -9,12 +9,15 @@ with a stub SDK client, without credit.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 import anthropic
+from anthropic.types import TextBlock, ToolUseBlock
 
 from seance_publique.agent.client import (
     AppelOutil,
+    ConfigurationInvalide,
     ErreurClientLLM,
     LimiteFournisseurAtteinte,
     Message,
@@ -32,6 +35,18 @@ logger = logging.getLogger(__name__)
 # The SDK has no dedicated error class for it, so the message is the only signal.
 MARQUEUR_LIMITE_CONSOLE = "usage limits"
 
+# Per attempt; the SDK retries twice what can be retried (network, 429, 5xx),
+# so about 3 minutes at worst. Our calls take 2 to 20 s (default: 10 minutes).
+DELAI_APPEL_S = 60.0
+
+# Our request or our credentials are wrong: retrying cannot help.
+ERREURS_CONFIGURATION = (
+    anthropic.BadRequestError,  # 400 (schema, parameter), the Console limit apart
+    anthropic.AuthenticationError,  # 401 (invalid key)
+    anthropic.PermissionDeniedError,  # 403
+    anthropic.NotFoundError,  # 404 (unknown model)
+)
+
 
 class ClientAnthropic:
     """`ClientLLM` backed by the Anthropic Messages API."""
@@ -47,7 +62,9 @@ class ClientAnthropic:
             api_key: key for the SDK client built here; ignored with `sdk`.
         """
         self.modele = modele
-        self._sdk = sdk if sdk is not None else anthropic.Anthropic(api_key=api_key)
+        self._sdk = (
+            sdk if sdk is not None else anthropic.Anthropic(api_key=api_key, timeout=DELAI_APPEL_S)
+        )
         self._alerte_modele_faite = False
 
     def creer(self, requete: RequeteLLM) -> ReponseClient:
@@ -55,23 +72,29 @@ class ClientAnthropic:
 
         Raises:
             LimiteFournisseurAtteinte: the Console spending limit is reached.
+            ConfigurationInvalide: the API rejects our request or our key.
             ErreurClientLLM: any other failure of the API or the network
                 (the SDK has already retried what can be retried).
         """
         try:
             message = self._sdk.messages.create(**self.parametres(requete))
-        except anthropic.BadRequestError as e:
-            if MARQUEUR_LIMITE_CONSOLE in str(e.message).lower():
+        except ERREURS_CONFIGURATION as e:
+            if isinstance(e, anthropic.BadRequestError) and MARQUEUR_LIMITE_CONSOLE in (
+                str(e.message).lower()
+            ):
                 logger.error(
                     "Anthropic Console spending limit reached (request_id=%s)", e.request_id
                 )
                 raise LimiteFournisseurAtteinte(e.message) from e
-            # Our request is wrong (schema, parameter): a bug to fix, so the
-            # API's explanation goes to the log. It never quotes the question.
+            # A bug or a setting to fix, so the API's explanation goes to the
+            # log. It never quotes the question.
             logger.error(
-                "Anthropic API rejected the request (request_id=%s): %s", e.request_id, e.message
+                "Anthropic API rejected the request or the key, %s (request_id=%s): %s",
+                e.status_code,
+                e.request_id,
+                e.message,
             )
-            raise ErreurClientLLM(e.message) from e
+            raise ConfigurationInvalide(e.message) from e
         except anthropic.APIStatusError as e:
             logger.error(
                 "Anthropic API error %s (request_id=%s): %s", e.status_code, e.request_id, e.message
@@ -112,11 +135,11 @@ class ClientAnthropic:
                 "The API answered with model %s, not the configured %s", message.model, self.modele
             )
             self._alerte_modele_faite = True
-        textes = [b.text for b in message.content if b.type == "text"]
+        textes = [b.text for b in message.content if isinstance(b, TextBlock)]
         appels = [
             AppelOutil(id=b.id, nom=b.name, arguments=dict(b.input))
             for b in message.content
-            if b.type == "tool_use"
+            if isinstance(b, ToolUseBlock)
         ]
         u = message.usage
         return ReponseClient(
@@ -135,7 +158,7 @@ class ClientAnthropic:
         )
 
 
-def format_api(schema: dict[str, object]) -> dict[str, Any]:
+def format_api(schema: Mapping[str, Any]) -> dict[str, Any]:
     """The Pydantic schema of the final answer, in the subset the API accepts.
 
     The API rejects `oneOf`, the discriminator, and `$defs` next to a root
@@ -146,8 +169,7 @@ def format_api(schema: dict[str, object]) -> dict[str, Any]:
     the rest (oneOf -> anyOf, additionalProperties). The JSON asked of the
     model is unchanged, and Pydantic validates it again anyway.
     """
-    definitions = schema.get("$defs", {})
-    assert isinstance(definitions, dict)
+    definitions: Mapping[str, Any] = schema.get("$defs", {})
 
     def inliner(noeud: Any) -> Any:
         if isinstance(noeud, dict):

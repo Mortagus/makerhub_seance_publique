@@ -28,7 +28,11 @@ from agent_fictif import (
 )
 
 from seance_publique.agent import ErreurAgent, ErreurClientLLM
-from seance_publique.agent.client import LimiteFournisseurAtteinte, ResultatsOutils
+from seance_publique.agent.client import (
+    ConfigurationInvalide,
+    LimiteFournisseurAtteinte,
+    ResultatsOutils,
+)
 from seance_publique.agent.faux_client import appels, reponse_finale
 from seance_publique.agent.prompt import PROMPT_SYSTEME
 from seance_publique.agent.trace import EtapeLLM, EtapeOutil, EtapeRetrait, EtapeVerification
@@ -573,6 +577,17 @@ def test_provider_failure_is_a_technical_error_not_a_refusal():
     with pytest.raises(ErreurAgent) as e:
         agent.repondre("Les écoles ?", commune="fictiville")
     assert e.value.code == "llm_indisponible" and e.value.trace.erreur == "llm_indisponible"
+
+
+def test_provider_configuration_error_has_its_own_code():
+    def mauvaise_cle(requete):
+        raise ConfigurationInvalide("Invalid bearer token")
+
+    agent, _, journal, _ = fabriquer([mauvaise_cle])
+    with pytest.raises(ErreurAgent) as e:
+        agent.repondre("Les écoles ?", commune="fictiville")
+    assert e.value.code == "configuration_invalide"
+    assert journal.lignes[0].issue == "configuration_invalide"
 
 
 def test_provider_spending_limit_is_reported_as_the_cap():

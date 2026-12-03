@@ -32,6 +32,7 @@ from pydantic import ValidationError
 from seance_publique.agent.client import (
     AppelOutil,
     ClientLLM,
+    ConfigurationInvalide,
     ErreurClientLLM,
     LimiteFournisseurAtteinte,
     Message,
@@ -358,6 +359,8 @@ class Agent:
             )
         except LimiteFournisseurAtteinte as e:
             raise _Interruption("plafond_atteint") from e
+        except ConfigurationInvalide as e:
+            raise _Interruption("configuration_invalide") from e
         except ErreurClientLLM as e:
             raise _Interruption("llm_indisponible") from e
         ech.messages.append(r)

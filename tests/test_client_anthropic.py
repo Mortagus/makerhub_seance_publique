@@ -9,6 +9,7 @@ import httpx2
 import pytest
 
 from seance_publique.agent.client import (
+    ConfigurationInvalide,
     DefinitionOutil,
     ErreurClientLLM,
     LimiteFournisseurAtteinte,
@@ -196,15 +197,34 @@ def test_console_spending_limit_becomes_the_provider_limit_error():
     "erreur",
     [
         _erreur(anthropic.BadRequestError, 400, "output_config.format: schema not supported"),
+        _erreur(anthropic.AuthenticationError, 401, "Invalid bearer token"),
+        _erreur(anthropic.PermissionDeniedError, 403, "Forbidden"),
+        _erreur(anthropic.NotFoundError, 404, "model: claude-inconnu"),
+    ],
+    ids=["bad_request", "invalid_key", "forbidden", "unknown_model"],
+)
+def test_request_or_key_rejected_is_a_configuration_error(erreur):
+    with pytest.raises(ConfigurationInvalide):
+        ClientAnthropic(MODELE, sdk=_SDK(erreur)).creer(_requete())
+
+
+@pytest.mark.parametrize(
+    "erreur",
+    [
         _erreur(anthropic.InternalServerError, 500, "Internal error"),
         _erreur(anthropic.RateLimitError, 429, "Rate limited"),
         anthropic.APIConnectionError(
             request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
         ),
     ],
-    ids=["bad_request", "server", "rate_limit", "network"],
+    ids=["server", "rate_limit", "network"],
 )
-def test_other_failures_are_provider_errors_not_the_limit(erreur):
+def test_temporary_failures_are_plain_provider_errors(erreur):
     with pytest.raises(ErreurClientLLM) as e:
         ClientAnthropic(MODELE, sdk=_SDK(erreur)).creer(_requete())
-    assert not isinstance(e.value, LimiteFournisseurAtteinte)
+    assert type(e.value) is ErreurClientLLM
+
+
+def test_sdk_client_built_here_has_a_short_timeout():
+    client = ClientAnthropic(MODELE, api_key="sk-test")
+    assert client._sdk.timeout == 60.0

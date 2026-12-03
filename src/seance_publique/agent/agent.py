@@ -33,6 +33,7 @@ from seance_publique.agent.client import (
     AppelOutil,
     ClientLLM,
     ErreurClientLLM,
+    LimiteFournisseurAtteinte,
     Message,
     MessageUtilisateur,
     ReponseClient,
@@ -41,7 +42,7 @@ from seance_publique.agent.client import (
     ResultatsOutils,
 )
 from seance_publique.agent.commune import detecter_communes
-from seance_publique.agent.outils import Outils, Rechercheur, definitions_outils
+from seance_publique.agent.outils import MAX_TOURS_OUTILS, Outils, Rechercheur, definitions_outils
 from seance_publique.agent.prompt import MESSAGE_CORRECTION, MESSAGE_REFORMULATION, PROMPT_SYSTEME
 from seance_publique.agent.question import nettoyer_question
 from seance_publique.agent.trace import (
@@ -103,7 +104,6 @@ from seance_publique.verification import MAX_MOTS, Extrait, compter_mots, trouve
 
 logger = logging.getLogger(__name__)
 
-MAX_TOURS_OUTILS = 4
 MAX_TOKENS = 16_000
 MOTS_PARTAGES_MAX = 8  # a run of 8 words shared with the system prompt is removed
 MAX_THEMES = 8
@@ -356,6 +356,8 @@ class Agent:
                     max_tokens=MAX_TOKENS,
                 )
             )
+        except LimiteFournisseurAtteinte as e:
+            raise _Interruption("plafond_atteint") from e
         except ErreurClientLLM as e:
             raise _Interruption("llm_indisponible") from e
         ech.messages.append(r)

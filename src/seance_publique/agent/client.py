@@ -90,6 +90,14 @@ class ErreurClientLLM(Exception):
     """The provider could not answer (network, 5xx, rate limit after retries)."""
 
 
+class LimiteFournisseurAtteinte(ErreurClientLLM):
+    """The spending limit set at the provider (Anthropic Console) is reached.
+
+    Not a temporary failure: the agent reports it as `plafond_atteint`, like
+    its own cap, instead of `llm_indisponible`.
+    """
+
+
 class ClientLLM(Protocol):
     """The contract of an LLM client (structural: no need to inherit from it)."""
 

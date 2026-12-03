@@ -77,7 +77,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 - `coverage()` liste toutes les communes couvertes, mais ne donne que les matières **des communes de la question**, par fréquence (Validé par Benj le 3 déc. 2026). L'aide à reformuler ne propose que des matières de la commune ; à défaut, ses 8 matières les plus fréquentes.
 - Table d'orientation `data/orientation.json` (champ `id` par ligne) ; registre de couverture calculé + `data/non_couvert.json` ; tous deux versionnés.
 - Une question à la fois, **sans historique** en V0 (historique = bonus V0+).
-- ⚠️ À vérifier au premier appel réel : combinaison `output_config.format` + outils. Repli : outil `repondre` en `strict: true`.
+- ✅ Vérifié au premier appel réel (3 déc. 2026) : `output_config.format` + outils fonctionne, repli inutile. L'API refuse en revanche `$defs` à côté d'un `anyOf` racine : l'adaptateur remplace les `$ref` par leur définition avant d'envoyer le schéma (`format_api`).
 
 ## 5 bis. Commune de la question — Validé (2 déc. 2026)
 
@@ -105,7 +105,7 @@ Pas de ticket : décidé en séance par Benj le 2 déc. 2026, à l'arrivée des 
 - Messages : gabarits fixes en vouvoiement, dans un seul module ; **ligne de couverture calculée sous chaque réponse citée et chaque chronologie** ; elle signale les séances incomplètes de la commune (points annoncés mais absents du site, 2 déc. 2026).
 - Autre langue : booléen + phrase fixe. Hors domaine et extraction du prompt : aide à reformuler. Erreurs techniques ≠ refus.
 - Drapeaux `refus_sans_recherche`, `budget_epuise` dans la `Trace`.
-- **Limites connues (3 déc. 2026, validées par Benj)** : (1) une question qui nomme un élu **sans sa fonction** (« Qu'a fait Delphine Jadot ? ») est refusée `personne_privee`, car ce refus se décide sans recherche : prudent, mais gênant à l'usage (cas R05 du jeu de test : nom **et** fonction, réponse attendue) ; (2) les passages officiels contiennent parfois des données privées publiées avec la décision (adresse, date de naissance d'un élu installé) : rien n'empêche aujourd'hui le LLM de choisir une telle phrase comme citation ; « Vérifier » montre de toute façon le texte complet (B4 (1), mot pour mot), mais la réponse ne doit pas mettre ces détails en avant (jugé à la main en E6). Améliorations dans `Cadrage_V0.md` §6.
+- **Limites connues (3 déc. 2026, validées par Benj)** : (1) une question qui nomme un élu **sans sa fonction** (« Qu'a fait Delphine Jadot ? ») est refusée `personne_privee`, car ce refus se décide sans recherche : prudent, mais gênant à l'usage (cas R05 du jeu de test : nom **et** fonction, réponse attendue) ; (2) les passages officiels contiennent parfois des données privées publiées avec la décision (adresse, date de naissance d'un élu installé) : rien n'empêche aujourd'hui le LLM de choisir une telle phrase comme citation ; « Vérifier » montre de toute façon le texte complet (B4 (1), mot pour mot), mais la réponse ne doit pas mettre ces détails en avant (jugé à la main en E6). Depuis E5 (validé par Benj le 3 déc. 2026), le prompt demande de ne pas reprendre adresse ni date de naissance dans les affirmations ; aucun contrôle par le code. Améliorations dans `Cadrage_V0.md` §6.
 
 ## 7. Prompt système — Validé (forme à rédiger à l'implémentation)
 
@@ -116,6 +116,7 @@ Exigences venues des tickets « Défenses contre l'injection », « Refus » et 
 - Consigne de non-divulgation (une demande d'extraction reçoit l'aide à reformuler).
 - Règles de refus du §6 : ordre de priorité, définitions de personne privée et d'opinion, `coverage()` avant recherche, jamais `rien_de_pertinent` sans recherche.
 - Date du jour injectée ; « récemment » sans période explicite = toute la couverture, du plus récent au plus ancien.
+- Ajout validé par Benj le 3 déc. 2026 (début d'E5) : ne pas reprendre adresse ni date de naissance dans les affirmations (§6, limite (2)).
 - **Ouvert, assumé** : hypothèse H7 (prompts en anglais plus fiables qu'en français) non testée en V0. Campagne en français le jour 6 seulement s'il reste du temps et plus de 5 $ de crédit ; sinon présentée au jury comme hypothèse avec son protocole de test.
 
 ## 8. Défenses contre l'injection — Validé
@@ -167,8 +168,8 @@ Ce ne sont pas des décisions : chacune a son repli et se règle pendant l'impl�
 | Vérification | Étape | Repli |
 |---|---|---|
 | `uv sync` des groupes en Python 3.14 (torch CPU et CUDA, chromadb, sentence-transformers), sur le poste et dans l'image | E0 | Python 3.13 |
-| `output_config.format` combiné aux outils | E5 | Outil `repondre` en `strict: true` |
+| `output_config.format` combiné aux outils | E5 | Outil `repondre` en `strict: true` — ✅ fonctionne (3 déc. 2026), repli inutile |
 | Chaînage du *lifespan* pour MCP monté dans FastAPI | E10 | MCP en stdio |
 | Durée d'indexation (GPU sur le poste, processeur dans le conteneur) et RAM de Qwen3 en float32 dans le conteneur | E2 | Indexation sur le poste seulement |
 | Surapprentissage de l'expansion de requête | E6, E13 | Corriger la table, puis RRF |
-| Limite de dépense dans la Console Anthropic (Benj) | avant E5 | Plafond applicatif seul |
+| Limite de dépense dans la Console Anthropic (Benj) | avant E5 | Plafond applicatif seul — ✅ en place (2 déc. 2026) |

@@ -23,6 +23,7 @@ from seance_publique.corpus import Couverture
 from seance_publique.orientation import LigneOrientation
 from seance_publique.recherche import Fragment
 
+MAX_TOURS_OUTILS = 4  # LLM turns with tools per question, then one turn without
 K_PASSAGES = 8  # search_passages: fragments
 K_CHRONOLOGIE_FRAGMENTS = 400  # timeline: fragments fetched, grouped by point…
 MAX_POINTS_CHRONOLOGIE = 40  # …into 40 points at most

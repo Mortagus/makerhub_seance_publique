@@ -28,7 +28,7 @@ from agent_fictif import (
 )
 
 from seance_publique.agent import ErreurAgent, ErreurClientLLM
-from seance_publique.agent.client import ResultatsOutils
+from seance_publique.agent.client import LimiteFournisseurAtteinte, ResultatsOutils
 from seance_publique.agent.faux_client import appels, reponse_finale
 from seance_publique.agent.prompt import PROMPT_SYSTEME
 from seance_publique.agent.trace import EtapeLLM, EtapeOutil, EtapeRetrait, EtapeVerification
@@ -573,6 +573,17 @@ def test_provider_failure_is_a_technical_error_not_a_refusal():
     with pytest.raises(ErreurAgent) as e:
         agent.repondre("Les écoles ?", commune="fictiville")
     assert e.value.code == "llm_indisponible" and e.value.trace.erreur == "llm_indisponible"
+
+
+def test_provider_spending_limit_is_reported_as_the_cap():
+    def limite(requete):
+        raise LimiteFournisseurAtteinte("You have reached your specified API usage limits")
+
+    agent, _, journal, _ = fabriquer([limite])
+    with pytest.raises(ErreurAgent) as e:
+        agent.repondre("Les écoles ?", commune="fictiville")
+    assert e.value.code == "plafond_atteint"
+    assert journal.lignes[0].issue == "plafond_atteint"
 
 
 def test_observer_receives_every_step_as_it_enters_the_trace():

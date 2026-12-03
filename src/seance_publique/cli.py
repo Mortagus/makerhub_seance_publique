@@ -11,6 +11,12 @@ import datetime as dt
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+from seance_publique.reglages import CHEMIN_TARIFS, Reglages
+
+if TYPE_CHECKING:
+    from seance_publique.agent import Agent, ClientLLM
 
 # name -> (help text, implementation step)
 SUBCOMMANDS: dict[str, tuple[str, str]] = {
@@ -96,12 +102,86 @@ def indexer(args: argparse.Namespace) -> int:
     return 0
 
 
+def _args_demander(p: argparse.ArgumentParser) -> None:
+    p.add_argument("question", help="la question, entre guillemets")
+    p.add_argument(
+        "--commune", help="slug d'une commune couverte (ex. hannut) ; prime sur la détection"
+    )
+    p.add_argument("--json", action="store_true", help="afficher la réponse et la trace en JSON")
+
+
+def construire_agent(reglages: Reglages, client: ClientLLM | None = None) -> Agent:
+    """Load everything the agent needs from the settings (corpus, index, tables).
+
+    Args:
+        reglages: settings (model, cap, data directory, API key).
+        client: LLM client; the Anthropic adapter when omitted.
+
+    Returns:
+        The agent, ready to answer.
+
+    Raises:
+        TarifsInvalides, JournalInvalide, IndexIncompatible: the application
+            cannot start (message for the user in the exception).
+    """
+    from seance_publique.agent import Agent
+    from seance_publique.agent.client_anthropic import ClientAnthropic
+    from seance_publique.corpus import calculer_couverture, charger_corpus, charger_non_couvert
+    from seance_publique.couts import JournalCouts, charger_tarifs
+    from seance_publique.orientation import charger_orientation
+    from seance_publique.recherche import EncodeurQwen, Recherche
+
+    data = reglages.data_dir
+    tarifs = charger_tarifs(CHEMIN_TARIFS)
+    journal = JournalCouts(data / "logs" / "couts.jsonl", reglages.plafond_depense_usd)
+    corpus = charger_corpus(data / "processed")
+    return Agent(
+        client=client or ClientAnthropic(reglages.modele, api_key=reglages.cle_api()),
+        corpus=corpus,
+        couverture=calculer_couverture(corpus, charger_non_couvert(data / "non_couvert.json")),
+        recherche=Recherche(corpus, EncodeurQwen(), data / "index"),
+        orientation=charger_orientation(data / "orientation.json"),
+        journal=journal,
+        tarifs=tarifs,
+        modele=reglages.modele,
+    )
+
+
+def demander(args: argparse.Namespace, agent: Agent | None = None) -> int:
+    from seance_publique.affichage import texte_reponse, texte_trace
+    from seance_publique.agent import ErreurAgent
+    from seance_publique.couts import JournalInvalide, TarifsInvalides
+    from seance_publique.recherche import IndexIncompatible
+
+    if agent is None:
+        try:
+            agent = construire_agent(Reglages())
+        except (TarifsInvalides, JournalInvalide, IndexIncompatible) as e:
+            print(f"Démarrage impossible : {e}", file=sys.stderr)
+            return 1
+    try:
+        resultat = agent.repondre(args.question, commune=args.commune, origine="cli")
+    except ErreurAgent as e:
+        print(f"Erreur ({e.code}) : {e.message}", file=sys.stderr)
+        print(e.trace.model_dump_json(indent=2) if args.json else texte_trace(e.trace))
+        return 1
+    if args.json:
+        print(resultat.reponse.model_dump_json(indent=2))
+        print(resultat.coulisses.model_dump_json(indent=2))
+    else:
+        print(texte_reponse(resultat.reponse))
+        print()
+        print(texte_trace(resultat.coulisses))
+    return 0
+
+
 # name -> (argument setup, handler) for implemented subcommands
 IMPLEMENTED: dict[
     str, tuple[Callable[[argparse.ArgumentParser], None], Callable[[argparse.Namespace], int]]
 ] = {
     "ingerer": (_args_ingerer, ingerer),
     "indexer": (_args_indexer, indexer),
+    "demander": (_args_demander, demander),
 }
 
 

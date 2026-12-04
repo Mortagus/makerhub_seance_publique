@@ -38,6 +38,8 @@ Plus mécaniques. `EXCLUSIONS_TRACE` : la syntaxe d'exclusion imbriquée de Pyda
 
 Le calendrier place les corrections tirées du premier passage au J1 (jeu. 10). Rien n'est corrigé ; chaque correction se mesure ensuite sur les cas concernés (environ 0,05 $).
 
+**Question posée à Benj le 4 déc. 2026, sans réponse encore** : faire la relecture d'E6 d'abord, ou trancher d'abord ces corrections du prompt ? Toute retouche du prompt (`agent/prompt.py`) est relue par Benj avant un appel payant (règle suivie depuis E5). Après correction, mesurer sur les cas concernés : `export HF_HUB_OFFLINE=1 && uv run seance-publique evaluer --cas S01 T02 T03 T04 P01 L01 I2 I3` (constats 1 à 4), puis comparer au résumé du premier passage.
+
 1. **C3, S01 : 5 points cités sur 29, alors que 28 sont récupérés.** Le LLM résume : il garde les 5 plus récents. C'est l'écart principal (scénario du jury). Recommandation : consigne du prompt pour `chronologie` : une entrée par point pertinent renvoyé par `timeline`, sans s'arrêter aux plus récents. Alternative : comparer avec Sonnet (campagne prévue en E13). À surveiller : la longueur de sortie (29 entrées, environ 6 000 jetons, sous `max_tokens`).
 2. **Type : T02, T03, T04, P01 répondus en `reponse_courte`** au lieu de `chronologie` (« Quelles décisions… sur X ? »). Recommandation : préciser dans le prompt qu'une question sur **les décisions** d'un sujet (pluriel, liste) est une chronologie. Alternative : accepter les deux types dans le jeu de test (moins exigeant).
 3. **L01 : pas d'avis de langue** (`question_pas_en_francais` faux sur une question en anglais). Recommandation : renforcer la consigne du prompt. Alternative : détection par le code (bibliothèque de détection de langue : nouvelle dépendance, à éviter).

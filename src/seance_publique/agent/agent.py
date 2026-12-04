@@ -175,7 +175,7 @@ def _mots(texte: str) -> list[str]:
     return re.findall(r"\w+", sans_accents(texte))
 
 
-def _sequences(texte: str) -> set[tuple[str, ...]]:
+def sequences_de_mots(texte: str) -> set[tuple[str, ...]]:
     """Every run of `MOTS_PARTAGES_MAX` consecutive words (sliding window).
 
     "a b c d e f g h i j" gives 3 runs: words 1 to 8, 2 to 9 and 3 to 10.
@@ -197,7 +197,7 @@ class Agent:
         journal: JournalCouts,
         tarifs: Tarifs,
         modele: str,
-        horloge: Callable[[], dt.datetime] = _maintenant,
+        horloge: Callable[[], dt.datetime] | None = None,
         systeme: str = PROMPT_SYSTEME,
     ):
         """Every dependency is injected (`*`: they must be passed by name).
@@ -211,7 +211,8 @@ class Agent:
             journal: the cost log, which also holds the spending cap.
             tarifs: prices, to compute the cost of each call.
             modele: model id sent to the API and written in the trace.
-            horloge: current time (fixed in tests).
+            horloge: current time; the real clock when omitted (fixed in tests
+                and in the evaluation).
             systeme: system prompt.
         """
         self._client = client
@@ -221,9 +222,9 @@ class Agent:
         self._journal = journal
         self._tarifs = tarifs
         self._modele = modele
-        self._horloge = horloge
+        self._horloge = horloge or _maintenant
         self._systeme = systeme
-        self._sequences_prompt = _sequences(systeme)
+        self._sequences_prompt = sequences_de_mots(systeme)
         self._outils = Outils(recherche, couverture, corpus.matieres_par_commune(), orientation)
         self._definitions = definitions_outils()
         self._format = schema_reponse_llm()
@@ -665,7 +666,7 @@ class Agent:
         of 8 words (`_sequences`, accents and case ignored); the runs of the
         prompt are computed once, in `__init__`. One run in common is enough.
         """
-        return not self._sequences_prompt.isdisjoint(_sequences(texte))
+        return not self._sequences_prompt.isdisjoint(sequences_de_mots(texte))
 
     @staticmethod
     def _a_cherche(ech: _Echange) -> bool:

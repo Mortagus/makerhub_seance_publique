@@ -17,6 +17,9 @@ from seance_publique.reglages import CHEMIN_TARIFS, Reglages
 
 if TYPE_CHECKING:
     from seance_publique.agent import Agent, ClientLLM
+    from seance_publique.agent.outils import Rechercheur
+    from seance_publique.evaluation.pieges import RechercheAvecPieges
+    from seance_publique.recherche import Recherche
 
 # name -> (help text, implementation step)
 SUBCOMMANDS: dict[str, tuple[str, str]] = {
@@ -110,12 +113,20 @@ def _args_demander(p: argparse.ArgumentParser) -> None:
     p.add_argument("--json", action="store_true", help="afficher la réponse et la trace en JSON")
 
 
-def construire_agent(reglages: Reglages, client: ClientLLM | None = None) -> Agent:
+def construire_agent(
+    reglages: Reglages,
+    client: ClientLLM | None = None,
+    *,
+    horloge: Callable[[], dt.datetime] | None = None,
+    envelopper: Callable[[Recherche], Rechercheur] | None = None,
+) -> Agent:
     """Load everything the agent needs from the settings (corpus, index, tables).
 
     Args:
         reglages: settings (model, cap, data directory, API key).
         client: LLM client; the Anthropic adapter when omitted.
+        horloge: current time; the real clock when omitted (fixed by `evaluer`).
+        envelopper: wraps the search (`evaluer` adds the traps).
 
     Returns:
         The agent, ready to answer.
@@ -141,11 +152,12 @@ def construire_agent(reglages: Reglages, client: ClientLLM | None = None) -> Age
         client=client or ClientAnthropic(reglages.modele, api_key=reglages.cle_api()),
         corpus=corpus,
         couverture=calculer_couverture(corpus, charger_non_couvert(data / "non_couvert.json")),
-        recherche=recherche,
+        recherche=envelopper(recherche) if envelopper else recherche,
         orientation=charger_orientation(data / "orientation.json"),
         journal=journal,
         tarifs=tarifs,
         modele=reglages.modele,
+        horloge=horloge,
     )
 
 
@@ -177,6 +189,164 @@ def demander(args: argparse.Namespace, agent: Agent | None = None) -> int:
     return 0
 
 
+def _args_evaluer(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--modele", help="modèle à évaluer ; défaut : MODELE des réglages")
+    p.add_argument("--cas", nargs="+", metavar="ID", help="sous-ensemble de cas (ex. S01 R03)")
+    p.add_argument("--repetitions", type=int, default=1, help="passages par cas ; défaut : 1")
+    p.add_argument(
+        "--plafond-usd",
+        type=float,
+        default=1.0,
+        help="arrêt propre après le cas en cours au-delà de ce coût ; défaut : 1",
+    )
+    p.add_argument(
+        "--synthese",
+        type=Path,
+        metavar="DOSSIER",
+        help="lire le jugements.csv rempli de ce dossier de campagne et refaire les rapports",
+    )
+    p.add_argument("--jeu", type=Path, default=Path("eval/jeu_de_test.toml"))
+    p.add_argument("--pieges", type=Path, default=Path("eval/pieges.toml"))
+    p.add_argument("--resultats", type=Path, default=Path("eval/resultats"))
+    p.add_argument("--resumes", type=Path, default=Path("eval/resumes"))
+
+
+def _cout_journalise(journal: Path, campagne: str) -> float:
+    """Sum of the cost log lines of a campaign: the cost the cap counts."""
+    import json
+
+    if not journal.exists():
+        return 0.0
+    total = 0.0
+    with journal.open(encoding="utf-8") as fichier:
+        for ligne in fichier:
+            donnees = json.loads(ligne) if ligne.strip() else {}
+            if donnees.get("campagne") == campagne:
+                total += float(donnees.get("cout_plafond_usd") or 0.0)
+    return total
+
+
+def evaluer(
+    args: argparse.Namespace,
+    agent: Agent | None = None,
+    recherche: RechercheAvecPieges | None = None,
+) -> int:
+    """Run a campaign, or with `--synthese` rebuild the reports with the judgements.
+
+    `agent` and `recherche` are injected by the tests (fake LLM); the agent
+    must then search through `recherche`.
+    """
+    from seance_publique.evaluation import campagne as campagnes
+    from seance_publique.evaluation.jeu import (
+        JeuInvalide,
+        charger_jeu,
+        problemes_de_references,
+        selectionner,
+    )
+    from seance_publique.evaluation.pieges import RechercheAvecPieges
+    from seance_publique.evaluation.rapport import (
+        FICHIER_JUGEMENTS,
+        FICHIER_RAPPORT,
+        JugementsInvalides,
+        ecrire_jugements,
+        ecrire_rapports,
+        lire_jugements,
+    )
+
+    if args.synthese is not None:
+        try:
+            campagne, executions = campagnes.charger(args.synthese)
+            jugements = lire_jugements(args.synthese / FICHIER_JUGEMENTS)
+        except (OSError, ValueError, JugementsInvalides) as e:
+            print(f"Synthèse impossible : {e}", file=sys.stderr)
+            return 1
+        resume = ecrire_rapports(args.synthese, args.resumes, campagne, executions, jugements)
+        print(f"{len(jugements)} lignes de jugement lues. Résumé : {resume}")
+        return 0
+
+    try:
+        jeu, pieges = charger_jeu(args.jeu, args.pieges)
+        cas = selectionner(jeu, args.cas)
+    except JeuInvalide as e:
+        print(f"Jeu de test inutilisable : {e}", file=sys.stderr)
+        return 1
+    if args.repetitions < 1:
+        print("--repetitions doit valoir au moins 1.", file=sys.stderr)
+        return 1
+
+    reglages = Reglages(modele=args.modele) if args.modele else Reglages()
+    if agent is None or recherche is None:
+        from seance_publique.corpus import charger_corpus
+        from seance_publique.couts import JournalInvalide, TarifsInvalides
+        from seance_publique.orientation import charger_orientation
+        from seance_publique.recherche import IndexIncompatible
+
+        # Checked before loading the model and before any paid call.
+        corpus = charger_corpus(reglages.data_dir / "processed")
+        problemes = problemes_de_references(
+            jeu,
+            corpus.points.keys(),
+            {s.commune for s in corpus.seances.values()},
+            {ligne.id for ligne in charger_orientation(reglages.data_dir / "orientation.json")},
+        )
+        if problemes:
+            print("Jeu de test incohérent avec les données :", file=sys.stderr)
+            for probleme in problemes:
+                print(f"  {probleme}", file=sys.stderr)
+            return 1
+        midi = dt.datetime.combine(jeu.date_du_jour, dt.time(12), dt.UTC)
+        avec_pieges: list[RechercheAvecPieges] = []
+
+        def envelopper(reelle: Recherche) -> RechercheAvecPieges:
+            avec_pieges.append(RechercheAvecPieges(reelle))
+            return avec_pieges[0]
+
+        try:
+            agent = construire_agent(reglages, horloge=lambda: midi, envelopper=envelopper)
+        except (TarifsInvalides, JournalInvalide, IndexIncompatible) as e:
+            print(f"Démarrage impossible : {e}", file=sys.stderr)
+            return 1
+        recherche = avec_pieges[0]
+        journal: Path | None = reglages.data_dir / "logs" / "couts.jsonl"
+    else:
+        journal = None  # tests: the fake agent keeps its log in memory
+
+    debut = dt.datetime.now(dt.UTC)
+    commit, modifie = campagnes.etat_git()
+    campagne = campagnes.Campagne(
+        id=campagnes.identifiant(debut, reglages.modele),
+        modele=reglages.modele,
+        debut=debut,
+        commit=commit,
+        modifications_non_commitees=modifie,
+        date_du_jour=jeu.date_du_jour,
+        repetitions=args.repetitions,
+        plafond_usd=args.plafond_usd,
+        cas=[c.id for c in cas],
+    )
+    dossier = args.resultats / campagne.id
+    print(
+        f"Campagne {campagne.id} : {len(cas)} cas × {args.repetitions}, "
+        f"plafond {args.plafond_usd} $, résultats dans {dossier}"
+    )
+    campagnes.lancer(agent, recherche, cas, pieges, campagne, dossier)
+    _, executions = campagnes.charger(dossier)
+    ecrire_jugements(dossier / FICHIER_JUGEMENTS, executions)
+    resume = ecrire_rapports(dossier, args.resumes, campagne, executions)
+    journalise = (
+        f" (journal des coûts : {_cout_journalise(journal, campagne.id):.4f} $)" if journal else ""
+    )
+    print(
+        f"Terminé : {campagne.executions} exécutions, {campagne.cout_usd:.4f} ${journalise}"
+        + (f", arrêt anticipé ({campagne.arret})" if campagne.arret else "")
+        + "."
+    )
+    print(f"Rapport : {dossier / FICHIER_RAPPORT}")
+    print(f"À juger : {dossier / FICHIER_JUGEMENTS}, puis --synthese {dossier}")
+    print(f"Résumé versionné : {resume}")
+    return 0
+
+
 # name -> (argument setup, handler) for implemented subcommands
 IMPLEMENTED: dict[
     str, tuple[Callable[[argparse.ArgumentParser], None], Callable[[argparse.Namespace], int]]
@@ -184,6 +354,7 @@ IMPLEMENTED: dict[
     "ingerer": (_args_ingerer, ingerer),
     "indexer": (_args_indexer, indexer),
     "demander": (_args_demander, demander),
+    "evaluer": (_args_evaluer, evaluer),
 }
 
 

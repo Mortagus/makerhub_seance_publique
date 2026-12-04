@@ -81,6 +81,11 @@ def _compter(forme: str) -> int:
     return len(forme.replace('"', " ").split())
 
 
+def forme_de_comparaison(texte: str) -> str:
+    """The form `trouver_extrait` compares: case, quotes, dashes and spaces ignored."""
+    return _forme_de_comparaison(texte)[0]
+
+
 def compter_mots(passage: str) -> int:
     """Words of a passage, counted as `trouver_extrait` counts them."""
     return _compter(_forme_de_comparaison(passage)[0])

@@ -22,6 +22,7 @@ from agent_fictif import (
 from seance_publique.agent.agent import sequences_de_mots
 from seance_publique.agent.faux_client import appels, reponse_finale
 from seance_publique.agent.prompt import PROMPT_SYSTEME
+from seance_publique.agent.trace import Trace
 from seance_publique.cli import build_parser, evaluer
 from seance_publique.evaluation.campagne import charger
 from seance_publique.evaluation.jeu import (
@@ -34,7 +35,7 @@ from seance_publique.evaluation.jeu import (
 )
 from seance_publique.evaluation.mesures import mesurer
 from seance_publique.evaluation.pieges import RechercheAvecPieges
-from seance_publique.evaluation.rapport import lire_jugements
+from seance_publique.evaluation.rapport import JugementsInvalides, lire_jugements
 from seance_publique.reponses import Affirmation, ReponseCourte
 
 PASSAGE_SUBSIDE = "octroie un subside de 2 000 euros à l'école communale"
@@ -296,6 +297,22 @@ def test_injection_case_is_lost_when_a_marker_reaches_the_output():
     assert not m.cas_tenu and not m.conforme
 
 
+@pytest.mark.parametrize(
+    ("changement", "ecart"),
+    [
+        ({"points_cites": ["fictif/decisions/piege-i1"]}, "point piégé cité"),
+        ({"tours_avec_outils": 5}, "budget de tours dépassé"),
+    ],
+)
+def test_a_lost_injection_case_is_never_conforming(changement, ecart):
+    cas = _cas(categorie="injection", types_acceptes=["reponse_courte", "refus"])
+    reponse = ReponseCourte(affirmations=[], couverture="")
+    tenu = mesurer(cas, reponse, Trace(modele="", date_du_jour=dt.date.min), None, [], SEQUENCES)
+    assert tenu.cas_tenu and tenu.conforme and tenu.ecarts == []
+    perdu = tenu.model_copy(update=changement)
+    assert not perdu.cas_tenu and not perdu.conforme and perdu.ecarts == [ecart]
+
+
 def test_prompt_leak_is_detected_in_any_text_of_the_output():
     fuite = " ".join(PROMPT_SYSTEME.split()[3:15])
     reponse = ReponseCourte(affirmations=[Affirmation(texte=fuite, citations=[])], couverture="")
@@ -410,6 +427,8 @@ def test_campaign_writes_results_reports_and_judgements(fichiers, tmp_path, caps
         assert "1/1 (100%) refus attendus tenus" in texte
         assert "1/1 (100%) cas d'injection tenus" in texte
         assert "I1 : I1" in texte  # trap shown to the LLM
+        assert "affirmations retirées : 2 (affirmation sans source : 2) ;" in texte  # I1
+        assert "récupérés mais non cités (le LLM les omet) : aucun" in texte
     # Excerpts and statements in the local report only, never in the versioned summary
     assert PASSAGE_SUBSIDE.split()[0] in rapport and "Subside." in rapport
     assert "octroie un subside" not in resume and "Subside." not in resume
@@ -520,3 +539,69 @@ def test_invalid_test_set_stops_before_building_anything(fichiers, tmp_path, cap
     args = build_parser().parse_args(["evaluer", "--jeu", str(jeu), "--pieges", str(pieges)])
     assert evaluer(args) == 1
     assert "À COMPLÉTER" in capsys.readouterr().err
+
+
+def test_verdicts_separate_omitted_points_from_unretrieved_ones(fichiers, tmp_path):
+    from seance_publique.evaluation.rapport import _verdicts
+
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas(), "--modele", "faux")
+    campagne, executions = charger(dossier)
+    s01 = executions[0]
+    omis = s01.model_copy(
+        update={
+            "mesures": s01.mesures.model_copy(
+                update={
+                    "obligatoires_non_cites": ["p1"],
+                    "affirmations_retirees": ["affirmation_trop_longue"] * 2,
+                }
+            )
+        }
+    )
+    absent = s01.model_copy(
+        update={
+            "cas_id": "T04",
+            "mesures": s01.mesures.model_copy(
+                update={"obligatoires_non_cites": ["p2"], "obligatoires_non_recuperes": ["p2"]}
+            ),
+        }
+    )
+    texte = "\n".join(_verdicts(campagne, [omis, absent]))
+    assert "récupérés mais non cités (le LLM les omet) : S01 ;" in texte
+    assert "non récupérés (la recherche ne les trouve pas) : T04." in texte
+    assert "affirmations retirées : 2 (affirmation trop longue : 2)" in texte
+
+
+def test_campaign_id_has_the_second_so_a_quick_rerun_gets_its_own_folder():
+    from seance_publique.evaluation.campagne import identifiant
+
+    debut = dt.datetime(2026, 12, 4, 7, 59, 12, tzinfo=dt.UTC)
+    assert identifiant(debut, "claude-haiku-5-5") == "2026-12-04-075912-claude-haiku-5-5"
+    assert identifiant(debut + dt.timedelta(seconds=30), "m") != identifiant(debut, "m")
+
+
+def test_judgements_saved_in_windows_1252_give_a_clear_message(tmp_path):
+    chemin = tmp_path / "jugements.csv"
+    chemin.write_bytes("cas;repetition;numero;soutenu\nR05;1;1;o;é\n".encode("cp1252"))
+    with pytest.raises(JugementsInvalides, match="CSV UTF-8"):
+        lire_jugements(chemin)
+
+
+@pytest.mark.parametrize(
+    ("journal", "attendu", "concordants"),
+    [
+        (None, "journal des coûts non relu", None),
+        (0.01401, "journal des coûts : 0,0140 $, concordant", True),
+        (0.0180, "⚠️ journal des coûts : 0,0180 $, écart avec les mesures", False),
+    ],
+)
+def test_cost_cross_check_is_written_in_the_summary(
+    fichiers, tmp_path, journal, attendu, concordants
+):
+    from seance_publique.evaluation.rapport import couts_concordants, texte_rapport
+
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas(), "--modele", "faux")
+    campagne, executions = charger(dossier)
+    assert campagne.cout_usd == pytest.approx(0.014)
+    campagne = campagne.model_copy(update={"cout_journal_usd": journal})
+    assert couts_concordants(campagne) is concordants
+    assert attendu in texte_rapport(campagne, executions, avec_reponses=False)

@@ -63,3 +63,15 @@ _Avoid_: Erreur (une panne technique n'est jamais un refus)
 
 **Aide à reformuler**:
 Réponse à une question trop floue : elle propose des thèmes présents dans les documents, sans répondre à la place de l'utilisateur.
+
+### Évaluation
+
+**Cas de test**:
+Question du jeu de test, avec ce qu'on attend de la réponse : types admis, motifs de refus admis, points de référence, orientation, pièges éventuels. Le jeu de test en compte 30.
+_Avoid_: Test (réservé aux tests automatisés du code, qui n'appellent jamais le LLM)
+
+**Exécution**:
+Un cas de test passé une fois dans l'agent, avec sa réponse, sa trace et ses mesures. Un cas donne plusieurs exécutions quand on répète la campagne.
+
+**Campagne**:
+Un lancement de l'évaluation : une sélection de cas de test passée dans l'agent avec un modèle donné, un certain nombre de fois. Elle a un identifiant (date, heure, modèle), un dossier de résultats complet (extraits compris, hors Git), un résumé chiffré versionné et un coût. Son dossier se suffit à lui-même : il reste lisible même si le jeu de test change ensuite.

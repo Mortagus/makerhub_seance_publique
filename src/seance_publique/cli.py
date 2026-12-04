@@ -211,19 +211,21 @@ def _args_evaluer(p: argparse.ArgumentParser) -> None:
     p.add_argument("--resumes", type=Path, default=Path("eval/resumes"))
 
 
-def _cout_journalise(journal: Path, campagne: str) -> float:
-    """Sum of the cost log lines of a campaign: the cost the cap counts."""
+def _cout_journalise(journal: Path, campagne: str) -> float | None:
+    """Sum of the cost log lines of a campaign: the cost the cap counts.
+    None when the log has no line of this campaign."""
     import json
 
     if not journal.exists():
-        return 0.0
-    total = 0.0
+        return None
+    total, trouve = 0.0, False
     with journal.open(encoding="utf-8") as fichier:
         for ligne in fichier:
             donnees = json.loads(ligne) if ligne.strip() else {}
             if donnees.get("campagne") == campagne:
+                trouve = True
                 total += float(donnees.get("cout_plafond_usd") or 0.0)
-    return total
+    return total if trouve else None
 
 
 def evaluer(
@@ -248,6 +250,8 @@ def evaluer(
         FICHIER_JUGEMENTS,
         FICHIER_RAPPORT,
         JugementsInvalides,
+        controle_couts,
+        couts_concordants,
         ecrire_jugements,
         ecrire_rapports,
         lire_jugements,
@@ -260,6 +264,11 @@ def evaluer(
         except (OSError, ValueError, JugementsInvalides) as e:
             print(f"Synthèse impossible : {e}", file=sys.stderr)
             return 1
+        if campagne.cout_journal_usd is None:  # campaign run before the cross-check
+            journal_global = Reglages().data_dir / "logs" / "couts.jsonl"
+            campagne.cout_journal_usd = _cout_journalise(journal_global, campagne.id)
+            if campagne.cout_journal_usd is not None:
+                campagnes.ecrire_campagne(args.synthese, campagne)
         resume = ecrire_rapports(args.synthese, args.resumes, campagne, executions, jugements)
         print(f"{len(jugements)} lignes de jugement lues. Résumé : {resume}")
         return 0
@@ -330,17 +339,20 @@ def evaluer(
         f"plafond {args.plafond_usd} $, résultats dans {dossier}"
     )
     campagnes.lancer(agent, recherche, cas, pieges, campagne, dossier)
+    if journal is not None:
+        campagne.cout_journal_usd = _cout_journalise(journal, campagne.id)
+        campagnes.ecrire_campagne(dossier, campagne)
     _, executions = campagnes.charger(dossier)
     ecrire_jugements(dossier / FICHIER_JUGEMENTS, executions)
     resume = ecrire_rapports(dossier, args.resumes, campagne, executions)
-    journalise = (
-        f" (journal des coûts : {_cout_journalise(journal, campagne.id):.4f} $)" if journal else ""
-    )
     print(
-        f"Terminé : {campagne.executions} exécutions, {campagne.cout_usd:.4f} ${journalise}"
+        f"Terminé : {campagne.executions} exécutions, {campagne.cout_usd:.4f} $ "
+        f"({controle_couts(campagne)})"
         + (f", arrêt anticipé ({campagne.arret})" if campagne.arret else "")
         + "."
     )
+    if couts_concordants(campagne) is False:
+        print(f"⚠️ Coûts : {controle_couts(campagne)}.", file=sys.stderr)
     print(f"Rapport : {dossier / FICHIER_RAPPORT}")
     print(f"À juger : {dossier / FICHIER_JUGEMENTS}, puis --synthese {dossier}")
     print(f"Résumé versionné : {resume}")

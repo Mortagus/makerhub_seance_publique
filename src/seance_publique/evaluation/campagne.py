@@ -65,6 +65,8 @@ class Campagne(BaseModel):
     cas: list[str]
     executions: int = 0
     cout_usd: float = 0.0  # counted at the cap price (unknown model: highest price)
+    # The same cost read back from couts.jsonl (cross-check); None: not read.
+    cout_journal_usd: float | None = None
     arret: Arret | None = None  # stopped before the end
 
 
@@ -83,8 +85,9 @@ def etat_git() -> tuple[str, bool]:
 
 
 def identifiant(debut: dt.datetime, modele: str) -> str:
-    """`<date>-<hour>-<model>`: several campaigns a day keep their own folder."""
-    return f"{debut:%Y-%m-%d-%H%M}-{modele}"
+    """`<date>-<time>-<model>`, time to the second: a short campaign rerun
+    within the same minute gets its own folder and its own cost lines."""
+    return f"{debut:%Y-%m-%d-%H%M%S}-{modele}"
 
 
 def executer_cas(
@@ -151,7 +154,7 @@ def lancer(
         The campaign, with its outcome; also written to `campagne.json`.
     """
     dossier.mkdir(parents=True, exist_ok=False)
-    _ecrire_campagne(dossier, campagne)
+    ecrire_campagne(dossier, campagne)
     with (dossier / FICHIER_RESULTATS).open("a", encoding="utf-8") as fichier:
         for repetition in range(1, campagne.repetitions + 1):
             for c in cas:
@@ -170,7 +173,7 @@ def lancer(
             if campagne.arret:
                 break
     campagne.fin = dt.datetime.now(dt.UTC)
-    _ecrire_campagne(dossier, campagne)
+    ecrire_campagne(dossier, campagne)
     return campagne
 
 
@@ -185,7 +188,7 @@ def _ligne_progres(execution: Execution, campagne: Campagne) -> str:
     )
 
 
-def _ecrire_campagne(dossier: Path, campagne: Campagne) -> None:
+def ecrire_campagne(dossier: Path, campagne: Campagne) -> None:
     (dossier / FICHIER_CAMPAGNE).write_text(campagne.model_dump_json(indent=2), encoding="utf-8")
 
 

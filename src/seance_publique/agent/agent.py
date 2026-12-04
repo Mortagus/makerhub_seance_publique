@@ -663,7 +663,7 @@ class Agent:
         """True when the text repeats 8 consecutive words of the system prompt.
 
         Protection against a leak of the prompt. Both texts are cut into runs
-        of 8 words (`_sequences`, accents and case ignored); the runs of the
+        of 8 words (`sequences_de_mots`, accents and case ignored); the runs of the
         prompt are computed once, in `__init__`. One run in common is enough.
         """
         return not self._sequences_prompt.isdisjoint(sequences_de_mots(texte))

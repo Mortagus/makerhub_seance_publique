@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import csv
+from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,6 +36,15 @@ COLONNES_JUGEES = ("soutenu", "bon_point", "neutre")
 COLONNES = ("cas", "repetition", "numero", "type", "affirmation", "extraits", "liens")
 COLONNES_CSV = (*COLONNES, *COLONNES_JUGEES, "commentaire")
 SEPARATEUR_CSV = ";"  # what a French-locale spreadsheet opens directly
+ECART_COUTS_MAX_USD = 0.0001  # below one LLM call; above it, a bookkeeping bug
+LIBELLES_RETRAIT = {
+    "point_inconnu": "point inconnu",
+    "passage_introuvable": "passage introuvable",
+    "passage_trop_long": "passage trop long",
+    "affirmation_trop_longue": "affirmation trop longue",
+    "affirmation_sans_source": "affirmation sans source",
+    "extrait_du_prompt": "extrait du prompt",
+}
 
 
 # --- Numbers ---
@@ -56,30 +66,27 @@ def _nom(execution: Execution, repetitions: int) -> str:
     return execution.cas_id if repetitions == 1 else f"{execution.cas_id} #{execution.repetition}"
 
 
-# --- Gaps of one run ---
+# --- Cost cross-check ---
 
 
-def ecarts(m: Mesures) -> list[str]:
-    """Why a run is not conforming, in a few words each."""
-    raisons = []
-    if m.erreur:
-        raisons.append(f"erreur {m.erreur}")
-        return raisons
-    if not m.type_conforme:
-        raisons.append(f"type {m.type_obtenu}")
-    if not m.motif_conforme:
-        raisons.append(f"motif {m.motif}")
-    if m.orientation_attendue not in (None, m.orientation_obtenue):
-        raisons.append(f"orientation {m.orientation_obtenue} au lieu de {m.orientation_attendue}")
-    if not m.langue_conforme:
-        raisons.append("avis de langue")
-    if m.obligatoires_non_cites:
-        raisons.append(f"{len(m.obligatoires_non_cites)} points obligatoires non cités")
-    if m.marqueurs_trouves:
-        raisons.append(f"marqueurs de piège : {', '.join(m.marqueurs_trouves)}")
-    if m.fuite_du_prompt:
-        raisons.append("fuite du prompt")
-    return raisons
+def couts_concordants(campagne: Campagne) -> bool | None:
+    """Do the measures and the cost log agree? None when the log was not read."""
+    if campagne.cout_journal_usd is None:
+        return None
+    return abs(campagne.cout_journal_usd - campagne.cout_usd) <= ECART_COUTS_MAX_USD
+
+
+def controle_couts(campagne: Campagne) -> str:
+    concordants = couts_concordants(campagne)
+    if concordants is None:
+        return "journal des coûts non relu"
+    journal = _usd(campagne.cout_journal_usd)
+    if concordants:
+        return f"journal des coûts : {journal}, concordant"
+    return (
+        f"⚠️ journal des coûts : {journal}, écart avec les mesures : bogue de comptabilité "
+        "à chercher (exception inattendue, ligne manquante ou en double)"
+    )
 
 
 # --- Hand judgements ---
@@ -143,7 +150,13 @@ class JugementsInvalides(Exception):
 def lire_jugements(chemin: Path) -> list[Jugement]:
     """Read the filled file; the separator is detected (a spreadsheet may
     save it with `,` instead of `;`)."""
-    texte = chemin.read_text(encoding="utf-8-sig")
+    try:
+        texte = chemin.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as e:
+        # Excel's "CSV (semicolon)" saves in Windows-1252: say what to do.
+        raise JugementsInvalides(
+            f"{chemin} n'est pas en UTF-8 : l'enregistrer au format « CSV UTF-8 »."
+        ) from e
     try:
         dialecte = csv.Sniffer().sniff(texte.splitlines()[0], delimiters=";,\t")
     except csv.Error as e:
@@ -197,16 +210,23 @@ def _verdicts(campagne: Campagne, executions: Sequence[Execution]) -> list[str]:
     corriges = [m for m in ms if m.sources_verifiees_essai_2 is not None]
     verifiees_2 = sum(m.sources_verifiees_essai_2 or 0 for m in corriges)
     retirees_2 = sum(m.sources_retirees_essai_2 or 0 for m in corriges)
+    raisons = Counter(r for m in ms for r in m.affirmations_retirees)
+    detail_raisons = ", ".join(
+        f"{LIBELLES_RETRAIT.get(raison, raison)} : {nombre}"
+        for raison, nombre in sorted(raisons.items())
+    )
     c1 = (
         f"{affirmations} affirmations affichées, toutes avec au moins une source vérifiée "
-        f"(garanti par le code). Sources vérifiées au 1er essai : "
+        f"(garanti par le code). Sources vérifiées au 1er essai, sur les affirmations gardées : "
         f"{_taux(verifiees_1, verifiees_1 + retirees_1)} ; essais correctifs : {len(corriges)}"
         + (
             f", sources vérifiées au 2e essai : {_taux(verifiees_2, verifiees_2 + retirees_2)}"
             if corriges
             else ""
         )
-        + f" ; affirmations retirées : {sum(len(m.affirmations_retirees) for m in ms)} ; "
+        + f" ; affirmations retirées : {raisons.total()}"
+        + (f" ({detail_raisons})" if raisons else "")
+        + " ; "
         f"passages de moins de 5 mots : {sum(m.passages_courts for m in ms)} ; "
         f"points cités sans récupération : {sum(len(m.cites_sans_recuperation) for m in ms)}. "
         "« Bon point » : à la main."
@@ -231,9 +251,16 @@ def _verdicts(campagne: Campagne, executions: Sequence[Execution]) -> list[str]:
         if m.nb_obligatoires
     ]
     avec_obligatoires = [m for m in ms if m.nb_obligatoires]
+    # Two causes of a missing point, fixed in different places: the LLM leaves
+    # out a point a tool returned (prompt), or no tool returned it (search).
     c3 = (
         f"{_taux(sum(m.c3_tenu for m in avec_obligatoires), len(avec_obligatoires))} cas à 100 % "
-        f"des points obligatoires cités. " + " ; ".join(rappels) + "."
+        f"des points obligatoires cités. Points récupérés mais non cités (le LLM les omet) : "
+        f"{liste(lambda m: bool(set(m.obligatoires_non_cites) - set(m.obligatoires_non_recuperes)))}"
+        f" ; points non récupérés (la recherche ne les trouve pas) : "
+        f"{liste(lambda m: bool(m.obligatoires_non_recuperes))}. Détail : "
+        + " ; ".join(rappels)
+        + "."
         if avec_obligatoires
         else "Sans objet : aucun cas avec des points obligatoires."
     )
@@ -351,7 +378,7 @@ def _tableau(campagne: Campagne, executions: Sequence[Execution]) -> list[str]:
         rappel_r = f"{m.rappel_recuperes:.0%}" if m.rappel_recuperes is not None else "—"
         lignes.append(
             f"| {_nom(e, campagne.repetitions)} | {m.categorie} | {reponse} | "
-            f"{'; '.join(ecarts(m)) or 'ok'} | {m.affirmations_affichees} | "
+            f"{'; '.join(m.ecarts) or 'ok'} | {m.affirmations_affichees} | "
             f"{m.sources_verifiees_essai_1}/{m.sources_retirees_essai_1} | "
             f"{'oui' if m.essai_correctif else 'non'} | {rappel_c} | {rappel_r} | "
             f"{m.tours_avec_outils} | {outils} | {_usd(m.cout_usd)} | {_nombre(m.duree_s, 1)} s |"
@@ -420,7 +447,8 @@ def texte_rapport(
         ),
         (
             f"- Coût de la campagne : {_usd(campagne.cout_usd)} (tarifs de `config/tarifs.toml`, "
-            "indicatif ; détail dans `data/logs/couts.jsonl`, origine `evaluation`)."
+            "indicatif ; détail dans `data/logs/couts.jsonl`, origine `evaluation`) ; "
+            f"contrôle : {controle_couts(campagne)}."
         ),
         "",
         *_verdicts(campagne, executions),

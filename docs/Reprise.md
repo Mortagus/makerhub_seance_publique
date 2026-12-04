@@ -1,9 +1,11 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 3 décembre 2026, fin d'après-midi (E5 relue). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 4 décembre 2026, matin (E6 faite, à relire). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
+> **4 déc. 2026 (matin) : E6 faite, à relire par Benj.** Commande `seance-publique evaluer` (paquet `evaluation/`, 242 tests verts, mypy et ruff sans erreur, commit `ec33acd`) et **premier passage Haiku complet** : 0,107 $, résumé `eval/resumes/2026-12-04-0759-claude-haiku-5-5.md`. **C2 8/8, C4 8/8**, C1 82/82 sources vérifiées au 1er essai (« bon point » à juger) ; **C3 6/12, S01 : 5 points cités sur 29 pour 28 récupérés** (le LLM résume). Autres écarts : 4 chronologies rendues en réponse courte, pas d'avis de langue pour L01, choix du passage (trop court, « est invité à approuver » sur une Décision). **Prochaine action : relecture d'E6 avec Benj** (`.scratch/implementation-v0/relecture-E6.md` : 11 choix faits seul, 6 constats avec une recommandation chacun, jugement à la main de R05, R06, R08 et D3), puis **E7** (API JSON). Corrections du prompt : au J1 d'après le calendrier, ou plus tôt si Benj le décide.
+>
 > **Fin de séance (3 déc. 2026, fin d'après-midi) : E5 relue avec Benj, corrigée, poussée.** Les 12 choix validés (2 et 3 modifiés : code `configuration_invalide`, délai de 60 s), avertissements de PyCharm corrigés ; 222 tests verts, mypy et ruff sans erreur ; détail : `.scratch/implementation-v0/relecture-E5.md`. **Prochaine action : E6** (script d'évaluation et premier passage). Lire d'abord les « Règles de travail » puis la fiche E6 de `Plan_implementation.md` (lignes « Vérification » et « Hérité du jeu de test ») et `Conception_technique.md` §9 ; points à juger tirés des essais d'E5 : passage trop court pour l'affirmation, statut « Décision » mal rendu, 7 entrées sur environ 29 points « écoles », consigne « Prefer the sentence that states the decision ». Avant de lancer : `export HF_HUB_OFFLINE=1` (gain de 10 à 15 s par lancement). Coût attendu d'une campagne Haiku de 30 cas : environ 0,30 $.
 >
 > **Noté par Benj (3 déc. 2026), après la V0** : schémas des cas d'utilisation et de l'architecture, pour la présentation (fiche E15) et pour lui.

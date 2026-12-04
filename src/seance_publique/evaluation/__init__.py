@@ -2,6 +2,6 @@
 
 `seance-publique evaluer` runs a campaign: every case of `eval/jeu_de_test.toml`
 goes through `Agent.repondre`, the traps of `eval/pieges.toml` are added to the
-tool results, and each run is measured automatically. Hand judgements go in
-`jugements.csv`, then `--synthese` adds their rates to the summary.
+tool results, and each run is measured automatically. Hand judgements are
+asked in the terminal (`--juger`) and their rates added to the summary.
 """

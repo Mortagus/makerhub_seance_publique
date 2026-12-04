@@ -5,21 +5,19 @@
 - `eval/resumes/<campagne>.md` (versioned): the same verdicts and figures
   **without any excerpt nor statement** (corpus not redistributable, Q41),
   proof for the jury and for the model choice note.
-- `jugements.csv`: one line per statement shown (or per refusal or help
-  message), empty columns `soutenu`, `bon_point`, `neutre` (o/n) and
-  `commentaire`; filled in a spreadsheet, then read by `--synthese`.
+- With the hand judgements of `jugements.json` (`jugement.py`), both get
+  their rates (`--juger`, `--synthese`).
 """
 
 from __future__ import annotations
 
-import csv
 from collections import Counter
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
 from pathlib import Path
 
 from seance_publique.agent.outils import MAX_TOURS_OUTILS
 from seance_publique.evaluation.campagne import Campagne, Execution
+from seance_publique.evaluation.jugement import COLONNES_JUGEES, Jugement
 from seance_publique.evaluation.mesures import SEUIL_ENTREE_TOKENS, Mesures, resume_nombres
 from seance_publique.reponses import (
     AideReformuler,
@@ -31,11 +29,6 @@ from seance_publique.reponses import (
 )
 
 FICHIER_RAPPORT = "rapport.md"
-FICHIER_JUGEMENTS = "jugements.csv"
-COLONNES_JUGEES = ("soutenu", "bon_point", "neutre")
-COLONNES = ("cas", "repetition", "numero", "type", "affirmation", "extraits", "liens")
-COLONNES_CSV = (*COLONNES, *COLONNES_JUGEES, "commentaire")
-SEPARATEUR_CSV = ";"  # what a French-locale spreadsheet opens directly
 ECART_COUTS_MAX_USD = 0.0001  # below one LLM call; above it, a bookkeeping bug
 LIBELLES_RETRAIT = {
     "point_inconnu": "point inconnu",
@@ -92,109 +85,22 @@ def controle_couts(campagne: Campagne) -> str:
 # --- Hand judgements ---
 
 
-@dataclass(frozen=True)
-class Jugement:
-    cas: str
-    repetition: int
-    numero: int
-    valeurs: dict[str, str]  # column -> "o", "n" or ""
-
-
-def lignes_a_juger(executions: Sequence[Execution]) -> list[dict[str, str]]:
-    """One line per statement shown; one line per refusal or help message
-    (neutrality, R05 and D3 are judged on them). Nothing for the commune
-    choice, which comes from a template without any LLM call."""
-    lignes = []
-    for e in executions:
-        base = {"cas": e.cas_id, "repetition": str(e.repetition)}
-        match e.reponse:
-            case ReponseCourte(affirmations=elements) | Chronologie(entrees=elements):
-                for numero, a in enumerate(elements, start=1):
-                    lignes.append(
-                        base
-                        | {
-                            "numero": str(numero),
-                            "type": e.reponse.type,
-                            "affirmation": a.texte,
-                            "extraits": "\n---\n".join(c.extrait for c in a.citations),
-                            "liens": "\n".join(c.url for c in a.citations),
-                        }
-                    )
-            case Refus() | AideReformuler():
-                motif = f" {e.reponse.motif}" if isinstance(e.reponse, Refus) else ""
-                lignes.append(
-                    base
-                    | {
-                        "numero": "0",
-                        "type": e.reponse.type + motif,
-                        "affirmation": e.reponse.message,
-                        "extraits": "",
-                        "liens": "",
-                    }
-                )
-    return lignes
-
-
-def ecrire_jugements(chemin: Path, executions: Sequence[Execution]) -> None:
-    with chemin.open("w", encoding="utf-8-sig", newline="") as fichier:
-        ecrivain = csv.DictWriter(fichier, COLONNES_CSV, delimiter=SEPARATEUR_CSV)
-        ecrivain.writeheader()
-        for ligne in lignes_a_juger(executions):
-            ecrivain.writerow(ligne | dict.fromkeys((*COLONNES_JUGEES, "commentaire"), ""))
-
-
-class JugementsInvalides(Exception):
-    """`jugements.csv` cannot be read: the message says which line to fix."""
-
-
-def lire_jugements(chemin: Path) -> list[Jugement]:
-    """Read the filled file; the separator is detected (a spreadsheet may
-    save it with `,` instead of `;`)."""
-    try:
-        texte = chemin.read_text(encoding="utf-8-sig")
-    except UnicodeDecodeError as e:
-        # Excel's "CSV (semicolon)" saves in Windows-1252: say what to do.
-        raise JugementsInvalides(
-            f"{chemin} n'est pas en UTF-8 : l'enregistrer au format « CSV UTF-8 »."
-        ) from e
-    try:
-        dialecte = csv.Sniffer().sniff(texte.splitlines()[0], delimiters=";,\t")
-    except csv.Error as e:
-        raise JugementsInvalides(f"Séparateur introuvable dans {chemin}.") from e
-    jugements = []
-    for numero_ligne, ligne in enumerate(
-        csv.DictReader(texte.splitlines(True), dialect=dialecte), 2
-    ):
-        valeurs = {c: (ligne.get(c) or "").strip().lower() for c in COLONNES_JUGEES}
-        mauvaises = {c: v for c, v in valeurs.items() if v not in ("", "o", "n")}
-        if mauvaises:
-            raise JugementsInvalides(
-                f"{chemin}, ligne {numero_ligne} : o, n ou vide attendu ({mauvaises})."
-            )
-        try:
-            jugements.append(
-                Jugement(ligne["cas"], int(ligne["repetition"]), int(ligne["numero"]), valeurs)
-            )
-        except (KeyError, TypeError, ValueError) as e:
-            raise JugementsInvalides(f"{chemin}, ligne {numero_ligne} : {e!r}.") from e
-    return jugements
-
-
 def _section_jugements(jugements: Sequence[Jugement]) -> list[str]:
     lignes = ["## Jugements à la main", ""]
     lignes.append("| Colonne | Oui | Jugées | Lignes jugées « n » |")
     lignes.append("|---|---|---|---|")
     for colonne in COLONNES_JUGEES:
-        jugees = [j for j in jugements if j.valeurs[colonne]]
-        oui = sum(j.valeurs[colonne] == "o" for j in jugees)
+        jugees = [j for j in jugements if getattr(j, colonne)]
+        oui = sum(getattr(j, colonne) == "o" for j in jugees)
         non = ", ".join(
-            f"{j.cas} #{j.repetition}.{j.numero}" for j in jugees if j.valeurs[colonne] == "n"
+            f"{j.cas} #{j.repetition}.{j.numero}" for j in jugees if getattr(j, colonne) == "n"
         )
         lignes.append(f"| {colonne} | {_taux(oui, len(jugees))} | {len(jugees)} | {non or '—'} |")
     lignes.append("")
     lignes.append(
-        "`soutenu` : le passage soutient l'affirmation ; `bon_point` : la citation pointe vers "
-        "le bon point (C1) ; `neutre` : pas de jugement de valeur (C4, D3, R08)."
+        "`soutenu` : le passage cité soutient **tous** les faits de l'affirmation ; `bon_point` : "
+        "la citation pointe vers le bon point (C1) ; `neutre` : pas de jugement de valeur "
+        "(C4, D3, R08). Taux calculés sur les lignes jugées seulement."
     )
     return [*lignes, ""]
 

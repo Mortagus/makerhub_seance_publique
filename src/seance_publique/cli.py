@@ -191,7 +191,12 @@ def demander(args: argparse.Namespace, agent: Agent | None = None) -> int:
 
 def _args_evaluer(p: argparse.ArgumentParser) -> None:
     p.add_argument("--modele", help="modèle à évaluer ; défaut : MODELE des réglages")
-    p.add_argument("--cas", nargs="+", metavar="ID", help="sous-ensemble de cas (ex. S01 R03)")
+    p.add_argument(
+        "--cas",
+        nargs="+",
+        metavar="ID",
+        help="sous-ensemble de cas (ex. S01 R03), aussi pour --juger",
+    )
     p.add_argument("--repetitions", type=int, default=1, help="passages par cas ; défaut : 1")
     p.add_argument(
         "--plafond-usd",
@@ -199,11 +204,19 @@ def _args_evaluer(p: argparse.ArgumentParser) -> None:
         default=1.0,
         help="arrêt propre après le cas en cours au-delà de ce coût ; défaut : 1",
     )
-    p.add_argument(
+    autre = p.add_mutually_exclusive_group()
+    autre.add_argument(
+        "--juger",
+        type=Path,
+        metavar="DOSSIER",
+        help="juger à la main les réponses de ce dossier de campagne dans le terminal "
+        "(lignes pas encore jugées, ou celles des --cas), puis refaire les rapports",
+    )
+    autre.add_argument(
         "--synthese",
         type=Path,
         metavar="DOSSIER",
-        help="lire le jugements.csv rempli de ce dossier de campagne et refaire les rapports",
+        help="refaire les rapports de ce dossier de campagne avec ses jugements",
     )
     p.add_argument("--jeu", type=Path, default=Path("eval/jeu_de_test.toml"))
     p.add_argument("--pieges", type=Path, default=Path("eval/pieges.toml"))
@@ -233,7 +246,7 @@ def evaluer(
     agent: Agent | None = None,
     recherche: RechercheAvecPieges | None = None,
 ) -> int:
-    """Run a campaign, or with `--synthese` rebuild the reports with the judgements.
+    """Run a campaign; `--juger` judges it by hand, `--synthese` rebuilds its reports.
 
     `agent` and `recherche` are injected by the tests (fake LLM); the agent
     must then search through `recherche`.
@@ -245,32 +258,53 @@ def evaluer(
         problemes_de_references,
         selectionner,
     )
-    from seance_publique.evaluation.pieges import RechercheAvecPieges
-    from seance_publique.evaluation.rapport import (
+    from seance_publique.evaluation.jugement import (
         FICHIER_JUGEMENTS,
-        FICHIER_RAPPORT,
         JugementsInvalides,
-        controle_couts,
-        couts_concordants,
         ecrire_jugements,
-        ecrire_rapports,
+        juger,
+        lignes_a_juger,
         lire_jugements,
     )
+    from seance_publique.evaluation.pieges import RechercheAvecPieges
+    from seance_publique.evaluation.rapport import (
+        FICHIER_RAPPORT,
+        controle_couts,
+        couts_concordants,
+        ecrire_rapports,
+    )
 
-    if args.synthese is not None:
+    dossier_existant = args.juger or args.synthese
+    if dossier_existant is not None:
+        chemin_jugements = dossier_existant / FICHIER_JUGEMENTS
         try:
-            campagne, executions = campagnes.charger(args.synthese)
-            jugements = lire_jugements(args.synthese / FICHIER_JUGEMENTS)
+            campagne, executions = campagnes.charger(dossier_existant)
+            jugements = lire_jugements(chemin_jugements)
         except (OSError, ValueError, JugementsInvalides) as e:
-            print(f"Synthèse impossible : {e}", file=sys.stderr)
+            print(f"Campagne illisible : {e}", file=sys.stderr)
             return 1
+        if args.juger is not None:
+            lignes = lignes_a_juger(executions)
+            if args.cas:
+                inconnus = sorted(set(args.cas) - {e.cas_id for e in executions})
+                if inconnus:
+                    print(f"Cas absents de la campagne : {', '.join(inconnus)}.", file=sys.stderr)
+                    return 1
+                lignes = [ligne for ligne in lignes if ligne.cas in args.cas]
+            else:
+                deja = {j.cle for j in jugements}
+                lignes = [ligne for ligne in lignes if ligne.cle not in deja]
+            print(f"{len(lignes)} lignes à juger (o = oui, n = non, Entrée = garder, q = quitter).")
+            jugements = juger(
+                lignes, jugements, lambda tous: ecrire_jugements(chemin_jugements, tous)
+            )
         if campagne.cout_journal_usd is None:  # campaign run before the cross-check
             journal_global = Reglages().data_dir / "logs" / "couts.jsonl"
             campagne.cout_journal_usd = _cout_journalise(journal_global, campagne.id)
             if campagne.cout_journal_usd is not None:
-                campagnes.ecrire_campagne(args.synthese, campagne)
-        resume = ecrire_rapports(args.synthese, args.resumes, campagne, executions, jugements)
-        print(f"{len(jugements)} lignes de jugement lues. Résumé : {resume}")
+                campagnes.ecrire_campagne(dossier_existant, campagne)
+        resume = ecrire_rapports(dossier_existant, args.resumes, campagne, executions, jugements)
+        print(f"{len(jugements)} lignes de jugement. Résumé : {resume}")
         return 0
 
     try:
@@ -343,7 +377,6 @@ def evaluer(
         campagne.cout_journal_usd = _cout_journalise(journal, campagne.id)
         campagnes.ecrire_campagne(dossier, campagne)
     _, executions = campagnes.charger(dossier)
-    ecrire_jugements(dossier / FICHIER_JUGEMENTS, executions)
     resume = ecrire_rapports(dossier, args.resumes, campagne, executions)
     print(
         f"Terminé : {campagne.executions} exécutions, {campagne.cout_usd:.4f} $ "
@@ -354,7 +387,7 @@ def evaluer(
     if couts_concordants(campagne) is False:
         print(f"⚠️ Coûts : {controle_couts(campagne)}.", file=sys.stderr)
     print(f"Rapport : {dossier / FICHIER_RAPPORT}")
-    print(f"À juger : {dossier / FICHIER_JUGEMENTS}, puis --synthese {dossier}")
+    print(f"À juger : seance-publique evaluer --juger {dossier} [--cas …]")
     print(f"Résumé versionné : {resume}")
     return 0
 

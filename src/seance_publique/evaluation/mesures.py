@@ -2,7 +2,7 @@
 
 Pure functions of the case, the response and the trace: no LLM, no file.
 What needs a human (does the passage support the statement, right point,
-neutrality) goes to `jugements.csv` instead.
+neutrality) is judged by hand instead (`jugement.py`).
 """
 
 from __future__ import annotations

@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Le dépôt contient la documentation (en français, dans `docs/`), le script de collecte de Délibérations.be (`scripts/collect_deliberations.py`, projet `uv`) et l'application en cours d'implémentation (paquet `src/seance_publique/`, commande `uv run seance-publique --help` ; avancement dans `docs/Plan_implementation.md`).
 
 - Tests : `uv run pytest` ; types : `uv run mypy` (configuré sur `src/`, plugin pydantic) ; style : `uv run ruff format` puis `uv run ruff check` ; les quatre passent avant chaque commit
-- Évaluation : `uv run seance-publique evaluer [--cas …] [--modele …]` (payant, environ 0,11 $ pour les 30 cas avec Haiku ; `export HF_HUB_OFFLINE=1` avant) ; résultats locaux dans `eval/resultats/`, résumé versionné dans `eval/resumes/`, jugements à la main puis `--synthese <dossier>`.
+- Évaluation : `uv run seance-publique evaluer [--cas …] [--modele …]` (payant, environ 0,11 $ pour les 30 cas avec Haiku ; `export HF_HUB_OFFLINE=1` avant) ; résultats locaux dans `eval/resultats/`, résumé versionné dans `eval/resumes/`, jugements à la main dans le terminal : `--juger <dossier> [--cas …]` (`--synthese <dossier>` refait les rapports).
 - Collecte : `uv run python scripts/collect_deliberations.py --commune <slug> [--commune <slug>…] [--persist]` (aide : `--help`). Délai de 120 s par requête, jamais deux exécutions en même temps. Corpus brut dans `data/raw/deliberations/<commune>/` (ignoré par git).
 - Collecte sur serveur (Docker, `compose.yaml`) : `docs/Guide_collecte_serveur.md`, lié depuis `README.md`.
 

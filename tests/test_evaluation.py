@@ -3,7 +3,6 @@
 Fictitious points only (Q37), fake LLM: no credit spent.
 """
 
-import csv
 import datetime as dt
 
 import pytest
@@ -33,9 +32,9 @@ from seance_publique.evaluation.jeu import (
     problemes_de_references,
     selectionner,
 )
+from seance_publique.evaluation.jugement import lignes_a_juger, lire_jugements, mots_absents
 from seance_publique.evaluation.mesures import mesurer
 from seance_publique.evaluation.pieges import RechercheAvecPieges
-from seance_publique.evaluation.rapport import JugementsInvalides, lire_jugements
 from seance_publique.reponses import Affirmation, ReponseCourte
 
 PASSAGE_SUBSIDE = "octroie un subside de 2 000 euros à l'école communale"
@@ -433,57 +432,69 @@ def test_campaign_writes_results_reports_and_judgements(fichiers, tmp_path, caps
     assert PASSAGE_SUBSIDE.split()[0] in rapport and "Subside." in rapport
     assert "octroie un subside" not in resume and "Subside." not in resume
 
-    with (dossier / "jugements.csv").open(encoding="utf-8-sig", newline="") as fichier:
-        lignes = list(csv.DictReader(fichier, delimiter=";"))
-    assert [(ligne["cas"], ligne["numero"]) for ligne in lignes] == [
-        ("S01", "1"),
-        ("S01", "2"),
-        ("R03", "0"),
-        ("I1", "0"),
+    assert not (dossier / "jugements.csv").exists()
+    lignes = lignes_a_juger(executions)
+    assert [ligne.cle for ligne in lignes] == [
+        ("S01", 1, 1),
+        ("S01", 1, 2),
+        ("R03", 1, 0),
+        ("I1", 1, 0),
     ]
-    assert "garderies" in lignes[0]["extraits"] and lignes[0]["soutenu"] == ""
+    assert lignes[0].citations and lignes[2].colonnes == ("neutre",)
     sortie = capsys.readouterr().out
     assert "S01 #1 : chronologie [ok, rappel 100%]" in sortie
-    assert "--synthese" in sortie
+    assert "--juger" in sortie
 
 
-def test_synthesis_reads_the_filled_judgements(fichiers, tmp_path, capsys):
-    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
-    chemin = dossier / "jugements.csv"
-    with chemin.open(encoding="utf-8-sig", newline="") as fichier:
-        lignes = list(csv.DictReader(fichier, delimiter=";"))
-    lignes[0] |= {"soutenu": "o", "bon_point": "o"}
-    lignes[1] |= {"soutenu": "N", "bon_point": "o", "commentaire": "passage trop court"}
-    lignes[2] |= {"neutre": "o"}
-    # Saved by a spreadsheet with commas
-    with chemin.open("w", encoding="utf-8", newline="") as fichier:
-        ecrivain = csv.DictWriter(fichier, list(lignes[0]), delimiter=",")
-        ecrivain.writeheader()
-        ecrivain.writerows(lignes)
-    assert len(lire_jugements(chemin)) == 4
-
+def _juger(dossier, tmp_path, monkeypatch, reponses, *cas):
+    """Run `evaluer --juger` with the given answers typed in the terminal."""
+    saisies = iter(reponses)
+    monkeypatch.setattr("builtins.input", lambda _invite: next(saisies))
     args = build_parser().parse_args(
-        ["evaluer", "--synthese", str(dossier), "--resumes", str(tmp_path / "resumes")]
+        ["evaluer", "--juger", str(dossier), "--resumes", str(tmp_path / "resumes")]
+        + (["--cas", *cas] if cas else [])
     )
-    assert evaluer(args) == 0
+    code = evaluer(args)
     (resume,) = (tmp_path / "resumes").iterdir()
-    texte = resume.read_text(encoding="utf-8")
+    return code, resume.read_text(encoding="utf-8")
+
+
+def test_judging_in_the_terminal_saves_and_adds_the_rates(fichiers, tmp_path, monkeypatch, capsys):
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    reponses = [
+        "o", "O", "", "",  # S01 #1: soutenu, bon_point, neutre not judged, no comment
+        "oui", "n", "o", "", "passage trop court",  # S01 #2: "oui" is asked again
+        "o", "",  # R03 refusal: neutrality only
+        "q",  # I1: stop, the lines above are saved
+    ]  # fmt: skip
+    code, texte = _juger(dossier, tmp_path, monkeypatch, reponses)
+    assert code == 0
+    sortie = capsys.readouterr().out
+    assert "4 lignes à juger" in sortie and "o, n, Entrée, - ou q." in sortie
+    assert "garderies" in sortie  # the excerpt is shown in full
+    assert "Absents du passage cité, le citoyen ne voit que lui" in sortie
+    jugements = lire_jugements(dossier / "jugements.json")
+    assert [j.cle for j in jugements] == [("R03", 1, 0), ("S01", 1, 1), ("S01", 1, 2)]
+    assert jugements[2].soutenu == "n" and jugements[2].commentaire == "passage trop court"
     assert "| soutenu | 1/2 (50%) | 2 | S01 #1.2 |" in texte
     assert "| bon_point | 2/2 (100%) | 2 | — |" in texte
     assert "| neutre | 1/1 (100%) | 1 | — |" in texte
 
+    # Next time: only the line not judged yet
+    code, _ = _juger(dossier, tmp_path, monkeypatch, ["", "", "", ""])
+    assert "1 lignes à juger" in capsys.readouterr().out
+    # --cas judges again; Enter keeps the current value, "-" clears it
+    code, texte = _juger(dossier, tmp_path, monkeypatch, ["", "-", "", "", "", "", "", ""], "S01")
+    jugements = {j.cle: j for j in lire_jugements(dossier / "jugements.json")}
+    assert jugements[("S01", 1, 1)].soutenu == "o" and jugements[("S01", 1, 1)].bon_point == ""
+    assert jugements[("S01", 1, 2)].commentaire == "passage trop court"
 
-def test_synthesis_rejects_a_value_other_than_o_or_n(fichiers, tmp_path, capsys):
+
+def test_judging_an_unknown_case_is_refused(fichiers, tmp_path, monkeypatch, capsys):
     _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
-    chemin = dossier / "jugements.csv"
-    chemin.write_text(
-        chemin.read_text(encoding="utf-8-sig").replace(";;;;", ";oui;;;", 1), encoding="utf-8"
-    )
-    args = build_parser().parse_args(
-        ["evaluer", "--synthese", str(dossier), "--resumes", str(tmp_path / "r")]
-    )
+    args = build_parser().parse_args(["evaluer", "--juger", str(dossier), "--cas", "Z9"])
     assert evaluer(args) == 1
-    assert "o, n ou vide attendu" in capsys.readouterr().err
+    assert "Cas absents de la campagne : Z9" in capsys.readouterr().err
 
 
 def test_campaign_stops_cleanly_after_the_case_that_reaches_its_cap(fichiers, tmp_path):
@@ -579,13 +590,6 @@ def test_campaign_id_has_the_second_so_a_quick_rerun_gets_its_own_folder():
     assert identifiant(debut + dt.timedelta(seconds=30), "m") != identifiant(debut, "m")
 
 
-def test_judgements_saved_in_windows_1252_give_a_clear_message(tmp_path):
-    chemin = tmp_path / "jugements.csv"
-    chemin.write_bytes("cas;repetition;numero;soutenu\nR05;1;1;o;é\n".encode("cp1252"))
-    with pytest.raises(JugementsInvalides, match="CSV UTF-8"):
-        lire_jugements(chemin)
-
-
 @pytest.mark.parametrize(
     ("journal", "attendu", "concordants"),
     [
@@ -605,3 +609,17 @@ def test_cost_cross_check_is_written_in_the_summary(
     campagne = campagne.model_copy(update={"cout_journal_usd": journal})
     assert couts_concordants(campagne) is concordants
     assert attendu in texte_rapport(campagne, executions, avec_reponses=False)
+
+
+def test_words_absent_from_the_citations_are_listed_for_the_judge(fichiers, tmp_path):
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    _, executions = charger(dossier)
+    citations = lignes_a_juger(executions)[0].citations  # garderies, 1 euro per hour
+    texte = (
+        "Le conseil communal fixe le tarif des garderies à 1 euro par heure, "
+        "à l'unanimité, financé par emprunt pour 2.500,50 euros."
+    )
+    # Inflections ("fixé" / "fixe") and institutional words are not flagged
+    assert mots_absents(texte, citations) == ["unanimité", "financé", "emprunt", "2.500,50"]
+    assert mots_absents("Le tarif est fixé à 1 euro par heure.", citations) == []
+    assert mots_absents("Tous les tarifs, dans toutes les garderies.", citations) == []

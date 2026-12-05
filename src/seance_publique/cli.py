@@ -7,6 +7,7 @@ implemented in the step named in its help text (docs/Plan_implementation.md).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import sys
 from collections.abc import Callable, Sequence
@@ -294,6 +295,10 @@ def evaluer(
             else:
                 deja = {j.cle for j in jugements}
                 lignes = [ligne for ligne in lignes if ligne.cle not in deja]
+            # Line editing for `input`: erases characters, not bytes (é, è…). Absent
+            # on Windows, where `jugement._nettoyer` still guards the answers.
+            with contextlib.suppress(ImportError):
+                import readline  # noqa: F401
             print(f"{len(lignes)} lignes à juger (o = oui, n = non, Entrée = garder, q = quitter).")
             jugements = juger(
                 lignes, jugements, lambda tous: ecrire_jugements(chemin_jugements, tous)

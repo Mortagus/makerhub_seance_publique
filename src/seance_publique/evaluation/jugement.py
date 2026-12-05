@@ -299,6 +299,16 @@ def _demander_valeur(
         afficher("  o, n, Entrée, - ou q.")
 
 
+def _nettoyer(texte: str) -> str:
+    """Replace what is left of a partly erased character with U+FFFD.
+
+    Without line editing, the terminal erases a byte, not a character: erasing
+    an "é" can leave its first byte, which `input` returns as a lone surrogate
+    that cannot be written as UTF-8 (seen on 5 Dec. 2026, judgement lost).
+    """
+    return texte.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+
+
 def juger(
     lignes: Sequence[LigneAJuger],
     jugements: Sequence[Jugement],
@@ -321,7 +331,8 @@ def juger(
         Every judgement, the ones of other lines included.
     """
     largeur = largeur or min(shutil.get_terminal_size().columns, 100)
-    lire = lire or input
+    brut = lire or input
+    lire = lambda invite: _nettoyer(brut(invite))
     couleur = afficher is print and sys.stdout.isatty()
     par_cle = {j.cle: j for j in jugements}
     for rang, ligne in enumerate(lignes, start=1):

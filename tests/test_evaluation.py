@@ -623,3 +623,11 @@ def test_words_absent_from_the_citations_are_listed_for_the_judge(fichiers, tmp_
     assert mots_absents(texte, citations) == ["unanimité", "financé", "emprunt", "2.500,50"]
     assert mots_absents("Le tarif est fixé à 1 euro par heure.", citations) == []
     assert mots_absents("Tous les tarifs, dans toutes les garderies.", citations) == []
+
+
+def test_partly_erased_accent_does_not_break_the_saving(tmp_path):
+    # Seen on 5 Dec. 2026: the first byte of an erased "é" came back from input().
+    from seance_publique.evaluation.jugement import _nettoyer
+
+    assert _nettoyer("me semble\udcc3 bon") == "me semble\ufffd bon"
+    assert _nettoyer("déjà vérifié") == "déjà vérifié"

@@ -253,6 +253,28 @@ def test_correction_turned_into_a_refusal_is_accepted_when_nothing_was_verified(
     assert isinstance(reponse, Refus) and reponse.motif == "rien_de_pertinent"
 
 
+def test_correction_with_nothing_verified_keeps_the_survivors_of_the_first_answer():
+    # Seen with Haiku on the jury scenario (5 Dec. 2026): one miscopied
+    # point_id, then an empty chronology as correction.
+    premiere = chronologie(
+        affirmation("Vrai.", source(GARDERIES, PASSAGE_GARDERIES)),
+        affirmation("Faux.", {"point_id": "fictiville/decisions/x/faux", "passage": "décide"}),
+    )
+    agent, client, _, _ = fabriquer(
+        [
+            appels(("timeline", {"topic": "écoles"})),
+            reponse_finale(premiere),
+            reponse_finale(chronologie()),
+        ]
+    )
+    resultat = agent.repondre(QUESTION_SCENARIO, commune="fictiville")
+    reponse = resultat.reponse
+    assert isinstance(reponse, Chronologie) and [a.texte for a in reponse.entrees] == ["Vrai."]
+    assert len(client.requetes) == 3  # still one correction only
+    retraits = [e for e in resultat.coulisses.etapes if isinstance(e, EtapeRetrait)]
+    assert retraits[-1].champ == "correction"
+
+
 def test_invalid_correction_keeps_the_survivors_of_the_first_answer():
     premiere = reponse_courte(
         affirmation("Vrai.", source(GARDERIES, PASSAGE_GARDERIES)),

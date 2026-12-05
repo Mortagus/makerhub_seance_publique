@@ -531,13 +531,16 @@ class Agent:
                 MessageUtilisateur(MESSAGE_CORRECTION.format(problemes="\n".join(a_corriger)))
             )
             corrigee, _ = _lire(self._appeler(ech, "correction", False))
-            if corrigee is not None and (
-                not gardees or isinstance(corrigee, ReponseCourteLLM | ChronologieLLM)
-            ):
+            if corrigee is not None and not gardees:
                 return self._traiter(ech, corrigee, correction_faite=True)
-            if corrigee is not None:
-                # A verified statement is worth more than a refusal or a help
-                # message that appeared during the correction.
+            # From here on, a verified statement is worth more than a refusal,
+            # a help message or a correction where nothing could be verified.
+            if isinstance(corrigee, ReponseCourteLLM | ChronologieLLM):
+                reponse = self._traiter(ech, corrigee, correction_faite=True)
+                if not isinstance(reponse, Refus):
+                    return reponse
+                ech.retirer("correction", "aucune affirmation vérifiée dans la correction")
+            elif corrigee is not None:
                 ech.retirer("correction", f"réponse de type {corrigee.type} ignorée")
             # Otherwise the survivors of the first answer stand.
         if not gardees:

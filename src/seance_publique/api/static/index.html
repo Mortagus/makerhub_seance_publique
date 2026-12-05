@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Séance publique</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Séance publique</h1>
+    <p class="sous-titre">Ce que les conseils communaux ont décidé, avec le passage officiel à l'appui.</p>
+    <p id="couverture" class="bandeau">Chargement des communes couvertes…</p>
+  </header>
+
+  <main>
+    <form id="formulaire">
+      <label for="question">Votre question</label>
+      <textarea id="question" name="question" rows="3" maxlength="500" required
+        placeholder="Par exemple : Qu'a décidé le conseil récemment sur les écoles communales ?"></textarea>
+      <div class="ligne-envoi">
+        <span id="compteur" class="discret">0 / 500</span>
+        <button type="submit" id="envoyer">Poser la question</button>
+      </div>
+      <p class="avertissement">
+        Votre question est envoyée à Anthropic, le fournisseur du modèle de langage qui
+        prépare la réponse. N'y mettez pas de données personnelles (nom, adresse, situation
+        personnelle).
+      </p>
+    </form>
+
+    <p id="attente" class="attente" hidden>
+      Recherche dans les documents officiels… Une chronologie peut prendre jusqu'à une minute.
+    </p>
+
+    <section id="resultat" aria-live="polite"></section>
+
+    <details id="coulisses" class="coulisses" hidden>
+      <summary id="coulisses-resume">Coulisses</summary>
+      <div id="coulisses-contenu"></div>
+    </details>
+  </main>
+
+  <footer>
+    <p class="discret">
+      Projet de formation. Les réponses ne remplacent pas les documents officiels :
+      chaque citation renvoie au texte publié par la commune.
+    </p>
+  </footer>
+</body>
+</html>

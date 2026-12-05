@@ -93,6 +93,34 @@ def test_swagger_ui_is_served_locally_without_inline_script(api):
     assert "/api/questions" in client.get("/openapi.json").json()["paths"]
 
 
+def test_interface_is_served_at_the_root_without_inline_script_or_style(api):
+    import re
+
+    client, _, _, _ = api
+    page = client.get("/")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    assert page.headers["content-security-policy"] == "default-src 'self'"
+    scripts = re.findall(r"<script([^>]*)>(.*?)</script>", page.text, flags=re.DOTALL)
+    assert scripts and all(contenu.strip() == "" for _, contenu in scripts)
+    assert "<style" not in page.text and " style=" not in page.text
+    assert not re.search(r"\son[a-z]+=", page.text)  # no inline event handler
+    sources = re.findall(r'(?:src|href)="([^"]+)"', page.text)
+    assert set(sources) == {"/favicon.svg", "/style.css", "/app.js"}
+    for source in sources:
+        assert client.get(source).status_code == 200
+    # The API still wins over the interface mounted at /.
+    assert client.get("/api/couverture").headers["content-type"] == "application/json"
+
+
+def test_interface_script_never_inserts_html():
+    # Every text from the API or the LLM is shown as plain text (§8, injection).
+    from seance_publique.api.app import DOSSIER_STATIC
+
+    script = (DOSSIER_STATIC / "app.js").read_text(encoding="utf-8")
+    for interdit in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+        assert interdit not in script
+
+
 # --- POST /api/questions ---
 
 
@@ -124,6 +152,7 @@ def test_scenario_with_the_commune_returns_a_cited_chronology_and_the_coulisses(
     assert [e["type"] for e in coulisses["etapes"]][:3] == ["commune", "llm", "outil"]
     assert coulisses["etapes"][2]["arguments"] == {"topic": "écoles communales"}
     assert coulisses["cout_usd"] > 0  # computed totals are in the JSON
+    assert coulisses["tarifs_releves_le"] == "2031-01-01"  # « indicatif, tarifs relevés le … »
     assert journal.lignes[0].origine == "api" and journal.lignes[0].issue == "chronologie"
 
 

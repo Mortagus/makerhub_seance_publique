@@ -1,0 +1,202 @@
+/* Séance publique: sober, readable, no external font or asset (CSP). */
+
+:root {
+  --texte: #1f2328;
+  --discret: #59636e;
+  --fond: #ffffff;
+  --fond-doux: #f4f5f7;
+  --bordure: #d0d7de;
+  --accent: #1d4f91;
+  --accent-fond: #e8f0fb;
+  --refus: #8a4b00;
+  --refus-fond: #fff6e5;
+  --erreur: #a40e26;
+  --erreur-fond: #ffebe9;
+  --surligne: #fff3a3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+header, main, footer {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+header { padding-top: 1.5rem; }
+h1 { margin: 0; font-size: 1.75rem; color: var(--accent); }
+h2 { font-size: 1.2rem; margin: 1.5rem 0 0.75rem; }
+h3 { font-size: 1rem; margin: 1rem 0 0.5rem; }
+
+.sous-titre { margin: 0.25rem 0 1rem; color: var(--discret); }
+.discret { color: var(--discret); font-size: 0.9rem; }
+
+.bandeau {
+  margin: 0 0 1.5rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--accent-fond);
+  border-left: 4px solid var(--accent);
+  font-size: 0.95rem;
+}
+
+/* --- Form --- */
+
+form label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+
+textarea {
+  width: 100%;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  resize: vertical;
+}
+
+textarea:focus, button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ligne-envoi {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+#envoyer, .commune {
+  padding: 0.5rem 1.1rem;
+  color: #ffffff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+#envoyer:disabled { opacity: 0.6; cursor: wait; }
+
+.avertissement {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--discret);
+}
+
+.attente {
+  margin: 1.5rem 0;
+  padding: 0.75rem;
+  background: var(--fond-doux);
+  border-radius: 6px;
+}
+
+/* --- Responses --- */
+
+#resultat { margin-top: 1.5rem; }
+
+.affirmations { padding-left: 1.4rem; }
+.affirmation { margin-bottom: 1.5rem; }
+.texte-affirmation { margin: 0 0 0.5rem; font-weight: 500; }
+.date-entree { display: block; font-size: 0.9rem; font-weight: 600; color: var(--accent); }
+
+.citation {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--fond-doux);
+  border-left: 3px solid var(--bordure);
+}
+
+.extrait { margin: 0; font-style: italic; }
+.source { margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--discret); }
+.actions { margin: 0.4rem 0 0; font-size: 0.9rem; }
+
+.verifier {
+  padding: 0.2rem 0.7rem;
+  color: var(--accent);
+  background: var(--fond);
+  border: 1px solid var(--accent);
+}
+
+.panneau-verifier {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+.en-tete-point { font-weight: 600; font-size: 0.9rem; margin: 0 0 0.5rem; }
+.paragraphe { margin: 0 0 0.6rem; white-space: pre-wrap; }
+mark { background: var(--surligne); padding: 0 0.1rem; }
+
+.ligne-couverture {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--bordure);
+  font-size: 0.9rem;
+  color: var(--discret);
+}
+
+.avis {
+  padding: 0.5rem 0.75rem;
+  background: var(--accent-fond);
+  border-radius: 6px;
+}
+
+.refus {
+  padding: 0.75rem 1rem;
+  background: var(--refus-fond);
+  border-left: 4px solid var(--refus);
+}
+
+.motif { margin: 0 0 0.4rem; font-weight: 600; color: var(--refus); }
+.refus .message { margin: 0; }
+.orientation { margin: 0.5rem 0 0; }
+
+.erreur {
+  padding: 0.75rem 1rem;
+  color: var(--erreur);
+  background: var(--erreur-fond);
+  border-left: 4px solid var(--erreur);
+}
+
+.boutons-communes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* --- Coulisses --- */
+
+.coulisses {
+  margin: 2rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.coulisses summary { cursor: pointer; font-weight: 600; }
+.etapes { padding-left: 1.4rem; }
+.etape { margin-bottom: 0.3rem; overflow-wrap: anywhere; }
+.etape-outil { color: var(--accent); }
+.etape-verification { font-weight: 500; }
+
+.totaux {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0;
+}
+
+.totaux dt { font-weight: 600; }
+.totaux dd { margin: 0; }
+
+footer { padding-bottom: 2rem; }

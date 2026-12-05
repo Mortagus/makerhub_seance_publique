@@ -11,7 +11,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
@@ -22,6 +22,8 @@ from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur, ReponseAPI
 
 # Swagger UI copied from swagger-ui-dist (docs/LISEZMOI.md), served without a CDN.
 DOSSIER_DOCS = Path(__file__).parent / "docs"
+# The citizen's interface: HTML, CSS and JS without a build step (E8).
+DOSSIER_STATIC = Path(__file__).parent / "static"
 
 CODES_HTTP: dict[CodeErreur, HTTPStatus] = {
     "question_vide": HTTPStatus.UNPROCESSABLE_CONTENT,
@@ -37,7 +39,7 @@ CODES_HTTP: dict[CodeErreur, HTTPStatus] = {
 }
 
 # Every resource from our own origin only: no inline script or style, no CDN.
-# Applied to every response, JSON included (the HTML interface comes in E8).
+# Applied to every response, JSON included.
 EN_TETES_SECURITE = {
     "Content-Security-Policy": "default-src 'self'",
     "X-Content-Type-Options": "nosniff",
@@ -197,7 +199,14 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
             url_seance=seance.url,
         )
 
+    # The mount at / below would answer /docs with a 404: redirect explicitly.
+    @app.get("/docs", include_in_schema=False)
+    def docs() -> RedirectResponse:
+        return RedirectResponse("/docs/")
+
     # Mounted last: routes declared above take precedence. `html=True` serves
     # index.html at /docs/ (/docs redirects there).
     app.mount("/docs", StaticFiles(directory=DOSSIER_DOCS, html=True), name="docs")
+    # The interface at /, mounted after everything else: /api and /docs win.
+    app.mount("/", StaticFiles(directory=DOSSIER_STATIC, html=True), name="interface")
     return app

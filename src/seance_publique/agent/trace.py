@@ -101,6 +101,7 @@ class Trace(BaseModel):
 
     modele: str
     date_du_jour: dt.date
+    tarifs_releves_le: dt.date | None = None  # costs are indicative, priced on this date
     communes: list[str] = []
     etapes: list[Etape] = []
     refus_sans_recherche: bool = False

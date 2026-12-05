@@ -265,7 +265,12 @@ class Agent:
         """
         debut = time.perf_counter()
         maintenant = self._horloge()
-        ech = _Echange(Trace(modele=self._modele, date_du_jour=maintenant.date()), on_etape)
+        trace = Trace(
+            modele=self._modele,
+            date_du_jour=maintenant.date(),
+            tarifs_releves_le=self._tarifs.date_releve,
+        )
+        ech = _Echange(trace, on_etape)
         try:
             reponse = self._repondre(ech, nettoyer_question(question), commune)
         except _Interruption as e:

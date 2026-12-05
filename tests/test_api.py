@@ -17,7 +17,7 @@ from seance_publique.agent import ErreurClientLLM
 from seance_publique.agent.client import ConfigurationInvalide
 from seance_publique.api import CODES_HTTP, creer_app
 from seance_publique.demarrage import Services
-from seance_publique.reponses import MESSAGES_ERREUR
+from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur
 
 
 def _client(script=(), **kwargs):
@@ -48,6 +48,13 @@ def _erreur(reponse, code):
 
 
 # --- Startup and headers ---
+
+
+def test_every_error_code_has_an_http_status():
+    from typing import get_args
+
+    # mypy does not check that a dict covers every value of a Literal.
+    assert set(CODES_HTTP) == set(get_args(CodeErreur))
 
 
 def test_services_are_loaded_once_at_startup(api):

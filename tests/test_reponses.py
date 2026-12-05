@@ -75,3 +75,12 @@ def test_llm_layer_is_a_discriminated_union_without_free_messages():
                 "message": "texte libre",
             }
         )
+
+
+def test_every_error_code_has_a_message():
+    from typing import get_args
+
+    from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur
+
+    # mypy does not check that a dict covers every value of a Literal.
+    assert set(MESSAGES_ERREUR) == set(get_args(CodeErreur))

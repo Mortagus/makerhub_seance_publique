@@ -119,6 +119,7 @@ class Affirmation(BaseModel):
 
 class ReponseCourte(BaseModel):
     type: Literal["reponse_courte"] = "reponse_courte"
+    message: str  # fixed template, written by the code (never by the LLM)
     affirmations: list[Affirmation]
     couverture: str
     avis_langue: str | None = None
@@ -126,6 +127,7 @@ class ReponseCourte(BaseModel):
 
 class Chronologie(BaseModel):
     type: Literal["chronologie"] = "chronologie"
+    message: str  # fixed template, written by the code (never by the LLM)
     entrees: list[Affirmation]  # most recent first
     couverture: str
     avis_langue: str | None = None
@@ -227,6 +229,63 @@ def ligne_couverture(couverture: Couverture, communes: Sequence[str], corpus: Co
             f" Séances incomplètes (des points annoncés ne sont pas publiés sur le site) : {dates}."
         )
     return ligne
+
+
+MESSAGE_REPONSE_COURTE = (
+    "Voici ce que disent les documents officiels. Chaque affirmation renvoie à sa "
+    "source, que vous pouvez vérifier dans le panneau « Sources »."
+)
+MESSAGE_CHRONOLOGIE = (
+    "J'ai trouvé {nombre} {institutions} sur ce sujet, du {premiere} au {derniere}. "
+    "Ils sont listés de la plus récente à la plus ancienne ; le passage officiel de "
+    "chacun est dans le panneau « Chronologie »."
+)
+# The chronology lists what the LLM retained, not every point of the corpus:
+# the wording states where it stops, without claiming nothing came later.
+MESSAGE_CHRONOLOGIE_ARRET = (
+    " La chronologie s'arrête au {derniere} ; la séance la plus récente disponible "
+    "date du {seance_la_plus_recente}."
+)
+
+
+def message_reponse_courte() -> str:
+    return MESSAGE_REPONSE_COURTE
+
+
+def message_chronologie(
+    entrees: Sequence[Affirmation], couverture: Couverture, communes: Sequence[str]
+) -> str:
+    """Introduction of a chronology, with the dates of its entries (Benj, 5 Dec. 2026).
+
+    Args:
+        entrees: verified entries, most recent first (each one has a citation).
+        couverture: coverage register, for the most recent session available.
+        communes: communes of the question.
+
+    Returns:
+        The message shown above the entries.
+    """
+    dates = [c.date for e in entrees for c in e.citations]
+    points = {c.point_id for e in entrees for c in e.citations}
+    nombre = f"{len(points)} point{'s' if len(points) > 1 else ''}"
+    noms = [nom_commune(c) for c in communes]
+    institutions = (
+        f"du conseil communal de {noms[0]}"
+        if len(noms) == 1
+        else f"des conseils communaux de {', '.join(noms[:-1])} et {noms[-1]}"
+    )
+    message = MESSAGE_CHRONOLOGIE.format(
+        nombre=nombre,
+        institutions=institutions,
+        premiere=date_fr(min(dates)),
+        derniere=date_fr(max(dates)),
+    )
+    seances = [c.derniere_seance for c in couverture.communes if c.commune in communes]
+    if seances and max(seances) > max(dates):
+        message += MESSAGE_CHRONOLOGIE_ARRET.format(
+            derniere=date_fr(max(dates)), seance_la_plus_recente=date_fr(max(seances))
+        )
+    return message
 
 
 AVIS_LANGUE = (

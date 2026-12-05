@@ -97,6 +97,8 @@ from seance_publique.reponses import (
     aide_reformuler,
     ligne_couverture,
     message_choix_commune,
+    message_chronologie,
+    message_reponse_courte,
     refus,
     resume_couverture,
     schema_reponse_llm,
@@ -555,9 +557,15 @@ class Agent:
             return self._citation_non_verifiee(ech, elements)
         couverture = ligne_couverture(self._couverture, ech.communes, self._corpus)
         if isinstance(llm, ReponseCourteLLM):
-            return ReponseCourte(affirmations=gardees, couverture=couverture)
+            return ReponseCourte(
+                message=message_reponse_courte(), affirmations=gardees, couverture=couverture
+            )
         gardees.sort(key=lambda a: max((c.date, c.numero) for c in a.citations), reverse=True)
-        return Chronologie(entrees=gardees, couverture=couverture)
+        return Chronologie(
+            message=message_chronologie(gardees, self._couverture, ech.communes),
+            entrees=gardees,
+            couverture=couverture,
+        )
 
     def _verifier(
         self, ech: _Echange, elements: Sequence[AffirmationLLM], essai: Literal[1, 2]

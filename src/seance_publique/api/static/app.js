@@ -3,14 +3,28 @@
 // No build step, no framework, no inline script (CSP default-src 'self').
 // Every text coming from the API or the LLM is inserted with textContent,
 // never parsed as HTML: it is displayed as plain text, so it cannot inject markup.
+//
+// Layout: presentation on the left, the conversation in the middle, the
+// details of the selected answer (sources, coulisses) on the right. The
+// server keeps no history: each question is sent alone.
 
 "use strict";
 
 const MAX_CARACTERES_QUESTION = 500;
 
+// Below these widths a column is hidden by default; its button opens it
+// over the conversation. The right one goes first.
+const LARGEUR_MIN_DROITE = "(min-width: 1400px)";
+const LARGEUR_MIN_GAUCHE = "(min-width: 1000px)";
+
 const MOIS = [
   "janvier", "février", "mars", "avril", "mai", "juin",
   "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+];
+
+const MOIS_COURTS = [
+  "janv.", "févr.", "mars", "avr.", "mai", "juin",
+  "juil.", "août", "sept.", "oct.", "nov.", "déc.",
 ];
 
 const MOTIFS = {
@@ -52,6 +66,13 @@ function element(balise, classe, texte) {
   return noeud;
 }
 
+function bouton(classe, texte, action) {
+  const noeud = element("button", classe, texte);
+  noeud.type = "button";
+  noeud.addEventListener("click", action);
+  return noeud;
+}
+
 // Links come from the corpus and the orientation table: only http(s) is accepted.
 function lien(url, texte) {
   let adresse;
@@ -72,9 +93,18 @@ function lien(url, texte) {
 
 // Session dates are dates without time ("2026-03-12"): read them as such,
 // a Date object would shift them with the time zone.
+function partiesDate(iso) {
+  return iso.split("-").map(Number);
+}
+
 function dateFr(iso) {
-  const [annee, mois, jour] = iso.split("-").map(Number);
+  const [annee, mois, jour] = partiesDate(iso);
   return `${jour === 1 ? "1er" : jour} ${MOIS[mois - 1]} ${annee}`;
+}
+
+function dateCourte(iso) {
+  const [annee, mois, jour] = partiesDate(iso);
+  return `${jour} ${MOIS_COURTS[mois - 1]} ${annee}`;
 }
 
 function nombre(valeur, decimales) {
@@ -92,17 +122,28 @@ function secondes(valeur) {
   return `${nombre(valeur, 1)} s`;
 }
 
-// --- Coverage table (side column) ---
-
-const MOIS_COURTS = [
-  "janv.", "févr.", "mars", "avr.", "mai", "juin",
-  "juil.", "août", "sept.", "oct.", "nov.", "déc.",
-];
-
-function dateCourte(iso) {
-  const [annee, mois, jour] = iso.split("-").map(Number);
-  return `${jour} ${MOIS_COURTS[mois - 1]} ${annee}`;
+function pluriel(n, mot) {
+  return `${n} ${mot}${n > 1 ? "s" : ""}`;
 }
+
+// --- Side columns ---
+
+function basculerColonne(cote, ouverte) {
+  const etat = ouverte ?? document.body.dataset[cote] !== "ouverte";
+  document.body.dataset[cote] = etat ? "ouverte" : "fermee";
+  for (const b of document.querySelectorAll(`.bascule[data-colonne="${cote}"]`)) {
+    b.setAttribute("aria-expanded", String(etat));
+  }
+}
+
+function suivreLargeur(cote, requete) {
+  const media = window.matchMedia(requete);
+  basculerColonne(cote, media.matches);
+  // Crossing the threshold resets the column; a click in between wins until then.
+  media.addEventListener("change", (evenement) => basculerColonne(cote, evenement.matches));
+}
+
+// --- Coverage table (left column) ---
 
 // Each date stays on one line; the period may wrap between the two dates.
 function periode(debut, fin) {
@@ -113,13 +154,6 @@ function periode(debut, fin) {
 
 async function chargerCouverture() {
   const corps = document.getElementById("communes-couvertes");
-  const ligneUnique = (texte) => {
-    const cellule = element("td", "discret", texte);
-    cellule.colSpan = 3;
-    const ligne = element("tr");
-    ligne.append(cellule);
-    corps.replaceChildren(ligne);
-  };
   try {
     const reponse = await fetch("/api/couverture");
     if (!reponse.ok) throw new Error(String(reponse.status));
@@ -128,32 +162,39 @@ async function chargerCouverture() {
       const ligne = element("tr");
       const nom = element("th", null, c.nom);
       nom.scope = "row";
-      ligne.append(
-        nom,
-        element("td", "nombre", String(c.nb_seances)),
-        periode(c.premiere_seance, c.derniere_seance),
-      );
+      ligne.append(nom, element("td", "nombre", String(c.nb_seances)), periode(c.premiere_seance, c.derniere_seance));
       return ligne;
     }));
   } catch {
-    ligneUnique("La liste des communes couvertes n'a pas pu être chargée.");
+    const cellule = element("td", "discret", "La liste des communes couvertes n'a pas pu être chargée.");
+    cellule.colSpan = 3;
+    const ligne = element("tr");
+    ligne.append(cellule);
+    corps.replaceChildren(ligne);
   }
 }
 
-// --- Asking ---
+// --- Conversation ---
 
 let enCours = false;
 
-async function poser(question, commune) {
+function ajouterMessage(role, classe) {
+  const fil = document.getElementById("fil");
+  const message = element("div", `message ${role}${classe ? ` ${classe}` : ""}`);
+  fil.append(message);
+  message.scrollIntoView({ block: "end" });
+  return message;
+}
+
+async function poser(question, commune, libelle) {
   if (enCours) return;
   enCours = true;
-  const bouton = document.getElementById("envoyer");
-  const attente = document.getElementById("attente");
-  const resultat = document.getElementById("resultat");
-  bouton.disabled = true;
-  attente.hidden = false;
-  resultat.replaceChildren();
-  masquerCoulisses();
+  const envoyer = document.getElementById("envoyer");
+  envoyer.disabled = true;
+
+  ajouterMessage("citoyen").textContent = libelle || question;
+  const bulle = ajouterMessage("chatbot", "attente");
+  bulle.textContent = "Je cherche dans les documents officiels… Une chronologie peut prendre jusqu'à une minute.";
 
   const corps = { question };
   if (commune) corps.commune = commune;
@@ -169,97 +210,184 @@ async function poser(question, commune) {
     } catch {
       // Not our JSON (a proxy error page, for instance): handled below.
     }
+    bulle.classList.remove("attente");
     if (reponse.ok && donnees && donnees.reponse) {
-      afficherReponse(donnees.reponse, question);
-      afficherCoulisses(donnees.coulisses);
+      remplirReponse(bulle, donnees.reponse, question);
+      lierDetails(bulle, donnees.reponse, donnees.coulisses);
     } else if (donnees && donnees.erreur) {
-      afficherErreur(donnees.erreur.message);
-      if (donnees.coulisses) afficherCoulisses(donnees.coulisses);
+      remplirErreur(bulle, donnees.erreur.message);
+      if (donnees.coulisses) lierDetails(bulle, null, donnees.coulisses);
     } else {
-      afficherErreur("Le service a renvoyé une réponse inattendue. Réessayez dans quelques minutes.");
+      remplirErreur(bulle, "Le service a renvoyé une réponse inattendue. Réessayez dans quelques minutes.");
     }
   } catch {
-    afficherErreur("Le service ne répond pas. Vérifiez votre connexion et réessayez.");
+    bulle.classList.remove("attente");
+    remplirErreur(bulle, "Le service ne répond pas. Vérifiez votre connexion et réessayez.");
   } finally {
     enCours = false;
-    bouton.disabled = false;
-    attente.hidden = true;
+    envoyer.disabled = false;
+    bulle.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 }
 
-function afficherErreur(message) {
-  const resultat = document.getElementById("resultat");
-  resultat.replaceChildren(element("p", "erreur", message));
+function remplirErreur(bulle, message) {
+  bulle.classList.add("erreur");
+  bulle.replaceChildren(element("p", null, message));
 }
 
-// --- Responses ---
-
-function afficherReponse(reponse, question) {
-  const resultat = document.getElementById("resultat");
+function remplirReponse(bulle, reponse, question) {
   const blocs = [];
   if (reponse.avis_langue) blocs.push(element("p", "avis", reponse.avis_langue));
 
   switch (reponse.type) {
     case "reponse_courte":
-      blocs.push(affirmations(reponse.affirmations, "ul", "reponse-courte"));
+      blocs.push(element("p", null, reponse.message));
+      blocs.push(affirmations(reponse.affirmations, false));
       blocs.push(element("p", "ligne-couverture", reponse.couverture));
       break;
     case "chronologie":
-      blocs.push(element("h2", null, "Chronologie, de la plus récente à la plus ancienne"));
-      blocs.push(affirmations(reponse.entrees, "ol", "chronologie"));
+      blocs.push(element("p", null, reponse.message));
+      blocs.push(affirmations(reponse.entrees, true));
       blocs.push(element("p", "ligne-couverture", reponse.couverture));
       break;
     case "refus":
-      blocs.push(refus(reponse));
+      bulle.classList.add("refus");
+      blocs.push(...refus(reponse));
       break;
     case "aide_reformuler":
-      blocs.push(element("p", "message", reponse.message));
+      blocs.push(element("p", null, reponse.message));
       break;
     case "choix_commune":
-      blocs.push(choixCommune(reponse, question));
+      blocs.push(...choixCommune(reponse, question));
       break;
     default:
-      blocs.push(element("p", "erreur", "Type de réponse inconnu."));
+      blocs.push(element("p", null, "Type de réponse inconnu."));
   }
-  resultat.replaceChildren(...blocs);
+  bulle.replaceChildren(...blocs);
 }
 
-function affirmations(liste, balise, classe) {
-  const conteneur = element(balise, `affirmations ${classe}`);
-  for (const affirmation of liste) {
+// The statements in the conversation, each with its reference [n] to the
+// entry of the same number in the right column.
+function affirmations(liste, chronologie) {
+  const conteneur = element("ol", `affirmations${chronologie ? " chronologie" : ""}`);
+  liste.forEach((affirmation, i) => {
     const item = element("li", "affirmation");
-    // In a chronology, the date of the first citation heads the entry.
-    if (classe === "chronologie" && affirmation.citations.length > 0) {
-      item.append(element("span", "date-entree", dateFr(affirmation.citations[0].date)));
+    if (chronologie && affirmation.citations.length > 0) {
+      item.append(element("span", "date-entree", dateFr(affirmation.citations[0].date)), " ");
     }
-    item.append(element("p", "texte-affirmation", affirmation.texte));
-    for (const c of affirmation.citations) item.append(citation(c));
+    item.append(affirmation.texte, " ");
+    const renvoi = bouton("renvoi", `[${i + 1}]`, (evenement) => {
+      evenement.stopPropagation();
+      montrerSource(conteneur.closest(".message"), i + 1);
+    });
+    renvoi.setAttribute("aria-label", `Voir la source ${i + 1}`);
+    item.append(renvoi);
     conteneur.append(item);
-  }
+  });
   return conteneur;
+}
+
+function refus(reponse) {
+  const blocs = [
+    element("p", "motif", MOTIFS[reponse.motif] || reponse.motif),
+    element("p", null, reponse.message),
+  ];
+  // The message already names the competent level (fixed template): only
+  // the source becomes clickable here.
+  if (reponse.orientation) {
+    const orientation = element("p", "orientation");
+    orientation.append(lien(reponse.orientation.source_url, `Ouvrir la source : ${reponse.orientation.organisme}`));
+    blocs.push(orientation);
+  }
+  if (reponse.points_consultes.length > 0) {
+    const liste = element("ul", "points-consultes");
+    for (const p of reponse.points_consultes) {
+      const item = element("li");
+      item.append(lien(p.url, p.intitule), ` (${dateFr(p.date)})`);
+      liste.append(item);
+    }
+    blocs.push(liste);
+  }
+  return blocs;
+}
+
+function choixCommune(reponse, question) {
+  const boutons = element("div", "boutons-communes");
+  for (const c of reponse.communes) {
+    // Stateless server: the original question goes back with the commune.
+    boutons.append(bouton("commune", c.nom, () => poser(question, c.commune, `Commune : ${c.nom}`)));
+  }
+  return [element("p", null, reponse.message), boutons];
+}
+
+// --- Details of the selected answer (right column) ---
+
+function lierDetails(bulle, reponse, coulisses) {
+  bulle.classList.add("selectionnable");
+  bulle.tabIndex = 0;
+  const choisir = () => afficherDetails(bulle, reponse, coulisses);
+  bulle.addEventListener("click", choisir);
+  bulle.addEventListener("keydown", (evenement) => {
+    if (evenement.key === "Enter" && evenement.target === bulle) choisir();
+  });
+  choisir();
+}
+
+function afficherDetails(bulle, reponse, coulisses) {
+  for (const autre of document.querySelectorAll(".message.selectionne")) autre.classList.remove("selectionne");
+  bulle.classList.add("selectionne");
+  document.getElementById("detail-vide").hidden = true;
+
+  const panneau = document.getElementById("panneau-sources");
+  const liste = reponse && (reponse.type === "chronologie" ? reponse.entrees : reponse.affirmations);
+  if (liste && liste.length > 0) {
+    document.getElementById("titre-sources").textContent = reponse.type === "chronologie" ? "Chronologie" : "Sources";
+    document.getElementById("liste-sources").replaceChildren(...liste.map(entreeSource));
+    panneau.hidden = false;
+  } else {
+    panneau.hidden = true;
+  }
+  afficherCoulisses(coulisses);
+}
+
+function montrerSource(bulle, numero) {
+  if (bulle) bulle.click();
+  basculerColonne("droite", true);
+  const entree = document.getElementById(`source-${numero}`);
+  if (!entree) return;
+  entree.scrollIntoView({ block: "start", behavior: "smooth" });
+  entree.classList.remove("eclaire");
+  void entree.offsetWidth; // restart the highlight animation
+  entree.classList.add("eclaire");
+}
+
+function entreeSource(affirmation, i) {
+  const item = element("li", "entree-source");
+  item.id = `source-${i + 1}`;
+  const entete = element("p", "numero-source", `[${i + 1}]`);
+  if (affirmation.citations.length > 0) entete.append(` ${dateFr(affirmation.citations[0].date)}`);
+  item.append(entete);
+  for (const c of affirmation.citations) item.append(citation(c));
+  return item;
 }
 
 function citation(c) {
   const bloc = element("div", "citation");
-  const extrait = element("blockquote", "extrait", `« ${c.extrait} »`);
-  bloc.append(extrait);
-  const source = element(
+  bloc.append(element("blockquote", "extrait", `« ${c.extrait} »`));
+  bloc.append(element(
     "p",
     "source",
     `${c.institution}, séance du ${dateFr(c.date)}, point ${c.numero} (${c.statut}) : ${c.intitule}`,
-  );
-  bloc.append(source);
+  ));
   if (c.court) {
     bloc.append(element("p", "discret", "Extrait court : lisez le passage complet avec « Vérifier »."));
   }
-  const actions = element("p", "actions");
-  const bouton = element("button", "verifier", "Vérifier");
-  bouton.type = "button";
-  bouton.setAttribute("aria-expanded", "false");
   const panneau = element("div", "panneau-verifier");
   panneau.hidden = true;
-  bouton.addEventListener("click", () => basculerVerifier(c, bouton, panneau));
-  actions.append(bouton, " ", lien(lienAvecFragment(c.url, c.extrait), "Page officielle"));
+  const verifier = bouton("verifier", "Vérifier", () => basculerVerifier(c, verifier, panneau));
+  verifier.setAttribute("aria-expanded", "false");
+  const actions = element("p", "actions");
+  actions.append(verifier, " ", lien(lienAvecFragment(c.url, c.extrait), "Page officielle"));
   bloc.append(actions, panneau);
   return bloc;
 }
@@ -280,14 +408,14 @@ function lienAvecFragment(url, extrait) {
 
 const pointsCharges = new Map();
 
-async function basculerVerifier(c, bouton, panneau) {
+async function basculerVerifier(c, verifier, panneau) {
   if (!panneau.hidden) {
     panneau.hidden = true;
-    bouton.setAttribute("aria-expanded", "false");
+    verifier.setAttribute("aria-expanded", "false");
     return;
   }
   panneau.hidden = false;
-  bouton.setAttribute("aria-expanded", "true");
+  verifier.setAttribute("aria-expanded", "true");
   if (panneau.dataset.charge) return;
   panneau.replaceChildren(element("p", "discret", "Chargement du passage officiel…"));
   try {
@@ -298,7 +426,7 @@ async function basculerVerifier(c, bouton, panneau) {
       const reponse = await fetch(`/api/points/${chemin}`);
       const donnees = await reponse.json();
       if (!reponse.ok) {
-        panneau.replaceChildren(element("p", "erreur", donnees.erreur.message));
+        panneau.replaceChildren(element("p", "erreur-texte", donnees.erreur.message));
         return;
       }
       point = donnees;
@@ -307,7 +435,7 @@ async function basculerVerifier(c, bouton, panneau) {
     panneau.replaceChildren(...passageOfficiel(point, c));
     panneau.dataset.charge = "1";
   } catch {
-    panneau.replaceChildren(element("p", "erreur", "Le passage officiel n'a pas pu être chargé."));
+    panneau.replaceChildren(element("p", "erreur-texte", "Le passage officiel n'a pas pu être chargé."));
   }
 }
 
@@ -326,11 +454,7 @@ function passageOfficiel(point, c) {
   const premierAffiche = Math.max(0, c.paragraphe - 1);
   const dernierAffiche = Math.min(point.paragraphes.length - 1, dernier + 1);
 
-  const blocs = [
-    element("p", "en-tete-point",
-      `${point.institution}, séance du ${dateFr(point.date)}, point ${point.numero} `
-      + `(${point.statut}) : ${point.intitule}`),
-  ];
+  const blocs = [];
   if (premierAffiche > 0) blocs.push(element("p", "discret", "[…]"));
   for (let i = premierAffiche; i <= dernierAffiche; i += 1) {
     blocs.push(paragrapheSurligne(point.paragraphes[i], departs[i], c.debut, c.fin));
@@ -358,62 +482,19 @@ function paragrapheSurligne(texte, depart, debut, fin) {
   return p;
 }
 
-// --- Refusals and commune choice ---
-
-function refus(reponse) {
-  const bloc = element("div", "refus");
-  bloc.append(element("p", "motif", MOTIFS[reponse.motif] || reponse.motif));
-  bloc.append(element("p", "message", reponse.message));
-  // The message already names the competent level (fixed template): only
-  // the source becomes clickable here.
-  if (reponse.orientation) {
-    const orientation = element("p", "orientation");
-    orientation.append(lien(reponse.orientation.source_url, `Ouvrir la source : ${reponse.orientation.organisme}`));
-    bloc.append(orientation);
-  }
-  if (reponse.points_consultes.length > 0) {
-    const liste = element("ul", "points-consultes");
-    for (const p of reponse.points_consultes) {
-      const item = element("li");
-      item.append(lien(p.url, p.intitule), ` (${dateFr(p.date)})`);
-      liste.append(item);
-    }
-    bloc.append(liste);
-  }
-  return bloc;
-}
-
-function choixCommune(reponse, question) {
-  const bloc = element("div", "choix-commune");
-  bloc.append(element("p", "message", reponse.message));
-  const boutons = element("div", "boutons-communes");
-  for (const c of reponse.communes) {
-    const bouton = element("button", "commune", c.nom);
-    bouton.type = "button";
-    // Stateless server: the original question goes back with the commune.
-    bouton.addEventListener("click", () => poser(question, c.commune));
-    boutons.append(bouton);
-  }
-  bloc.append(boutons);
-  return bloc;
-}
-
 // --- Coulisses: what the agent did, in plain French ---
 
-function masquerCoulisses() {
-  const panneau = document.getElementById("coulisses");
-  panneau.hidden = true;
-  panneau.open = false;
-}
-
 function afficherCoulisses(trace) {
-  const panneau = document.getElementById("coulisses");
+  const panneau = document.getElementById("panneau-coulisses");
+  if (!trace) {
+    panneau.hidden = true;
+    return;
+  }
   const appels = trace.etapes.filter((e) => e.type === "llm").length;
   const tarifs = trace.tarifs_releves_le ? `, tarifs relevés le ${dateFr(trace.tarifs_releves_le)}` : "";
-  document.getElementById("coulisses-resume").textContent = `Coulisses : ${appels} appel${appels > 1 ? "s" : ""} `
-    + `au modèle, ${cout(trace.cout_usd)} (indicatif${tarifs}), ${secondes(trace.duree_s)}`;
+  document.getElementById("coulisses-resume").textContent = `${pluriel(appels, "appel")} au modèle, `
+    + `${cout(trace.cout_usd)} (indicatif${tarifs}), ${secondes(trace.duree_s)}`;
 
-  const contenu = document.getElementById("coulisses-contenu");
   const etapes = element("ol", "etapes");
   for (const etape of trace.etapes) etapes.append(etapeCoulisses(etape));
 
@@ -432,7 +513,9 @@ function afficherCoulisses(trace) {
   if (trace.erreur) drapeaux.push(`erreur : ${trace.erreur}`);
   if (drapeaux.length > 0) ligne("Remarques", drapeaux.join(" ; "));
 
-  contenu.replaceChildren(element("h3", null, "Étapes"), etapes, element("h3", null, "Totaux"), totaux);
+  document.getElementById("coulisses-contenu").replaceChildren(
+    element("h4", null, "Étapes"), etapes, element("h4", null, "Totaux"), totaux,
+  );
   panneau.hidden = false;
 }
 
@@ -455,7 +538,7 @@ function etapeCoulisses(etape) {
     case "outil": {
       const resultat = etape.erreur
         ? `arguments refusés (${etape.erreur})`
-        : `${etape.nb_resultats} résultat${etape.nb_resultats > 1 ? "s" : ""}`;
+        : pluriel(etape.nb_resultats, "résultat");
       item.textContent = `Outil ${etape.nom}(${argumentsOutil(etape.arguments)}) : ${resultat}, `
         + secondes(etape.duree_s);
       break;
@@ -463,11 +546,10 @@ function etapeCoulisses(etape) {
     case "verification": {
       const retirees = etape.sources_retirees.map((s) => RAISONS_RETRAIT[s.raison] || s.raison);
       item.textContent = `Vérification mot pour mot (essai ${etape.essai}) : `
-        + `${etape.sources_verifiees} citation${etape.sources_verifiees > 1 ? "s" : ""} vérifiée`
-        + `${etape.sources_verifiees > 1 ? "s" : ""}, ${retirees.length} retirée`
-        + `${retirees.length > 1 ? "s" : ""}${retirees.length > 0 ? ` (${retirees.join(", ")})` : ""}, `
-        + `${etape.affirmations_gardees} affirmation${etape.affirmations_gardees > 1 ? "s" : ""} gardée`
-        + `${etape.affirmations_gardees > 1 ? "s" : ""}`
+        + `${pluriel(etape.sources_verifiees, "citation")} vérifiée${etape.sources_verifiees > 1 ? "s" : ""}, `
+        + `${retirees.length} retirée${retirees.length > 1 ? "s" : ""}`
+        + `${retirees.length > 0 ? ` (${retirees.join(", ")})` : ""}, `
+        + `${pluriel(etape.affirmations_gardees, "affirmation")} gardée${etape.affirmations_gardees > 1 ? "s" : ""}`
         + (etape.passages_courts > 0 ? `, ${etape.passages_courts} extrait(s) court(s)` : "");
       break;
     }
@@ -484,21 +566,52 @@ function argumentsOutil(args) {
   return Object.entries(args).map(([cle, valeur]) => `${cle}=${JSON.stringify(valeur)}`).join(", ");
 }
 
-// --- Start ---
+// --- Input: Enter sends, Shift+Enter breaks the line ---
+
+function ajusterHauteur(champ) {
+  champ.style.height = "auto";
+  champ.style.height = `${Math.min(champ.scrollHeight, 200)}px`;
+}
 
 function demarrer() {
   const formulaire = document.getElementById("formulaire");
   const champ = document.getElementById("question");
   const compteur = document.getElementById("compteur");
+
+  const envoyer = () => {
+    const question = champ.value.trim();
+    if (!question || enCours) return;
+    champ.value = "";
+    compteur.textContent = `0 / ${MAX_CARACTERES_QUESTION}`;
+    ajusterHauteur(champ);
+    poser(question, null);
+  };
+
   champ.addEventListener("input", () => {
     compteur.textContent = `${champ.value.length} / ${MAX_CARACTERES_QUESTION}`;
+    ajusterHauteur(champ);
+  });
+  champ.addEventListener("keydown", (evenement) => {
+    // isComposing: Enter that validates an accent or an input-method choice.
+    if (evenement.key === "Enter" && !evenement.shiftKey && !evenement.isComposing) {
+      evenement.preventDefault();
+      envoyer();
+    }
   });
   formulaire.addEventListener("submit", (evenement) => {
     evenement.preventDefault();
-    const question = champ.value.trim();
-    if (question) poser(question, null);
+    envoyer();
   });
+
+  for (const b of document.querySelectorAll("[data-colonne]")) {
+    const cote = b.dataset.colonne;
+    b.addEventListener("click", () => basculerColonne(cote, b.classList.contains("fermer") ? false : undefined));
+  }
+  suivreLargeur("droite", LARGEUR_MIN_DROITE);
+  suivreLargeur("gauche", LARGEUR_MIN_GAUCHE);
+
   chargerCouverture();
+  champ.focus();
 }
 
 document.addEventListener("DOMContentLoaded", demarrer);

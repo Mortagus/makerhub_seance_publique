@@ -7,8 +7,11 @@ from agent_fictif import COUVERTURE, ORIENTATION
 
 from seance_publique.reponses import (
     ADAPTATEUR_LLM,
+    Affirmation,
+    Citation,
     PointConsulte,
     date_fr,
+    message_chronologie,
     refus,
     resume_couverture,
     schema_reponse_llm,
@@ -84,3 +87,44 @@ def test_every_error_code_has_a_message():
 
     # mypy does not check that a dict covers every value of a Literal.
     assert set(MESSAGES_ERREUR) == set(get_args(CodeErreur))
+
+
+def _entree(point_id: str, date: dt.date) -> Affirmation:
+    citation = Citation(
+        point_id=point_id,
+        institution="Conseil communal de Fictiville",
+        commune="fictiville",
+        seance_id="s",
+        date=date,
+        numero=1,
+        intitule="Point",
+        statut="Décision",
+        url="https://example.org/point",
+        extrait="un extrait officiel",
+        paragraphe=0,
+        debut=0,
+        fin=18,
+        court=False,
+    )
+    return Affirmation(texte="Le conseil a décidé.", citations=[citation])
+
+
+def test_chronology_message_says_where_it_stops_when_later_sessions_exist():
+    # Fictiville's most recent session is on 9 June 2031.
+    entrees = [_entree("p2", dt.date(2031, 5, 5)), _entree("p1", dt.date(2031, 3, 3))]
+    assert message_chronologie(entrees, COUVERTURE, ["fictiville"]) == (
+        "J'ai trouvé 2 points du conseil communal de Fictiville sur ce sujet, "
+        "du 3 mars 2031 au 5 mai 2031. Ils sont listés de la plus récente à la plus "
+        "ancienne ; le passage officiel de chacun est dans le panneau « Chronologie ». "
+        "La chronologie s'arrête au 5 mai 2031 ; la séance la plus récente disponible "
+        "date du 9 juin 2031."
+    )
+
+
+def test_chronology_message_up_to_the_last_session_names_every_commune():
+    entrees = [_entree("p1", dt.date(2031, 6, 9)), _entree("p1", dt.date(2031, 6, 9))]
+    message = message_chronologie(entrees, COUVERTURE, ["autreville", "fictiville"])
+    assert message.startswith(
+        "J'ai trouvé 1 point des conseils communaux de Autreville et Fictiville sur ce sujet"
+    )
+    assert "s'arrête" not in message

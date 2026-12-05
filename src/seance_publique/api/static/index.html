@@ -8,74 +8,108 @@
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
-<body>
-  <header>
-    <h1>Séance publique</h1>
-    <p class="sous-titre">Ce que les conseils communaux ont décidé, avec le passage officiel à l'appui.</p>
-  </header>
+<body data-gauche="ouverte" data-droite="ouverte">
+  <div class="application">
 
-  <div class="mise-en-page">
-  <main>
-    <section class="introduction">
-      <p>
-        Posez une question sur les décisions de votre conseil communal : écoles, travaux,
-        budget, associations… Chaque réponse cite mot pour mot le passage officiel
-        (séance, date, point), que vous pouvez ouvrir avec «&nbsp;Vérifier&nbsp;».
-      </p>
-      <p>
-        Si l'information n'est pas dans les documents, Séance publique vous le dit au lieu
-        d'inventer, et vous indique quand c'est possible qui est compétent (Région,
-        Communauté, État fédéral…).
-      </p>
-    </section>
-
-    <form id="formulaire">
-      <label for="question">Votre question</label>
-      <textarea id="question" name="question" rows="3" maxlength="500" required
-        placeholder="Par exemple : Qu'a décidé le conseil récemment sur les écoles communales ?"></textarea>
-      <div class="ligne-envoi">
-        <span id="compteur" class="discret">0 / 500</span>
-        <button type="submit" id="envoyer">Poser la question</button>
+    <aside id="colonne-gauche" class="colonne colonne-gauche" aria-label="À propos">
+      <div class="entete-colonne">
+        <h1>Séance publique</h1>
+        <button type="button" class="fermer" data-colonne="gauche" aria-label="Masquer la présentation">×</button>
       </div>
-      <p class="avertissement">
-        Votre question est envoyée à Anthropic, le fournisseur du modèle de langage qui
-        prépare la réponse. N'y mettez pas de données personnelles (nom, adresse, situation
-        personnelle).
+      <p>
+        Séance publique répond à vos questions sur les décisions des conseils communaux,
+        en citant mot pour mot le passage officiel.
       </p>
-    </form>
+      <p class="discret">
+        <span class="lien-inactif">En savoir plus sur le projet</span> (page à venir)
+      </p>
 
-    <p id="attente" class="attente" hidden>
-      Recherche dans les documents officiels… Une chronologie peut prendre jusqu'à une minute.
-    </p>
+      <section class="couverture" aria-labelledby="titre-couverture">
+        <h2 id="titre-couverture">Documents couverts</h2>
+        <p class="discret">Procès-verbaux des conseils communaux publiés sur Délibérations.be.</p>
+        <table id="table-couverture">
+          <thead>
+            <tr><th scope="col">Commune</th><th scope="col">Séances</th><th scope="col">Période</th></tr>
+          </thead>
+          <tbody id="communes-couvertes">
+            <tr><td colspan="3" class="discret">Chargement…</td></tr>
+          </tbody>
+        </table>
+        <p class="discret">Les autres communes et les autres institutions ne sont pas couvertes.</p>
+      </section>
 
-    <section id="resultat" aria-live="polite"></section>
+      <p class="discret pied">
+        Projet de formation. Les réponses ne remplacent pas les documents officiels :
+        chaque citation renvoie au texte publié par la commune.
+      </p>
+    </aside>
 
-    <details id="coulisses" class="coulisses" hidden>
-      <summary id="coulisses-resume">Coulisses</summary>
-      <div id="coulisses-contenu"></div>
-    </details>
-  </main>
+    <main class="conversation">
+      <div class="barre">
+        <button type="button" class="bascule" data-colonne="gauche" aria-controls="colonne-gauche">☰ Présentation</button>
+        <span class="titre-barre">Séance publique</span>
+        <button type="button" class="bascule" data-colonne="droite" aria-controls="colonne-droite">Détails ⟩</button>
+      </div>
 
-  <aside class="couverture" aria-labelledby="titre-couverture">
-    <h2 id="titre-couverture">Documents couverts</h2>
-    <p class="discret">Procès-verbaux des conseils communaux publiés sur Délibérations.be.</p>
-    <table id="table-couverture">
-      <thead>
-        <tr><th scope="col">Commune</th><th scope="col">Séances</th><th scope="col">Période</th></tr>
-      </thead>
-      <tbody id="communes-couvertes">
-        <tr><td colspan="3" class="discret">Chargement…</td></tr>
-      </tbody>
-    </table>
-    <p class="discret">Les autres communes et les autres institutions ne sont pas couvertes.</p>
-  </aside>
+      <div id="fil" class="fil" aria-live="polite">
+        <div class="message chatbot">
+          <p>
+            Bonjour ! Posez-moi une question sur les décisions de votre conseil communal :
+            écoles, travaux, budget, associations… Chaque réponse cite mot pour mot le
+            passage officiel (séance, date, point), que vous pouvez ouvrir avec «&nbsp;Vérifier&nbsp;».
+          </p>
+          <p>
+            Si l'information n'est pas dans les documents, je vous le dis au lieu d'inventer,
+            et je vous indique quand c'est possible qui est compétent (Région, Communauté,
+            État fédéral…).
+          </p>
+          <p class="note">
+            Je ne garde pas le fil de la conversation : chaque question est traitée seule.
+            Rappelez la commune et le sujet à chaque fois.
+          </p>
+        </div>
+      </div>
+
+      <form id="formulaire" class="saisie">
+        <label for="question" class="visuellement-cache">Votre question</label>
+        <div class="zone-saisie">
+          <textarea id="question" name="question" rows="1" maxlength="500" required
+            placeholder="Votre question, par exemple : Qu'a décidé le conseil récemment sur les écoles communales ?"></textarea>
+          <button type="submit" id="envoyer" aria-label="Envoyer la question">➤</button>
+        </div>
+        <p class="aide-saisie">
+          <span>Entrée pour envoyer, Maj+Entrée pour aller à la ligne.</span>
+          <span id="compteur">0 / 500</span>
+        </p>
+        <p class="avertissement">
+          Votre question est envoyée à Anthropic, le fournisseur du modèle de langage qui prépare
+          la réponse. N'y mettez pas de données personnelles (nom, adresse, situation personnelle).
+        </p>
+      </form>
+    </main>
+
+    <aside id="colonne-droite" class="colonne colonne-droite" aria-label="Détails de la réponse">
+      <div class="entete-colonne">
+        <h2>Détails de la réponse</h2>
+        <button type="button" class="fermer" data-colonne="droite" aria-label="Masquer les détails">×</button>
+      </div>
+      <p id="detail-vide" class="discret">
+        Les sources et les coulisses de la réponse s'afficheront ici.
+      </p>
+      <section id="panneau-sources" class="panneau-sources" hidden>
+        <h3 id="titre-sources">Sources</h3>
+        <ol id="liste-sources" class="liste-sources"></ol>
+      </section>
+      <section id="panneau-coulisses" class="panneau-coulisses" hidden>
+        <h3>Coulisses</h3>
+        <p id="coulisses-resume" class="resume-coulisses"></p>
+        <details>
+          <summary>Étapes et totaux</summary>
+          <div id="coulisses-contenu"></div>
+        </details>
+      </section>
+    </aside>
+
   </div>
-
-  <footer>
-    <p class="discret">
-      Projet de formation. Les réponses ne remplacent pas les documents officiels :
-      chaque citation renvoie au texte publié par la commune.
-    </p>
-  </footer>
 </body>
 </html>

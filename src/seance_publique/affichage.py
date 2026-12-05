@@ -30,6 +30,7 @@ def texte_reponse(reponse: ReponseAPI) -> str:
     lignes: list[str] = []
     match reponse:
         case ReponseCourte(affirmations=affirmations) | Chronologie(entrees=affirmations):
+            lignes.append(reponse.message)
             for i, affirmation in enumerate(affirmations, 1):
                 lignes += _affirmation(i, affirmation)
             lignes.append(reponse.couverture)

@@ -74,6 +74,7 @@ from seance_publique.reponses import (
     MAX_CARACTERES_AFFIRMATION,
     MAX_CARACTERES_QUESTION,
     MAX_CARACTERES_SUJET,
+    MAX_CARACTERES_TITRE,
     MAX_POINTS_CONSULTES,
     MESSAGES_ERREUR,
     MOTIFS_AVEC_ORIENTATION,
@@ -86,6 +87,7 @@ from seance_publique.reponses import (
     ChronologieLLM,
     Citation,
     CodeErreur,
+    EntreeLLM,
     PointConsulte,
     Refus,
     RefusLLM,
@@ -621,7 +623,8 @@ class Agent:
                 if not element.sources:
                     a_corriger.append(f"- statement without source: {element.texte[:80]!r}")
                 continue
-            gardees.append(Affirmation(texte=element.texte, citations=citations))
+            titre = self._titre(ech, element) if isinstance(element, EntreeLLM) else None
+            gardees.append(Affirmation(texte=element.texte, citations=citations, titre=titre))
         ech.ajouter(
             EtapeVerification(
                 essai=essai,
@@ -653,6 +656,21 @@ class Agent:
             fin=extrait.fin,
             court=extrait.court,
         )
+
+    def _titre(self, ech: _Echange, entree: EntreeLLM) -> str | None:
+        """The short label of a chronology entry; removed alone, the entry stays."""
+        titre = entree.titre.strip()
+        raison = None
+        if not titre:
+            raison = "vide"
+        elif len(titre) > MAX_CARACTERES_TITRE:
+            raison = f"plus de {MAX_CARACTERES_TITRE} caractères"
+        elif self._extrait_du_prompt(titre):
+            raison = "extrait du prompt système"
+        if raison:
+            ech.retirer("titre", raison)
+            return None
+        return titre
 
     def _citation_non_verifiee(self, ech: _Echange, elements: Sequence[AffirmationLLM]) -> Refus:
         """Links to the points the LLM tried to cite, then to the retrieved ones."""

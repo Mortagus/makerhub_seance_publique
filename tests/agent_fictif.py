@@ -217,7 +217,8 @@ def affirmation(texte: str, *sources: dict[str, str]) -> dict[str, object]:
 def chronologie(*entrees: dict[str, object], pas_en_francais: bool = False) -> dict[str, object]:
     return {
         "type": "chronologie",
-        "entrees": list(entrees),
+        # Every entry needs its short label: a default one unless the test sets it.
+        "entrees": [{"titre": "Titre court", **e} for e in entrees],
         "question_pas_en_francais": pas_en_francais,
     }
 

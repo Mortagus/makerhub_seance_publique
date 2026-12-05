@@ -236,9 +236,23 @@ body[data-droite="fermee"] .colonne-droite { display: none; }
   text-decoration: underline;
 }
 
-.affirmations { margin: 0 0 0.6rem; padding-left: 1.4rem; }
+.affirmations { margin: 0 0 0.6rem; padding-left: 1.2rem; }
 .affirmation { margin-bottom: 0.5rem; }
-.date-entree { font-weight: 600; color: var(--accent); }
+
+/* Chronology in the conversation: one block per session, short labels. */
+.seance-chronologie { margin: 0 0 0.7rem; }
+.titre-seance { margin: 0 0 0.2rem; font-weight: 600; color: var(--accent); }
+.points-seance { margin: 0; padding-left: 1.2rem; }
+.points-seance li { margin-bottom: 0.15rem; }
+
+.etiquette-projet {
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+  color: var(--refus);
+  background: var(--refus-fond);
+  border-radius: 4px;
+  white-space: nowrap;
+}
 
 .renvoi {
   padding: 0 0.2rem;
@@ -249,12 +263,7 @@ body[data-droite="fermee"] .colonne-droite { display: none; }
   text-decoration: underline;
 }
 
-.ligne-couverture {
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--bordure);
-  font-size: 0.8rem;
-  color: var(--discret);
-}
+.couverture-reponse { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--discret); }
 
 .avis {
   padding: 0.4rem 0.6rem;
@@ -340,7 +349,7 @@ textarea:focus { outline: none; }
   scroll-margin-top: 0.5rem;
 }
 
-.entree-source.eclaire { animation: eclairer 1.6s ease-out; }
+.entree-source.eclaire, .panneau-coulisses.eclaire { animation: eclairer 1.6s ease-out; }
 
 @keyframes eclairer {
   from { background: var(--surligne); }
@@ -350,9 +359,23 @@ textarea:focus { outline: none; }
 .texte-source { margin: 0 0 0.4rem; font-size: 0.9rem; }
 .numero-source { margin: 0 0 0.3rem; font-size: 0.85rem; font-weight: 600; color: var(--accent); }
 
+/* One official point, named once, then its cited passages. */
+.document { margin-top: 0.5rem; padding-top: 0.4rem; border-top: 1px dashed var(--bordure); }
+.reference-point { margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--discret); }
+
+.intitule-point {
+  display: -webkit-box;
+  margin: 0.1rem 0 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: var(--discret);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 .citation { margin: 0.4rem 0 0; font-size: 0.875rem; }
 .extrait { margin: 0; font-style: italic; }
-.source { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--discret); }
 .actions { margin: 0.35rem 0 0; font-size: 0.8rem; }
 
 .verifier {

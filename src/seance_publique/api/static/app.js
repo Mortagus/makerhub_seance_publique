@@ -253,13 +253,11 @@ function remplirReponse(bulle, reponse, question) {
   switch (reponse.type) {
     case "reponse_courte":
       blocs.push(element("p", null, reponse.message));
-      blocs.push(affirmations(reponse.affirmations, false));
-      blocs.push(element("p", "ligne-couverture", reponse.couverture));
+      blocs.push(affirmations(reponse.affirmations));
       break;
     case "chronologie":
       blocs.push(element("p", null, reponse.message));
-      blocs.push(affirmations(reponse.entrees, true));
-      blocs.push(element("p", "ligne-couverture", reponse.couverture));
+      blocs.push(...chronologieParSeance(reponse.entrees));
       break;
     case "refus":
       bulle.classList.add("refus");
@@ -277,22 +275,55 @@ function remplirReponse(bulle, reponse, question) {
   bulle.replaceChildren(...blocs);
 }
 
-// The statements in the conversation, each with its reference [n] to the
+function renvoi(numero) {
+  const lienSource = bouton("renvoi", `[${numero}]`, (evenement) => {
+    montrerSource(evenement.currentTarget.closest(".message"), numero);
+  });
+  lienSource.setAttribute("aria-label", `Voir la source ${numero}`);
+  return lienSource;
+}
+
+// A short answer: each statement in full, with its reference [n] to the
 // entry of the same number in the right column.
-function affirmations(liste, chronologie) {
-  const conteneur = element("ol", `affirmations${chronologie ? " chronologie" : ""}`);
+function affirmations(liste) {
+  const conteneur = element("ul", "affirmations");
   liste.forEach((affirmation, i) => {
     const item = element("li", "affirmation");
-    if (chronologie && affirmation.citations.length > 0) {
-      item.append(element("span", "date-entree", dateFr(affirmation.citations[0].date)), " ");
-    }
-    item.append(affirmation.texte, " ");
-    const renvoi = bouton("renvoi", `[${i + 1}]`, () => montrerSource(conteneur.closest(".message"), i + 1));
-    renvoi.setAttribute("aria-label", `Voir la source ${i + 1}`);
-    item.append(renvoi);
+    item.append(affirmation.texte, " ", renvoi(i + 1));
     conteneur.append(item);
   });
   return conteneur;
+}
+
+// A chronology in the conversation: grouped by session, a short label per
+// entry; the full statement and its passages are in the right column.
+function chronologieParSeance(entrees) {
+  const groupes = [];
+  entrees.forEach((entree, i) => {
+    const date = entree.citations.length > 0 ? entree.citations[0].date : null;
+    const dernier = groupes[groupes.length - 1];
+    if (dernier && dernier.date === date) dernier.numeros.push(i);
+    else groupes.push({ date, numeros: [i] });
+  });
+  return groupes.map(({ date, numeros }) => {
+    const bloc = element("div", "seance-chronologie");
+    const titre = date ? `Séance du ${dateFr(date)}` : "Séance inconnue";
+    bloc.append(element("p", "titre-seance", `${titre} · ${pluriel(numeros.length, "point")}`));
+    const liste = element("ul", "points-seance");
+    for (const i of numeros) {
+      const entree = entrees[i];
+      const item = element("li");
+      // Without its label (removed by the agent), the full statement stands in.
+      item.append(entree.titre || entree.texte);
+      if (entree.citations.some((c) => c.statut === "Projet de décision")) {
+        item.append(" ", element("span", "etiquette-projet", "projet de décision"));
+      }
+      item.append(" ", renvoi(i + 1));
+      liste.append(item);
+    }
+    bloc.append(liste);
+    return bloc;
+  });
 }
 
 function refus(reponse) {
@@ -339,7 +370,7 @@ function lierDetails(bulle, reponse, coulisses) {
     const pied = element("p", "pied-message");
     pied.append(bouton("lien-coulisses", "Coulisses", () => {
       choisir();
-      basculerColonne("droite", true);
+      montrerCoulisses();
     }));
     bulle.append(pied);
   }
@@ -356,11 +387,24 @@ function afficherDetails(bulle, reponse, coulisses) {
   if (liste && liste.length > 0) {
     document.getElementById("titre-sources").textContent = reponse.type === "chronologie" ? "Chronologie" : "Sources";
     document.getElementById("liste-sources").replaceChildren(...liste.map(entreeSource));
+    // The coverage line (and the incomplete sessions) under the sources.
+    document.getElementById("couverture-reponse").textContent = reponse.couverture;
     panneau.hidden = false;
   } else {
     panneau.hidden = true;
   }
   afficherCoulisses(coulisses);
+}
+
+// Open the right column on the coulisses, steps unfolded.
+function montrerCoulisses() {
+  basculerColonne("droite", true);
+  const panneau = document.getElementById("panneau-coulisses");
+  panneau.querySelector("details").open = true;
+  panneau.scrollIntoView({ block: "start", behavior: "smooth" });
+  panneau.classList.remove("eclaire");
+  void panneau.offsetWidth; // restart the highlight animation
+  panneau.classList.add("eclaire");
 }
 
 function montrerSource(bulle, numero) {
@@ -380,18 +424,36 @@ function entreeSource(affirmation, i) {
   const entete = element("p", "numero-source", `[${i + 1}]`);
   if (affirmation.citations.length > 0) entete.append(` ${dateFr(affirmation.citations[0].date)}`);
   item.append(entete, element("p", "texte-source", affirmation.texte));
-  for (const c of affirmation.citations) item.append(citation(c));
+  // Several passages of the same point: the point is named once.
+  const parPoint = new Map();
+  for (const c of affirmation.citations) {
+    if (!parPoint.has(c.point_id)) parPoint.set(c.point_id, []);
+    parPoint.get(c.point_id).push(c);
+  }
+  for (const citations of parPoint.values()) item.append(pointCite(citations));
   return item;
+}
+
+// One official point: a short reference, its title (two lines at most, in
+// full on hover), then each cited passage with its own Vérifier.
+function pointCite(citations) {
+  const c = citations[0];
+  const bloc = element("div", "document");
+  bloc.append(element(
+    "p",
+    "reference-point",
+    `${c.institution} · séance du ${dateFr(c.date)} · point ${c.numero} · ${c.statut}`,
+  ));
+  const intitule = element("p", "intitule-point", c.intitule);
+  intitule.title = c.intitule;
+  bloc.append(intitule);
+  for (const passage of citations) bloc.append(citation(passage));
+  return bloc;
 }
 
 function citation(c) {
   const bloc = element("div", "citation");
   bloc.append(element("blockquote", "extrait", `« ${c.extrait} »`));
-  bloc.append(element(
-    "p",
-    "source",
-    `${c.institution}, séance du ${dateFr(c.date)}, point ${c.numero} (${c.statut}) : ${c.intitule}`,
-  ));
   if (c.court) {
     bloc.append(element("p", "discret", "Extrait court : lisez le passage complet avec « Vérifier »."));
   }

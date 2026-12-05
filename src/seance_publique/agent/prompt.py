@@ -15,7 +15,11 @@ taken from the code, so prompt and checks cannot drift apart.
 """
 
 from seance_publique.agent.outils import MAX_TOURS_OUTILS
-from seance_publique.reponses import MAX_CARACTERES_AFFIRMATION, MAX_CARACTERES_SUJET
+from seance_publique.reponses import (
+    MAX_CARACTERES_AFFIRMATION,
+    MAX_CARACTERES_SUJET,
+    MAX_CARACTERES_TITRE,
+)
 from seance_publique.verification import MAX_MOTS, MIN_MOTS_SIGNAL
 
 PROMPT_SYSTEME = f"""\
@@ -90,7 +94,12 @@ coverage returns them, or is empty.
 decisions were taken on a subject ("quelles décisions", "qu'a décidé le \
 conseil sur"): a list of decisions is a chronology, even without a period. \
 One entry per relevant point returned by timeline: all of them, not only the \
-most recent. Do not summarise or select.
+most recent. Do not summarise or select. Each entry also has a titre: a short \
+French label of the decision for a list ("Encadrement pédagogique de 24 \
+périodes", "Travaux de rénovation dans les écoles"), {MAX_CARACTERES_TITRE} \
+characters at most, plain text, built only from facts of the entry. Neither the \
+titre nor the texte of an entry starts with the session date: the application \
+displays it next to the entry.
 - reponse_courte: any other question the documents answer, about one precise \
 fact.
 

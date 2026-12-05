@@ -38,6 +38,7 @@ from seance_publique.agent.prompt import PROMPT_SYSTEME
 from seance_publique.agent.trace import EtapeLLM, EtapeOutil, EtapeRetrait, EtapeVerification
 from seance_publique.reponses import (
     AVIS_LANGUE,
+    MAX_CARACTERES_TITRE,
     AideReformuler,
     ChoixCommune,
     Chronologie,
@@ -671,3 +672,25 @@ def test_unexpected_error_is_logged_counted_and_raised_again(caplog):
     assert ligne.issue == "erreur_interne" and ligne.cout_plafond_usd == pytest.approx(COUT_APPEL)
     assert "Unexpected error" in caplog.text and "ChromaDB is down" in caplog.text
     assert "question privée" not in caplog.text  # never the question in the log
+
+
+def test_chronology_entries_keep_their_short_label_and_lose_it_alone_when_too_long():
+    court, trop_long = CHRONOLOGIE_ECOLES["entrees"]
+    agent, _, _, _ = fabriquer(
+        [
+            appels(("timeline", {"topic": "écoles"})),
+            reponse_finale(
+                chronologie(
+                    {**court, "titre": "  Subside à l'école  "},
+                    {**trop_long, "titre": "x" * (MAX_CARACTERES_TITRE + 1)},
+                )
+            ),
+        ]
+    )
+    resultat = agent.repondre("Les écoles ?", commune="fictiville")
+    titres = {e.texte: e.titre for e in resultat.reponse.entrees}
+    assert titres == {court["texte"]: "Subside à l'école", trop_long["texte"]: None}
+    retraits = [e for e in resultat.coulisses.etapes if isinstance(e, EtapeRetrait)]
+    assert [(r.champ, r.raison) for r in retraits] == [
+        ("titre", f"plus de {MAX_CARACTERES_TITRE} caractères")
+    ]

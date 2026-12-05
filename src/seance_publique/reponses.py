@@ -26,6 +26,7 @@ from seance_publique.orientation import LigneOrientation
 # Validated limits (injection ticket, decisions 3 and 5; refusals ticket, 7).
 MAX_CARACTERES_AFFIRMATION = 300
 MAX_CARACTERES_SUJET = 80
+MAX_CARACTERES_TITRE = 80  # short label of a chronology entry (Benj, 5 Dec. 2026)
 MAX_CARACTERES_QUESTION = 500
 
 # --- LLM layer ---
@@ -54,10 +55,16 @@ class ReponseCourteLLM(_ModeleLLM):
     affirmations: list[AffirmationLLM]
 
 
+class EntreeLLM(AffirmationLLM):
+    """A chronology entry: the statement, plus a short label for the conversation."""
+
+    titre: str
+
+
 class ChronologieLLM(_ModeleLLM):
     type: Literal["chronologie"]
     question_pas_en_francais: bool
-    entrees: list[AffirmationLLM]
+    entrees: list[EntreeLLM]
 
 
 class RefusLLM(_ModeleLLM):
@@ -115,6 +122,8 @@ class Citation(BaseModel):
 class Affirmation(BaseModel):
     texte: str
     citations: list[Citation]
+    # Chronology entries only; None when the LLM's label was removed (too long…).
+    titre: str | None = None
 
 
 class ReponseCourte(BaseModel):

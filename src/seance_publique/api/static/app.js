@@ -194,7 +194,7 @@ async function poser(question, commune, libelle) {
 
   ajouterMessage("citoyen").textContent = libelle || question;
   const bulle = ajouterMessage("chatbot", "attente");
-  bulle.textContent = "Je cherche dans les documents officiels… Une chronologie peut prendre jusqu'à une minute.";
+  bulle.append(...indicateurAttente());
 
   const corps = { question };
   if (commune) corps.commune = commune;
@@ -228,6 +228,17 @@ async function poser(question, commune, libelle) {
     envoyer.disabled = false;
     bulle.scrollIntoView({ block: "start", behavior: "smooth" });
   }
+}
+
+// "Recherche en cours" with three dots that appear one by one, then vanish
+// (style.css). The text stays for screen readers and when motion is reduced.
+function indicateurAttente() {
+  const ligne = element("p", "indicateur", "Recherche dans les documents officiels");
+  const points = element("span", "points");
+  points.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 3; i += 1) points.append(element("span", null, "."));
+  ligne.append(points);
+  return [ligne, element("p", "discret", "Une chronologie peut prendre jusqu'à une minute.")];
 }
 
 function remplirErreur(bulle, message) {
@@ -276,10 +287,7 @@ function affirmations(liste, chronologie) {
       item.append(element("span", "date-entree", dateFr(affirmation.citations[0].date)), " ");
     }
     item.append(affirmation.texte, " ");
-    const renvoi = bouton("renvoi", `[${i + 1}]`, (evenement) => {
-      evenement.stopPropagation();
-      montrerSource(conteneur.closest(".message"), i + 1);
-    });
+    const renvoi = bouton("renvoi", `[${i + 1}]`, () => montrerSource(conteneur.closest(".message"), i + 1));
     renvoi.setAttribute("aria-label", `Voir la source ${i + 1}`);
     item.append(renvoi);
     conteneur.append(item);
@@ -322,14 +330,19 @@ function choixCommune(reponse, question) {
 
 // --- Details of the selected answer (right column) ---
 
+// The references [n] and the "Coulisses" button bring the details of their
+// answer back to the right column; the rest of the bubble is plain text.
 function lierDetails(bulle, reponse, coulisses) {
-  bulle.classList.add("selectionnable");
-  bulle.tabIndex = 0;
   const choisir = () => afficherDetails(bulle, reponse, coulisses);
-  bulle.addEventListener("click", choisir);
-  bulle.addEventListener("keydown", (evenement) => {
-    if (evenement.key === "Enter" && evenement.target === bulle) choisir();
-  });
+  bulle.afficherDetails = choisir;
+  if (coulisses) {
+    const pied = element("p", "pied-message");
+    pied.append(bouton("lien-coulisses", "Coulisses", () => {
+      choisir();
+      basculerColonne("droite", true);
+    }));
+    bulle.append(pied);
+  }
   choisir();
 }
 
@@ -351,7 +364,7 @@ function afficherDetails(bulle, reponse, coulisses) {
 }
 
 function montrerSource(bulle, numero) {
-  if (bulle) bulle.click();
+  if (bulle && bulle.afficherDetails) bulle.afficherDetails();
   basculerColonne("droite", true);
   const entree = document.getElementById(`source-${numero}`);
   if (!entree) return;
@@ -366,7 +379,7 @@ function entreeSource(affirmation, i) {
   item.id = `source-${i + 1}`;
   const entete = element("p", "numero-source", `[${i + 1}]`);
   if (affirmation.citations.length > 0) entete.append(` ${dateFr(affirmation.citations[0].date)}`);
-  item.append(entete);
+  item.append(entete, element("p", "texte-source", affirmation.texte));
   for (const c of affirmation.citations) item.append(citation(c));
   return item;
 }

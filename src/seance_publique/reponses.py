@@ -354,6 +354,8 @@ CodeErreur = Literal[
     "sortie_invalide",
     "configuration_invalide",  # the provider rejects our request or our key (400, 401, 403, 404)
     "erreur_interne",  # unexpected exception (a bug): logged, then raised again
+    "requete_invalide",  # API: body that is not the expected JSON
+    "point_inconnu",  # API: Vérifier on a point id absent from the corpus
 ]
 
 MESSAGES_ERREUR: dict[CodeErreur, str] = {
@@ -376,4 +378,6 @@ MESSAGES_ERREUR: dict[CodeErreur, str] = {
         "tant qu'il n'est pas corrigé."
     ),
     "erreur_interne": "Une erreur inattendue s'est produite. Réessayez dans quelques minutes.",
+    "requete_invalide": "La requête n'a pas la forme attendue.",
+    "point_inconnu": "Ce point n'existe pas dans les documents disponibles.",
 }

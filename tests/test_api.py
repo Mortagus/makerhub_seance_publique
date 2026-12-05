@@ -1,0 +1,207 @@
+"""JSON API with the fake LLM and fictitious points (no network, no index)."""
+
+from __future__ import annotations
+
+import pytest
+from agent_fictif import (
+    CORPUS,
+    COUVERTURE,
+    ECOLE_SUBSIDE,
+    QUESTION_SCENARIO,
+    fabriquer,
+)
+from fastapi.testclient import TestClient
+from test_agent import scenario_hannut
+
+from seance_publique.agent import ErreurClientLLM
+from seance_publique.agent.client import ConfigurationInvalide
+from seance_publique.api import CODES_HTTP, creer_app
+from seance_publique.demarrage import Services
+from seance_publique.reponses import MESSAGES_ERREUR
+
+
+def _client(script=(), **kwargs):
+    agent, faux, journal, _ = fabriquer(script, **kwargs)
+    chargements = []
+
+    def charger():
+        chargements.append(1)
+        return Services(agent=agent, corpus=CORPUS, couverture=COUVERTURE)
+
+    # raise_server_exceptions=False: see the 500 the citizen gets, not the exception.
+    client = TestClient(creer_app(charger), raise_server_exceptions=False)
+    return client, faux, journal, chargements
+
+
+@pytest.fixture
+def api():
+    client, faux, journal, chargements = _client()
+    with client:  # runs the lifespan
+        yield client, faux, journal, chargements
+
+
+def _erreur(reponse, code):
+    assert reponse.status_code == CODES_HTTP[code]
+    corps = reponse.json()
+    assert corps["erreur"] == {"code": code, "message": MESSAGES_ERREUR[code]}
+    return corps
+
+
+# --- Startup and headers ---
+
+
+def test_services_are_loaded_once_at_startup(api):
+    client, _, _, chargements = api
+    client.get("/api/couverture")
+    client.get("/api/couverture")
+    assert chargements == [1]
+
+
+def test_every_response_carries_the_csp(api):
+    client, _, _, _ = api
+    for reponse in (
+        client.get("/api/couverture"),
+        client.post("/api/questions", json={}),
+        client.get("/api/points/inconnu"),
+    ):
+        assert reponse.headers["content-security-policy"] == "default-src 'self'"
+        assert reponse.headers["x-content-type-options"] == "nosniff"
+
+
+def test_swagger_ui_is_off_but_the_schema_stays(api):
+    client, _, _, _ = api
+    assert client.get("/docs").status_code == 404
+    assert "/api/questions" in client.get("/openapi.json").json()["paths"]
+
+
+# --- POST /api/questions ---
+
+
+def test_question_without_commune_returns_the_choice_with_200_and_no_llm_call(api):
+    client, faux, journal, _ = api
+    reponse = client.post("/api/questions", json={"question": QUESTION_SCENARIO})
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert corps["reponse"]["type"] == "choix_commune"
+    assert [c["commune"] for c in corps["reponse"]["communes"]] == ["autreville", "fictiville"]
+    assert corps["coulisses"]["etapes"][0]["origine"] == "aucune"
+    assert faux.requetes == [] and journal.lignes[0].origine == "api"
+
+
+def test_scenario_with_the_commune_returns_a_cited_chronology_and_the_coulisses():
+    client, _, journal, _ = _client(scenario_hannut())
+    with client:
+        reponse = client.post(
+            "/api/questions", json={"question": QUESTION_SCENARIO, "commune": "fictiville"}
+        )
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    chronologie = corps["reponse"]
+    assert chronologie["type"] == "chronologie"
+    citation = chronologie["entrees"][-1]["citations"][0]
+    assert citation["point_id"] == ECOLE_SUBSIDE.id
+    assert citation["paragraphe"] == 0 and citation["date"] == "2031-03-03"
+    coulisses = corps["coulisses"]
+    assert [e["type"] for e in coulisses["etapes"]][:3] == ["commune", "llm", "outil"]
+    assert coulisses["etapes"][2]["arguments"] == {"topic": "écoles communales"}
+    assert coulisses["cout_usd"] > 0  # computed totals are in the JSON
+    assert journal.lignes[0].origine == "api" and journal.lignes[0].issue == "chronologie"
+
+
+def test_unknown_commune_is_a_422_with_the_coulisses(api):
+    client, faux, _, _ = api
+    reponse = client.post("/api/questions", json={"question": "Les écoles ?", "commune": "nulle"})
+    corps = _erreur(reponse, "commune_inconnue")
+    assert corps["coulisses"]["erreur"] == "commune_inconnue" and faux.requetes == []
+
+
+@pytest.mark.parametrize(
+    ("question", "code"),
+    [("   ", "question_vide"), ("<b></b>", "question_vide"), ("x" * 501, "question_trop_longue")],
+)
+def test_empty_or_too_long_question_is_a_422(api, question, code):
+    client, _, _, _ = api
+    _erreur(client.post("/api/questions", json={"question": question}), code)
+
+
+@pytest.mark.parametrize(
+    "corps",
+    [{}, {"question": 12}, {"question": "Les écoles ?", "autre": 1}, "pas un objet"],
+)
+def test_malformed_body_is_a_422_in_our_error_format(api, corps):
+    client, _, _, _ = api
+    reponse = _erreur(client.post("/api/questions", json=corps), "requete_invalide")
+    assert "detail" not in reponse  # FastAPI's own format would leak field names
+
+
+def _panne(requete):
+    raise ErreurClientLLM("503")
+
+
+def _mauvaise_cle(requete):
+    raise ConfigurationInvalide("Invalid bearer token")
+
+
+@pytest.mark.parametrize(
+    ("script", "kwargs", "code", "statut"),
+    [
+        ([_panne], {}, "llm_indisponible", 502),
+        ([_mauvaise_cle], {}, "configuration_invalide", 503),
+        ([], {"plafond_usd": 0.0}, "plafond_atteint", 503),
+    ],
+)
+def test_provider_and_cap_errors_map_to_502_and_503(script, kwargs, code, statut):
+    client, _, _, _ = _client(script, **kwargs)
+    with client:
+        reponse = client.post(
+            "/api/questions", json={"question": "Les écoles ?", "commune": "fictiville"}
+        )
+    assert reponse.status_code == statut
+    _erreur(reponse, code)
+    assert "Invalid bearer token" not in reponse.text  # no technical detail
+
+
+def test_unexpected_exception_is_a_500_without_technical_detail():
+    def bogue(requete):
+        raise RuntimeError("secret internal detail")
+
+    client, _, journal, _ = _client([bogue])
+    with client:
+        reponse = client.post(
+            "/api/questions", json={"question": "Les écoles ?", "commune": "fictiville"}
+        )
+    _erreur(reponse, "erreur_interne")
+    assert "secret" not in reponse.text and "RuntimeError" not in reponse.text
+    assert reponse.headers["content-security-policy"] == "default-src 'self'"
+    assert journal.lignes[0].issue == "erreur_interne"
+
+
+# --- GET /api/couverture and /api/points ---
+
+
+def test_coverage_lists_communes_with_their_period_and_what_is_not_covered(api):
+    client, _, _, _ = api
+    corps = client.get("/api/couverture").json()
+    fictiville = next(c for c in corps["communes"] if c["commune"] == "fictiville")
+    assert fictiville["premiere_seance"] == "2031-03-03"
+    assert fictiville["derniere_seance"] == "2031-06-09"
+    assert corps["non_couvert"] == [
+        {"id": "cpas", "libelle": "Conseil de l'action sociale du CPAS"}
+    ]
+
+
+def test_point_is_served_whole_with_its_session_for_verifier(api):
+    client, _, _, _ = api
+    reponse = client.get(f"/api/points/{ECOLE_SUBSIDE.id}")  # the id holds slashes
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert corps["paragraphes"] == ECOLE_SUBSIDE.paragraphes
+    assert corps["institution"] == "Conseil communal de Fictiville"
+    assert corps["date"] == "2031-03-03" and corps["statut"] == "Décision"
+    assert corps["url"] == ECOLE_SUBSIDE.url
+    assert corps["url_seance"] == CORPUS.seance_de(ECOLE_SUBSIDE).url
+
+
+def test_unknown_point_is_a_404(api):
+    client, _, _, _ = api
+    _erreur(client.get("/api/points/fictiville/decisions/nulle-part"), "point_inconnu")

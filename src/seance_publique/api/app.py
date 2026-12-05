@@ -1,0 +1,193 @@
+"""FastAPI application: lifespan, routes, error handlers, security headers."""
+
+from __future__ import annotations
+
+import datetime as dt
+import threading
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict
+
+from seance_publique.agent import ErreurAgent, Trace
+from seance_publique.corpus import Couverture, Statut, institution
+from seance_publique.demarrage import Services
+from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur, ReponseAPI
+
+CODES_HTTP: dict[CodeErreur, int] = {
+    "question_vide": 422,
+    "question_trop_longue": 422,
+    "commune_inconnue": 422,
+    "requete_invalide": 422,
+    "point_inconnu": 404,
+    "llm_indisponible": 502,
+    "sortie_invalide": 502,
+    "plafond_atteint": 503,
+    "configuration_invalide": 503,
+    "erreur_interne": 500,
+}
+
+# Every resource from our own origin only: no inline script or style, no CDN.
+# Applied to every response, JSON included (the HTML interface comes in E8).
+EN_TETES_SECURITE = {
+    "Content-Security-Policy": "default-src 'self'",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+# --- Request and response bodies ---
+
+
+class RequeteQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str
+    commune: str | None = None  # slug; checked by the agent against the register
+
+
+class ReponseQuestion(BaseModel):
+    reponse: ReponseAPI
+    coulisses: Trace
+
+
+class DetailErreur(BaseModel):
+    code: CodeErreur
+    message: str
+
+
+class CorpsErreur(BaseModel):
+    erreur: DetailErreur
+    coulisses: Trace | None = None  # what the agent did before failing
+
+
+class PointComplet(BaseModel):
+    """A whole point, for Vérifier: the citation's `paragraphe` indexes `paragraphes`."""
+
+    point_id: str
+    institution: str
+    commune: str
+    seance_id: str
+    date: dt.date
+    statut: Statut
+    numero: int
+    intitule: str
+    matiere: str | None
+    paragraphes: list[str]
+    url: str
+    url_seance: str
+
+
+def _erreur(code: CodeErreur, coulisses: Trace | None = None) -> JSONResponse:
+    corps = CorpsErreur(
+        erreur=DetailErreur(code=code, message=MESSAGES_ERREUR[code]), coulisses=coulisses
+    )
+    return JSONResponse(
+        corps.model_dump(mode="json", exclude_none=True),
+        status_code=CODES_HTTP[code],
+        headers=EN_TETES_SECURITE,
+    )
+
+
+def creer_app(charger: Callable[[], Services]) -> FastAPI:
+    """Build the application; `charger` runs once, at startup (lifespan).
+
+    Args:
+        charger: loads the services (`construire_services` with the settings,
+            or a fake agent and fictitious points in the tests).
+
+    Returns:
+        The FastAPI application, for uvicorn or `TestClient`.
+    """
+    # One question at a time: the cost log keeps its total in memory and the
+    # search shares one embedding model (single local user, §10).
+    verrou = threading.Lock()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.services = charger()
+        yield
+
+    # No /docs nor /redoc: Swagger UI loads its script from a CDN, which the
+    # CSP forbids. The schema stays at /openapi.json.
+    app = FastAPI(title="Séance publique", lifespan=lifespan, docs_url=None, redoc_url=None)
+
+    def services(request: Request) -> Services:
+        resultat: Services = request.app.state.services
+        return resultat
+
+    @app.middleware("http")
+    async def en_tetes_securite(
+        request: Request, suivant: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        reponse = await suivant(request)
+        reponse.headers.update(EN_TETES_SECURITE)
+        return reponse
+
+    @app.exception_handler(RequestValidationError)
+    async def requete_invalide(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return _erreur("requete_invalide")
+
+    @app.exception_handler(Exception)
+    async def erreur_interne(request: Request, exc: Exception) -> JSONResponse:
+        # Starlette raises the exception again after this handler: uvicorn
+        # writes it with its stack trace to the server log. The citizen sees
+        # the generic message only.
+        return _erreur("erreur_interne")
+
+    # Plain `def` routes: FastAPI runs them in a worker thread, so the
+    # synchronous agent does not block the event loop.
+
+    @app.post(
+        "/api/questions",
+        response_model=ReponseQuestion,
+        responses={
+            422: {"model": CorpsErreur},
+            502: {"model": CorpsErreur},
+            503: {"model": CorpsErreur},
+        },
+    )
+    def poser_question(
+        requete: RequeteQuestion, request: Request
+    ) -> ReponseQuestion | JSONResponse:
+        agent = services(request).agent
+        with verrou:
+            try:
+                resultat = agent.repondre(requete.question, commune=requete.commune, origine="api")
+            except ErreurAgent as e:  # already in the cost log, with its code
+                return _erreur(e.code, e.trace)
+        return ReponseQuestion(reponse=resultat.reponse, coulisses=resultat.coulisses)
+
+    @app.get("/api/couverture")
+    def couverture(request: Request) -> Couverture:
+        return services(request).couverture
+
+    @app.get(
+        "/api/points/{point_id:path}",
+        response_model=PointComplet,
+        responses={404: {"model": CorpsErreur}},
+    )
+    def point(point_id: str, request: Request) -> PointComplet | JSONResponse:
+        corpus = services(request).corpus
+        trouve = corpus.points.get(point_id)
+        if trouve is None:
+            return _erreur("point_inconnu")
+        seance = corpus.seance_de(trouve)
+        return PointComplet(
+            point_id=trouve.id,
+            institution=institution(seance.commune),
+            commune=seance.commune,
+            seance_id=seance.id,
+            date=seance.date,
+            statut=seance.statut,
+            numero=trouve.numero,
+            intitule=trouve.intitule,
+            matiere=trouve.matiere,
+            paragraphes=trouve.paragraphes,
+            url=trouve.url,
+            url_seance=seance.url,
+        )
+
+    return app

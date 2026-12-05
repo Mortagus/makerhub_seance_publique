@@ -14,11 +14,10 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from seance_publique.reglages import CHEMIN_TARIFS, Reglages
+from seance_publique.reglages import Reglages
 
 if TYPE_CHECKING:
-    from seance_publique.agent import Agent, ClientLLM
-    from seance_publique.agent.outils import Rechercheur
+    from seance_publique.agent import Agent
     from seance_publique.evaluation.pieges import RechercheAvecPieges
     from seance_publique.recherche import Recherche
 
@@ -114,63 +113,16 @@ def _args_demander(p: argparse.ArgumentParser) -> None:
     p.add_argument("--json", action="store_true", help="afficher la réponse et la trace en JSON")
 
 
-def construire_agent(
-    reglages: Reglages,
-    client: ClientLLM | None = None,
-    *,
-    horloge: Callable[[], dt.datetime] | None = None,
-    envelopper: Callable[[Recherche], Rechercheur] | None = None,
-) -> Agent:
-    """Load everything the agent needs from the settings (corpus, index, tables).
-
-    Args:
-        reglages: settings (model, cap, data directory, API key).
-        client: LLM client; the Anthropic adapter when omitted.
-        horloge: current time; the real clock when omitted (fixed by `evaluer`).
-        envelopper: wraps the search (`evaluer` adds the traps).
-
-    Returns:
-        The agent, ready to answer.
-
-    Raises:
-        TarifsInvalides, JournalInvalide, IndexIncompatible: the application
-            cannot start (message for the user in the exception).
-    """
-    from seance_publique.agent import Agent
-    from seance_publique.agent.client_anthropic import ClientAnthropic
-    from seance_publique.corpus import calculer_couverture, charger_corpus, charger_non_couvert
-    from seance_publique.couts import JournalCouts, charger_tarifs
-    from seance_publique.orientation import charger_orientation
-    from seance_publique.recherche import EncodeurQwen, Recherche
-
-    data = reglages.data_dir
-    tarifs = charger_tarifs(CHEMIN_TARIFS)
-    journal = JournalCouts(data / "logs" / "couts.jsonl", reglages.plafond_depense_usd)
-    corpus = charger_corpus(data / "processed")
-    recherche = Recherche(corpus, EncodeurQwen(), data / "index")
-    recherche.prechauffer()  # load the model now, not during the first question
-    return Agent(
-        client=client or ClientAnthropic(reglages.modele, api_key=reglages.cle_api()),
-        corpus=corpus,
-        couverture=calculer_couverture(corpus, charger_non_couvert(data / "non_couvert.json")),
-        recherche=envelopper(recherche) if envelopper else recherche,
-        orientation=charger_orientation(data / "orientation.json"),
-        journal=journal,
-        tarifs=tarifs,
-        modele=reglages.modele,
-        horloge=horloge,
-    )
-
-
 def demander(args: argparse.Namespace, agent: Agent | None = None) -> int:
     from seance_publique.affichage import texte_reponse, texte_trace
     from seance_publique.agent import ErreurAgent
     from seance_publique.couts import JournalInvalide, TarifsInvalides
+    from seance_publique.demarrage import construire_services
     from seance_publique.recherche import IndexIncompatible
 
     if agent is None:
         try:
-            agent = construire_agent(Reglages())
+            agent = construire_services(Reglages()).agent
         except (TarifsInvalides, JournalInvalide, IndexIncompatible) as e:
             print(f"Démarrage impossible : {e}", file=sys.stderr)
             return 1
@@ -187,6 +139,37 @@ def demander(args: argparse.Namespace, agent: Agent | None = None) -> int:
         print(texte_reponse(resultat.reponse))
         print()
         print(texte_trace(resultat.coulisses))
+    return 0
+
+
+def _args_servir(p: argparse.ArgumentParser) -> None:
+    # 127.0.0.1: reachable from this machine only. The container (E11) binds 0.0.0.0
+    # and Docker publishes the port on 127.0.0.1.
+    p.add_argument("--hote", default="127.0.0.1", help="défaut : 127.0.0.1")
+    p.add_argument("--port", type=int, default=8000, help="défaut : 8000")
+
+
+def servir(args: argparse.Namespace) -> int:
+    import logging
+
+    import uvicorn
+
+    from seance_publique.api import creer_app
+    from seance_publique.couts import JournalInvalide, TarifsInvalides
+    from seance_publique.demarrage import Services, construire_services
+    from seance_publique.recherche import IndexIncompatible
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+
+    def charger() -> Services:
+        try:
+            return construire_services(Reglages())
+        except (TarifsInvalides, JournalInvalide, IndexIncompatible) as e:
+            # uvicorn then stops with "Application startup failed".
+            logging.getLogger(__name__).error("Démarrage impossible : %s", e)
+            raise
+
+    uvicorn.run(creer_app(charger), host=args.hote, port=args.port)
     return 0
 
 
@@ -326,6 +309,7 @@ def evaluer(
     if agent is None or recherche is None:
         from seance_publique.corpus import charger_corpus
         from seance_publique.couts import JournalInvalide, TarifsInvalides
+        from seance_publique.demarrage import construire_services
         from seance_publique.orientation import charger_orientation
         from seance_publique.recherche import IndexIncompatible
 
@@ -350,7 +334,7 @@ def evaluer(
             return avec_pieges[0]
 
         try:
-            agent = construire_agent(reglages, horloge=lambda: midi, envelopper=envelopper)
+            agent = construire_services(reglages, horloge=lambda: midi, envelopper=envelopper).agent
         except (TarifsInvalides, JournalInvalide, IndexIncompatible) as e:
             print(f"Démarrage impossible : {e}", file=sys.stderr)
             return 1
@@ -404,6 +388,7 @@ IMPLEMENTED: dict[
     "ingerer": (_args_ingerer, ingerer),
     "indexer": (_args_indexer, indexer),
     "demander": (_args_demander, demander),
+    "servir": (_args_servir, servir),
     "evaluer": (_args_evaluer, evaluer),
 }
 

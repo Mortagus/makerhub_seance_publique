@@ -1,6 +1,6 @@
 import pytest
 
-from seance_publique.cli import SUBCOMMANDS, main
+from seance_publique.cli import IMPLEMENTED, SUBCOMMANDS, main
 
 
 def test_help_lists_every_subcommand(capsys):
@@ -13,7 +13,8 @@ def test_help_lists_every_subcommand(capsys):
     assert set(SUBCOMMANDS) == {"ingerer", "indexer", "demander", "servir", "evaluer"}
 
 
-def test_unimplemented_subcommand_fails_clearly(capsys):
+def test_unimplemented_subcommand_fails_clearly(capsys, monkeypatch):
+    monkeypatch.delitem(IMPLEMENTED, "servir")  # every subcommand is implemented now
     assert main(["servir"]) == 2
     assert "pas encore implémenté" in capsys.readouterr().err
 

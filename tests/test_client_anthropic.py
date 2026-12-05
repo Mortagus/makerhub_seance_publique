@@ -18,7 +18,7 @@ from seance_publique.agent.client import (
     ResultatOutil,
     ResultatsOutils,
 )
-from seance_publique.agent.client_anthropic import ClientAnthropic
+from seance_publique.agent.client_anthropic import DELAI_APPEL_S, ClientAnthropic
 from seance_publique.reponses import schema_reponse_llm
 
 MODELE = "claude-haiku-5-5"
@@ -228,4 +228,4 @@ def test_temporary_failures_are_plain_provider_errors(erreur):
 
 def test_sdk_client_built_here_has_a_short_timeout():
     client = ClientAnthropic(MODELE, api_key="sk-test")
-    assert client._sdk.timeout == 60.0
+    assert client._sdk.timeout == DELAI_APPEL_S == 120.0

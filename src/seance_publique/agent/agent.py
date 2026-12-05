@@ -105,7 +105,10 @@ from seance_publique.verification import MAX_MOTS, Extrait, compter_mots, trouve
 
 logger = logging.getLogger(__name__)
 
-MAX_TOKENS = 16_000
+# Raised from 16 000 on 5 Dec. 2026: complete chronologies reached it (P01,
+# 16 000 output tokens, truncated answer). Below 21 333, the threshold above
+# which the SDK requires streaming.
+MAX_TOKENS = 20_000
 MOTS_PARTAGES_MAX = 8  # a run of 8 words shared with the system prompt is removed
 MAX_THEMES = 8
 OUTILS_DE_RECHERCHE = frozenset({"search_passages", "timeline"})

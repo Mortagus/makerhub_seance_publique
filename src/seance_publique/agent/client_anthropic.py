@@ -36,8 +36,9 @@ logger = logging.getLogger(__name__)
 MARQUEUR_LIMITE_CONSOLE = "usage limits"
 
 # Per attempt; the SDK retries twice what can be retried (network, 429, 5xx),
-# so about 3 minutes at worst. Our calls take 2 to 20 s (default: 10 minutes).
-DELAI_APPEL_S = 60.0
+# so about 6 minutes at worst. Calls take 1 to 60 s since complete
+# chronologies (56 s seen on 5 Dec. 2026, hence 120 s; SDK default: 10 minutes).
+DELAI_APPEL_S = 120.0
 
 # Thinking depth of every call (Haiku 5.5 default: medium). Low since 5 Dec.
 # 2026: complete chronologies made the writing turn last up to 47 s with

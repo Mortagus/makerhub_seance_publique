@@ -39,6 +39,12 @@ MARQUEUR_LIMITE_CONSOLE = "usage limits"
 # so about 3 minutes at worst. Our calls take 2 to 20 s (default: 10 minutes).
 DELAI_APPEL_S = 60.0
 
+# Thinking depth of every call (Haiku 5.5 default: medium). Low since 5 Dec.
+# 2026: complete chronologies made the writing turn last up to 47 s with
+# medium (S01, 12 794 output tokens). Same value for every turn: the writing
+# turn is not known in advance, and a change between turns breaks the cache.
+EFFORT = "low"
+
 # Our request or our credentials are wrong: retrying cannot help.
 ERREURS_CONFIGURATION = (
     anthropic.BadRequestError,  # 400 (schema, parameter), the Console limit apart
@@ -117,7 +123,8 @@ class ClientAnthropic:
                 for o in requete.outils
             ],
             "output_config": {
-                "format": {"type": "json_schema", "schema": format_api(requete.format_reponse)}
+                "effort": EFFORT,
+                "format": {"type": "json_schema", "schema": format_api(requete.format_reponse)},
             },
             # Caches the longest stable prefix (tools, system, history): each
             # call of one question re-sends the previous ones. 5-minute TTL.

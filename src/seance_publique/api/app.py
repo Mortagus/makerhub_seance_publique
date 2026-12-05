@@ -6,16 +6,21 @@ import datetime as dt
 import threading
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
 from seance_publique.agent import ErreurAgent, Trace
 from seance_publique.corpus import Couverture, Statut, institution
 from seance_publique.demarrage import Services
 from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur, ReponseAPI
+
+# Swagger UI copied from swagger-ui-dist (docs/LISEZMOI.md), served without a CDN.
+DOSSIER_DOCS = Path(__file__).parent / "docs"
 
 CODES_HTTP: dict[CodeErreur, int] = {
     "question_vide": 422,
@@ -110,8 +115,9 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
         app.state.services = charger()
         yield
 
-    # No /docs nor /redoc: Swagger UI loads its script from a CDN, which the
-    # CSP forbids. The schema stays at /openapi.json.
+    # FastAPI's own /docs and /redoc load their script from a CDN and start it
+    # with an inline script: both forbidden by the CSP. Our /docs (mounted at
+    # the end) serves Swagger UI from the package, started by a separate file.
     app = FastAPI(title="Séance publique", lifespan=lifespan, docs_url=None, redoc_url=None)
 
     def services(request: Request) -> Services:
@@ -190,4 +196,7 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
             url_seance=seance.url,
         )
 
+    # Mounted last: routes declared above take precedence. `html=True` serves
+    # index.html at /docs/ (/docs redirects there).
+    app.mount("/docs", StaticFiles(directory=DOSSIER_DOCS, html=True), name="docs")
     return app

@@ -68,9 +68,21 @@ def test_every_response_carries_the_csp(api):
         assert reponse.headers["x-content-type-options"] == "nosniff"
 
 
-def test_swagger_ui_is_off_but_the_schema_stays(api):
+def test_swagger_ui_is_served_locally_without_inline_script(api):
+    import re
+
     client, _, _, _ = api
-    assert client.get("/docs").status_code == 404
+    page = client.get("/docs/")
+    assert page.status_code == 200
+    assert page.headers["content-security-policy"] == "default-src 'self'"
+    scripts = re.findall(r"<script([^>]*)>(.*?)</script>", page.text, flags=re.DOTALL)
+    assert scripts and all(contenu.strip() == "" for _, contenu in scripts)  # no inline code
+    sources = re.findall(r'(?:src|href)="([^"]+)"', page.text)
+    assert all(source.startswith("/") for source in sources)  # same origin, no CDN
+    for source in sources:
+        assert client.get(source).status_code == 200
+    assert client.get("/docs", follow_redirects=False).status_code in (301, 307)
+    assert client.get("/redoc").status_code == 404
     assert "/api/questions" in client.get("/openapi.json").json()["paths"]
 
 

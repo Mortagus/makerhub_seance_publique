@@ -66,7 +66,14 @@ Rejoué par Claude le 5 déc. 2026 : chronologie de 17 entrées en 27 s (0,009 $
 
 `TestClient` (client HTTP de Starlette, sans réseau) utilisé dans un `with` : c'est ce qui déclenche le *lifespan*. `raise_server_exceptions=False` pour voir le 500 que reçoit le citoyen au lieu de l'exception.
 
-## Choix faits seul (à valider)
+## Bilan de la relecture (5 déc. 2026, avec Benj)
+
+- **Démo** jouée par Benj dans Swagger : couverture, `choix_commune` (0 appel), chronologie de Hannut (22 entrées, 22 sources vérifiées au 1er essai, 38 s, 0,0099 $), Vérifier sur la 1re citation (extrait au paragraphe 8 comme annoncé). Console du navigateur : icône `data:` bloquée (connue), `favicon.ico` en 404 (sans effet), un script en ligne bloqué venant d'une **extension** de Firefox (disparu en fenêtre privée).
+- **Code** relu en trois morceaux (démarrage et en-têtes, format des erreurs, routes) : validé.
+- **Ajouts demandés pendant la relecture** : tests qui vérifient que chaque code d'erreur a un message (`MESSAGES_ERREUR`) et un statut HTTP (`CODES_HTTP`), mypy ne contrôlant pas qu'un dictionnaire couvre toutes les valeurs d'un `Literal` (`f5d27d5`) ; statuts nommés avec `http.HTTPStatus` (`11ab5dc`).
+- **Choix** : tous validés. 5 (verrou) : gardé, le projet n'est pas en exploitation avec des requêtes simultanées. 8 (commune) : gardé ; écart avec le §5 bis noté et justifié dans `Conception_technique.md` ; la validation est déjà déterministe (code, pas LLM), elle sortira dans une méthode publique de l'agent en E9.
+
+## Choix faits seul (validés le 5 déc. 2026)
 
 1. **Corps de réponse `{reponse, coulisses}`**, sans le champ `couverture` séparé du ticket d'architecture (`{reponse, couverture, coulisses}`) : la ligne de couverture est déjà dans chaque réponse citée, et le registre complet est servi par `GET /api/couverture`. Alternative : ajouter le registre à chaque réponse (redondant).
 2. **La `Trace` entière comme coulisses**, aussi dans les corps d'erreur de l'agent (422, 502, 503), pour que le panneau « coulisses » d'E8 montre ce qui s'est passé avant l'échec. Elle contient les arguments des outils (requêtes dérivées de la question) et les passages retirés par la vérification, comme prévu par le ticket ; elle n'est jamais écrite sur disque par l'API.

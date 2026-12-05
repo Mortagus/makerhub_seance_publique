@@ -50,28 +50,28 @@ class AffirmationLLM(_ModeleLLM):
 
 class ReponseCourteLLM(_ModeleLLM):
     type: Literal["reponse_courte"]
-    affirmations: list[AffirmationLLM]
     question_pas_en_francais: bool
+    affirmations: list[AffirmationLLM]
 
 
 class ChronologieLLM(_ModeleLLM):
     type: Literal["chronologie"]
-    entrees: list[AffirmationLLM]
     question_pas_en_francais: bool
+    entrees: list[AffirmationLLM]
 
 
 class RefusLLM(_ModeleLLM):
     type: Literal["refus"]
+    question_pas_en_francais: bool
     motif: MotifLLM
     orientation_id: str | None
     sujet: str | None
-    question_pas_en_francais: bool
 
 
 class AideReformulerLLM(_ModeleLLM):
     type: Literal["aide_reformuler"]
-    themes_proposes: list[str]
     question_pas_en_francais: bool
+    themes_proposes: list[str]
 
 
 ReponseLLM = Annotated[

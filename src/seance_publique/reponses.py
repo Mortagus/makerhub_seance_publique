@@ -315,10 +315,10 @@ REFUS_RIEN_DE_PERTINENT = (
     "Je n'ai trouvé aucun point du conseil communal qui réponde à cette question "
     "dans les documents disponibles ({couverture})."
 )
-SUFFIXE_ORIENTATION = (
-    "Ce sujet relève en général de : {organisme} ({niveau}). "
-    "Source : {lien}, consultée le {consulte_le}."
-)
+# The source (link and date of consultation) is not in the sentence: the
+# interface shows it as a link from `Refus.orientation`, the command line on a
+# line of its own (Benj, 5 Dec. 2026: no URL twice).
+SUFFIXE_ORIENTATION = "Ce sujet relève en général de : {organisme} ({niveau})."
 REFUS_PERSONNE_PRIVEE = (
     "Je ne réponds pas aux questions centrées sur une personne privée. Vous pouvez "
     "m'interroger sur une décision ou un sujet traité par le conseil communal."
@@ -357,12 +357,12 @@ def message_choix_commune(couverture: Couverture) -> ChoixCommune:
 
 
 def suffixe_orientation(ligne: LigneOrientation) -> str:
-    return SUFFIXE_ORIENTATION.format(
-        organisme=ligne.organisme,
-        niveau=ligne.niveau,
-        lien=ligne.source_url,
-        consulte_le=date_fr(ligne.consulte_le),
-    )
+    return SUFFIXE_ORIENTATION.format(organisme=ligne.organisme, niveau=ligne.niveau)
+
+
+def source_orientation(ligne: LigneOrientation) -> str:
+    """« Source : <url>, consultée le … », for the command line."""
+    return f"Source : {ligne.source_url}, consultée le {date_fr(ligne.consulte_le)}."
 
 
 def refus(

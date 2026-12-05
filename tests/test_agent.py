@@ -390,8 +390,7 @@ def test_known_orientation_adds_the_sourced_suffix():
     assert isinstance(reponse, Refus) and reponse.orientation is not None
     assert reponse.message.startswith("Je n'ai trouvé aucun point du conseil communal")
     assert reponse.message.endswith(
-        "Ce sujet relève en général de : Service fictif du transport scolaire (région). "
-        "Source : https://example.org/transport-scolaire, consultée le 15 janvier 2031."
+        "Ce sujet relève en général de : Service fictif du transport scolaire (région)."
     )
 
 

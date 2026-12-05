@@ -15,6 +15,7 @@ from seance_publique.reponses import (
     refus,
     resume_couverture,
     schema_reponse_llm,
+    source_orientation,
 )
 
 
@@ -52,10 +53,15 @@ def test_unverified_citation_refusal_lists_the_points():
     assert r.message.endswith("« Voirie » (3 mars 2031) : https://u")
 
 
-def test_orientation_suffix_is_sourced_and_dated():
+def test_orientation_names_the_level_and_keeps_its_dated_source_out_of_the_sentence():
     r = refus("non_couvert", couverture="X", orientation=ORIENTATION[0])
-    assert "Source : https://example.org/transport-scolaire, consultée le 15 janvier 2031." in (
-        r.message
+    assert r.message.endswith(
+        "Ce sujet relève en général de : Service fictif du transport scolaire (région)."
+    )
+    assert "https://" not in r.message  # shown once, as a link (interface) or a line (CLI)
+    assert r.orientation is not None
+    assert source_orientation(r.orientation) == (
+        "Source : https://example.org/transport-scolaire, consultée le 15 janvier 2031."
     )
 
 

@@ -23,6 +23,7 @@ from seance_publique.reponses import (
     ReponseAPI,
     ReponseCourte,
     date_fr,
+    source_orientation,
 )
 
 
@@ -36,6 +37,8 @@ def texte_reponse(reponse: ReponseAPI) -> str:
             lignes.append(reponse.couverture)
         case Refus():
             lignes.append(f"[refus : {reponse.motif}] {reponse.message}")
+            if reponse.orientation is not None:
+                lignes.append(source_orientation(reponse.orientation))
         case AideReformuler() | ChoixCommune():
             lignes.append(reponse.message)
     if not isinstance(reponse, ChoixCommune) and reponse.avis_langue:

@@ -331,11 +331,12 @@ function refus(reponse) {
     element("p", "motif", MOTIFS[reponse.motif] || reponse.motif),
     element("p", null, reponse.message),
   ];
-  // The message already names the competent level (fixed template): only
-  // the source becomes clickable here.
+  // The message names the competent level (fixed template); its source is
+  // only here, as a link, with the date it was consulted.
   if (reponse.orientation) {
+    const o = reponse.orientation;
     const orientation = element("p", "orientation");
-    orientation.append(lien(reponse.orientation.source_url, `Ouvrir la source : ${reponse.orientation.organisme}`));
+    orientation.append(lien(o.source_url, `Source : ${o.organisme}`), ` (consultée le ${dateFr(o.consulte_le)})`);
     blocs.push(orientation);
   }
   if (reponse.points_consultes.length > 0) {

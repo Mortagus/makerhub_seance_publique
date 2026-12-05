@@ -6,6 +6,7 @@ import datetime as dt
 import threading
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from http import HTTPStatus
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
@@ -22,17 +23,17 @@ from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur, ReponseAPI
 # Swagger UI copied from swagger-ui-dist (docs/LISEZMOI.md), served without a CDN.
 DOSSIER_DOCS = Path(__file__).parent / "docs"
 
-CODES_HTTP: dict[CodeErreur, int] = {
-    "question_vide": 422,
-    "question_trop_longue": 422,
-    "commune_inconnue": 422,
-    "requete_invalide": 422,
-    "point_inconnu": 404,
-    "llm_indisponible": 502,
-    "sortie_invalide": 502,
-    "plafond_atteint": 503,
-    "configuration_invalide": 503,
-    "erreur_interne": 500,
+CODES_HTTP: dict[CodeErreur, HTTPStatus] = {
+    "question_vide": HTTPStatus.UNPROCESSABLE_CONTENT,
+    "question_trop_longue": HTTPStatus.UNPROCESSABLE_CONTENT,
+    "commune_inconnue": HTTPStatus.UNPROCESSABLE_CONTENT,
+    "requete_invalide": HTTPStatus.UNPROCESSABLE_CONTENT,
+    "point_inconnu": HTTPStatus.NOT_FOUND,
+    "llm_indisponible": HTTPStatus.BAD_GATEWAY,
+    "sortie_invalide": HTTPStatus.BAD_GATEWAY,
+    "plafond_atteint": HTTPStatus.SERVICE_UNAVAILABLE,
+    "configuration_invalide": HTTPStatus.SERVICE_UNAVAILABLE,
+    "erreur_interne": HTTPStatus.INTERNAL_SERVER_ERROR,
 }
 
 # Every resource from our own origin only: no inline script or style, no CDN.
@@ -150,9 +151,9 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
         "/api/questions",
         response_model=ReponseQuestion,
         responses={
-            422: {"model": CorpsErreur},
-            502: {"model": CorpsErreur},
-            503: {"model": CorpsErreur},
+            HTTPStatus.UNPROCESSABLE_CONTENT: {"model": CorpsErreur},
+            HTTPStatus.BAD_GATEWAY: {"model": CorpsErreur},
+            HTTPStatus.SERVICE_UNAVAILABLE: {"model": CorpsErreur},
         },
     )
     def poser_question(
@@ -173,7 +174,7 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
     @app.get(
         "/api/points/{point_id:path}",
         response_model=PointComplet,
-        responses={404: {"model": CorpsErreur}},
+        responses={HTTPStatus.NOT_FOUND: {"model": CorpsErreur}},
     )
     def point(point_id: str, request: Request) -> PointComplet | JSONResponse:
         corpus = services(request).corpus

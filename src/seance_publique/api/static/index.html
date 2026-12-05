@@ -12,10 +12,23 @@
   <header>
     <h1>Séance publique</h1>
     <p class="sous-titre">Ce que les conseils communaux ont décidé, avec le passage officiel à l'appui.</p>
-    <p id="couverture" class="bandeau">Chargement des communes couvertes…</p>
   </header>
 
+  <div class="mise-en-page">
   <main>
+    <section class="introduction">
+      <p>
+        Posez une question sur les décisions de votre conseil communal : écoles, travaux,
+        budget, associations… Chaque réponse cite mot pour mot le passage officiel
+        (séance, date, point), que vous pouvez ouvrir avec «&nbsp;Vérifier&nbsp;».
+      </p>
+      <p>
+        Si l'information n'est pas dans les documents, Séance publique vous le dit au lieu
+        d'inventer, et vous indique quand c'est possible qui est compétent (Région,
+        Communauté, État fédéral…).
+      </p>
+    </section>
+
     <form id="formulaire">
       <label for="question">Votre question</label>
       <textarea id="question" name="question" rows="3" maxlength="500" required
@@ -42,6 +55,21 @@
       <div id="coulisses-contenu"></div>
     </details>
   </main>
+
+  <aside class="couverture" aria-labelledby="titre-couverture">
+    <h2 id="titre-couverture">Documents couverts</h2>
+    <p class="discret">Procès-verbaux des conseils communaux publiés sur Délibérations.be.</p>
+    <table id="table-couverture">
+      <thead>
+        <tr><th scope="col">Commune</th><th scope="col">Séances</th><th scope="col">Période</th></tr>
+      </thead>
+      <tbody id="communes-couvertes">
+        <tr><td colspan="3" class="discret">Chargement…</td></tr>
+      </tbody>
+    </table>
+    <p class="discret">Les autres communes et les autres institutions ne sont pas couvertes.</p>
+  </aside>
+  </div>
 
   <footer>
     <p class="discret">

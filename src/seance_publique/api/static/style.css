@@ -26,13 +26,26 @@ body {
   background: var(--fond);
 }
 
-header, main, footer {
-  max-width: 50rem;
+header, .mise-en-page, footer {
+  max-width: 72rem;
   margin: 0 auto;
   padding: 0 1.25rem;
 }
 
-header { padding-top: 1.5rem; }
+/* Question and answers in the main column, coverage on the side. */
+.mise-en-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* Narrow screens: one column, coverage after the answers. */
+@media (max-width: 52rem) {
+  .mise-en-page { grid-template-columns: minmax(0, 1fr); }
+}
+
+header { padding-top: 1.5rem; padding-bottom: 1rem; }
 h1 { margin: 0; font-size: 1.75rem; color: var(--accent); }
 h2 { font-size: 1.2rem; margin: 1.5rem 0 0.75rem; }
 h3 { font-size: 1rem; margin: 1rem 0 0.5rem; }
@@ -40,13 +53,39 @@ h3 { font-size: 1rem; margin: 1rem 0 0.5rem; }
 .sous-titre { margin: 0.25rem 0 1rem; color: var(--discret); }
 .discret { color: var(--discret); font-size: 0.9rem; }
 
-.bandeau {
-  margin: 0 0 1.5rem;
-  padding: 0.6rem 0.9rem;
-  background: var(--accent-fond);
-  border-left: 4px solid var(--accent);
-  font-size: 0.95rem;
+.introduction p { margin: 0 0 0.75rem; }
+.introduction { margin-bottom: 1.25rem; }
+
+/* --- Coverage (side column) --- */
+
+.couverture {
+  position: sticky;
+  top: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--fond-doux);
+  border-radius: 6px;
+  font-size: 0.9rem;
 }
+
+.couverture h2 { margin: 0 0 0.25rem; font-size: 1rem; }
+.couverture .discret { font-size: 0.85rem; margin: 0.25rem 0 0.75rem; }
+
+#table-couverture {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#table-couverture th, #table-couverture td {
+  padding: 0.35rem 0.6rem 0.35rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: top;
+}
+
+#table-couverture thead th { font-size: 0.8rem; color: var(--discret); font-weight: 600; }
+#table-couverture tbody th { font-weight: 600; }
+#table-couverture .nombre { text-align: right; }
+#table-couverture .periode .date { white-space: nowrap; }
 
 /* --- Form --- */
 

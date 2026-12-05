@@ -92,22 +92,51 @@ function secondes(valeur) {
   return `${nombre(valeur, 1)} s`;
 }
 
-// --- Coverage banner ---
+// --- Coverage table (side column) ---
+
+const MOIS_COURTS = [
+  "janv.", "févr.", "mars", "avr.", "mai", "juin",
+  "juil.", "août", "sept.", "oct.", "nov.", "déc.",
+];
+
+function dateCourte(iso) {
+  const [annee, mois, jour] = iso.split("-").map(Number);
+  return `${jour} ${MOIS_COURTS[mois - 1]} ${annee}`;
+}
+
+// Each date stays on one line; the period may wrap between the two dates.
+function periode(debut, fin) {
+  const cellule = element("td", "periode");
+  cellule.append(element("span", "date", dateCourte(debut)), " – ", element("span", "date", dateCourte(fin)));
+  return cellule;
+}
 
 async function chargerCouverture() {
-  const bandeau = document.getElementById("couverture");
+  const corps = document.getElementById("communes-couvertes");
+  const ligneUnique = (texte) => {
+    const cellule = element("td", "discret", texte);
+    cellule.colSpan = 3;
+    const ligne = element("tr");
+    ligne.append(cellule);
+    corps.replaceChildren(ligne);
+  };
   try {
     const reponse = await fetch("/api/couverture");
     if (!reponse.ok) throw new Error(String(reponse.status));
     const couverture = await reponse.json();
-    const parties = couverture.communes.map(
-      (c) => `${c.nom} (${c.nb_seances} séances, du ${dateFr(c.premiere_seance)} `
-        + `au ${dateFr(c.derniere_seance)})`,
-    );
-    bandeau.textContent = `Conseils communaux couverts : ${parties.join(" ; ")}. `
-      + "Les autres communes et les autres institutions ne sont pas couvertes.";
+    corps.replaceChildren(...couverture.communes.map((c) => {
+      const ligne = element("tr");
+      const nom = element("th", null, c.nom);
+      nom.scope = "row";
+      ligne.append(
+        nom,
+        element("td", "nombre", String(c.nb_seances)),
+        periode(c.premiere_seance, c.derniere_seance),
+      );
+      return ligne;
+    }));
   } catch {
-    bandeau.textContent = "La liste des communes couvertes n'a pas pu être chargée.";
+    ligneUnique("La liste des communes couvertes n'a pas pu être chargée.");
   }
 }
 

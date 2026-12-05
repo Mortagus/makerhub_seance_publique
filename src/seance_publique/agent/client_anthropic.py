@@ -45,10 +45,6 @@ DELAI_APPEL_S = 120.0
 # medium (S01, 12 794 output tokens). Same value for every turn: the writing
 # turn is not known in advance, and a change between turns breaks the cache.
 EFFORT = "low"
-# Thinking off (on by default; Haiku 5.5 accepts "disabled" at effort high or
-# below). Tried on 5 Dec. 2026: about two thirds of the output tokens of a
-# long chronology were thinking, even at low effort.
-REFLEXION = {"type": "disabled"}
 
 # Our request or our credentials are wrong: retrying cannot help.
 ERREURS_CONFIGURATION = (
@@ -127,7 +123,6 @@ class ClientAnthropic:
                 {"name": o.nom, "description": o.description, "input_schema": o.schema}
                 for o in requete.outils
             ],
-            "thinking": REFLEXION,
             "output_config": {
                 "effort": EFFORT,
                 "format": {"type": "json_schema", "schema": format_api(requete.format_reponse)},

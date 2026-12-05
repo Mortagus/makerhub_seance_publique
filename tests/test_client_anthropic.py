@@ -94,7 +94,6 @@ def test_request_carries_model_system_tools_and_final_format():
     schema = p["output_config"]["format"]["schema"]
     assert p["output_config"]["format"]["type"] == "json_schema"
     assert p["output_config"]["effort"] == "low"
-    assert p["thinking"] == {"type": "disabled"}
     # The API subset: anyOf instead of oneOf, no discriminator anywhere.
     assert len(schema["anyOf"]) == 4 and "oneOf" not in schema
     assert "discriminator" not in str(schema)

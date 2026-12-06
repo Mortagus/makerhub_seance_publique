@@ -161,7 +161,7 @@ Statut : relue (5 déc. 2026, avec Benj) ; séance d'ergonomie faite le 6 déc. 
   - **Reporté après le jury (décision de Benj, 6 déc. 2026)** : « mieux raconter les faits », c'est-à-dire revoir le message de sortie type par type (réponse courte : mettre en avant l'affirmation qui répond ; chronologie : introduction plus courte, « raconter l'histoire ») et l'idée d'une deuxième étape du pipeline. Contrainte : ne pas perdre la vérification mot pour mot (une étape qui écrit du texte libre la perdrait ; une étape qui ne fait qu'ordonner des affirmations vérifiées la garde). Une séance de conception dédiée, avec ADR si le pipeline change.
 
 ### E9 — Progression en direct (SSE)
-Statut : faite (6 déc. 2026), à relire par Benj — **1er élément coupé en cas de retard** (repli : JSON seul)
+Statut : relue (6 déc. 2026, démo jouée par Benj, 7 choix approuvés « pour le moment ») — **1er élément coupé en cas de retard** (repli : JSON seul)
 - **Livrable** : `POST /api/questions/flux` (thread, `queue.Queue`, événements `etape`, `reponse`, `erreur`), lecture par `fetch` en flux dans l'interface.
 - **Dépend de** : E8, et après le butoir du jour 2.
 - **Vérification** : étapes visibles au fil de la réponse ; question trop longue → vrai 422 avant l'ouverture du flux.

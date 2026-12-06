@@ -77,6 +77,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 - Alertes, comptes utilisateurs, néerlandais, hébergement public.
 - Persona secondaire (habitant concerné par un sujet hors école) ; entretiens avec des citoyens réels.
 - Sécurité : détection de l'injection dans le corpus (heuristique ou classifieur, avec revue) ; corpus d'évaluation complet avec points piégés indexés dans une collection séparée ; LLM juge du soutien et de la neutralité des affirmations (30 nov. 2026).
+- Clés JSON des résultats d'outils en anglais (`numero`, `intitule`, `matiere`, `statut`, `texte`… lus par le LLM de l'agent et par les clients MCP), comme les noms et arguments des outils ; touche `passage_json`, le prompt système et l'évaluation (6 déc. 2026, remarque d'un essai du MCP).
 - Réponse diffusée affirmation par affirmation (streaming), chacune vérifiée avant d'apparaître (30 nov. 2026).
 - Noms propres et données personnelles (3 déc. 2026) : liste des élus tirée du corpus et donnée au LLM, pour reconnaître un élu nommé sans sa fonction ; contrôle par le code pour ne pas reprendre adresse ni date de naissance dans les affirmations (la consigne du prompt est avancée en E5, validé par Benj le 3 déc. 2026) ; nouvelle collecte qui reprend les masquages faits après coup par les communes (la plateforme permet de masquer des passages au titre du RGPD, notre copie resterait figée).
 

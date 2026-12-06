@@ -404,6 +404,9 @@ mark { background: var(--surligne); padding: 0 0.1rem; }
   font-size: 0.85rem;
 }
 
+/* Without sources (refusal, choice of commune), the coulisses move up. */
+.panneau-sources[hidden] + .panneau-coulisses { margin-top: 0; padding-top: 0; border-top: none; }
+
 .resume-coulisses { margin: 0 0 0.4rem; }
 .panneau-coulisses summary { cursor: pointer; font-weight: 600; }
 .etapes { margin: 0; padding-left: 1.3rem; }

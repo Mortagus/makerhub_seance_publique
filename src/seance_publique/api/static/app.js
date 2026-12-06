@@ -577,8 +577,11 @@ function afficherCoulisses(trace) {
   }
   const appels = trace.etapes.filter((e) => e.type === "llm").length;
   const tarifs = trace.tarifs_releves_le ? `, tarifs relevés le ${dateFr(trace.tarifs_releves_le)}` : "";
-  document.getElementById("coulisses-resume").textContent = `${pluriel(appels, "appel")} au modèle, `
-    + `${cout(trace.cout_usd)} (indicatif${tarifs}), ${secondes(trace.duree_s)}`;
+  // No call (e.g. the commune is asked before any search): no line of zeros.
+  document.getElementById("coulisses-resume").textContent = appels === 0
+    ? "Aucun appel au modèle, donc aucun coût."
+    : `${pluriel(appels, "appel")} au modèle, ${cout(trace.cout_usd)} (indicatif${tarifs}), `
+      + secondes(trace.duree_s);
 
   const etapes = element("ol", "etapes");
   for (const etape of trace.etapes) etapes.append(etapeCoulisses(etape));

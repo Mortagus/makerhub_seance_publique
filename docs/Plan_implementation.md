@@ -155,6 +155,7 @@ Statut : relue (5 déc. 2026, avec Benj) ; séance d'ergonomie de 1 h à 2 h pr�
   - Panneau de droite, réponse courte : les cartes ne répètent plus l'affirmation, déjà lue en entier dans la bulle (la chronologie la garde : la bulle n'a que le titre court).
   - Sans sources (refus, choix de la commune), les coulisses remontent en haut du panneau ; sans appel au modèle, elles disent « Aucun appel au modèle, donc aucun coût » au lieu d'une ligne de zéros.
   - Lien de présentation gardé (future page HTML reprenant le document de présentation du projet, Benj) ; texte : « Découvrir le projet : comment fonctionne Séance publique (présentation bientôt en ligne) ».
+  - Message d'accueil réécrit, plus fluide sans être plus sec (Benj : un outil d'aide au citoyen ne doit pas paraître abrupt) ; même contenu : citation mot pour mot, refus plutôt qu'invention, orientation, chaque question traitée séparément.
 
 ### E9 — Progression en direct (SSE)
 Statut : à faire — **1er élément coupé en cas de retard** (repli : JSON seul)

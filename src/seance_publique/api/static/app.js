@@ -29,7 +29,7 @@ const MOIS_COURTS = [
 
 const MOTIFS = {
   non_couvert: "Hors des documents couverts",
-  rien_de_pertinent: "Rien de pertinent trouvé",
+  rien_de_pertinent: "Pas trouvé dans les décisions du conseil",
   personne_privee: "Personne privée",
   opinion: "Demande d'avis",
   citation_non_verifiee: "Citation non vérifiée",
@@ -331,12 +331,15 @@ function refus(reponse) {
     element("p", "motif", MOTIFS[reponse.motif] || reponse.motif),
     element("p", null, reponse.message),
   ];
-  // The message names the competent level (fixed template); its source is
-  // only here, as a link, with the date it was consulted.
+  // The message names the competent level and body (fixed template); its
+  // source is only here, as a short link, with the date it was consulted.
   if (reponse.orientation) {
     const o = reponse.orientation;
     const orientation = element("p", "orientation");
-    orientation.append(lien(o.source_url, `Source : ${o.organisme}`), ` (consultée le ${dateFr(o.consulte_le)})`);
+    orientation.append(
+      lien(o.source_url, "Page officielle de l'organisme"),
+      ` (source consultée le ${dateFr(o.consulte_le)})`,
+    );
     blocs.push(orientation);
   }
   if (reponse.points_consultes.length > 0) {

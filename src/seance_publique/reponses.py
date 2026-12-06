@@ -21,7 +21,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from seance_publique.corpus import Corpus, Couverture, Statut, de_nom, nom_commune
-from seance_publique.orientation import LigneOrientation
+from seance_publique.orientation import LigneOrientation, Niveau
 
 # Validated limits (injection ticket, decisions 3 and 5; refusals ticket, 7).
 MAX_CARACTERES_AFFIRMATION = 300
@@ -313,12 +313,20 @@ REFUS_NON_COUVERT = (
 )
 REFUS_RIEN_DE_PERTINENT = (
     "Je n'ai trouvé aucun point du conseil communal qui réponde à cette question "
-    "dans les documents disponibles ({couverture})."
+    "dans les documents disponibles : {couverture}."
 )
 # The source (link and date of consultation) is not in the sentence: the
 # interface shows it as a link from `Refus.orientation`, the command line on a
 # line of its own (Benj, 5 Dec. 2026: no URL twice).
-SUFFIXE_ORIENTATION = "Ce sujet relève en général de : {organisme} ({niveau})."
+# Placed first: who to turn to is what the citizen needs (Benj, 6 Dec. 2026).
+PREFIXE_ORIENTATION = "Ce sujet relève en général {niveau}. Organisme compétent : {organisme}."
+NIVEAUX_POUVOIR: dict[Niveau, str] = {
+    "commune": "de la commune",
+    "province": "de la Province",
+    "région": "de la Région wallonne",
+    "communauté": "de la Fédération Wallonie-Bruxelles",
+    "fédéral": "de l'État fédéral",
+}
 REFUS_PERSONNE_PRIVEE = (
     "Je ne réponds pas aux questions centrées sur une personne privée. Vous pouvez "
     "m'interroger sur une décision ou un sujet traité par le conseil communal."
@@ -356,8 +364,10 @@ def message_choix_commune(couverture: Couverture) -> ChoixCommune:
     )
 
 
-def suffixe_orientation(ligne: LigneOrientation) -> str:
-    return SUFFIXE_ORIENTATION.format(organisme=ligne.organisme, niveau=ligne.niveau)
+def prefixe_orientation(ligne: LigneOrientation) -> str:
+    return PREFIXE_ORIENTATION.format(
+        niveau=NIVEAUX_POUVOIR[ligne.niveau], organisme=ligne.organisme
+    )
 
 
 def source_orientation(ligne: LigneOrientation) -> str:
@@ -378,7 +388,7 @@ def refus(
     Args:
         motif: reason of the refusal.
         couverture: output of `resume_couverture`, quoted in some templates.
-        orientation: orientation row, adds "this subject is usually handled by…".
+        orientation: orientation row, puts "this subject is usually handled by…" first.
         sujet: subject of an opinion question (checked by the agent beforehand).
         points: points to consult directly (`citation_non_verifiee` only).
 
@@ -398,7 +408,7 @@ def refus(
             liens = " ; ".join(f"« {p.intitule} » ({date_fr(p.date)}) : {p.url}" for p in points)
             message = REFUS_CITATION_NON_VERIFIEE.format(liens=liens)
     if orientation is not None:
-        message += " " + suffixe_orientation(orientation)
+        message = prefixe_orientation(orientation) + " " + message
     return Refus(
         motif=motif, message=message, orientation=orientation, points_consultes=list(points)
     )

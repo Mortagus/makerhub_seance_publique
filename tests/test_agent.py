@@ -379,7 +379,7 @@ def test_short_passages_and_points_cited_without_retrieval_are_flagged():
 # --- Refusals and help ---
 
 
-def test_known_orientation_adds_the_sourced_suffix():
+def test_known_orientation_comes_before_the_refusal():
     agent, _, _, _ = fabriquer(
         [
             appels(("search_passages", {"query": "transport scolaire"})),
@@ -388,9 +388,10 @@ def test_known_orientation_adds_the_sourced_suffix():
     )
     reponse = agent.repondre("Le bus scolaire ?", commune="fictiville").reponse
     assert isinstance(reponse, Refus) and reponse.orientation is not None
-    assert reponse.message.startswith("Je n'ai trouvé aucun point du conseil communal")
-    assert reponse.message.endswith(
-        "Ce sujet relève en général de : Service fictif du transport scolaire (région)."
+    assert reponse.message.startswith(
+        "Ce sujet relève en général de la Région wallonne. "
+        "Organisme compétent : Service fictif du transport scolaire. "
+        "Je n'ai trouvé aucun point du conseil communal"
     )
 
 

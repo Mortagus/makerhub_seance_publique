@@ -24,6 +24,16 @@ def test_french_dates():
     assert date_fr(dt.date(2031, 12, 25)) == "25 décembre 2031"
 
 
+def test_nothing_relevant_refusal_has_no_nested_parentheses():
+    message = refus(
+        "rien_de_pertinent", couverture=resume_couverture(COUVERTURE, ["autreville"])
+    ).message
+    assert message.endswith(
+        "dans les documents disponibles : conseil communal d'Autreville (1 séance, "
+        "du 5 mai 2031 au 5 mai 2031)."
+    )
+
+
 def test_coverage_summary_per_commune():
     assert resume_couverture(COUVERTURE, ["autreville"]) == (
         "conseil communal d'Autreville (1 séance, du 5 mai 2031 au 5 mai 2031)"
@@ -53,10 +63,11 @@ def test_unverified_citation_refusal_lists_the_points():
     assert r.message.endswith("« Voirie » (3 mars 2031) : https://u")
 
 
-def test_orientation_names_the_level_and_keeps_its_dated_source_out_of_the_sentence():
+def test_orientation_comes_first_names_the_level_and_keeps_its_source_out_of_the_sentence():
     r = refus("non_couvert", couverture="X", orientation=ORIENTATION[0])
-    assert r.message.endswith(
-        "Ce sujet relève en général de : Service fictif du transport scolaire (région)."
+    assert r.message.startswith(
+        "Ce sujet relève en général de la Région wallonne. "
+        "Organisme compétent : Service fictif du transport scolaire. Cette question porte"
     )
     assert "https://" not in r.message  # shown once, as a link (interface) or a line (CLI)
     assert r.orientation is not None

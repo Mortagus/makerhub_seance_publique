@@ -154,6 +154,7 @@ Statut : relue (5 déc. 2026, avec Benj) ; séance d'ergonomie de 1 h à 2 h pr�
   - Refus : le niveau compétent et l'organisme viennent en premier (« Ce sujet relève en général de la Région wallonne. Organisme compétent : … »), puis ce qui n'a pas été trouvé ; plus de double parenthèse ; titre « Pas trouvé dans les décisions du conseil » ; lien court « Page officielle de l'organisme (source consultée le …) ». Titre sans nom de commune : la réponse de l'API ne la porte pas, la phrase qui suit la nomme.
   - Panneau de droite, réponse courte : les cartes ne répètent plus l'affirmation, déjà lue en entier dans la bulle (la chronologie la garde : la bulle n'a que le titre court).
   - Sans sources (refus, choix de la commune), les coulisses remontent en haut du panneau ; sans appel au modèle, elles disent « Aucun appel au modèle, donc aucun coût » au lieu d'une ligne de zéros.
+  - Lien de présentation gardé (future page HTML reprenant le document de présentation du projet, Benj) ; texte : « Découvrir le projet : comment fonctionne Séance publique (présentation bientôt en ligne) ».
 
 ### E9 — Progression en direct (SSE)
 Statut : à faire — **1er élément coupé en cas de retard** (repli : JSON seul)

@@ -250,6 +250,8 @@ body[data-droite="fermee"] .colonne-droite { display: none; }
 .chatbot .note { font-size: 0.875rem; color: var(--discret); }
 .attente { color: var(--discret); }
 .indicateur { font-style: italic; }
+.progression { margin: 0.4rem 0; padding-left: 1.25rem; font-size: 0.875rem; }
+.progression:empty { display: none; }
 .selectionne { border-color: var(--accent); }
 
 /* Three dots: they appear one by one, then vanish, and the loop starts again. */

@@ -224,6 +224,104 @@ def test_unexpected_exception_is_a_500_without_technical_detail():
     assert journal.lignes[0].issue == "erreur_interne"
 
 
+# --- POST /api/questions/flux (SSE, E9) ---
+
+
+def _evenements(reponse):
+    """(event, data) pairs of an SSE body; keep-alive comments are skipped."""
+    import json
+
+    evenements = []
+    for bloc in reponse.text.split("\n\n"):
+        lignes = [ligne for ligne in bloc.split("\n") if ligne and not ligne.startswith(":")]
+        if not lignes:
+            continue
+        champs = dict(ligne.split(": ", 1) for ligne in lignes)
+        evenements.append((champs["event"], json.loads(champs["data"])))
+    return evenements
+
+
+def _flux(client, corps):
+    return client.post("/api/questions/flux", json=corps)
+
+
+def test_stream_sends_each_step_then_the_same_answer_as_the_json_route():
+    client, _, journal, _ = _client(scenario_hannut())
+    with client:
+        reponse = _flux(client, {"question": QUESTION_SCENARIO, "commune": "fictiville"})
+    assert reponse.status_code == 200
+    assert reponse.headers["content-type"].startswith("text/event-stream")
+    assert reponse.headers["content-security-policy"] == "default-src 'self'"
+    evenements = _evenements(reponse)
+    noms = [nom for nom, _ in evenements]
+    assert noms[-1] == "reponse" and set(noms[:-1]) == {"etape"}
+    final = evenements[-1][1]
+    assert final["reponse"]["type"] == "chronologie"
+    # The steps streamed are the steps of the final « coulisses », in order.
+    assert [data for _, data in evenements[:-1]] == final["coulisses"]["etapes"]
+    assert [data["type"] for _, data in evenements[:3]] == ["commune", "llm", "outil"]
+    assert journal.lignes[0].origine == "api" and journal.lignes[0].issue == "chronologie"
+
+
+def test_stream_without_commune_ends_with_the_choice():
+    client, faux, _, _ = _client()
+    with client:
+        evenements = _evenements(_flux(client, {"question": QUESTION_SCENARIO}))
+    assert [nom for nom, _ in evenements] == ["etape", "reponse"]
+    assert evenements[-1][1]["reponse"]["type"] == "choix_commune" and faux.requetes == []
+
+
+@pytest.mark.parametrize(
+    ("corps", "code"),
+    [
+        ({"question": "x" * 501}, "question_trop_longue"),
+        ({"question": "   "}, "question_vide"),
+        ({"question": "Les écoles ?", "commune": "nulle"}, "commune_inconnue"),
+        ({"question": 12}, "requete_invalide"),
+    ],
+)
+def test_stream_refuses_before_opening_with_a_real_422(corps, code):
+    client, faux, journal, _ = _client()
+    with client:
+        reponse = _flux(client, corps)
+    assert reponse.headers["content-type"] == "application/json"  # no stream opened
+    _erreur(reponse, code)
+    assert faux.requetes == []
+    if code != "requete_invalide":
+        assert [ligne.issue for ligne in journal.lignes] == [code]  # logged once
+
+
+@pytest.mark.parametrize(
+    ("script", "kwargs", "code"),
+    [
+        ([_panne], {}, "llm_indisponible"),
+        ([], {"plafond_usd": 0.0}, "plafond_atteint"),
+    ],
+)
+def test_stream_failure_after_opening_is_an_erreur_event(script, kwargs, code):
+    client, _, _, _ = _client(script, **kwargs)
+    with client:
+        reponse = _flux(client, {"question": "Les écoles ?", "commune": "fictiville"})
+    assert reponse.status_code == 200  # already sent when the agent fails
+    nom, data = _evenements(reponse)[-1]
+    assert nom == "erreur"
+    assert data["erreur"] == {"code": code, "message": MESSAGES_ERREUR[code]}
+    assert data["coulisses"]["erreur"] == code
+
+
+def test_stream_unexpected_exception_is_an_erreur_event_without_detail():
+    def bogue(requete):
+        raise RuntimeError("secret internal detail")
+
+    client, _, journal, _ = _client([bogue])
+    with client:
+        reponse = _flux(client, {"question": "Les écoles ?", "commune": "fictiville"})
+    nom, data = _evenements(reponse)[-1]
+    assert nom == "erreur" and data["erreur"]["code"] == "erreur_interne"
+    assert "secret" not in reponse.text and "RuntimeError" not in reponse.text
+    assert journal.lignes[0].issue == "erreur_interne"
+
+
 # --- GET /api/couverture and /api/points ---
 
 

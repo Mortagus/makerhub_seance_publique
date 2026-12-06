@@ -146,6 +146,30 @@ def test_question_limits_are_checked_before_any_call(question, code):
     assert client.requetes == [] and journal.lignes[0].issue == code
 
 
+@pytest.mark.parametrize(
+    ("question", "commune", "code"),
+    [
+        ("<b></b>", None, "question_vide"),
+        ("x" * 501, "fictiville", "question_trop_longue"),
+        (QUESTION_SCENARIO, "atlantide", "commune_inconnue"),
+    ],
+)
+def test_controler_refuses_like_repondre_and_writes_the_cost_log(question, commune, code):
+    agent, client, journal, _ = fabriquer([])
+    with pytest.raises(ErreurAgent) as e:
+        agent.controler(question, commune=commune)
+    assert e.value.code == code and e.value.trace.erreur == code
+    assert client.requetes == []
+    assert [(ligne.issue, ligne.origine) for ligne in journal.lignes] == [(code, "api")]
+
+
+@pytest.mark.parametrize("commune", [None, "fictiville"])
+def test_controler_accepts_a_valid_question_without_call_or_log(commune):
+    agent, client, journal, _ = fabriquer([])
+    agent.controler(QUESTION_SCENARIO, commune=commune)
+    assert client.requetes == [] and journal.lignes == []
+
+
 def test_question_made_of_tags_only_is_empty():
     agent, client, _, _ = fabriquer([])
     with pytest.raises(ErreurAgent) as e:

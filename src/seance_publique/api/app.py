@@ -3,22 +3,28 @@
 from __future__ import annotations
 
 import datetime as dt
+import logging
+import queue
 import threading
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager
 from http import HTTPStatus
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
-from seance_publique.agent import ErreurAgent, Trace
+from seance_publique.agent import ErreurAgent, Etape, Trace
 from seance_publique.corpus import Couverture, Statut, institution
 from seance_publique.demarrage import Services
 from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur, ReponseAPI
+
+logger = logging.getLogger(__name__)
 
 # Swagger UI copied from swagger-ui-dist (docs/LISEZMOI.md), served without a CDN.
 DOSSIER_DOCS = Path(__file__).parent / "docs"
@@ -88,15 +94,30 @@ class PointComplet(BaseModel):
     url_seance: str
 
 
-def _erreur(code: CodeErreur, coulisses: Trace | None = None) -> JSONResponse:
+def _corps_erreur(code: CodeErreur, coulisses: Trace | None = None) -> dict[str, object]:
     corps = CorpsErreur(
         erreur=DetailErreur(code=code, message=MESSAGES_ERREUR[code]), coulisses=coulisses
     )
+    return corps.model_dump(mode="json", exclude_none=True)
+
+
+def _erreur(code: CodeErreur, coulisses: Trace | None = None) -> JSONResponse:
     return JSONResponse(
-        corps.model_dump(mode="json", exclude_none=True),
+        _corps_erreur(code, coulisses),
         status_code=CODES_HTTP[code],
         headers=EN_TETES_SECURITE,
     )
+
+
+def requete_controlee(requete: RequeteQuestion, request: Request) -> RequeteQuestion:
+    """Dependency of the stream: runs before the response starts, so a refusal is a real 422.
+
+    At module level: with `from __future__ import annotations`, FastAPI reads
+    the route's annotations as strings and could not find a local function.
+    """
+    services: Services = request.app.state.services
+    services.agent.controler(requete.question, commune=requete.commune)
+    return requete
 
 
 def creer_app(charger: Callable[[], Services]) -> FastAPI:
@@ -139,6 +160,11 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
     async def requete_invalide(request: Request, exc: RequestValidationError) -> JSONResponse:
         return _erreur("requete_invalide")
 
+    @app.exception_handler(ErreurAgent)
+    async def erreur_agent(request: Request, exc: ErreurAgent) -> JSONResponse:
+        # Raised by `requete_controlee`, before the stream opens.
+        return _erreur(exc.code, exc.trace)
+
     @app.exception_handler(Exception)
     async def erreur_interne(request: Request, exc: Exception) -> JSONResponse:
         # Starlette raises the exception again after this handler: uvicorn
@@ -168,6 +194,55 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
             except ErreurAgent as e:  # already in the cost log, with its code
                 return _erreur(e.code, e.trace)
         return ReponseQuestion(reponse=resultat.reponse, coulisses=resultat.coulisses)
+
+    @app.post(
+        "/api/questions/flux",
+        response_class=EventSourceResponse,
+        responses={
+            HTTPStatus.OK: {
+                "description": "Events `etape` (one per step of the « coulisses »), then "
+                "one `reponse` (same body as POST /api/questions) or one `erreur`."
+            },
+            HTTPStatus.UNPROCESSABLE_CONTENT: {"model": CorpsErreur},
+        },
+    )
+    def poser_question_flux(
+        requete: Annotated[RequeteQuestion, Depends(requete_controlee)], request: Request
+    ) -> Iterator[ServerSentEvent]:
+        """The same answer as POST /api/questions, with each step sent as it happens.
+
+        The agent reports its steps through a callback, while a generator must
+        pull them: a worker thread runs the agent and puts every event into a
+        queue; this generator (run by FastAPI in a worker thread too) yields
+        them. If the citizen leaves, the agent still finishes its question
+        (an LLM call cannot be cancelled): nobody reads the queue any more.
+        """
+        agent = services(request).agent
+        file: queue.Queue[ServerSentEvent | None] = queue.Queue()
+
+        def etape(e: Etape) -> None:
+            file.put(ServerSentEvent(event="etape", data=e))
+
+        def travailler() -> None:
+            try:
+                with verrou:
+                    resultat = agent.repondre(
+                        requete.question, commune=requete.commune, on_etape=etape, origine="api"
+                    )
+                corps = ReponseQuestion(reponse=resultat.reponse, coulisses=resultat.coulisses)
+                file.put(ServerSentEvent(event="reponse", data=corps))
+            except ErreurAgent as e:  # already in the cost log, with its code
+                file.put(ServerSentEvent(event="erreur", data=_corps_erreur(e.code, e.trace)))
+            except Exception:
+                # No global handler here: the status (200) is already sent.
+                logger.exception("Unexpected error while streaming an answer")
+                file.put(ServerSentEvent(event="erreur", data=_corps_erreur("erreur_interne")))
+            finally:
+                file.put(None)  # end of the stream
+
+        threading.Thread(target=travailler, name="question-flux", daemon=True).start()
+        while (evenement := file.get()) is not None:
+            yield evenement
 
     @app.get("/api/couverture")
     def couverture(request: Request) -> Couverture:

@@ -245,7 +245,7 @@ class Agent:
         origine: Origine = "cli",
         campagne: str | None = None,
     ) -> Resultat:
-        """Answer one citizen question: the only public method of the agent.
+        """Answer one citizen question.
 
         The parameters after `*` must be passed by name
         (`agent.repondre("…", commune="hannut")`).
@@ -269,12 +269,7 @@ class Agent:
         """
         debut = time.perf_counter()
         maintenant = self._horloge()
-        trace = Trace(
-            modele=self._modele,
-            date_du_jour=maintenant.date(),
-            tarifs_releves_le=self._tarifs.date_releve,
-        )
-        ech = _Echange(trace, on_etape)
+        ech = _Echange(self._nouvelle_trace(maintenant), on_etape)
         try:
             reponse = self._repondre(ech, nettoyer_question(question), commune)
         except _Interruption as e:
@@ -301,19 +296,63 @@ class Agent:
         self._journaliser(ech.trace, maintenant, debut, origine, campagne, issue=reponse.type)
         return Resultat(reponse=reponse, coulisses=ech.trace)
 
+    def controler(
+        self,
+        question: str,
+        *,
+        commune: str | None = None,
+        origine: Origine = "api",
+        campagne: str | None = None,
+    ) -> None:
+        """Check the question and the commune, without any LLM call.
+
+        The same checks open `repondre`. The API calls this method first for
+        the live stream (E9): its errors become a real 422 before the stream
+        opens. A failure is written to the cost log, as in `repondre`.
+
+        Args:
+            question: the citizen's question, as typed; cleaned here.
+            commune: slug of the commune chosen by the citizen, if any.
+            origine: who asks, for the cost log.
+            campagne: evaluation campaign name, for the cost log.
+
+        Raises:
+            ErreurAgent: `question_vide`, `question_trop_longue` or `commune_inconnue`.
+        """
+        debut = time.perf_counter()
+        try:
+            self._controler(nettoyer_question(question), commune)
+        except _Interruption as e:
+            maintenant = self._horloge()
+            trace = self._nouvelle_trace(maintenant)
+            trace.erreur = e.code
+            self._journaliser(trace, maintenant, debut, origine, campagne, issue=e.code)
+            # noinspection PyTypeChecker
+            raise ErreurAgent(e.code, trace) from e
+
+    def _nouvelle_trace(self, maintenant: dt.datetime) -> Trace:
+        return Trace(
+            modele=self._modele,
+            date_du_jour=maintenant.date(),
+            tarifs_releves_le=self._tarifs.date_releve,
+        )
+
     # --- 1. Question and commune ---
 
-    def _repondre(
-        self, ech: _Echange, question: str, commune: str | None
-    ) -> ReponseFinale | ChoixCommune:
+    def _controler(self, question: str, commune: str | None) -> None:
+        """Raise `_Interruption` if the cleaned question or the commune is refused."""
         if not question:
             raise _Interruption("question_vide")
         if len(question) > MAX_CARACTERES_QUESTION:
             raise _Interruption("question_trop_longue")
-        couvertes = [c.commune for c in self._couverture.communes]
+        if commune is not None and commune not in (c.commune for c in self._couverture.communes):
+            raise _Interruption("commune_inconnue")
+
+    def _repondre(
+        self, ech: _Echange, question: str, commune: str | None
+    ) -> ReponseFinale | ChoixCommune:
+        self._controler(question, commune)
         if commune is not None:
-            if commune not in couvertes:
-                raise _Interruption("commune_inconnue")
             ech.communes, origine = [commune], "champ"
         else:
             ech.communes = detecter_communes(question, self._couverture)

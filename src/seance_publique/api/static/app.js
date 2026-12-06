@@ -1,4 +1,4 @@
-// Séance publique: the citizen's interface (E8).
+// Séance publique: the citizen's interface (E8, live progress in E9).
 //
 // No build step, no framework, no inline script (CSP default-src 'self').
 // Every text coming from the API or the LLM is inserted with textContent,
@@ -46,6 +46,15 @@ const ORIGINES_COMMUNE = {
   champ: "choisie par vous",
   detection: "trouvée dans la question",
   aucune: "aucune commune trouvée",
+};
+
+// Live progress (E9): one plain line per step while the citizen waits.
+// The full detail stays in the « coulisses » of the answer.
+const OUTILS_PROGRESSION = {
+  search_passages: (n) => `Recherche dans les passages : ${pluriel(n, "résultat")}`,
+  timeline: (n) => `Recherche des décisions dans l'ordre : ${pluriel(n, "point")}`,
+  orientation_table: () => "Consultation de la table des niveaux de pouvoir",
+  coverage: () => "Consultation des documents couverts",
 };
 
 const RAISONS_RETRAIT = {
@@ -178,12 +187,16 @@ function periode(debut, fin) {
   return cellule;
 }
 
+// Slug → name of the covered communes, for the live progress.
+const nomsCommunes = new Map();
+
 async function chargerCouverture() {
   const corps = document.getElementById("communes-couvertes");
   try {
     const reponse = await fetch("/api/couverture");
     if (!reponse.ok) throw new Error(String(reponse.status));
     const couverture = await reponse.json();
+    for (const c of couverture.communes) nomsCommunes.set(c.commune, c.nom);
     corps.replaceChildren(...couverture.communes.map((c) => {
       const ligne = element("tr");
       const nom = element("th", null, c.nom);
@@ -220,24 +233,35 @@ async function poser(question, commune, libelle) {
 
   ajouterMessage("citoyen").textContent = libelle || question;
   const bulle = ajouterMessage("chatbot", "attente");
-  bulle.append(...indicateurAttente());
+  const progression = element("ol", "progression");
+  progression.setAttribute("aria-live", "polite");
+  bulle.append(...indicateurAttente(progression));
 
   const corps = { question };
   if (commune) corps.commune = commune;
   try {
-    const reponse = await fetch("/api/questions", {
+    // The stream sends each step as it happens, then the answer (E9). A
+    // refused question gets a plain JSON error instead, before any stream.
+    const reponse = await fetch("/api/questions/flux", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(corps),
     });
     let donnees = null;
-    try {
-      donnees = await reponse.json();
-    } catch {
-      // Not our JSON (a proxy error page, for instance): handled below.
+    if (reponse.ok && (reponse.headers.get("Content-Type") || "").startsWith("text/event-stream")) {
+      await lireFlux(reponse, (nom, valeur) => {
+        if (nom === "etape") ajouterProgression(progression, valeur);
+        else if (nom === "reponse" || nom === "erreur") donnees = valeur;
+      });
+    } else {
+      try {
+        donnees = await reponse.json();
+      } catch {
+        // Not our JSON (a proxy error page, for instance): handled below.
+      }
     }
     bulle.classList.remove("attente");
-    if (reponse.ok && donnees && donnees.reponse) {
+    if (donnees && donnees.reponse) {
       remplirReponse(bulle, donnees.reponse, question);
       lierDetails(bulle, donnees.reponse, donnees.coulisses);
     } else if (donnees && donnees.erreur) {
@@ -256,15 +280,106 @@ async function poser(question, commune, libelle) {
   }
 }
 
+// Server-Sent Events read from a POST: EventSource only sends GET, so the
+// body is read piece by piece. An event is a block of lines ended by a blank
+// line; "event:" names it, "data:" carries its JSON, ":" lines are the
+// keep-alive comments the server sends every 15 s.
+async function lireFlux(reponse, surEvenement) {
+  const lecteur = reponse.body.pipeThrough(new TextDecoderStream()).getReader();
+  let tampon = "";
+  for (;;) {
+    const { value, done } = await lecteur.read();
+    if (done) return;
+    tampon += value.replaceAll("\r\n", "\n");
+    let fin = tampon.indexOf("\n\n");
+    while (fin >= 0) {
+      const bloc = tampon.slice(0, fin);
+      tampon = tampon.slice(fin + 2);
+      let nom = "message";
+      const lignes = [];
+      for (const ligne of bloc.split("\n")) {
+        if (ligne.startsWith("event:")) nom = ligne.slice(6).trim();
+        else if (ligne.startsWith("data:")) lignes.push(ligne.slice(5).replace(/^ /, ""));
+      }
+      if (lignes.length > 0) surEvenement(nom, JSON.parse(lignes.join("\n")));
+      fin = tampon.indexOf("\n\n");
+    }
+  }
+}
+
+function ajouterProgression(liste, etape) {
+  const texte = texteProgression(etape);
+  if (texte) liste.append(element("li", null, texte));
+  const enCoursTexte = texteEnCours(etape);
+  const indicateur = liste.parentElement.querySelector(".indicateur .texte");
+  if (enCoursTexte && indicateur) indicateur.textContent = enCoursTexte;
+  // Keep the bottom of the waiting bubble in view as it grows.
+  liste.parentElement.lastElementChild.scrollIntoView({ block: "nearest" });
+}
+
+// What is happening now, guessed from the last finished step: the agent only
+// reports a step once it is over (an LLM call can take 30 s).
+function texteEnCours(etape) {
+  switch (etape.type) {
+    case "commune":
+      return etape.communes.length > 0 ? "Le modèle prépare ses recherches" : null;
+    case "llm":
+      return etape.outils_demandes.length > 0 ? "Recherche dans les documents officiels" : null;
+    case "outil":
+      // It may search again or write its answer: both start with reading.
+      return etape.nom === "search_passages" || etape.nom === "timeline"
+        ? "Le modèle lit les passages trouvés"
+        : "Le modèle poursuit ses recherches";
+    case "verification":
+      // Only the first check can lead to a correction call (agent._citee).
+      return etape.essai === 1
+        && (etape.sources_retirees.length > 0 || etape.affirmations_retirees.length > 0)
+        ? "Le modèle corrige les citations qui n'ont pas passé la vérification"
+        : "Mise en forme de la réponse";
+    default:
+      return null;
+  }
+}
+
+// One plain sentence per step, or null for the steps a citizen need not follow.
+function texteProgression(etape) {
+  switch (etape.type) {
+    case "commune":
+      if (etape.communes.length === 0) return null;
+      return `Commune : ${etape.communes.map((c) => nomsCommunes.get(c) || c).join(", ")}`;
+    case "llm": {
+      const duree = ` (${secondes(etape.duree_s)})`;
+      if (etape.role === "correction") return `Le modèle a corrigé ses citations${duree}`;
+      if (etape.role === "reformulation") return `Le modèle a réécrit sa réponse${duree}`;
+      if (etape.outils_demandes.length > 0) return `Le modèle a choisi ses recherches${duree}`;
+      return `Le modèle a rédigé sa réponse${duree}`;
+    }
+    case "outil": {
+      if (etape.erreur) return "Recherche refusée (paramètres invalides), le modèle va réessayer";
+      const texte = OUTILS_PROGRESSION[etape.nom];
+      return texte ? texte(etape.nb_resultats) : `Outil ${etape.nom}`;
+    }
+    case "verification": {
+      const n = etape.sources_verifiees;
+      const retirees = etape.sources_retirees.length;
+      return `Vérification mot pour mot : ${pluriel(n, "citation")} vérifiée${n > 1 ? "s" : ""}`
+        + (retirees > 0 ? `, ${retirees} retirée${retirees > 1 ? "s" : ""}` : "");
+    }
+    default:
+      return null;
+  }
+}
+
 // "Recherche en cours" with three dots that appear one by one, then vanish
 // (style.css). The text stays for screen readers and when motion is reduced.
-function indicateurAttente() {
-  const ligne = element("p", "indicateur", "Recherche dans les documents officiels");
+function indicateurAttente(progression) {
+  const ligne = element("p", "indicateur");
+  ligne.append(element("span", "texte", "Recherche dans les documents officiels"));
   const points = element("span", "points");
   points.setAttribute("aria-hidden", "true");
   for (let i = 0; i < 3; i += 1) points.append(element("span", null, "."));
   ligne.append(points);
-  return [ligne, element("p", "discret", "Une chronologie peut prendre jusqu'à une minute.")];
+  return [ligne, progression, element("p", "discret", "Une chronologie peut prendre jusqu'à une minute.")];
 }
 
 function remplirErreur(bulle, message) {

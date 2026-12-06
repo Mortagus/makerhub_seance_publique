@@ -49,7 +49,14 @@
       <div class="barre">
         <button type="button" class="bascule" data-colonne="gauche" aria-controls="colonne-gauche">☰ Présentation</button>
         <span class="titre-barre">Séance publique</span>
-        <button type="button" class="bascule" data-colonne="droite" aria-controls="colonne-droite">Détails ⟩</button>
+        <div class="actions-barre">
+          <div id="demo" class="demo" hidden>
+            <button type="button" id="bouton-demo" class="bascule" aria-haspopup="true"
+              aria-expanded="false" aria-controls="menu-demo">Démo ▾</button>
+            <ul id="menu-demo" class="menu-demo" hidden></ul>
+          </div>
+          <button type="button" class="bascule" data-colonne="droite" aria-controls="colonne-droite">Détails ⟩</button>
+        </div>
       </div>
 
       <div id="fil" class="fil" aria-live="polite">

@@ -176,6 +176,41 @@ body[data-droite="fermee"] .colonne-droite { display: none; }
 
 .bascule[aria-expanded="true"] { background: var(--accent-fond); }
 
+.actions-barre { display: flex; gap: 0.5rem; align-items: center; }
+
+/* Demo menu (?demo only): a list of scenarios under its button. */
+.demo { position: relative; }
+.demo[hidden], .menu-demo[hidden] { display: none; }
+.menu-demo {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: 22rem;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+.scenario-demo {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.scenario-demo:hover, .scenario-demo:focus-visible { background: var(--accent-fond); }
+
 .fil {
   flex: 1;
   overflow-y: auto;

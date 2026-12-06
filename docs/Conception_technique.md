@@ -81,7 +81,7 @@ Contraintes (Validé) : Anthropic seul pour le LLM, environ 25 $ de crédit comm
 
 ## 5 bis. Commune de la question — Validé (2 déc. 2026)
 
-Pas de ticket : décidé en séance par Benj le 2 déc. 2026, à l'arrivée des 4 voisines ; précisions de mise en œuvre ci-dessous (priorité du champ `commune`, commune donnée au LLM et notée dans la `Trace`, `demander --commune`, champ `commune` du jeu de test) validées par Benj le même jour. Seul l'argument MCP reste **Proposé**. Motif : sans filtre, les 40 places de la chronologie se partagent entre 5 communes et le rappel « écoles » de Hannut tombe à 22/29 ; la question du scénario ne nomme pas la commune.
+Pas de ticket : décidé en séance par Benj le 2 déc. 2026, à l'arrivée des 4 voisines ; précisions de mise en œuvre ci-dessous (priorité du champ `commune`, commune donnée au LLM et notée dans la `Trace`, `demander --commune`, champ `commune` du jeu de test) validées par Benj le même jour. L'argument MCP, d'abord **Proposé**, a été tranché à E10 (ci-dessous). Motif : sans filtre, les 40 places de la chronologie se partagent entre 5 communes et le rappel « écoles » de Hannut tombe à 22/29 ; la question du scénario ne nomme pas la commune.
 
 - **La commune est déterminée par le code, jamais par le LLM** (contrôle déterministe, non détournable par une injection, sans coût).
 - **Détection** avant tout appel au LLM : question normalisée (minuscules, sans accents), recherche en mot entier des noms des communes du **registre de couverture**. Une ou plusieurs communes couvertes trouvées : recherche filtrée sur celles-ci.
@@ -90,7 +90,7 @@ Pas de ticket : décidé en séance par Benj le 2 déc. 2026, à l'arrivée des 
 - **Filtre** : `where` sur la métadonnée `commune` (déjà dans l'index), passé par le code à `search_passages` et `timeline` ; il ne fait pas partie des arguments que le LLM remplit.
 - La commune retenue est donnée au LLM dans le message utilisateur (donnée, pas consigne) et notée dans la `Trace`.
 - `seance-publique demander` : option `--commune` (même validation) ; sans elle et sans commune détectée, le message de `ChoixCommune` est affiché.
-- **Proposé** (à confirmer à E10) : l'outil MCP `search_passages` prend un argument `commune` facultatif validé contre le registre ; sans lui, recherche sur toutes les communes (le client MCP voit la commune dans les métadonnées).
+- **Validé par Benj le 6 déc. 2026 (E10)**, en remplacement de la proposition d'un argument facultatif : l'outil MCP `search_passages` prend un argument `commune` **obligatoire**, validé contre le registre (valeur inconnue = erreur d'outil qui liste les communes couvertes) ; la description de l'outil liste les communes couvertes. Chaque passage porte aussi son `url` officielle (tirée du corpus), pour que le client MCP puisse citer.
 - **Limite connue** : villages et anciennes communes (« Thisnes », « Merdorp ») non reconnus, donc un clic de plus ; une table des sections par commune irait dans « Après le jury ».
 - **Conséquence sur le scénario du jury** : un clic « Hannut » entre la question du parent et la chronologie.
 - `eval/rappel_reference.py` et l'évaluation filtrent sur Hannut (les cas du jeu de test portent un champ `commune`).
@@ -177,7 +177,7 @@ Ce ne sont pas des décisions : chacune a son repli et se règle pendant l'impl�
 |---|---|---|
 | `uv sync` des groupes en Python 3.14 (torch CPU et CUDA, chromadb, sentence-transformers), sur le poste et dans l'image | E0 | Python 3.13 |
 | `output_config.format` combiné aux outils | E5 | Outil `repondre` en `strict: true` — ✅ fonctionne (3 déc. 2026), repli inutile |
-| Chaînage du *lifespan* pour MCP monté dans FastAPI | E10 | MCP en stdio |
+| Chaînage du *lifespan* pour MCP monté dans FastAPI | E10 | MCP en stdio — ✅ fonctionne (6 déc. 2026) : route `/mcp` ajoutée à FastAPI, `session_manager.run()` dans notre *lifespan* ; repli inutile |
 | Durée d'indexation (GPU sur le poste, processeur dans le conteneur) et RAM de Qwen3 en float32 dans le conteneur | E2 | Indexation sur le poste seulement |
 | Surapprentissage de l'expansion de requête | E6, E13 | Corriger la table, puis RRF |
 | Limite de dépense dans la Console Anthropic (Benj) | avant E5 | Plafond applicatif seul — ✅ en place (2 déc. 2026) |

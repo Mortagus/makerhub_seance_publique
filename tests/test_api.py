@@ -21,12 +21,12 @@ from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur
 
 
 def _client(script=(), **kwargs):
-    agent, faux, journal, _ = fabriquer(script, **kwargs)
+    agent, faux, journal, recherche = fabriquer(script, **kwargs)
     chargements = []
 
     def charger():
         chargements.append(1)
-        return Services(agent=agent, corpus=CORPUS, couverture=COUVERTURE)
+        return Services(agent=agent, corpus=CORPUS, couverture=COUVERTURE, recherche=recherche)
 
     # raise_server_exceptions=False: see the 500 the citizen gets, not the exception.
     client = TestClient(creer_app(charger), raise_server_exceptions=False)

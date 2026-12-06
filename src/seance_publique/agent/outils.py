@@ -132,7 +132,7 @@ class ResultatExecution:
     """Result of one tool call, for the LLM and for the trace.
 
     `contenu` is the JSON sent back to the LLM; its shape depends on the tool:
-    - `search_passages`: list of passages (see `_passage`), best first;
+    - `search_passages`: list of passages (see `passage_json`), best first;
     - `timeline`: list of passages, one per agenda item, most recent first;
     - `orientation_table`: list of orientation rows (`LigneOrientation`);
     - `coverage`: object with `covered`, `not_covered` and `subjects`
@@ -152,7 +152,7 @@ def _json(donnees: object) -> str:
     return json.dumps(donnees, ensure_ascii=False, default=str)
 
 
-def _passage(f: Fragment) -> dict[str, object]:
+def passage_json(f: Fragment) -> dict[str, object]:
     """One passage as the LLM sees it: where it comes from, then its text.
 
     `point_id` is what the LLM must copy in its sources; `texte` is the only
@@ -227,7 +227,7 @@ class Outils:
             args.query, K_PASSAGES, _iso(args.date_from), _iso(args.date_to), communes
         )
         return ResultatExecution(
-            _json([_passage(f) for f in fragments]),
+            _json([passage_json(f) for f in fragments]),
             len(fragments),
             list(dict.fromkeys(f.point_id for f in fragments)),
         )
@@ -246,7 +246,7 @@ class Outils:
                 break
         points = sorted(meilleurs.values(), key=lambda f: (f.date, f.numero), reverse=True)
         return ResultatExecution(
-            _json([_passage(f) for f in points]), len(points), [f.point_id for f in points]
+            _json([passage_json(f) for f in points]), len(points), [f.point_id for f in points]
         )
 
     def _couverture_json(self, communes: Sequence[str]) -> ResultatExecution:

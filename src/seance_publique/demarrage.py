@@ -3,7 +3,7 @@
 `construire_services` reads the settings, loads the price table, the cost log,
 the corpus, the index and the tables, warms the search up and wires the agent.
 The command line keeps the agent only; the API also serves the corpus
-(Vérifier) and the coverage register.
+(Vérifier) and the coverage register, and the MCP server the search.
 """
 
 from __future__ import annotations
@@ -24,11 +24,12 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class Services:
-    """What a running application holds: one agent, the corpus and the register."""
+    """What a running application holds: one agent, the corpus, the register and the search."""
 
     agent: Agent
     corpus: Corpus
     couverture: Couverture
+    recherche: Rechercheur  # shared with the agent; the MCP server calls it directly
 
 
 def construire_services(
@@ -78,4 +79,5 @@ def construire_services(
         modele=reglages.modele,
         horloge=horloge,
     )
-    return Services(agent=agent, corpus=corpus, couverture=couverture)
+    # The MCP server gets the plain search: the traps of `evaluer` are for the agent only.
+    return Services(agent=agent, corpus=corpus, couverture=couverture, recherche=recherche)

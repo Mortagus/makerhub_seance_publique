@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict
 from seance_publique.agent import ErreurAgent, Etape, Trace
 from seance_publique.corpus import Couverture, Statut, institution
 from seance_publique.demarrage import Services
+from seance_publique.mcp_server import CHEMIN_MCP, ajouter_recherche, creer_serveur_mcp
 from seance_publique.reponses import MESSAGES_ERREUR, CodeErreur, ReponseAPI
 
 logger = logging.getLogger(__name__)
@@ -134,10 +135,23 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
     # search shares one embedding model (single local user, §10).
     verrou = threading.Lock()
 
+    # MCP (E10): streamable HTTP, stateless (no session between two calls) and
+    # plain JSON responses (one tool, nothing to stream). DNS rebinding
+    # protection is on by default: only Host 127.0.0.1 / localhost is accepted.
+    serveur_mcp = creer_serveur_mcp()
+    routes_mcp = serveur_mcp.streamable_http_app(
+        streamable_http_path=CHEMIN_MCP, stateless_http=True, json_response=True
+    ).routes
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.services = charger()
-        yield
+        services = charger()
+        app.state.services = services
+        ajouter_recherche(serveur_mcp, services, verrou)
+        # Starlette does not run the lifespan of a mounted app: we take the
+        # MCP route only and run its session manager here (§11, lifespan chaining).
+        async with serveur_mcp.session_manager.run():
+            yield
 
     # FastAPI's own /docs and /redoc load their script from a CDN and start it
     # with an inline script: both forbidden by the CSP. Our /docs (mounted at
@@ -273,6 +287,9 @@ def creer_app(charger: Callable[[], Services]) -> FastAPI:
             url=trouve.url,
             url_seance=seance.url,
         )
+
+    # Before the mounts below: the mount at / would answer /mcp with a 404.
+    app.router.routes.extend(routes_mcp)
 
     # The mount at / below would answer /docs with a 404: redirect explicitly.
     @app.get("/docs", include_in_schema=False)

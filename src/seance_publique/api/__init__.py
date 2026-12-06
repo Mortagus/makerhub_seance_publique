@@ -6,6 +6,7 @@ Routes:
 - `GET /api/couverture`: covered communes (with their period) and the
   institutions that are not covered.
 - `GET /api/points/{point_id:path}`: the whole point, for Vérifier.
+- `/mcp`: the MCP server (`seance_publique.mcp_server`), tool `search_passages`.
 
 Technical errors: `{erreur: {code, message}, coulisses?}`, messages from
 `MESSAGES_ERREUR`, never a technical detail. 422 for the request, 502 for the

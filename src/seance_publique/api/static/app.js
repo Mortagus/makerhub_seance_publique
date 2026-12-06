@@ -390,7 +390,12 @@ function afficherDetails(bulle, reponse, coulisses) {
   const liste = reponse && (reponse.type === "chronologie" ? reponse.entrees : reponse.affirmations);
   if (liste && liste.length > 0) {
     document.getElementById("titre-sources").textContent = reponse.type === "chronologie" ? "Chronologie" : "Sources";
-    document.getElementById("liste-sources").replaceChildren(...liste.map(entreeSource));
+    // A short answer already shows each statement in full in the bubble; a
+    // chronology only its short label, so its statements are repeated here.
+    const avecTexte = reponse.type === "chronologie";
+    document.getElementById("liste-sources").replaceChildren(
+      ...liste.map((affirmation, i) => entreeSource(affirmation, i, avecTexte)),
+    );
     // The coverage line (and the incomplete sessions) under the sources.
     document.getElementById("couverture-reponse").textContent = reponse.couverture;
     panneau.hidden = false;
@@ -422,12 +427,13 @@ function montrerSource(bulle, numero) {
   entree.classList.add("eclaire");
 }
 
-function entreeSource(affirmation, i) {
+function entreeSource(affirmation, i, avecTexte) {
   const item = element("li", "entree-source");
   item.id = `source-${i + 1}`;
   const entete = element("p", "numero-source", `[${i + 1}]`);
   if (affirmation.citations.length > 0) entete.append(` ${dateFr(affirmation.citations[0].date)}`);
-  item.append(entete, element("p", "texte-source", affirmation.texte));
+  item.append(entete);
+  if (avecTexte) item.append(element("p", "texte-source", affirmation.texte));
   // Several passages of the same point: the point is named once.
   const parPoint = new Map();
   for (const c of affirmation.citations) {

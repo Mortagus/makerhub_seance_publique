@@ -178,6 +178,13 @@ body[data-droite="fermee"] .colonne-droite { display: none; }
 
 .actions-barre { display: flex; gap: 0.5rem; align-items: center; }
 
+/* The details button lights up when sources arrive in a hidden column. */
+.bascule.signale { animation: signaler 1.2s ease-out 2; }
+@keyframes signaler {
+  from { background: var(--accent); color: var(--fond); }
+  to { background: var(--fond); color: var(--accent); }
+}
+
 /* Demo menu (?demo only): a list of scenarios under its button. */
 .demo { position: relative; }
 .demo[hidden], .menu-demo[hidden] { display: none; }
@@ -258,6 +265,7 @@ body[data-droite="fermee"] .colonne-droite { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .points span { animation: none; opacity: 1; }
+  .bascule.signale { animation: none; }
 }
 
 .pied-message { margin-top: 0.5rem; text-align: right; }

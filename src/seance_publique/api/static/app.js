@@ -429,6 +429,23 @@ function afficherDetails(bulle, reponse, coulisses) {
     panneau.hidden = true;
   }
   afficherCoulisses(coulisses);
+  annoncerDetails(liste && liste.length > 0 ? liste.length : 0, reponse && reponse.type);
+}
+
+// When the right column is hidden (narrow screen), its button says what it
+// holds and lights up briefly, so the sources are easy to find.
+function annoncerDetails(nombreSources, type) {
+  const libelle = nombreSources > 0
+    ? `${type === "chronologie" ? "Chronologie" : "Sources"} (${nombreSources}) ⟩`
+    : "Détails ⟩";
+  for (const b of document.querySelectorAll('.barre .bascule[data-colonne="droite"]')) {
+    b.textContent = libelle;
+    if (nombreSources > 0 && document.body.dataset.droite !== "ouverte") {
+      b.classList.remove("signale");
+      void b.offsetWidth; // restart the animation
+      b.classList.add("signale");
+    }
+  }
 }
 
 // Open the right column on the coulisses, steps unfolded.

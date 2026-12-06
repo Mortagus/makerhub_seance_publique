@@ -157,6 +157,7 @@ Statut : relue (5 déc. 2026, avec Benj) ; séance d'ergonomie de 1 h à 2 h pr�
   - Lien de présentation gardé (future page HTML reprenant le document de présentation du projet, Benj) ; texte : « Découvrir le projet : comment fonctionne Séance publique (présentation bientôt en ligne) ».
   - Message d'accueil réécrit, plus fluide sans être plus sec (Benj : un outil d'aide au citoyen ne doit pas paraître abrupt) ; même contenu : citation mot pour mot, refus plutôt qu'invention, orientation, chaque question traitée séparément.
   - Menu « Démo » dans la barre du haut, visible seulement avec `?demo` dans l'URL (le citoyen ne le voit pas) : 5 scénarios en un clic (écoles sans commune, coût de travaux, transport scolaire, demande d'avis, injection), questions reprises du jeu de test quand c'est possible (`SCENARIOS_DEMO` dans `app.js`).
+  - Colonne de droite masquée (écran de moins de 1400 px) : le bouton dit ce qu'elle contient (« Sources (2) ⟩ », « Chronologie (13) ⟩ ») et s'allume brièvement à l'arrivée d'une réponse citée (sans animation si le système demande moins de mouvement). Vérifié en 1280 × 720.
 
 ### E9 — Progression en direct (SSE)
 Statut : à faire — **1er élément coupé en cas de retard** (repli : JSON seul)

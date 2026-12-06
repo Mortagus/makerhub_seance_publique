@@ -20,7 +20,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from seance_publique.corpus import Corpus, Couverture, Statut, nom_commune
+from seance_publique.corpus import Corpus, Couverture, Statut, de_nom, nom_commune
 from seance_publique.orientation import LigneOrientation
 
 # Validated limits (injection ticket, decisions 3 and 5; refusals ticket, 7).
@@ -211,7 +211,7 @@ def date_fr(d: dt.date) -> str:
 def resume_couverture(couverture: Couverture, communes: Sequence[str] | None = None) -> str:
     """« conseil communal de Hannut (11 séances, du … au …) », per commune."""
     parties = [
-        f"conseil communal de {c.nom} ({c.nb_seances} séance{'s' if c.nb_seances > 1 else ''}, du "
+        f"conseil communal {de_nom(c.nom)} ({c.nb_seances} séance{'s' if c.nb_seances > 1 else ''}, du "
         f"{date_fr(c.premiere_seance)} au {date_fr(c.derniere_seance)})"
         for c in couverture.communes
         if communes is None or c.commune in communes
@@ -279,9 +279,9 @@ def message_chronologie(
     nombre = f"{len(points)} point{'s' if len(points) > 1 else ''}"
     noms = [nom_commune(c) for c in communes]
     institutions = (
-        f"du conseil communal de {noms[0]}"
+        f"du conseil communal {de_nom(noms[0])}"
         if len(noms) == 1
-        else f"des conseils communaux de {', '.join(noms[:-1])} et {noms[-1]}"
+        else f"des conseils communaux {de_nom(', '.join(noms[:-1]))} et {noms[-1]}"
     )
     message = MESSAGE_CHRONOLOGIE.format(
         nombre=nombre,

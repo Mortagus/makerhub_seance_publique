@@ -26,7 +26,7 @@ def test_french_dates():
 
 def test_coverage_summary_per_commune():
     assert resume_couverture(COUVERTURE, ["autreville"]) == (
-        "conseil communal de Autreville (1 séance, du 5 mai 2031 au 5 mai 2031)"
+        "conseil communal d'Autreville (1 séance, du 5 mai 2031 au 5 mai 2031)"
     )
     assert resume_couverture(COUVERTURE).count("conseil communal") == 2
 
@@ -131,6 +131,6 @@ def test_chronology_message_up_to_the_last_session_names_every_commune():
     entrees = [_entree("p1", dt.date(2031, 6, 9)), _entree("p1", dt.date(2031, 6, 9))]
     message = message_chronologie(entrees, COUVERTURE, ["autreville", "fictiville"])
     assert message.startswith(
-        "J'ai trouvé 1 point des conseils communaux de Autreville et Fictiville sur ce sujet"
+        "J'ai trouvé 1 point des conseils communaux d'Autreville et Fictiville sur ce sujet"
     )
     assert "s'arrête" not in message

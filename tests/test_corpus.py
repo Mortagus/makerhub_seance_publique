@@ -11,6 +11,7 @@ from seance_publique.corpus import (
     calculer_couverture,
     charger_corpus,
     charger_non_couvert,
+    de_nom,
     matieres_par_frequence,
 )
 from seance_publique.ingestion import ingerer_commune
@@ -82,3 +83,17 @@ def test_subjects_are_grouped_by_commune():
         "fictiville": ["Enseignement", "Sport", "Travaux"],
         "autreville": ["Enseignement"],
     }
+
+
+@pytest.mark.parametrize(
+    ("nom", "attendu"),
+    [
+        ("Hannut", "de Hannut"),  # aspirated h
+        ("Hélécine", "d'Hélécine"),  # mute h
+        ("Autreville", "d'Autreville"),
+        ("Écaussinnes", "d'Écaussinnes"),
+        ("Wasseiges", "de Wasseiges"),
+    ],
+)
+def test_preposition_before_a_commune_name(nom, attendu):
+    assert de_nom(nom) == attendu

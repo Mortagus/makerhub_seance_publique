@@ -79,8 +79,21 @@ def nom_commune(commune: str) -> str:
     return NOMS_COMMUNES.get(commune, commune.capitalize())
 
 
+# Names starting with a mute h take the elision ("d'Hélécine"); an aspirated
+# h does not ("de Hannut"), so the h case is listed rather than guessed.
+NOMS_H_MUET = frozenset({"Hélécine"})
+VOYELLES = frozenset("AEIOUYÂÀÉÈÊÎÏÔÛÜaeiouyâàéèêîïôûü")
+
+
+def de_nom(nom: str) -> str:
+    """French preposition "de" before a place name: « de Hannut », « d'Hélécine »."""
+    if nom[:1] in VOYELLES or nom in NOMS_H_MUET:
+        return f"d'{nom}"
+    return f"de {nom}"
+
+
 def institution(commune: str) -> str:
-    return f"Conseil communal de {nom_commune(commune)}"
+    return f"Conseil communal {de_nom(nom_commune(commune))}"
 
 
 @dataclass(frozen=True)

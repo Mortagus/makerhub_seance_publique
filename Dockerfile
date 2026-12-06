@@ -36,7 +36,12 @@ COPY scripts/ scripts/
 COPY tests/ tests/
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --group app --group cpu
 
-ENV PATH="/app/.venv/bin:$PATH"
+# Embedding model weights live in a volume mounted at /hf-cache (compose.yaml).
+# Created here, owned by the default non-root user, so that a new named volume
+# inherits this owner and the container can download the weights into it.
+RUN mkdir /hf-cache && chown 1000:1000 /hf-cache
+ENV PATH="/app/.venv/bin:$PATH" \
+    HF_HOME=/hf-cache
 EXPOSE 8000
 ENTRYPOINT ["seance-publique"]
 CMD ["--help"]

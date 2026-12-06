@@ -1,4 +1,8 @@
-# Unattended collection of deliberations.be. See docs/Guide_collecte_serveur.md.
+# Two services:
+#   collecte - unattended collection of deliberations.be (docs/Guide_collecte_serveur.md)
+#   app      - the application, started only on demand: `docker compose up app`
+#              (README.md). Its "app" profile keeps it out of a plain
+#              `docker compose up` / `build`, which the collection server runs.
 services:
   collecte:
     build:
@@ -14,3 +18,29 @@ services:
       - ./data:/app/data
     # Communes chosen on 29 Nov 2026 (Hannut is collected elsewhere).
     command: ["--persist", "--commune", "helecine", "--commune", "lincent", "--commune", "braives", "--commune", "wasseiges"]
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      target: app
+    image: seance-publique-app
+    # Same user as the owner of ./data, so that data/logs stays writable on the host.
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    # 0.0.0.0 inside the container; the host only publishes it on 127.0.0.1.
+    command: ["servir", "--hote", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file: .env
+    environment:
+      # Corpus, index and logs come from the ./data volume, whatever .env says.
+      DATA_DIR: data
+      # 0 on the first start (the weights are downloaded into hf-cache), then
+      # `HF_HUB_OFFLINE=1 docker compose up app` skips the Hub check (10 to 15 s).
+      HF_HUB_OFFLINE: "${HF_HUB_OFFLINE:-0}"
+    volumes:
+      - ./data:/app/data
+      - hf-cache:/hf-cache
+
+volumes:
+  hf-cache:

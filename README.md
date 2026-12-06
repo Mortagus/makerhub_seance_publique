@@ -24,7 +24,20 @@ uv sync --group app --group gpu
 uv run seance-publique --help
 ```
 
-Image Docker de l'application (processeur seul) : `docker build --target app -t seance-publique-app .`. Copier `.env.example` en `.env` pour la configuration (clé API, modèle, plafond de dépense).
+Copier `.env.example` en `.env` pour la configuration (clé API, modèle, plafond de dépense).
+
+### Avec Docker (processeur seul)
+
+Le service `app` de `compose.yaml` sert l'interface, l'API et le serveur MCP sur http://127.0.0.1:8000 (accessible depuis ce poste seulement). Il lit le corpus et l'index dans `./data` : ils doivent déjà exister (construits avec `ingerer` et `indexer`, de préférence sur un poste avec GPU ; l'indexation sur processeur prend environ une heure).
+
+```bash
+docker compose up -d --build app      # premier démarrage : télécharge le modèle d'embeddings (environ 1,2 Go) dans le volume hf-cache
+docker compose logs -f app            # « Application startup complete » : prêt
+HF_HUB_OFFLINE=1 docker compose up -d app   # démarrages suivants : sans interroger Hugging Face
+docker compose stop app
+```
+
+Le service est dans le profil `app` : un simple `docker compose up` ne lance que la collecte, et `docker compose down` ne l'arrête pas (utiliser `docker compose stop app` ou `docker compose --profile app down`). Prévoir environ 3,5 Go de mémoire pour le conteneur.
 
 ## Documentation
 

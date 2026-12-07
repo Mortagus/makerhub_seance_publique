@@ -1,9 +1,11 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 6 décembre 2026, soir (E11 relue ; ensuite E12). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 7 décembre 2026 (E12 en cours : nettoyage fait, reste le push et le passage en public). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
+> **7 déc. 2026 : E12 en cours.** Relecture faite : historique et secrets vérifiés, README à jour ; Benj garde `Brouillon_courrier_iMio.md` et `Consignes maker hub_ devIA.docx` publiés, sans réécriture d'historique (fiche E12 de `Plan_implementation.md`). **Reste** : feu vert de Benj, puis Claude pousse `main` et passe le dépôt en public (`gh repo edit --visibility public`). Ensuite : E13.
+>
 > **6 déc. 2026 (soir), fin de séance : E10 et E11 relues par Benj** (5 choix validés, dont le profil `app` : `docker compose stop app` pour arrêter). Conteneur arrêté. **Prochaine action, au centre de formation : E12** (dépôt public, au plus tard le mer. 16 déc. au matin) : lire les « Règles de travail » puis la fiche E12 de `Plan_implementation.md` (relecture des fichiers suivis, Q41 ; `Brouillon_courrier_iMio.md` retiré tant qu'iMio n'a pas répondu ; README à jour ; historique sans `data`, `eval/resultats`, `.env`).
 >
 > **6 déc. 2026 (soir) : E11 faite, à relire par Benj (relecture courte).** Service `app` dans `compose.yaml` (profil `app`, `127.0.0.1:8000`, volumes `./data` et `hf-cache`, utilisateur 1000), section Docker du README. Scénario rejoué depuis le conteneur par `curl` (chronologie de Hannut en 43 s, Vérifier, refus N64, SSE, `/mcp` accepte le `Host`), interface servie ; RAM 3,6 Gio. 5 choix faits seul : fiche E11 de `Plan_implementation.md`. **À faire par Benj** : jouer le scénario dans son navigateur sur le conteneur (`HF_HUB_OFFLINE=1 docker compose up -d app`, puis http://127.0.0.1:8000/?demo ; `docker compose stop app` ensuite). **Prochaine action : E12** (dépôt public, au plus tard le mer. 16 déc. au matin).
@@ -157,7 +159,7 @@ Reprise concrète, dans l'ordre (ce sont les **préalables au développement**, 
 - **Exposé présent sur tous les points ?** Confirmé sur le point 2 seulement (plus bloquant depuis Q15, simple constat).
 - ✅ **Entretiens persona** : abandonnés le 19 nov. 2026 (`Analyse_fonctionnelle.md` Q39), persona retenu tel quel.
 
-**État du dépôt** : tout est commité au 23 nov. 2026 (local, pas encore poussé) ; au 19 nov. 2026, historique réécrit (identifiants de commit changés). **Dépôt distant GitHub privé** créé le 19 nov. 2026 (`origin`), seul `main` y est poussé ; passage en public au plus tard le mer. 16 déc., après relecture des fichiers suivis (dont `Brouillon_courrier_iMio.md`, à ne pas publier tant qu'iMio n'a pas répondu). (`Cadrage_V0.md` §5). Ignorés par git : `echantillons/` (pages enregistrées de Délibérations.be et hannut.be, contenu tiers), `prive/` (documents de Technobel) et `data/` (corpus collecté, jamais redistribué).
+**État du dépôt** : tout est commité au 23 nov. 2026 (local, pas encore poussé) ; au 19 nov. 2026, historique réécrit (identifiants de commit changés). **Dépôt distant GitHub privé** créé le 19 nov. 2026 (`origin`), seul `main` y est poussé ; passage en public au plus tard le mer. 16 déc., après relecture des fichiers suivis (faite le 7 déc. 2026 ; `Brouillon_courrier_iMio.md` finalement gardé, décision de Benj). (`Cadrage_V0.md` §5). Ignorés par git : `echantillons/` (pages enregistrées de Délibérations.be et hannut.be, contenu tiers), `prive/` (documents de Technobel) et `data/` (corpus collecté, jamais redistribué).
 
 - **Méthode** : `/grill-with-docs`, questions par tours avec recommandation, résultats dans `docs/` en français, marqués Validé / Proposé / Ouvert.
 - **Ordre validé le 26 oct. 2026** : (1) personas ; (2) fonctionnalités ; (3) règles métier transverses ; (4) entités et vocabulaire ; (5) cas d'échec ; (6) critères de succès ; (7) versions. **Les 7 étapes sont faites au 19 nov.** (persona retenu sans entretiens).

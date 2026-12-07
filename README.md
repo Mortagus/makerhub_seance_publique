@@ -1,6 +1,6 @@
 # Séance publique
 
-Chatbot qui répond aux questions des citoyens sur les décisions des conseils communaux belges, en citant le passage officiel exact, ou qui refuse explicitement quand l'information n'est pas dans les documents. Projet de formation (Masterbadge Hardskills Dev IA, Technobel), en cours d'implémentation.
+Chatbot qui répond aux questions des citoyens sur les décisions des conseils communaux belges, en citant le passage officiel exact, ou qui refuse explicitement quand l'information n'est pas dans les documents. Projet de formation (Masterbadge Hardskills Dev IA, Technobel), présenté au jury le 18 décembre 2026.
 
 ## Lancer la collecte des pages
 
@@ -15,16 +15,31 @@ uv run pytest
 
 Le site demande 120 s entre deux requêtes : jamais deux collectes en même temps, même sur deux machines. Le corpus collecté (`data/`) n'est jamais versionné ni redistribué.
 
-## Application (en cours de développement)
+## Application
+
+Ce que fait la V0, sur les cinq communes collectées : réponse courte et citée à une question libre (ou refus explicite, avec le niveau de pouvoir compétent quand c'est possible), chronologie des décisions sur un sujet, accès au passage officiel derrière chaque citation, couverture (communes et périodes). Interface HTML, API JSON (documentation sur `/docs`), progression en direct (SSE) et serveur MCP sur `/mcp` (outil `search_passages`).
 
 Python 3.14, sur le poste avec le GPU (torch CUDA) :
 
 ```bash
 uv sync --group app --group gpu
-uv run seance-publique --help
+cp .env.example .env                  # clé API Anthropic, modèle, plafond de dépense
+uv run seance-publique ingerer        # HTML brut de data/raw/deliberations → corpus de points
+uv run seance-publique indexer        # fragments + index de recherche (GPU s'il est disponible)
+uv run seance-publique demander "Qu'a décidé le conseil récemment sur les écoles communales ?" --commune hannut
+uv run seance-publique servir         # interface sur http://127.0.0.1:8000 (?demo : scénarios en un clic)
 ```
 
-Copier `.env.example` en `.env` pour la configuration (clé API, modèle, plafond de dépense).
+Le corpus n'est pas dans le dépôt : il faut d'abord collecter les pages (section précédente). Une fois le modèle d'embeddings en cache, `export HF_HUB_OFFLINE=1` évite d'interroger Hugging Face à chaque démarrage.
+
+Qualité et évaluation :
+
+```bash
+uv run pytest && uv run mypy && uv run ruff format && uv run ruff check
+uv run seance-publique evaluer --help   # jeu de test dans eval/, résumés versionnés dans eval/resumes/ (payant)
+```
+
+Les tests automatisés n'utilisent que des points fictifs et un faux client LLM : ils ne coûtent rien et ne demandent pas le corpus.
 
 ### Avec Docker (processeur seul)
 
@@ -44,3 +59,6 @@ Le service est dans le profil `app` : un simple `docker compose up` ne lance que
 - Périmètre de la première version : [`docs/Cadrage_V0.md`](docs/Cadrage_V0.md)
 - Vision complète : [`docs/OnePager_projet.md`](docs/OnePager_projet.md)
 - Choix techniques et conventions : [`docs/Contexte_technique_et_conventions.md`](docs/Contexte_technique_et_conventions.md)
+- Conception technique de la V0 : [`docs/Conception_technique.md`](docs/Conception_technique.md), décisions d'architecture dans [`docs/adr/`](docs/adr/)
+- Plan d'implémentation et avancement : [`docs/Plan_implementation.md`](docs/Plan_implementation.md)
+- Glossaire : [`GLOSSARY.md`](GLOSSARY.md)

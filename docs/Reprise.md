@@ -1,9 +1,15 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 7 décembre 2026 (E12 faite ; E16 commencée : plan validé, chaîne de production en place). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 7 décembre 2026, fin de matinée (E16 : parties 1 à 5 rédigées et relues ; ensuite partie 6). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
+> **7 déc. 2026 (fin de matinée) : E16, parties 1 à 5 rédigées, relues par Benj et commitées.** **Prochaine action : partie 6** (tests et évaluation : méthode tout de suite, chiffres d'E13 en emplacements marqués ; noter la variabilité vue aux captures, consigne dans la partie), puis trame de la partie 7 (Benj écrit les apprentissages), annexes A à C, résumé en dernier. Ensuite E13, puis V0+ (historique). Repères :
+> - **Rédaction** : forme impersonnelle, validée ; on juge la longueur (30 pages aujourd'hui) une fois le premier jet complet. Raison du choix d'Anthropic (4.3) : la formation fournit un compte Claude et une clé d'API. 3.5 : le portail **masque** des passages (RGPD, mention « TEXTE MASQUÉ | RGPD », 7 points dans 3 communes), ce n'est pas de la pseudonymisation ; le périmètre est volontairement limité à un an (3.1).
+> - **Schémas** : 3 sources Mermaid dans `docs/schemas/` (`chaine_donnees`, `architecture`, `parcours_question`) ; `mmdc` 12.2.0 installé dans le WSL (npm, nvm). Dans un diagramme de séquence, pas de « ; » dans les textes (séparateur).
+> - **Captures** (7, dans `api/static/dossier/`, recadrées) : prises sur le serveur de Benj (port 8000) avec un script puppeteer, celui de mermaid-cli (`…/@mermaid-js/mermaid-cli/node_modules/puppeteer/lib/puppeteer/puppeteer.js`, Chrome `/usr/bin/google-chrome`) ; script non versionné, recadrage par `clip` de puppeteer (Pillow absent). Coût : 0,033 $. À refaire en E14 : `coulisses.png`, après la correction de l'affichage des jetons (fiche E14).
+> - **Dépôt** : 10 commits locaux non poussés (push à faire par Benj ou sur son feu vert).
+>
 > **7 déc. 2026 : E16 commencée avant E13** (choix de Benj ; E14 le plus tard possible). Plan du dossier validé tel quel ; le dossier est aussi une page de la démo (`/dossier.html`, lien « Découvrir le projet »). Source unique `docs/Dossier_projet.md`, génération `uv run python scripts/build_dossier.py` (schémas Mermaid de `docs/schemas/` en SVG, puis la page ; `--pdf` pour le PDF dans `dist/`, à la livraison). Parties 1 et 2 rédigées et relues par Benj (7 déc.). **Prochaine action** : premiers jets des parties 3 à 7 et annexes (fiche E16 de `Plan_implementation.md`). Ordre ensuite (Benj, 7 déc.) : E13, puis l'historique de conversation (V0+, section Bonus du plan).
 >
 > **7 déc. 2026 : E12 faite, dépôt public** (poussé et passé en public par Benj, vérifié sans connexion). **Prochaine action : E13** (campagnes finales et notes ; fiche dans `Plan_implementation.md`). Historique de la séance :

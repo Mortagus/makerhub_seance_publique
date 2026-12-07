@@ -212,7 +212,7 @@ Statut : à faire — mené par Benj, Claude prépare et relit
 - **Vérification** : chaque objectif « Oral » de la grille a sa diapositive ou son moment de démo ; une répétition complète tient dans le temps imparti ; la vidéo d'E14 peut remplacer la démo sans changer le déroulé.
 
 ### E16 — Dossier projet (rendu écrit)
-Statut : en cours (7 déc. 2026) — plan validé, chaîne de production en place, premiers jets à faire — **PDF déposé le mer. 16 déc. avant 16 h** (ajouté le 3 déc. 2026, approuvé par Benj)
+Statut : en cours (7 déc. 2026) — plan validé, chaîne de production en place, parties 1 à 5 rédigées et relues ; reste 6, 7, annexes, résumé — **PDF déposé le mer. 16 déc. avant 16 h** (ajouté le 3 déc. 2026, approuvé par Benj)
 - **Livrable** : dossier projet en PDF, distinct des diapositives, avec les 7 parties minimales des consignes (présentation, périmètre réalisé, données utilisées, solution technique et IA, réalisation, tests et évaluation de l'IA, bilan et perspectives) ; déposé dans `DEVIA_Projet` avec le CV en PDF et le lien vers le dépôt Git. Contenu détaillé et matière existante par partie : `Checklist_livrable.md`.
 - **Partage** : Claude propose le plan et rédige les premiers jets à partir des docs existants ; Benj valide le plan, relit et réécrit (il le défend devant le jury) ; le CV est à la charge de Benj.
 - **Étapes** : (1) 10-11 déc. : plan validé ; (2) 12-13 déc. : premiers jets des parties ; (3) 14 déc. : brouillon complet, captures d'écran comprises ; (4) 15 déc. : relecture de Benj ; (5) 16 déc. au matin : chiffres d'E13 intégrés, PDF final, marge avant 16 h.

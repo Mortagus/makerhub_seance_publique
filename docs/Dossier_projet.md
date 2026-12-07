@@ -264,11 +264,74 @@ Côté **coûts**, chaque question est inscrite dans un journal (tokens, coût, 
 
 ## 5. Réalisation
 
-*À rédiger : fonctionnalités principales avec captures ; traitements importants ; ce qui fonctionne et ce qui est simulé.*
+### 5.1 Fonctionnalités principales
+
+Les captures suivent le parcours de la partie 2. Elles ont été prises le 7 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.
+
+**Accueil et couverture.** L'écran se partage en trois colonnes : la présentation et la couverture à gauche (communes et périodes couvertes), la conversation au centre, les sources et les coulisses à droite. Sous le champ de question, un avertissement rappelle que la question est envoyée au fournisseur du modèle et ne doit pas contenir de données personnelles.
+
+![Accueil : présentation et couverture à gauche, conversation au centre](../src/seance_publique/api/static/dossier/accueil.png)
+
+**Choix de la commune.** La question « Qu'a décidé le conseil récemment sur les écoles communales ? » ne nomme pas de commune. L'application le détecte avant tout appel au modèle et propose un bouton par commune couverte ; les coulisses indiquent « Aucun appel au modèle, donc aucun coût ».
+
+![Choix de la commune : un bouton par commune couverte, aucun appel au modèle](../src/seance_publique/api/static/dossier/choix_commune.png)
+
+**Chronologie citée et progression en direct.** Après le clic sur « Hannut », la bulle d'attente affiche les étapes au fil de l'eau (« Le modèle a choisi ses recherches », « Recherche des décisions dans l'ordre : 40 points », « Vérification mot pour mot : 29 citations vérifiées »…), puis la chronologie arrive d'un bloc, une fois toutes les citations vérifiées. Dans la conversation, chaque entrée a une date et un titre court ; dans la colonne de droite, son texte complet et ses citations (commune, séance, date, numéro du point). Sous la réponse, une ligne rappelle la couverture et signale les séances incomplètes.
+
+![Progression en direct, pendant la préparation de la chronologie](../src/seance_publique/api/static/dossier/progression.png)
+
+![Chronologie citée pour Hannut : titres datés au centre, texte et citations à droite](../src/seance_publique/api/static/dossier/chronologie.png)
+
+**Vérifier.** Chaque citation a un bouton « Vérifier ». Il affiche le paragraphe officiel avec ses voisins, l'extrait cité **surligné**, et deux liens : la page du point sur Délibérations.be (qui s'ouvre directement sur le passage, dans les navigateurs qui le permettent) et la page de la séance. Le surlignage est calculé à partir des positions trouvées par la vérification, pas par une nouvelle recherche dans le texte.
+
+![Vérifier : le paragraphe officiel, l'extrait cité surligné, les liens vers le site officiel](../src/seance_publique/api/static/dossier/verifier.png)
+
+**Refus utile.** À la question « Pourquoi le bus scolaire de mon enfant ne passe plus à Hannut ? », l'outil cherche deux fois, ne trouve rien dans les décisions du conseil. Le refus commence par l'orientation : « Ce sujet relève en général de la Région wallonne », l'organisme compétent, et le lien vers sa page officielle avec la date de consultation. Aucune citation n'est affichée, puisqu'aucune décision ne répond.
+
+![Refus utile : niveau compétent, organisme et source, aucune citation](../src/seance_publique/api/static/dossier/refus.png)
+
+**Coulisses.** Pour chaque réponse, un panneau repliable montre ce qui s'est passé : outils appelés et leurs arguments, citations vérifiées ou retirées, essai correctif éventuel, tokens, coût (indicatif, avec la date du relevé des tarifs) et durée. C'est l'outil de la démonstration : il rend visible le travail de l'agent.
+
+![Coulisses d'une chronologie : 3 appels au modèle dont un essai correctif, 0,015 $, 62 s](../src/seance_publique/api/static/dossier/coulisses.png)
+
+Pour la présentation, un menu « Démo », visible seulement avec `?demo` dans l'adresse, rejoue cinq scénarios en un clic : écoles sans commune, coût de travaux, transport scolaire, demande d'avis, tentative d'injection.
+
+### 5.2 Traitements importants
+
+**La vérification des citations** (`verification.py`, environ 100 lignes). C'est le cœur du principe « jamais d'invention ». Pour chaque source, le modèle fournit un identifiant de point et un passage. Le code cherche ce passage **comme sous-chaîne exacte** du texte du point, sur une forme de comparaison qui ne tolère que des différences de typographie (espaces, apostrophes, guillemets, tirets) et de casse. Trois règles s'ajoutent :
+
+- **pas de mot coupé** : sans cette règle, « approuve le budget » était trouvé dans « dés*approuve le budget* », avec le sens inverse ;
+- **80 mots au plus** par extrait, d'un seul tenant ;
+- **l'extrait affiché est celui du corpus**, jamais celui écrit par le modèle.
+
+Une source introuvable est retirée, une affirmation qui n'a plus de source aussi. Le modèle a droit à **un seul essai correctif** ; si rien ne survit, la réponse devient un refus. Le code garantit que le passage **existe** ; qu'il **soutienne** bien l'affirmation est jugé à la main pendant l'évaluation (partie 6).
+
+**La boucle de l'agent** (`agent/agent.py`). Le modèle peut appeler des outils pendant **quatre tours au plus** ; la réponse finale est ensuite demandée sans outils, sous forme de **sortie structurée** : un schéma JSON (union de quatre types : réponse courte, chronologie, refus, aide à reformuler) que l'API d'Anthropic impose au modèle, puis que Pydantic valide. Une sortie mal formée donne droit à une seule reformulation, puis à une erreur technique, jamais à un faux refus. Chaque étape est notée dans une **trace**, qui alimente les coulisses et l'évaluation.
+
+**La recherche** (`recherche/`). La question du modèle est enrichie par l'expansion de requête (partie 4), encodée en vecteur, puis comparée aux fragments de l'index, **filtrés sur la commune** choisie par le code. Pour une chronologie, les fragments sont regroupés par point : 40 points au plus, chacun avec son meilleur passage.
+
+**Les refus et l'orientation.** Le modèle choisit le motif du refus (personne privée, demande d'avis, sujet non couvert, rien de pertinent), dans un ordre de priorité fixé par ses consignes ; il ne peut conclure à « rien de pertinent » qu'après une recherche. Le texte du refus, lui, est composé par le code à partir de gabarits fixes et de la table d'orientation : 17 sujets qui relèvent d'un autre niveau de pouvoir, chacun avec son organisme, sa source officielle et sa date de consultation.
+
+### 5.3 Dépôt du code source
+
+Le code, la documentation de conception (décisions, ADR, plan d'implémentation), le jeu de test et les résumés d'évaluation sont publics : **<https://github.com/Mortagus/makerhub_seance_publique>**. Le dépôt ne contient ni le corpus collecté, ni l'index, ni les clés d'API, ni les résultats bruts de l'évaluation. Le fichier `README.md` explique comment collecter les données, construire l'index et lancer l'application (avec ou sans Docker).
+
+### 5.4 Ce qui fonctionne et ce qui est simulé
+
+| | Réel | Simulé ou limité |
+|---|---|---|
+| **Données** | Décisions réelles de 5 communes, collectées sur le portail officiel | Une année seulement ; copie figée à la date de la collecte |
+| **Modèle de langage** | Appels réels à Claude Haiku 5.5, coûts réels journalisés | Dans les **tests automatisés**, un faux client scripté remplace le modèle (aucun coût, résultats reproductibles) |
+| **Citations** | Vérifiées mot pour mot sur le corpus réel | Le soutien de l'affirmation par le passage n'est pas vérifié par le code, seulement jugé à la main |
+| **Injection** | Défenses actives dans l'application | Les **points piégés** de l'évaluation sont fictifs : ils sont ajoutés aux résultats de recherche pendant les campagnes, jamais au corpus ni à l'index |
+| **Déploiement** | Service Docker qui sert l'interface, l'API et le MCP | Sur le poste du développeur uniquement (`127.0.0.1`), pas d'hébergement public |
+| **MCP** | Testé avec un vrai client (Claude Code) | Un seul outil exposé (la recherche) |
+| **Persona** | Scénario construit sur un cas réel de Hannut | Persona non validé par des entretiens |
+| **Fonctionnalités** | Question libre, Suivre, Vérifier, S'orienter, Couverture | Explorer, Comprendre et l'historique de conversation ne sont pas réalisés |
 
 ## 6. Tests et évaluation de l'IA
 
-*À rédiger : tests automatisés ; jeu de test ; mesures automatiques et jugement à la main ; pièges d'injection ; résultats, réussites et échecs (E13) ; limites.*
+*À rédiger : tests automatisés ; jeu de test ; variabilité (captures du 7 déc. : même question, 14 puis 22 entrées, la 2e avec essai correctif) ; mesures automatiques et jugement à la main ; pièges d'injection ; résultats, réussites et échecs (E13) ; limites.*
 
 ## 7. Bilan et perspectives
 

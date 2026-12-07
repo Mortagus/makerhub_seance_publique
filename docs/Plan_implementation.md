@@ -197,6 +197,7 @@ Statut : à faire
 ### E14 — Corrections et vidéo
 Statut : à faire
 - **Livrable** : corrections tirées du jeu de test, vidéo de secours du scénario.
+- **À corriger (noté le 7 déc. 2026, captures d'E16)** : coulisses, totaux : « Jetons en entrée : 10 (dont 50 883 lus en cache) » laisse croire que le cache est inclus ; écrire comme les lignes d'étapes (« 10 (+50 883 en cache) »), dans `app.js`. Refaire ensuite la capture `coulisses.png` du dossier (une chronologie, environ 0,015 $).
 - **Dépend de** : E13.
 - **Vérification** : scénario rejoué de bout en bout sur la version finale ; vidéo enregistrée.
 

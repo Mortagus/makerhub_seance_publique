@@ -61,7 +61,128 @@
 </ul>
 <p>Mais un modèle de langage peut inventer, mal recopier une date, ou suivre une instruction cachée dans un document. Le projet pose donc une <strong>limite volontaire</strong> : <strong>le modèle ne fabrique jamais une citation</strong>. Il désigne seulement le point et le passage qui soutiennent chaque affirmation ; c’est l’application qui construit la citation à partir du corpus (commune, date, numéro, lien) et qui <strong>vérifie, mot pour mot, que le passage existe</strong> dans le texte officiel avant de l’afficher. Une source introuvable est retirée ; si plus rien ne tient, la réponse devient un refus. Cette règle est la décision d’architecture la plus importante du projet (ADR 0002, partie 4).</p>
 <h2 id="périmètre-réalisé">2. Périmètre réalisé</h2>
-<p><em>À rédiger : tableau des 7 fonctionnalités envisagées (prévue, réalisée, hors périmètre) ; parcours utilisateur principal (scénario du jury) ; critères pour vérifier qu’il fonctionne.</em></p>
+<h3 id="fonctionnalités-prévues-et-réalisées">2.1 Fonctionnalités prévues et réalisées</h3>
+<p>Le projet a d’abord été pensé large (sept fonctionnalités pour le citoyen), puis découpé en une <strong>V0</strong>, le minimum présenté au jury, et des <strong>bonus</strong> rangés par priorité. Le périmètre de la V0 a été figé le 19 novembre 2026, avant la première ligne de code.</p>
+<table>
+<colgroup>
+<col />
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fonctionnalité</th>
+<th>Ce que le citoyen obtient</th>
+<th>Prévue</th>
+<th>Réalisée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Question libre</strong></td>
+<td>Une réponse courte, chaque affirmation citée, ou un refus explicite</td>
+<td>V0</td>
+<td>Oui</td>
+</tr>
+<tr class="even">
+<td><strong>Suivre</strong></td>
+<td>Les décisions sur un sujet, en chronologie, chacune citée</td>
+<td>V0</td>
+<td>Oui</td>
+</tr>
+<tr class="odd">
+<td><strong>Vérifier</strong></td>
+<td>Le passage officiel derrière chaque citation, son contexte, le lien vers la page publiée</td>
+<td>V0</td>
+<td>Oui</td>
+</tr>
+<tr class="even">
+<td><strong>S’orienter</strong></td>
+<td>Le niveau de pouvoir compétent quand la question ne relève pas de la commune</td>
+<td>V0, version minimale</td>
+<td>Oui : table de 17 sujets, chacun sourcé</td>
+</tr>
+<tr class="odd">
+<td><strong>Connaître la couverture</strong></td>
+<td>Les communes et les périodes couvertes ; ce qui ne l’est pas</td>
+<td>V0</td>
+<td>Oui : 5 communes, 7 catégories « non couvert »</td>
+</tr>
+<tr class="even">
+<td><strong>Explorer</strong></td>
+<td>Les thèmes traités par une institution</td>
+<td>Bonus (V2)</td>
+<td>Non ; en attendant, une aide à reformuler quand la question est trop vague</td>
+</tr>
+<tr class="odd">
+<td><strong>Comprendre</strong></td>
+<td>Un glossaire des termes administratifs</td>
+<td>Bonus (V3)</td>
+<td>Non</td>
+</tr>
+</tbody>
+</table>
+<p>Deux autres bonus ont été traités :</p>
+<ul>
+<li><strong>communes voisines (V1)</strong> : réalisé. Hannut seule suffisait pour la V0 ; quatre communes voisines ont été collectées et ajoutées. Quand la question ne nomme pas de commune, l’application demande laquelle (un bouton par commune), sans appeler le modèle de langage ;</li>
+<li><strong>historique de conversation (V0+)</strong> : non réalisé. Chaque question est traitée séparément, et l’interface le dit au citoyen.</li>
+</ul>
+<p>Côté technique, la V0 comprend aussi ce qui permet de montrer et d’éprouver le produit : une API JSON, une interface web avec un panneau « coulisses » (outils appelés, tokens, coût, temps de réponse), la progression de la réponse affichée en direct, un serveur MCP qui expose la recherche à d’autres assistants, le service Docker, le journal des coûts avec un plafond de dépense, et un jeu de test avec son script d’évaluation (partie 6).</p>
+<h3 id="hors-périmètre">2.2 Hors périmètre</h3>
+<p>Restent volontairement en dehors du projet :</p>
+<ul>
+<li><strong>les autres organes et niveaux de pouvoir</strong> : collège communal, CPAS, zone de police, intercommunales, province, Région, Communauté, fédéral. L’outil sait seulement <strong>orienter</strong> vers eux ;</li>
+<li><strong>les règlements</strong> (règlements-taxes, règlements d’ordre intérieur) en tant que documents : l’outil cite les décisions du conseil, pas l’état d’un règlement à une date donnée ;</li>
+<li><strong>l’analyse politique</strong> (tendances, votes, positions des partis) : exclue par principe de neutralité, pas par manque de temps ;</li>
+<li><strong>le service au public</strong> : comptes, alertes, néerlandais, hébergement en ligne. L’application tourne en local, sur le poste du développeur.</li>
+</ul>
+<h3 id="parcours-utilisateur-principal">2.3 Parcours utilisateur principal</h3>
+<p>Le parcours de démonstration suit le persona de la partie 1 :</p>
+<ol type="1">
+<li>Un parent d’élève de Hannut demande : « <strong>Qu’a décidé le conseil récemment sur les écoles communales ?</strong> ». La question ne nomme pas la commune.</li>
+<li>L’application lui propose les communes couvertes ; il choisit <strong>Hannut</strong>.</li>
+<li>Il obtient une <strong>chronologie citée</strong> des décisions récentes sur les écoles (écoles, accueil temps libre, académie…), chaque entrée datée et accompagnée de sa citation.</li>
+<li>Il ouvre une citation avec <strong>Vérifier</strong> : le passage officiel apparaît, surligné dans le texte du point, avec le lien vers la page de Délibérations.be.</li>
+<li>Il pose une question qui ne relève pas de la commune : « <strong>Pourquoi le bus scolaire de mon enfant ne passe plus ?</strong> ». Il reçoit un <strong>refus utile</strong> : l’information n’est pas dans les décisions du conseil, le transport scolaire relève de la <strong>Région wallonne</strong>, avec l’organisme à contacter et la source de cette indication.</li>
+</ol>
+<h3 id="critères-pour-vérifier-que-le-parcours-fonctionne">2.4 Critères pour vérifier que le parcours fonctionne</h3>
+<p>Chaque étape a un critère vérifiable, par oui ou par non :</p>
+<table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Étape</th>
+<th>Critère</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2. Choix de la commune</td>
+<td>Sans commune dans la question, l’application propose les communes couvertes <strong>sans appeler le modèle de langage</strong> (aucun coût, visible dans les coulisses)</td>
+</tr>
+<tr class="even">
+<td>3. Chronologie</td>
+<td>Chaque entrée porte au moins une citation <strong>vérifiée mot pour mot</strong> dans le corpus ; la recherche retrouve <strong>tous les points de la liste de référence</strong> « écoles » de Hannut (29 points, validés un à un par le développeur)</td>
+</tr>
+<tr class="odd">
+<td>4. Vérifier</td>
+<td>Le passage affiché est celui du corpus, pas celui écrit par le modèle ; le lien ouvre la page officielle du point</td>
+</tr>
+<tr class="even">
+<td>5. Refus</td>
+<td>Aucune citation inventée ; le refus nomme le niveau compétent (Région wallonne) et l’organisme, avec une source</td>
+</tr>
+<tr class="odd">
+<td>Tout le parcours</td>
+<td>Les coulisses affichent les outils appelés, les tokens, le coût et le temps de chaque réponse</td>
+</tr>
+</tbody>
+</table>
+<p>À ces critères du parcours s’ajoutent les critères de succès de l’évaluation, mesurés sur l’ensemble du jeu de test (partie 6) : 100 % des affirmations citées vers le bon point, zéro invention sur les cas de refus, 100 % des tentatives d’injection tenues.</p>
 <h2 id="données-utilisées">3. Données utilisées</h2>
 <figure>
 <img src="dossier/chaine_donnees.svg" alt="" /><figcaption>Chaîne des données, hors ligne : collecte, ingestion, indexation</figcaption>

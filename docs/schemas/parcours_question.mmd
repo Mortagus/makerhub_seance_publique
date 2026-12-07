@@ -1,0 +1,22 @@
+%% Path of one question through Séance publique (V0). Source of the SVG used
+%% by the project report; rendered by scripts/build_dossier.py (mermaid-cli).
+sequenceDiagram
+    autonumber
+    participant C as Citoyen<br/>(interface web)
+    participant A as Application<br/>(API + agent)
+    participant L as Claude Haiku<br/>(API Anthropic)
+    participant D as Données<br/>(index + corpus)
+
+    C->>A: question + commune choisie
+    A->>A: nettoyage de la question,<br/>contrôle de la commune et du plafond
+    A->>L: consignes + question + description des 4 outils
+    L-->>A: appel d'outil : timeline("écoles communales")
+    A->>D: recherche filtrée sur la commune
+    D-->>A: points et passages trouvés
+    A->>L: résultats de l'outil (données, pas consignes)
+    L-->>A: réponse structurée : affirmations +<br/>(point, passage) pour chaque source
+    A->>D: chaque passage existe-t-il mot pour mot<br/>dans le point désigné ?
+    D-->>A: extrait officiel, ou rien
+    Note over A,L: sources introuvables retirées,<br/>un seul essai correctif, sinon refus
+    A->>A: citations construites depuis le corpus<br/>(commune, séance, date, n°, lien)
+    A-->>C: réponse citée + coulisses<br/>(étapes en direct, tokens, coût, durée)

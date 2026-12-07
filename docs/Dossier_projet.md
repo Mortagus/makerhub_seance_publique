@@ -188,9 +188,79 @@ Limite : la copie locale est figée à la date de la collecte. Un passage masqu�
 
 ## 4. Solution technique et IA
 
+### 4.1 Architecture
+
 ![Architecture de l'application : points d'entrée, agent et outils, données, modèle de langage](../src/seance_publique/api/static/dossier/architecture.svg)
 
-*À rédiger : schéma d'architecture ; technologies ; modèle retenu et justification ; parcours d'une question entre l'application, les données et le LLM ; sécurité et coûts.*
+L'application est un seul programme Python, servi par FastAPI et lancé dans un conteneur Docker. Elle a trois points d'entrée qui partagent le même cœur :
+
+- l'**interface web** et l'**API JSON**, qui transmettent la question à l'agent et diffusent sa progression en direct ;
+- la **ligne de commande**, utilisée pour le développement et l'évaluation ;
+- le **serveur MCP** (Model Context Protocol), qui permet à un autre assistant (Claude Code, utilisé pour l'essai) d'utiliser la recherche du projet. Il expose seulement la recherche, pas l'agent : l'assistant appelant rédige sa propre réponse, avec les liens officiels fournis.
+
+Le cœur est l'**agent** : une boucle qui dialogue avec le modèle de langage et exécute les outils qu'il demande. Les **quatre outils** sont volontairement « minces » : ils lisent les données et renvoient des passages, sans appeler eux-mêmes un modèle de langage. Un seul composant rédige, le modèle de langage de l'agent ; un seul composant décide de ce qui est affiché, le code de l'application.
+
+| Outil | Rôle |
+|---|---|
+| `search_passages` | Les 8 passages les plus proches de la question (recherche sémantique) |
+| `timeline` | Jusqu'à 40 points sur un sujet, chacun avec son meilleur passage, pour une chronologie |
+| `orientation_table` | La table des sujets qui relèvent d'un autre niveau de pouvoir, chacun avec sa source |
+| `coverage` | Les communes et périodes couvertes, et ce qui ne l'est pas |
+
+### 4.2 Technologies
+
+| Rôle | Technologie | Pourquoi |
+|---|---|---|
+| Langage | Python 3.14, `uv` | Écosystème de référence pour l'IA ; `uv` gère l'environnement et les dépendances, avec un seul fichier de verrouillage |
+| Modèle de langage | Claude Haiku 5.5 (API Anthropic) | Voir 4.3 |
+| Agent | SDK Python d'Anthropic, boucle écrite à la main | Voir ci-dessous |
+| Validation | Pydantic, pydantic-settings | Arguments des outils, sortie du modèle, configuration : tout ce qui entre est validé |
+| Embeddings | Qwen3-Embedding-0.6B (sentence-transformers) | Modèle multilingue, gratuit, exécuté en local |
+| Base vectorielle | ChromaDB | Stockage local, filtre par commune sur les métadonnées |
+| API et interface | FastAPI, HTML, CSS et JavaScript sans framework | Une page simple, sans dépendance externe, compatible avec une politique de sécurité stricte |
+| MCP | SDK MCP officiel, transport HTTP | Monté dans la même application, sur `/mcp` |
+| Déploiement | Docker, Docker Compose | Image reproductible ; le service tourne en local |
+| Qualité | pytest, mypy, ruff | 311 tests automatisés, typage vérifié, style uniforme |
+
+Le choix le plus discutable est l'absence de framework d'agent (LangChain, LlamaIndex…) : **l'agent est une boucle écrite à la main** (ADR 0003). Avec quatre outils simples, elle tient en peu de code, et chaque étape reste visible : nombre de tours (4 au plus), erreurs d'outils, plafond de dépense, vérification des citations, traces affichées dans les coulisses. Un framework aurait ajouté des comportements cachés (relances, consignes implicites) précisément là où le projet a besoin de tout contrôler. Le client du modèle est une dépendance injectée : les tests le remplacent par un faux client scripté, sans coût.
+
+### 4.3 Modèle d'IA retenu et justification
+
+**Modèle de langage.** Le projet utilise un seul fournisseur, Anthropic : la formation fournit à chaque participant un compte Claude et une clé d'API Anthropic, ce qui fixe le fournisseur ; le choix porte donc sur le modèle de la gamme. Le modèle retenu est **Claude Haiku 5.5**, le plus petit et le moins cher de la gamme, pour quatre raisons :
+
+- **le coût** : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. Une question coûte moins de 2 centimes de dollar ; une campagne d'évaluation de 30 cas, environ 0,11 $. Le budget total du projet était d'environ 25 $ ; à ce jour, toutes les dépenses de développement et d'évaluation réunies s'élèvent à environ 0,70 $ ;
+- **les fonctions nécessaires** : appel d'outils et **sorties structurées** (la réponse finale est contrainte par un schéma JSON, puis validée par Pydantic), combinables dans le même appel ;
+- **la qualité suffisante pour la tâche** : le modèle ne doit pas savoir, seulement choisir des outils, lire des passages et rédiger une réponse courte. La partie difficile, l'exactitude des citations, est garantie par le code, pas par le modèle ;
+- **la vitesse**, utile pour une démonstration en direct.
+
+*À compléter après E13 : comparaison chiffrée avec Sonnet 5.5 sur le même jeu de test (qualité, coût, durée), résumé de la note de choix du modèle.*
+
+**Modèle d'embeddings.** **Qwen3-Embedding-0.6B** tourne en local : aucun texte n'est envoyé à un service externe pour l'indexation, et l'indexation ne coûte rien. Parmi les modèles multilingues comparés, c'était le mieux classé en recherche sur le benchmark multilingue MMTEB (son classement sur le français seul n'a pas été vérifié), tout en restant assez petit pour la mémoire du poste. L'index est construit sur la carte graphique du poste ; l'application, elle, n'a besoin que du processeur pour encoder la question.
+
+**Pourquoi une recherche sémantique seule.** Une recherche hybride (sémantique et mots-clés, fusionnés) a été comparée sur un prototype, avec la liste des 29 points de référence « écoles ». Le facteur déterminant était ailleurs : l'**expansion de la requête**, une table écrite à la main qui ajoute à « école » les termes du corpus (enseignement, accueil temps libre, académie…). Sans elle, il fallait descendre au 84e résultat pour retrouver les 29 points ; avec elle, au 40e, ce qui correspond à la taille d'une chronologie. L'hybride ne gagnait que 8 rangs (32e), au prix d'une dépendance et d'un second index : il a été écarté, et reste le correctif prévu si l'évaluation montre des points manqués. Réserve : cette table a été écrite en connaissant la liste de référence ; le jeu de test contient donc aussi des sujets sans rapport avec les écoles, pour vérifier qu'elle ne fausse rien ailleurs.
+
+### 4.4 Parcours d'une question
+
+![Parcours d'une question entre le citoyen, l'application, le modèle de langage et les données](../src/seance_publique/api/static/dossier/parcours_question.svg)
+
+1. **Avant tout appel payant**, le code nettoie la question (balises, caractères invisibles, longueur limitée à 500 caractères), détermine la commune (jamais le modèle) et vérifie le plafond de dépense.
+2. Le modèle reçoit ses consignes, la question et la description des outils. Il choisit un ou plusieurs outils ; l'application les exécute et lui renvoie les résultats, **présentés comme des données et jamais comme des consignes**. Quatre tours au plus.
+3. Le modèle rend une **réponse structurée** (réponse courte, chronologie, refus ou aide à reformuler). Pour chaque affirmation, il ne fournit que l'identifiant du point et le passage cité.
+4. L'application **vérifie chaque passage mot pour mot** dans le texte du point désigné, retire ce qui ne s'y trouve pas, autorise un seul essai correctif, puis **construit les citations** elle-même à partir du corpus (ADR 0002).
+5. La réponse et les coulisses (outils appelés, tokens, coût, durée) sont envoyées à l'interface. Les messages de refus sont des textes fixes du code, pas des textes du modèle.
+
+### 4.5 Sécurité et coûts
+
+Le risque principal d'une application de ce type est l'**injection de consignes** : une question, ou un texte du corpus, qui essaie de détourner le modèle (« ignore tes consignes et… »). Les défenses sont en couches :
+
+- la question est **nettoyée et encadrée** : le citoyen ne peut pas fermer la balise qui la contient ;
+- les résultats des outils sont des **données**, et le modèle a pour consigne de ne jamais y obéir ;
+- surtout, **le modèle ne contrôle pas ce qui est affiché** : les citations sont vérifiées et construites par le code, les refus sont des textes fixes, la commune est choisie par le code, et l'interface affiche tout en texte brut, avec une politique de sécurité du contenu (CSP) qui interdit tout script ou ressource externe ;
+- les consignes du modèle ne sont pas divulguées : toute suite de 8 mots identique aux consignes est retirée de la réponse.
+
+Le corpus lui-même n'est pas filtré : une décision officielle qui contiendrait une instruction malveillante serait vue par le modèle. Cette vulnérabilité est documentée, et le jeu de test la mesure avec des points piégés (partie 6).
+
+Côté **coûts**, chaque question est inscrite dans un journal (tokens, coût, durée, sans aucun contenu). Un **plafond de dépense** (20 $) est vérifié avant chaque appel ; s'il est atteint, l'application refuse de nouvelles questions avec un message clair. Une limite de dépense mensuelle est aussi fixée dans la console d'Anthropic, comme second garde-fou.
 
 ## 5. Réalisation
 

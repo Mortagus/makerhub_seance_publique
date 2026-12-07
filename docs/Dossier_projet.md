@@ -11,9 +11,10 @@ depot: "https://github.com/Mortagus/makerhub_seance_publique"
 Source unique du dossier projet (E16 de Plan_implementation.md). Ne pas
 modifier dossier.html à la main : `uv run python scripts/build_dossier.py`
 régénère la page de la démo (/dossier.html) et le PDF.
-Captures : src/seance_publique/api/static/dossier/, référencées par le chemin
-relatif ../src/seance_publique/api/static/dossier/<fichier>.png (lisible sur
-GitHub, réécrit par le script).
+Captures et schémas : src/seance_publique/api/static/dossier/, référencés par
+le chemin relatif ../src/seance_publique/api/static/dossier/<fichier> (lisible
+sur GitHub, réécrit par le script). Schémas : sources Mermaid dans
+docs/schemas/*.mmd, SVG générés par le script (ne pas les modifier à la main).
 Statut : plan validé par Benj le 7 déc. 2026 ; les parties marquées
 « À rédiger » attendent leur premier jet.
 -->
@@ -32,9 +33,13 @@ Statut : plan validé par Benj le 7 déc. 2026 ; les parties marquées
 
 ## 3. Données utilisées
 
+![Chaîne des données, hors ligne : collecte, ingestion, indexation](../src/seance_publique/api/static/dossier/chaine_donnees.svg)
+
 *À rédiger : origine (Délibérations.be, 5 communes) ; nature et format ; collecte et préparation (ADR 0001) ; exemple anonymisé ; précautions sur les données personnelles.*
 
 ## 4. Solution technique et IA
+
+![Architecture de l'application : points d'entrée, agent et outils, données, modèle de langage](../src/seance_publique/api/static/dossier/architecture.svg)
 
 *À rédiger : schéma d'architecture ; technologies ; modèle retenu et justification ; parcours d'une question entre l'application, les données et le LLM ; sécurité et coûts.*
 

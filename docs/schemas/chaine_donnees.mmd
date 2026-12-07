@@ -1,0 +1,10 @@
+%% Offline data pipeline of Séance publique (V0). Source of the SVG used by
+%% the project report; rendered by scripts/build_dossier.py (mermaid-cli).
+flowchart LR
+    site["Délibérations.be<br/>pages publiques<br/>des conseils"]
+    brut[("HTML brut<br/>data/raw")]
+    corpus[("Corpus de points<br/>source de vérité")]
+    index[("Index ChromaDB<br/>fragments + embeddings<br/>Qwen3-Embedding-0.6B")]
+    site -- "collecte<br/>1 page / 120 s" --> brut
+    brut -- "ingerer" --> corpus
+    corpus -- "indexer<br/>(GPU)" --> index

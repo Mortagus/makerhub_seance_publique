@@ -1,0 +1,33 @@
+%% Application architecture of Séance publique (V0). Source of the SVG used
+%% by the project report; rendered by scripts/build_dossier.py (mermaid-cli).
+%% The offline data pipeline is in chaine_donnees.mmd.
+flowchart TB
+    web["Interface web<br/>+ dossier projet"]
+    cli["Ligne de commande"]
+    mcp["Client MCP"]
+
+    subgraph app["Application Séance publique (FastAPI, Docker)"]
+        api["API JSON + SSE"]
+        serveurmcp["Serveur MCP /mcp<br/>recherche seule"]
+        agent["Agent<br/>boucle sans framework"]
+        outils["4 outils minces<br/>search_passages · timeline<br/>orientation_table · coverage"]
+        verif["Vérification mot pour mot<br/>citations construites<br/>par le code"]
+        couts["Journal des coûts<br/>plafond 20 $"]
+    end
+
+    llm["Claude Haiku<br/>API Anthropic"]
+    index[("Index ChromaDB")]
+    corpus[("Corpus de points")]
+
+    web --> api
+    cli --> agent
+    mcp --> serveurmcp
+    api --> agent
+    agent <-- "messages +<br/>appels d'outils" --> llm
+    agent --> outils
+    agent --> verif
+    agent --> couts
+    outils --> index
+    outils --> corpus
+    serveurmcp --> index
+    verif --> corpus

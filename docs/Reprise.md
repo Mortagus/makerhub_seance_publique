@@ -4,7 +4,7 @@
 
 ## Prochaine étape (à lire en premier)
 
-> **7 déc. 2026 : E16 commencée avant E13** (choix de Benj ; E14 le plus tard possible). Plan du dossier validé tel quel ; le dossier est aussi une page de la démo (`/dossier.html`, lien « Découvrir le projet »). Source unique `docs/Dossier_projet.md`, génération `uv run python scripts/build_dossier.py` (page + PDF dans `dist/`). **Prochaine action** : premiers jets des parties (fiche E16 de `Plan_implementation.md`).
+> **7 déc. 2026 : E16 commencée avant E13** (choix de Benj ; E14 le plus tard possible). Plan du dossier validé tel quel ; le dossier est aussi une page de la démo (`/dossier.html`, lien « Découvrir le projet »). Source unique `docs/Dossier_projet.md`, génération `uv run python scripts/build_dossier.py` (schémas Mermaid de `docs/schemas/` en SVG, puis la page ; `--pdf` pour le PDF dans `dist/`, à la livraison). **Prochaine action** : premiers jets des parties (fiche E16 de `Plan_implementation.md`).
 >
 > **7 déc. 2026 : E12 faite, dépôt public** (poussé et passé en public par Benj, vérifié sans connexion). **Prochaine action : E13** (campagnes finales et notes ; fiche dans `Plan_implementation.md`). Historique de la séance :
 >

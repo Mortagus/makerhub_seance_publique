@@ -123,6 +123,8 @@ def test_project_report_is_served_without_script_or_inline_style(api):
     assert " style=" not in page.text and "data:" not in page.text
     assert not re.search(r"\son[a-z]+=", page.text)
     assert client.get("/dossier.css").status_code == 200
+    for image in re.findall(r'<img[^>]+src="([^"]+)"', page.text):
+        assert client.get(f"/{image}").status_code == 200, image
 
 
 def test_interface_script_never_inserts_html():

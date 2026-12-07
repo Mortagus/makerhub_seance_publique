@@ -127,7 +127,6 @@ body[data-droite="fermee"] .colonne-droite { display: none; }
 /* --- Left column --- */
 
 .colonne-gauche > p { margin: 0 0 0.75rem; font-size: 0.95rem; }
-.lien-inactif { text-decoration: underline dotted; }
 .pied { margin-top: 1.5rem; }
 
 .couverture { margin-top: 1.25rem; font-size: 0.875rem; }

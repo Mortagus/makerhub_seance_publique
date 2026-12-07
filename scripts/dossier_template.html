@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="$lang$">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title$ — Dossier projet</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="dossier.css">
+</head>
+<body>
+  <nav class="retour"><a href="./">← Retour à Séance publique</a></nav>
+  <header class="garde">
+    <h1>$title$</h1>
+$if(subtitle)$
+    <p class="sous-titre">$subtitle$</p>
+$endif$
+    <p class="auteur">$for(author)$$author$$sep$, $endfor$ · $date$</p>
+$if(depot)$
+    <p class="depot">Code source : <a href="$depot$">$depot$</a></p>
+$endif$
+  </header>
+$if(toc)$
+  <nav class="sommaire" aria-label="Sommaire">
+    <h2>Sommaire</h2>
+$toc$
+  </nav>
+$endif$
+  <main>
+$body$
+  </main>
+</body>
+</html>

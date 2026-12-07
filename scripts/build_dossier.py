@@ -91,6 +91,20 @@ def build_diagrams() -> None:
             print(f"Schéma : {output.relative_to(ROOT)}")
 
 
+def french_spacing(html: str) -> str:
+    """Use no-break spaces where French typography needs them.
+
+    Inside guillemets and before « : ; ? ! », so a line never starts with a
+    lone punctuation mark. Only the text between tags is changed.
+    """
+
+    def fix(text: str) -> str:
+        text = re.sub(r"« ", "«\u00a0", text)
+        return re.sub(r" ([»:;?!])", "\u00a0\\1", text)
+
+    return re.sub(r">([^<]+)<", lambda match: f">{fix(match.group(1))}<", html)
+
+
 def build_html() -> None:
     result = subprocess.run(
         [
@@ -111,6 +125,7 @@ def build_html() -> None:
     html = result.stdout.replace(IMAGE_PREFIX, "")
     html = re.sub(r'\s+style="[^"]*"', "", html)
     html = re.sub(r"<!--.*?-->\n?", "", html, flags=re.DOTALL)  # notes for the authors
+    html = french_spacing(html)
     HTML_OUTPUT.write_text(html, encoding="utf-8")
     print(f"Page : {HTML_OUTPUT.relative_to(ROOT)}")
 

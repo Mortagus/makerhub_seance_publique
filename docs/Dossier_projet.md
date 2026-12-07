@@ -120,9 +120,71 @@ Chaque étape a un critère vérifiable, par oui ou par non :
 
 ## 3. Données utilisées
 
+### 3.1 Origine et choix de la source
+
+Les données sont les **décisions des conseils communaux** de cinq communes (Hannut, Braives, Hélécine, Lincent, Wasseiges), telles que publiées sur le portail [Délibérations.be](https://www.deliberations.be) : **54 séances et 922 points**, de novembre 2025 à novembre 2026. Ce sont des documents publics, publiés en application du décret wallon du 18 mai 2022.
+
+Le périmètre est volontairement limité à **une année de décisions**. Les sites communaux publient aussi ces décisions, parfois depuis plus longtemps, sous d'autres formes (procès-verbaux en PDF) ; limiter la période évite d'avoir à concilier deux sources qui ne couvrent pas les mêmes séances. Sur cette année, le portail a été retenu comme **source unique**, pour quatre raisons :
+
+- **un seul format** pour toutes les communes, là où chaque site communal a sa propre présentation ;
+- **une page par point**, avec une adresse stable : c'est elle qui sert de lien dans chaque citation, et qui permet au citoyen de vérifier sur le site officiel ;
+- **le même texte** que le procès-verbal : sur une séance comparée point par point (Hannut, 22 janvier 2026), le texte des décisions est identique ou quasi identique dans les deux sources pour 18 points sur 19 ;
+- **un masquage des données personnelles** prévu par la plateforme : les communes peuvent y masquer des passages au titre du RGPD avant publication (voir 3.5).
+
+### 3.2 Nature et format
+
+Chaque **séance** a une date, une heure, un statut (« Projet de décision » avant le conseil, « Décision » après) et une liste de points. Chaque **point** est une page HTML qui contient :
+
+- un **intitulé**, souvent long et technique ;
+- une **matière** attribuée par la commune (« Enseignement », « Jeunesse »…), qui ne correspond pas toujours au sujet vu par le citoyen : à Hannut, les subventions aux écoles sont classées en « Administration générale ». Elle sert donc d'indice, jamais de filtre ;
+- un court **exposé** en langage plus courant, puis le **texte de la décision** dans sa forme juridique : les « Vu » (textes de loi), les « Considérant », le vote, puis les articles (« DÉCIDE : Article 1er… »). Certains points contiennent des tableaux.
+
+### 3.3 Collecte et préparation
+
 ![Chaîne des données, hors ligne : collecte, ingestion, indexation](../src/seance_publique/api/static/dossier/chaine_donnees.svg)
 
-*À rédiger : origine (Délibérations.be, 5 communes ; pourquoi l'agrégateur plutôt que les sites communaux : format unique, page stable par point pour le lien de citation) ; nature et format ; collecte et préparation (ADR 0001) ; exemple anonymisé ; précautions sur les données personnelles.*
+La préparation se fait hors ligne, en trois étapes séparées :
+
+1. **Collecte** : un script télécharge les pages du portail et les enregistre **telles quelles** (HTML brut), avec un journal de chaque requête (adresse, code HTTP, date, empreinte du fichier). Il respecte le fichier `robots.txt` du site : **120 secondes entre deux requêtes**, soit environ 11 heures par commune. Il s'identifie (nom du projet et adresse de contact) et s'arrête au premier signe de refus du serveur. Les quatre communes voisines ont été collectées sur un serveur, avec Docker, pendant plusieurs jours. Au total : 989 requêtes, 29 Mo de HTML.
+2. **Ingestion** : un second programme relit ces fichiers et en extrait les séances et les points. Le texte reçoit une **normalisation minimale** (espaces unifiées, paragraphes vides retirés ; une ligne de tableau devient un paragraphe), puis **n'est plus jamais modifié** : c'est la référence de la vérification des citations. Un point incomplet est rejeté et signalé, jamais ignoré en silence. Le résultat est un corpus de quelques fichiers JSON Lines, chargé en mémoire par l'application.
+3. **Indexation** : chaque point est découpé en fragments d'environ 300 mots, précédés de l'intitulé du point, puis transformé en vecteurs (embeddings) par un modèle qui tourne en local (Qwen3-Embedding-0.6B, sur la carte graphique du poste). Les vecteurs sont stockés dans ChromaDB : 2 506 fragments.
+
+Séparer la collecte du reste (ADR 0001) a été décisif : la collecte coûte des heures, l'ingestion quelques secondes. Chaque correction de l'analyse du HTML a été rejouée sans renvoyer une seule requête au portail.
+
+La collecte a aussi révélé les défauts de la source, que l'application signale au lieu de les cacher : **8 points annoncés** par le portail ne sont accessibles par aucun lien (Lincent et Wasseiges) ; les séances concernées sont marquées « incomplètes » dans la couverture.
+
+### 3.4 Exemple de point
+
+Voici un point réel du corpus, raccourci. Il ne contient **aucune donnée personnelle** ; il montre bien le langage administratif que l'outil doit rendre accessible.
+
+> **Hannut, conseil communal du 16 décembre 2025, point 34** — *Enseignement fondamental - Année scolaire 2025/2026 - Augmentation du cadre pédagogique dans l'enseignement maternel par suite de l'accroissement de la population (Ecole de Hannut III - Implantation de Thisnes) - Ratification d'une décision prise par le Collège communal* (matière : Enseignement)
+>
+> Il s'agit pour le Conseil communal de ratifier une décision du 20 novembre 2025 par laquelle le Collège communal a décidé l'ouverture d'un emploi à mi-temps dans l'enseignement maternel à l'école fondamentale de Hannut III (Implantation de Thisnes), et ce pour la période du 18 novembre 2025 au 3 juillet 2026 inclus. […]
+>
+> Vu le Code de la Démocratie locale et de la Décentralisation ;\
+> Vu l'Arrêté Royal du 27 août 1957 portant coordination des lois sur l'enseignement maternel et primaire ; […]
+>
+> À l'unanimité ; DÉCIDE :\
+> Article unique – Décide de ratifier la décision du Collège communal du 20 novembre 2025 […]
+
+Dans le corpus, ce point devient un enregistrement JSON : identifiant (le chemin de sa page), séance, numéro, intitulé, matière, exposé, liste des paragraphes et adresse officielle. Pour les tests automatisés, le projet n'utilise que des **points fictifs** écrits sur ce modèle (partie 6).
+
+### 3.5 Précautions
+
+**Données personnelles.** Un premier filtre existe en amont : Délibérations.be permet aux communes de **masquer des passages** au titre du RGPD. Le texte masqué n'est jamais publié ; la page affiche à sa place la mention « TEXTE MASQUÉ | RGPD ». Dans le corpus, on la trouve dans 7 points de trois communes (Braives, Hélécine, Lincent), par exemple à la place du propriétaire d'une parcelle et de son adresse. Les données collectées sont donc celles que la commune a choisi de rendre publiques.
+
+Ce masquage n'est pas systématique : les décisions nomment toujours les élus et les représentants qui agissent dans leur fonction (c'est normal pour une décision publique), et parfois des particuliers (le secrétaire d'une association, la personne qui a introduit une demande de subside). Le projet ne masque rien de plus : la citation doit être **identique mot pour mot** au texte publié. Il limite en revanche ce qu'on peut en faire :
+
+- une question centrée sur un **particulier** est refusée, sans même lancer de recherche ;
+- le modèle a pour consigne de ne pas reprendre dans ses réponses une adresse ou une date de naissance présentes dans un passage ;
+- le journal de l'application ne garde **ni les questions, ni les passages, ni les réponses**, seulement les mesures (tokens, coût, durée) ;
+- l'interface prévient que la question est envoyée au fournisseur du modèle de langage, et demande de ne pas y mettre de données personnelles.
+
+Limite : la copie locale est figée à la date de la collecte. Un passage masqué par la commune **après** cette date resterait visible dans le corpus du projet ; une nouvelle collecte régulière le corrigerait (partie 7).
+
+**Réutilisation.** Le portail ne publie aucune condition de réutilisation de ses contenus. Un courrier a été envoyé à iMio (copie à la Ville de Hannut) le 18 novembre 2026 pour les demander ; sans réponse, la règle suivante a été appliquée : **copie locale, jamais redistribuée**. Le corpus n'est pas dans le dépôt public du projet, et chaque citation renvoie à la page officielle du point.
+
+**Erreurs de la source.** Les textes officiels contiennent des coquilles. Un point de Hannut (janvier 2026) cite un budget « adopté par le Conseil communal le 16 décembre 2026 », au lieu de 2025. L'application ne corrige jamais une citation, sinon la vérification mot pour mot n'aurait plus de sens ; la date affichée est celle de la séance, tirée du corpus.
 
 ## 4. Solution technique et IA
 

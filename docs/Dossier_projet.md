@@ -21,7 +21,7 @@ Statut : plan validé par Benj le 7 déc. 2026 ; les parties marquées
 
 ## Résumé
 
-*À rédiger : cinq lignes pour un lecteur qui ne lira que cela (le problème, la réponse, ce qui tourne, le résultat de l'évaluation, la limite principale).*
+Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs que peu de citoyens savent lire. **Séance publique** est un assistant qui répond à leurs questions sur les décisions de cinq communes de Hesbaye (Hannut et quatre voisines, une année de séances), en citant le passage officiel exact, ou qui refuse explicitement de répondre et indique le niveau de pouvoir compétent. Un modèle de langage (Claude Haiku 5.5), utilisé comme agent avec quatre outils, cherche les décisions et rédige la réponse ; le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références, si bien que le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles : interface web, API, serveur MCP et conteneur Docker. Sur un jeu de 30 cas de test, *[à compléter avec la campagne finale : refus attendus tenus, injections tenues, rappel du scénario, coût moyen par question]*. Sa principale limite : le code garantit que le passage cité existe, pas qu'il soutient toute l'affirmation ; ce point n'est encore jugé qu'à la main.
 
 ## 1. Présentation du projet
 

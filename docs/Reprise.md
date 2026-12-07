@@ -1,10 +1,12 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 7 décembre 2026 (E12 en cours : nettoyage fait, reste le push et le passage en public). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 7 décembre 2026 (E12 faite : dépôt public ; ensuite E13). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
-> **7 déc. 2026 : E12 en cours.** Relecture faite : historique et secrets vérifiés, README à jour ; Benj garde `Brouillon_courrier_iMio.md` et `Consignes maker hub_ devIA.docx` publiés, sans réécriture d'historique (fiche E12 de `Plan_implementation.md`). **Reste** : feu vert de Benj, puis Claude pousse `main` et passe le dépôt en public (`gh repo edit --visibility public`). Ensuite : E13.
+> **7 déc. 2026 : E12 faite, dépôt public** (poussé et passé en public par Benj, vérifié sans connexion). **Prochaine action : E13** (campagnes finales et notes ; fiche dans `Plan_implementation.md`). Historique de la séance :
+>
+> **7 déc. 2026 : E12 en cours.** Relecture faite : historique et secrets vérifiés, README à jour ; Benj garde `Brouillon_courrier_iMio.md` et `Consignes maker hub_ devIA.docx` publiés, sans réécriture d'historique (fiche E12 de `Plan_implementation.md`). Push et passage en public faits par Benj.
 >
 > **6 déc. 2026 (soir), fin de séance : E10 et E11 relues par Benj** (5 choix validés, dont le profil `app` : `docker compose stop app` pour arrêter). Conteneur arrêté. **Prochaine action, au centre de formation : E12** (dépôt public, au plus tard le mer. 16 déc. au matin) : lire les « Règles de travail » puis la fiche E12 de `Plan_implementation.md` (relecture des fichiers suivis, Q41 ; `Brouillon_courrier_iMio.md` retiré tant qu'iMio n'a pas répondu ; README à jour ; historique sans `data`, `eval/resultats`, `.env`).
 >

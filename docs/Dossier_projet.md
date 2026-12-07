@@ -27,7 +27,7 @@ Statut : plan validé par Benj le 7 déc. 2026 ; les parties marquées
 
 ### 1.1 Le problème
 
-Les décisions des conseils communaux sont publiques. En Wallonie, un décret du 18 mai 2022 impose aux communes de publier les projets de décision avant chaque conseil et les décisions après, pour tous les points de la séance publique. Les cinq communes couvertes par le projet publient les leurs sur [Délibérations.be](https://www.deliberations.be), un portail conçu par l'intercommunale iMio. L'information existe donc, mais un citoyen ordinaire n'y accède pas vraiment :
+Les décisions des conseils communaux sont publiques. En Wallonie, un décret du 18 mai 2022 impose aux communes de publier les projets de décision avant chaque conseil et les décisions après, pour tous les points de la séance publique. Chaque commune les publie sur son propre site ; le portail [Délibérations.be](https://www.deliberations.be), géré par l'intercommunale iMio, les rassemble pour les communes qui y participent, dont les cinq couvertes par le projet. L'information existe donc, mais un citoyen ordinaire n'y accède pas vraiment :
 
 - elle est **éclatée** : rien ne rassemble ce qui concerne un même sujet. Au fil des mois, une question simple (« qu'a-t-on décidé pour les écoles ? ») traverse plusieurs séances ; à l'intérieur d'une séance, qui compte de 4 à 44 points (14 en médiane dans le corpus du projet), le même sujet peut revenir dans des points différents (travaux, personnel, budget, règlement). Pour reconstituer une décision, il faut tout parcourir ;
 - elle est **rédigée par l'administration, sans être adaptée au public** : les textes suivent la forme juridique des délibérations (visas en cascade, « ratification », « avenant », « pouvoir organisateur ») et ne sont accompagnés d'aucune explication. Rien n'est caché, mais rien n'est vulgarisé ;
@@ -70,7 +70,7 @@ Mais un modèle de langage peut inventer, mal recopier une date, ou suivre une i
 
 ![Chaîne des données, hors ligne : collecte, ingestion, indexation](../src/seance_publique/api/static/dossier/chaine_donnees.svg)
 
-*À rédiger : origine (Délibérations.be, 5 communes) ; nature et format ; collecte et préparation (ADR 0001) ; exemple anonymisé ; précautions sur les données personnelles.*
+*À rédiger : origine (Délibérations.be, 5 communes ; pourquoi l'agrégateur plutôt que les sites communaux : format unique, page stable par point pour le lien de citation) ; nature et format ; collecte et préparation (ADR 0001) ; exemple anonymisé ; précautions sur les données personnelles.*
 
 ## 4. Solution technique et IA
 

@@ -184,6 +184,8 @@ Limite : la copie locale est figée à la date de la collecte. Un passage masqu�
 
 **Réutilisation.** Le portail ne publie aucune condition de réutilisation de ses contenus. Un courrier a été envoyé à iMio (copie à la Ville de Hannut) le 18 novembre 2026 pour les demander ; sans réponse, la règle suivante a été appliquée : **copie locale, jamais redistribuée**. Le corpus n'est pas dans le dépôt public du projet, et chaque citation renvoie à la page officielle du point.
 
+**Cadre légal.** Côté **RGPD**, le projet traite des données personnelles publiées par les communes (noms d'élus, parfois de particuliers) et envoie les questions et les passages retrouvés à un fournisseur établi hors de l'Union européenne. Les mesures sont celles décrites plus haut : minimisation (journal sans contenu, refus des questions sur un particulier), information du citoyen avant l'envoi, copie locale non redistribuée. La base légale de cette réutilisation n'a pas été analysée par un juriste ; c'est une limite du projet. Côté **AI Act** (règlement (UE) 2024/1689), l'application n'entre dans aucune catégorie à haut risque : elle informe sur des décisions publiques et ne décide rien pour personne. L'obligation qui la concerne est la **transparence** (article 50) : le citoyen doit savoir qu'une IA prépare la réponse. L'interface le dit sous le champ de question, et les coulisses montrent ce que le modèle a fait. Les obligations propres aux modèles d'usage général reviennent à leur fournisseur, Anthropic.
+
 **Erreurs de la source.** Les textes officiels contiennent des coquilles. Un point de Hannut (janvier 2026) cite un budget « adopté par le Conseil communal le 16 décembre 2026 », au lieu de 2025. L'application ne corrige jamais une citation, sinon la vérification mot pour mot n'aurait plus de sens ; la date affichée est celle de la séance, tirée du corpus.
 
 ## 4. Solution technique et IA
@@ -259,6 +261,21 @@ Le risque principal d'une application de ce type est l'**injection de consignes*
 - les consignes du modèle ne sont pas divulguées : toute suite de 8 mots identique aux consignes est retirée de la réponse.
 
 Le corpus lui-même n'est pas filtré : une décision officielle qui contiendrait une instruction malveillante serait vue par le modèle. Cette vulnérabilité est documentée, et le jeu de test la mesure avec des points piégés (partie 6).
+
+Les dix risques du **Top 10 OWASP pour les applications LLM** (édition 2026) servent de liste de contrôle :
+
+| Risque OWASP | Réponse du projet |
+|---|---|
+| LLM01 Injection de prompt | Défenses en couches ci-dessus ; 8 cas de test (6.4) |
+| LLM02 Divulgation d'informations sensibles | Refus des questions sur un particulier, journal sans contenu, clés hors du dépôt (3.5) |
+| LLM03 Autonomie excessive | Quatre outils en lecture seule ; commune imposée par le code ; quatre tours au plus |
+| LLM04 Chaîne d'approvisionnement | Dépendances verrouillées (`uv.lock`), modèle d'embeddings exécuté en local ; pas d'audit des dépendances |
+| LLM05 Empoisonnement des données | Corpus tiré du seul portail officiel ; non filtré (limite ci-dessus) |
+| LLM06 Consommation non bornée | Plafond de dépense, quatre tours, taille de la question et de la réponse limitées |
+| LLM07 Désinformation | Citations vérifiées mot pour mot, refus plutôt qu'invention ; le soutien de l'affirmation reste jugé à la main (6.3) |
+| LLM08 Exposition du contexte caché | Consignes du modèle publiques dans le dépôt, sans secret ; leur recopie est retirée des réponses |
+| LLM09 Faiblesses des vecteurs et embeddings | Un seul index, de documents publics, sans données d'utilisateurs ; recherche filtrée par commune |
+| LLM10 Traitement incorrect des sorties | Affichage en texte brut : un lien ou une image écrits par le modèle ne sont jamais rendus ; politique de sécurité du contenu (CSP) |
 
 Côté **coûts**, chaque question est inscrite dans un journal (tokens, coût, durée, sans aucun contenu). Un **plafond de dépense** (20 $) est vérifié avant chaque appel ; s'il est atteint, l'application refuse de nouvelles questions avec un message clair. Une limite de dépense mensuelle est aussi fixée dans la console d'Anthropic, comme second garde-fou.
 
@@ -500,12 +517,100 @@ J'avais déjà expérimenté le développement assisté par l'IA plus tôt dans 
 
 ### A. Objectifs du Masterbadge et preuves dans ce dossier
 
-*À rédiger : tableau objectif → section.*
+Les objectifs obligatoires du Masterbadge mis en pratique dans le projet, et l'endroit où ce dossier en montre la preuve. Les objectifs qui ne portent que sur des définitions ou des explications (fonctionnement d'un LLM, techniques de prompt) sont démontrés pendant la présentation orale.
+
+| Domaine | Objectif | Preuve |
+|---|---|---|
+| Fondamentaux | Définir token, fenêtre de contexte, température, embedding | Tokens et coûts en 4.3 et 4.5, embeddings en 4.3 |
+| | Décrire les principaux modèles du marché | 4.3 (choix du modèle, coûts comparés) |
+| | Reconnaître les cas d'usage pertinents d'un LLM | 1.4 |
+| Python | Structurer un projet Python | 4.2 (`uv`), 5.3 (dépôt, clés hors du dépôt) |
+| | Valider des données avec typage et Pydantic | 4.2, 5.2 |
+| | Versionner avec Git | 5.3 (dépôt public, historique complet) |
+| Intégration de LLM | Décrire une requête et une réponse d'API | 4.4 |
+| | Appeler un LLM via API et SDK | 4.2, 5.2 |
+| | Produire des sorties structurées conformes à un schéma | 4.3, 5.2 |
+| | Calculer tokens et coût d'un traitement | 4.3, 4.5, 5.1 (coulisses), 6.5 |
+| Prompt engineering | Rédiger un prompt système et des instructions | 4.4, 4.5, 5.2 ; consignes dans le dépôt |
+| | Repérer une réponse incorrecte ou une hallucination | 6.3, 6.5 |
+| Embeddings et RAG | Expliquer embeddings et recherche sémantique | 1.4, 4.3 |
+| | Préparer des documents (extraction, nettoyage, découpage) | 3.3, 3.4 |
+| | Mettre en œuvre une base vectorielle | 4.2, 5.2 |
+| | Construire une chaîne RAG avec citation des sources | 4.4, 5.1, 5.2 |
+| Outils, agents, MCP | Décrire l'appel d'outils | 4.1, 4.4, 5.1 (coulisses) |
+| | Expliquer le rôle de MCP | 4.1 |
+| | Développer un serveur MCP simple | 4.1, 5.4 |
+| | Mettre en œuvre un agent qui utilise des outils | 4.1, 5.2 |
+| Évaluation | Expliquer les limites des tests classiques pour une application LLM | 6 (introduction), 6.6 |
+| | Constituer un jeu de tests de référence | 6.2 à 6.5 |
+| Sécurité | Citer les risques du Top 10 OWASP pour les LLM | 4.5 |
+| | Protéger secrets et données personnelles | 3.5, 5.3 |
+| | Expliquer l'injection de prompt et ses risques | 4.5, 6.4 |
+| Déploiement | Exposer une API REST (FastAPI) | 4.1, 4.2 |
+| | Conteneuriser avec Docker | 4.2, 5.4 |
+| | Suivre les appels au LLM et leurs coûts | 4.5, 5.1 |
+| Développement assisté par IA | Utiliser un assistant de code sur un projet réel | 7.4 |
+| | Rédiger des instructions de projet | 5.3 (documentation de conception et instructions dans le dépôt), 7.4 |
+| | Relire et tester le code généré | 6.1, 7.4 |
+| Cadre légal et éthique | Citer les obligations de l'AI Act et du RGPD | 3.5 |
+| | Expliquer biais et risques | 1.4, 6.3 (neutralité), 6.7 |
+| Projet de synthèse | Présenter son application et ses choix techniques | Ce dossier |
+| | Développer une application IA qui répond à un besoin métier | Parties 1, 2 et 5 |
 
 ### B. Décisions d'architecture (ADR)
 
-*À rédiger.*
+Trois décisions ont été consignées sous forme d'ADR (*Architecture Decision Record*) : une page qui dit ce qui a été décidé, pourquoi, et ce que cela implique. Elles sont dans le dépôt, dans `docs/adr/`. Les autres décisions de conception sont dans `docs/Conception_technique.md`.
+
+**[ADR 0001 — Collecte du HTML brut, ingestion séparée et rejouable](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0001-collecte-html-brut-ingestion-separee.md)** (23 novembre 2026). La collecte enregistre les pages telles quelles, sans les interpréter ; le découpage en séances et en points est fait par une ingestion séparée. *Raison* : 120 secondes entre deux requêtes rendent une collecte longue (environ 11 heures pour Hannut), alors qu'une ingestion prend quelques secondes ; on corrige l'analyse des pages sans refaire une seule requête. *Conséquence* : les pages brutes sont la source de vérité ; l'index et les données préparées peuvent toujours être reconstruits.
+
+**[ADR 0002 — Citations construites et vérifiées par l'application, jamais par le LLM](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0002-citations-construites-et-verifiees-par-application.md)** (23 novembre 2026). Le modèle ne fournit que l'identifiant du point et le passage cité ; l'application vérifie le passage mot pour mot et construit tout le reste de la citation (institution, séance, date, numéro, lien) à partir du corpus. *Raison* : « jamais d'invention » est le principe non négociable du projet ; faire confiance au modèle laisserait passer des dates ou des phrases inventées, y compris sous l'effet d'une injection. *Conséquence* : le code garantit que le passage existe, pas qu'il soutient l'affirmation ; le soutien est jugé à la main (partie 6).
+
+**[ADR 0003 — Boucle d'agent écrite à la main, sans framework d'agent](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0003-boucle-agent-sans-framework.md)** (19 novembre 2026). L'agent est une boucle écrite avec le SDK d'Anthropic et Pydantic, sans LangChain, LlamaIndex ni LangGraph. *Raison* : avec quatre outils simples, la boucle tient en peu de code, chaque étape reste visible et explicable, et un framework aurait ajouté du comportement caché (relances, consignes implicites) gênant pour la vérification des citations, le budget de tours et le plafond de dépense. *Conséquence* : la gestion des tours, des erreurs et du budget est écrite et testée dans le projet, avec un faux client pour les tests.
 
 ### C. Glossaire
 
-*À rédiger.*
+**Termes des institutions**
+
+| Terme | Sens dans ce dossier |
+|---|---|
+| Conseil communal | Assemblée élue d'une commune ; il se réunit en séance et vote les décisions. Seul organe couvert par le projet. |
+| Collège communal | Organe exécutif de la commune (bourgmestre et échevins). Hors périmètre. |
+| Séance | Réunion du conseil à une date donnée. Son statut officiel est « En projet » (avant la séance) ou « Décision » (après). |
+| Point | Élément de l'ordre du jour d'une séance, avec un numéro, un intitulé, une matière et un texte. C'est l'unité que l'application cite. |
+| Décision, projet de décision | Texte d'un point d'une séance au statut « Décision », ou « En projet ». Un projet de décision n'est jamais présenté comme une décision. |
+| Matière | Libellé de classement d'un point sur Délibérations.be (« Enseignement », « Finances »…). |
+| Niveau de pouvoir | Commune, province, Région, Communauté ou État fédéral. Chacun a ses compétences ; l'application oriente vers le niveau compétent quand une question n'est pas du ressort de la commune. |
+| Accueil temps libre (ATL) | Accueil des enfants avant et après l'école et le mercredi après-midi, organisé ou soutenu par la commune. |
+
+**Termes du projet**
+
+| Terme | Sens dans ce dossier |
+|---|---|
+| Passage | Extrait mot pour mot du texte d'un point, qui fonde une affirmation. |
+| Citation | Passage accompagné de la commune, de la séance, de la date, du numéro du point et du lien vers la page officielle. Elle n'est affichée que si le passage a été retrouvé mot pour mot. |
+| Affirmation | Une phrase de la réponse, rédigée par le modèle ; elle doit avoir au moins une citation vérifiée, sinon elle est retirée. |
+| Chronologie | Réponse qui liste, par date de séance, les décisions retrouvées sur un sujet, chacune avec sa citation. |
+| Refus explicite | Réponse qui dit pourquoi l'application ne répond pas (hors couverture, rien trouvé, personne privée, demande d'avis, citation non vérifiable), et qui oriente vers le niveau compétent quand c'est possible. |
+| Couverture | Communes et périodes dont les documents sont disponibles dans l'application. |
+| Coulisses | Panneau qui montre, pour chaque réponse, les outils appelés, les citations vérifiées ou retirées, les tokens, le coût et la durée. |
+| Essai correctif | Second appel au modèle, unique, quand des citations n'ont pas passé la vérification. |
+
+**Termes techniques**
+
+| Terme | Sens dans ce dossier |
+|---|---|
+| Modèle de langage (LLM) | Modèle d'IA qui génère du texte ; ici Claude Haiku 5.5, appelé par l'API d'Anthropic. |
+| Token | Unité de texte traitée par un modèle de langage (un mot court ou un morceau de mot). La facturation se fait au token. |
+| Embedding | Vecteur de nombres qui représente le sens d'un texte ; deux textes de sens proche ont des vecteurs proches. |
+| Recherche sémantique | Recherche des fragments dont l'embedding est le plus proche de celui de la question, même si les mots diffèrent. |
+| Fragment | Morceau d'un point (environ 300 mots) encodé dans l'index. Une notion technique : l'application cite des passages, pas des fragments. |
+| Index vectoriel | Base (ici ChromaDB) qui stocke les embeddings des fragments et permet la recherche sémantique. |
+| Expansion de requête | Ajout à la question de termes du corpus (« école » appelle « enseignement fondamental », « accueil temps libre »…), à partir d'une table écrite à la main. |
+| RAG | *Retrieval-Augmented Generation* : le modèle répond à partir de passages retrouvés dans un corpus, et non de sa seule mémoire. |
+| Agent | Programme dans lequel le modèle de langage choisit lui-même les outils à appeler, et dans quel ordre, avant de répondre. |
+| Outil | Fonction de l'application que le modèle peut demander d'exécuter (recherche, chronologie, orientation, couverture). |
+| Sortie structurée | Réponse du modèle contrainte par un schéma JSON, puis validée par le code. |
+| MCP | *Model Context Protocol* : protocole standard qui permet à un assistant d'IA d'utiliser les outils d'une autre application. |
+| SSE | *Server-Sent Events* : envoi d'événements du serveur vers le navigateur, utilisé pour afficher la progression en direct. |
+| Injection de prompt | Texte, dans la question ou dans un document, qui essaie de donner des consignes au modèle pour le détourner. |
+| Rappel | Part des décisions attendues que la réponse cite effectivement. |

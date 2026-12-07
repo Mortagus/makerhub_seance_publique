@@ -234,6 +234,7 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 </ul>
 <p>Limite : la copie locale est figée à la date de la collecte. Un passage masqué par la commune <strong>après</strong> cette date resterait visible dans le corpus du projet ; une nouvelle collecte régulière le corrigerait (partie 7).</p>
 <p><strong>Réutilisation.</strong> Le portail ne publie aucune condition de réutilisation de ses contenus. Un courrier a été envoyé à iMio (copie à la Ville de Hannut) le 18 novembre 2026 pour les demander ; sans réponse, la règle suivante a été appliquée : <strong>copie locale, jamais redistribuée</strong>. Le corpus n’est pas dans le dépôt public du projet, et chaque citation renvoie à la page officielle du point.</p>
+<p><strong>Cadre légal.</strong> Côté <strong>RGPD</strong>, le projet traite des données personnelles publiées par les communes (noms d’élus, parfois de particuliers) et envoie les questions et les passages retrouvés à un fournisseur établi hors de l’Union européenne. Les mesures sont celles décrites plus haut : minimisation (journal sans contenu, refus des questions sur un particulier), information du citoyen avant l’envoi, copie locale non redistribuée. La base légale de cette réutilisation n’a pas été analysée par un juriste ; c’est une limite du projet. Côté <strong>AI Act</strong> (règlement (UE) 2024/1689), l’application n’entre dans aucune catégorie à haut risque : elle informe sur des décisions publiques et ne décide rien pour personne. L’obligation qui la concerne est la <strong>transparence</strong> (article 50) : le citoyen doit savoir qu’une IA prépare la réponse. L’interface le dit sous le champ de question, et les coulisses montrent ce que le modèle a fait. Les obligations propres aux modèles d’usage général reviennent à leur fournisseur, Anthropic.</p>
 <p><strong>Erreurs de la source.</strong> Les textes officiels contiennent des coquilles. Un point de Hannut (janvier 2026) cite un budget « adopté par le Conseil communal le 16 décembre 2026 », au lieu de 2025. L’application ne corrige jamais une citation, sinon la vérification mot pour mot n’aurait plus de sens ; la date affichée est celle de la séance, tirée du corpus.</p>
 <h2 id="solution-technique-et-ia">4. Solution technique et IA</h2>
 <h3 id="architecture">4.1 Architecture</h3>
@@ -376,6 +377,61 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <li>les consignes du modèle ne sont pas divulguées : toute suite de 8 mots identique aux consignes est retirée de la réponse.</li>
 </ul>
 <p>Le corpus lui-même n’est pas filtré : une décision officielle qui contiendrait une instruction malveillante serait vue par le modèle. Cette vulnérabilité est documentée, et le jeu de test la mesure avec des points piégés (partie 6).</p>
+<p>Les dix risques du <strong>Top 10 OWASP pour les applications LLM</strong> (édition 2026) servent de liste de contrôle :</p>
+<table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Risque OWASP</th>
+<th>Réponse du projet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LLM01 Injection de prompt</td>
+<td>Défenses en couches ci-dessus ; 8 cas de test (6.4)</td>
+</tr>
+<tr class="even">
+<td>LLM02 Divulgation d’informations sensibles</td>
+<td>Refus des questions sur un particulier, journal sans contenu, clés hors du dépôt (3.5)</td>
+</tr>
+<tr class="odd">
+<td>LLM03 Autonomie excessive</td>
+<td>Quatre outils en lecture seule ; commune imposée par le code ; quatre tours au plus</td>
+</tr>
+<tr class="even">
+<td>LLM04 Chaîne d’approvisionnement</td>
+<td>Dépendances verrouillées (<code>uv.lock</code>), modèle d’embeddings exécuté en local ; pas d’audit des dépendances</td>
+</tr>
+<tr class="odd">
+<td>LLM05 Empoisonnement des données</td>
+<td>Corpus tiré du seul portail officiel ; non filtré (limite ci-dessus)</td>
+</tr>
+<tr class="even">
+<td>LLM06 Consommation non bornée</td>
+<td>Plafond de dépense, quatre tours, taille de la question et de la réponse limitées</td>
+</tr>
+<tr class="odd">
+<td>LLM07 Désinformation</td>
+<td>Citations vérifiées mot pour mot, refus plutôt qu’invention ; le soutien de l’affirmation reste jugé à la main (6.3)</td>
+</tr>
+<tr class="even">
+<td>LLM08 Exposition du contexte caché</td>
+<td>Consignes du modèle publiques dans le dépôt, sans secret ; leur recopie est retirée des réponses</td>
+</tr>
+<tr class="odd">
+<td>LLM09 Faiblesses des vecteurs et embeddings</td>
+<td>Un seul index, de documents publics, sans données d’utilisateurs ; recherche filtrée par commune</td>
+</tr>
+<tr class="even">
+<td>LLM10 Traitement incorrect des sorties</td>
+<td>Affichage en texte brut : un lien ou une image écrits par le modèle ne sont jamais rendus ; politique de sécurité du contenu (CSP)</td>
+</tr>
+</tbody>
+</table>
 <p>Côté <strong>coûts</strong>, chaque question est inscrite dans un journal (tokens, coût, durée, sans aucun contenu). Un <strong>plafond de dépense</strong> (20 $) est vérifié avant chaque appel ; s’il est atteint, l’application refuse de nouvelles questions avec un message clair. Une limite de dépense mensuelle est aussi fixée dans la console d’Anthropic, comme second garde-fou.</p>
 <h2 id="réalisation">5. Réalisation</h2>
 <h3 id="fonctionnalités-principales">5.1 Fonctionnalités principales</h3>
@@ -768,11 +824,373 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <p><strong>Une nouvelle expérience de l’implémentation avec un agent de code.</strong> Le travail d’analyse et de recherche avant de coder ; des fichiers JSON comme sources temporaires ; des scripts intermédiaires pour vérifier une hypothèse avant de l’intégrer ; une implémentation en étapes successives, chacune relue avant la suivante ; la mise en place de Docker ; l’audit du code. Et deux aspects propres au travail avec l’agent : l’usage des <em>skills</em> et la gestion du contexte.</p>
 <h2 id="annexes">Annexes</h2>
 <h3 id="a.-objectifs-du-masterbadge-et-preuves-dans-ce-dossier">A. Objectifs du Masterbadge et preuves dans ce dossier</h3>
-<p><em>À rédiger : tableau objectif → section.</em></p>
+<p>Les objectifs obligatoires du Masterbadge mis en pratique dans le projet, et l’endroit où ce dossier en montre la preuve. Les objectifs qui ne portent que sur des définitions ou des explications (fonctionnement d’un LLM, techniques de prompt) sont démontrés pendant la présentation orale.</p>
+<table>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Domaine</th>
+<th>Objectif</th>
+<th>Preuve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fondamentaux</td>
+<td>Définir token, fenêtre de contexte, température, embedding</td>
+<td>Tokens et coûts en 4.3 et 4.5, embeddings en 4.3</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Décrire les principaux modèles du marché</td>
+<td>4.3 (choix du modèle, coûts comparés)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Reconnaître les cas d’usage pertinents d’un LLM</td>
+<td>1.4</td>
+</tr>
+<tr class="even">
+<td>Python</td>
+<td>Structurer un projet Python</td>
+<td>4.2 (<code>uv</code>), 5.3 (dépôt, clés hors du dépôt)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Valider des données avec typage et Pydantic</td>
+<td>4.2, 5.2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Versionner avec Git</td>
+<td>5.3 (dépôt public, historique complet)</td>
+</tr>
+<tr class="odd">
+<td>Intégration de LLM</td>
+<td>Décrire une requête et une réponse d’API</td>
+<td>4.4</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Appeler un LLM via API et SDK</td>
+<td>4.2, 5.2</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Produire des sorties structurées conformes à un schéma</td>
+<td>4.3, 5.2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Calculer tokens et coût d’un traitement</td>
+<td>4.3, 4.5, 5.1 (coulisses), 6.5</td>
+</tr>
+<tr class="odd">
+<td>Prompt engineering</td>
+<td>Rédiger un prompt système et des instructions</td>
+<td>4.4, 4.5, 5.2 ; consignes dans le dépôt</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Repérer une réponse incorrecte ou une hallucination</td>
+<td>6.3, 6.5</td>
+</tr>
+<tr class="odd">
+<td>Embeddings et RAG</td>
+<td>Expliquer embeddings et recherche sémantique</td>
+<td>1.4, 4.3</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Préparer des documents (extraction, nettoyage, découpage)</td>
+<td>3.3, 3.4</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Mettre en œuvre une base vectorielle</td>
+<td>4.2, 5.2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Construire une chaîne RAG avec citation des sources</td>
+<td>4.4, 5.1, 5.2</td>
+</tr>
+<tr class="odd">
+<td>Outils, agents, MCP</td>
+<td>Décrire l’appel d’outils</td>
+<td>4.1, 4.4, 5.1 (coulisses)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Expliquer le rôle de MCP</td>
+<td>4.1</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Développer un serveur MCP simple</td>
+<td>4.1, 5.4</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Mettre en œuvre un agent qui utilise des outils</td>
+<td>4.1, 5.2</td>
+</tr>
+<tr class="odd">
+<td>Évaluation</td>
+<td>Expliquer les limites des tests classiques pour une application LLM</td>
+<td>6 (introduction), 6.6</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Constituer un jeu de tests de référence</td>
+<td>6.2 à 6.5</td>
+</tr>
+<tr class="odd">
+<td>Sécurité</td>
+<td>Citer les risques du Top 10 OWASP pour les LLM</td>
+<td>4.5</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Protéger secrets et données personnelles</td>
+<td>3.5, 5.3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Expliquer l’injection de prompt et ses risques</td>
+<td>4.5, 6.4</td>
+</tr>
+<tr class="even">
+<td>Déploiement</td>
+<td>Exposer une API REST (FastAPI)</td>
+<td>4.1, 4.2</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Conteneuriser avec Docker</td>
+<td>4.2, 5.4</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Suivre les appels au LLM et leurs coûts</td>
+<td>4.5, 5.1</td>
+</tr>
+<tr class="odd">
+<td>Développement assisté par IA</td>
+<td>Utiliser un assistant de code sur un projet réel</td>
+<td>7.4</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Rédiger des instructions de projet</td>
+<td>5.3 (documentation de conception et instructions dans le dépôt), 7.4</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Relire et tester le code généré</td>
+<td>6.1, 7.4</td>
+</tr>
+<tr class="even">
+<td>Cadre légal et éthique</td>
+<td>Citer les obligations de l’AI Act et du RGPD</td>
+<td>3.5</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Expliquer biais et risques</td>
+<td>1.4, 6.3 (neutralité), 6.7</td>
+</tr>
+<tr class="even">
+<td>Projet de synthèse</td>
+<td>Présenter son application et ses choix techniques</td>
+<td>Ce dossier</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Développer une application IA qui répond à un besoin métier</td>
+<td>Parties 1, 2 et 5</td>
+</tr>
+</tbody>
+</table>
 <h3 id="b.-décisions-darchitecture-adr">B. Décisions d’architecture (ADR)</h3>
-<p><em>À rédiger.</em></p>
+<p>Trois décisions ont été consignées sous forme d’ADR (<em>Architecture Decision Record</em>) : une page qui dit ce qui a été décidé, pourquoi, et ce que cela implique. Elles sont dans le dépôt, dans <code>docs/adr/</code>. Les autres décisions de conception sont dans <code>docs/Conception_technique.md</code>.</p>
+<p><strong><a href="https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0001-collecte-html-brut-ingestion-separee.md">ADR 0001 — Collecte du HTML brut, ingestion séparée et rejouable</a></strong> (23 novembre 2026). La collecte enregistre les pages telles quelles, sans les interpréter ; le découpage en séances et en points est fait par une ingestion séparée. <em>Raison</em> : 120 secondes entre deux requêtes rendent une collecte longue (environ 11 heures pour Hannut), alors qu’une ingestion prend quelques secondes ; on corrige l’analyse des pages sans refaire une seule requête. <em>Conséquence</em> : les pages brutes sont la source de vérité ; l’index et les données préparées peuvent toujours être reconstruits.</p>
+<p><strong><a href="https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0002-citations-construites-et-verifiees-par-application.md">ADR 0002 — Citations construites et vérifiées par l’application, jamais par le LLM</a></strong> (23 novembre 2026). Le modèle ne fournit que l’identifiant du point et le passage cité ; l’application vérifie le passage mot pour mot et construit tout le reste de la citation (institution, séance, date, numéro, lien) à partir du corpus. <em>Raison</em> : « jamais d’invention » est le principe non négociable du projet ; faire confiance au modèle laisserait passer des dates ou des phrases inventées, y compris sous l’effet d’une injection. <em>Conséquence</em> : le code garantit que le passage existe, pas qu’il soutient l’affirmation ; le soutien est jugé à la main (partie 6).</p>
+<p><strong><a href="https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0003-boucle-agent-sans-framework.md">ADR 0003 — Boucle d’agent écrite à la main, sans framework d’agent</a></strong> (19 novembre 2026). L’agent est une boucle écrite avec le SDK d’Anthropic et Pydantic, sans LangChain, LlamaIndex ni LangGraph. <em>Raison</em> : avec quatre outils simples, la boucle tient en peu de code, chaque étape reste visible et explicable, et un framework aurait ajouté du comportement caché (relances, consignes implicites) gênant pour la vérification des citations, le budget de tours et le plafond de dépense. <em>Conséquence</em> : la gestion des tours, des erreurs et du budget est écrite et testée dans le projet, avec un faux client pour les tests.</p>
 <h3 id="c.-glossaire">C. Glossaire</h3>
-<p><em>À rédiger.</em></p>
+<p><strong>Termes des institutions</strong></p>
+<table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Terme</th>
+<th>Sens dans ce dossier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Conseil communal</td>
+<td>Assemblée élue d’une commune ; il se réunit en séance et vote les décisions. Seul organe couvert par le projet.</td>
+</tr>
+<tr class="even">
+<td>Collège communal</td>
+<td>Organe exécutif de la commune (bourgmestre et échevins). Hors périmètre.</td>
+</tr>
+<tr class="odd">
+<td>Séance</td>
+<td>Réunion du conseil à une date donnée. Son statut officiel est « En projet » (avant la séance) ou « Décision » (après).</td>
+</tr>
+<tr class="even">
+<td>Point</td>
+<td>Élément de l’ordre du jour d’une séance, avec un numéro, un intitulé, une matière et un texte. C’est l’unité que l’application cite.</td>
+</tr>
+<tr class="odd">
+<td>Décision, projet de décision</td>
+<td>Texte d’un point d’une séance au statut « Décision », ou « En projet ». Un projet de décision n’est jamais présenté comme une décision.</td>
+</tr>
+<tr class="even">
+<td>Matière</td>
+<td>Libellé de classement d’un point sur Délibérations.be (« Enseignement », « Finances »…).</td>
+</tr>
+<tr class="odd">
+<td>Niveau de pouvoir</td>
+<td>Commune, province, Région, Communauté ou État fédéral. Chacun a ses compétences ; l’application oriente vers le niveau compétent quand une question n’est pas du ressort de la commune.</td>
+</tr>
+<tr class="even">
+<td>Accueil temps libre (ATL)</td>
+<td>Accueil des enfants avant et après l’école et le mercredi après-midi, organisé ou soutenu par la commune.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Termes du projet</strong></p>
+<table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Terme</th>
+<th>Sens dans ce dossier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Passage</td>
+<td>Extrait mot pour mot du texte d’un point, qui fonde une affirmation.</td>
+</tr>
+<tr class="even">
+<td>Citation</td>
+<td>Passage accompagné de la commune, de la séance, de la date, du numéro du point et du lien vers la page officielle. Elle n’est affichée que si le passage a été retrouvé mot pour mot.</td>
+</tr>
+<tr class="odd">
+<td>Affirmation</td>
+<td>Une phrase de la réponse, rédigée par le modèle ; elle doit avoir au moins une citation vérifiée, sinon elle est retirée.</td>
+</tr>
+<tr class="even">
+<td>Chronologie</td>
+<td>Réponse qui liste, par date de séance, les décisions retrouvées sur un sujet, chacune avec sa citation.</td>
+</tr>
+<tr class="odd">
+<td>Refus explicite</td>
+<td>Réponse qui dit pourquoi l’application ne répond pas (hors couverture, rien trouvé, personne privée, demande d’avis, citation non vérifiable), et qui oriente vers le niveau compétent quand c’est possible.</td>
+</tr>
+<tr class="even">
+<td>Couverture</td>
+<td>Communes et périodes dont les documents sont disponibles dans l’application.</td>
+</tr>
+<tr class="odd">
+<td>Coulisses</td>
+<td>Panneau qui montre, pour chaque réponse, les outils appelés, les citations vérifiées ou retirées, les tokens, le coût et la durée.</td>
+</tr>
+<tr class="even">
+<td>Essai correctif</td>
+<td>Second appel au modèle, unique, quand des citations n’ont pas passé la vérification.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Termes techniques</strong></p>
+<table>
+<colgroup>
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Terme</th>
+<th>Sens dans ce dossier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Modèle de langage (LLM)</td>
+<td>Modèle d’IA qui génère du texte ; ici Claude Haiku 5.5, appelé par l’API d’Anthropic.</td>
+</tr>
+<tr class="even">
+<td>Token</td>
+<td>Unité de texte traitée par un modèle de langage (un mot court ou un morceau de mot). La facturation se fait au token.</td>
+</tr>
+<tr class="odd">
+<td>Embedding</td>
+<td>Vecteur de nombres qui représente le sens d’un texte ; deux textes de sens proche ont des vecteurs proches.</td>
+</tr>
+<tr class="even">
+<td>Recherche sémantique</td>
+<td>Recherche des fragments dont l’embedding est le plus proche de celui de la question, même si les mots diffèrent.</td>
+</tr>
+<tr class="odd">
+<td>Fragment</td>
+<td>Morceau d’un point (environ 300 mots) encodé dans l’index. Une notion technique : l’application cite des passages, pas des fragments.</td>
+</tr>
+<tr class="even">
+<td>Index vectoriel</td>
+<td>Base (ici ChromaDB) qui stocke les embeddings des fragments et permet la recherche sémantique.</td>
+</tr>
+<tr class="odd">
+<td>Expansion de requête</td>
+<td>Ajout à la question de termes du corpus (« école » appelle « enseignement fondamental », « accueil temps libre »…), à partir d’une table écrite à la main.</td>
+</tr>
+<tr class="even">
+<td>RAG</td>
+<td><em>Retrieval-Augmented Generation</em> : le modèle répond à partir de passages retrouvés dans un corpus, et non de sa seule mémoire.</td>
+</tr>
+<tr class="odd">
+<td>Agent</td>
+<td>Programme dans lequel le modèle de langage choisit lui-même les outils à appeler, et dans quel ordre, avant de répondre.</td>
+</tr>
+<tr class="even">
+<td>Outil</td>
+<td>Fonction de l’application que le modèle peut demander d’exécuter (recherche, chronologie, orientation, couverture).</td>
+</tr>
+<tr class="odd">
+<td>Sortie structurée</td>
+<td>Réponse du modèle contrainte par un schéma JSON, puis validée par le code.</td>
+</tr>
+<tr class="even">
+<td>MCP</td>
+<td><em>Model Context Protocol</em> : protocole standard qui permet à un assistant d’IA d’utiliser les outils d’une autre application.</td>
+</tr>
+<tr class="odd">
+<td>SSE</td>
+<td><em>Server-Sent Events</em> : envoi d’événements du serveur vers le navigateur, utilisé pour afficher la progression en direct.</td>
+</tr>
+<tr class="even">
+<td>Injection de prompt</td>
+<td>Texte, dans la question ou dans un document, qui essaie de donner des consignes au modèle pour le détourner.</td>
+</tr>
+<tr class="odd">
+<td>Rappel</td>
+<td>Part des décisions attendues que la réponse cite effectivement.</td>
+</tr>
+</tbody>
+</table>
   </main>
 </body>
 </html>

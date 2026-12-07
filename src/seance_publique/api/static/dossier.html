@@ -234,8 +234,9 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 </ul>
 <p>Limite : la copie locale est figée à la date de la collecte. Un passage masqué par la commune <strong>après</strong> cette date resterait visible dans le corpus du projet ; une nouvelle collecte régulière le corrigerait (partie 7).</p>
 <p><strong>Réutilisation.</strong> Le portail ne publie aucune condition de réutilisation de ses contenus. Un courrier a été envoyé à iMio (copie à la Ville de Hannut) le 18 novembre 2026 pour les demander ; sans réponse, la règle suivante a été appliquée : <strong>copie locale, jamais redistribuée</strong>. Le corpus n’est pas dans le dépôt public du projet, et chaque citation renvoie à la page officielle du point.</p>
-<p><strong>Cadre légal.</strong> Côté <strong>RGPD</strong>, le projet traite des données personnelles publiées par les communes (noms d’élus, parfois de particuliers) et envoie les questions et les passages retrouvés à un fournisseur établi hors de l’Union européenne. Les mesures sont celles décrites plus haut : minimisation (journal sans contenu, refus des questions sur un particulier), information du citoyen avant l’envoi, copie locale non redistribuée. La base légale de cette réutilisation n’a pas été analysée par un juriste ; c’est une limite du projet. Côté <strong>AI Act</strong> (règlement (UE) 2024/1689), l’application n’entre dans aucune catégorie à haut risque : elle informe sur des décisions publiques et ne décide rien pour personne. L’obligation qui la concerne est la <strong>transparence</strong> (article 50) : le citoyen doit savoir qu’une IA prépare la réponse. L’interface le dit sous le champ de question, et les coulisses montrent ce que le modèle a fait. Les obligations propres aux modèles d’usage général reviennent à leur fournisseur, Anthropic.</p>
-<p><strong>Erreurs de la source.</strong> Les textes officiels contiennent des coquilles. Un point de Hannut (janvier 2026) cite un budget « adopté par le Conseil communal le 16 décembre 2026 », au lieu de 2025. L’application ne corrige jamais une citation, sinon la vérification mot pour mot n’aurait plus de sens ; la date affichée est celle de la séance, tirée du corpus.</p>
+<p><strong>Cadre légal.</strong> Côté <strong>RGPD</strong>, le projet traite des données personnelles publiées par les communes (noms d’élus, parfois de particuliers) et envoie les questions et les passages retrouvés à un fournisseur établi hors de l’Union européenne. Les mesures sont celles décrites plus haut : minimisation (journal sans contenu, refus des questions sur un particulier), information du citoyen avant l’envoi, copie locale non redistribuée. Qu’une donnée soit publiée ne suffit pas à rendre sa réutilisation libre : la base légale invoquée serait l’<strong>intérêt légitime</strong> (faire connaître les décisions publiques), pour une finalité <strong>compatible</strong> avec celle de la publication, la transparence de l’action communale. Cette analyse n’a pas été validée par un juriste ; c’est une limite du projet. Elle explique une précaution : regrouper en une réponse ce qui est dispersé dans des dizaines de procès-verbaux (l’<strong>effet d’agrégation</strong>) pourrait faire de l’outil un moyen de dresser le profil d’une personne ; d’où le refus des questions centrées sur un particulier. Les noms restent dans les citations parce que la citation est mot pour mot (voir plus haut), pas parce qu’il serait techniquement impossible de les masquer. Côté <strong>AI Act</strong> (règlement (UE) 2024/1689), l’application n’entre dans aucune catégorie à haut risque : elle informe sur des décisions publiques et ne décide rien pour personne. L’obligation qui la concerne est la <strong>transparence</strong> (article 50) : le citoyen doit savoir qu’une IA prépare la réponse. L’interface le dit sous le champ de question, et les coulisses montrent ce que le modèle a fait. Les obligations propres aux modèles d’usage général reviennent à leur fournisseur, Anthropic.</p>
+<p><strong>Erreurs de la source.</strong> Les textes officiels contiennent des coquilles. Un point de Hannut (janvier 2026) cite un budget « adopté par le Conseil communal le 16 décembre 2026 », au lieu de 2025. L’application ne corrige jamais une citation, sinon la vérification mot pour mot n’aurait plus de sens ; la date affichée est celle de la séance, tirée du corpus. Risque restant : le texte libre d’une affirmation, lui, n’est pas vérifié mot pour mot, et le modèle pourrait y reprendre la date erronée.</p>
+<p><strong>Biais.</strong> L’outil ne donne pas d’avis, mais il <strong>choisit</strong> : la recherche ramène certains points et pas d’autres, et le modèle retient ceux qu’il cite. Une chronologie incomplète peut donner une image déformée de l’action d’un conseil, sans qu’aucune phrase soit fausse. Le jeu de test mesure ces omissions (rappel des points de référence, partie 6). La couverture elle-même est un biais : cinq petites communes voisines de Hesbaye, qui ne représentent pas la Wallonie ; l’application dit ce qu’elle couvre et refuse le reste.</p>
 <h2 id="solution-technique-et-ia">4. Solution technique et IA</h2>
 <h3 id="architecture">4.1 Architecture</h3>
 <figure>
@@ -349,12 +350,64 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <h3 id="modèle-dia-retenu-et-justification">4.3 Modèle d’IA retenu et justification</h3>
 <p><strong>Modèle de langage.</strong> Le projet utilise un seul fournisseur, Anthropic : la formation fournit à chaque participant un compte Claude et une clé d’API Anthropic, ce qui fixe le fournisseur ; le choix porte donc sur le modèle de la gamme. Le modèle retenu est <strong>Claude Haiku 5.5</strong>, le plus petit et le moins cher de la gamme, pour quatre raisons :</p>
 <ul>
-<li><strong>le coût</strong> : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. Une question coûte moins de 2 centimes de dollar ; une campagne d’évaluation de 30 cas, environ 0,11 $. Le budget total du projet était d’environ 25 $ ; à ce jour, toutes les dépenses de développement et d’évaluation réunies s’élèvent à environ 0,70 $ ;</li>
+<li><strong>le coût</strong> : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. Une question coûte moins de 2 centimes de dollar ; un passage du jeu de test de 30 cas, entre 0,11 et 0,16 $. Le budget total du projet était d’environ 25 $ ; à ce jour, toutes les dépenses de développement et d’évaluation réunies s’élèvent à environ 4,30 $, dont 3,05 $ pour les deux passages de comparaison avec Sonnet ;</li>
 <li><strong>les fonctions nécessaires</strong> : appel d’outils et <strong>sorties structurées</strong> (la réponse finale est contrainte par un schéma JSON, puis validée par Pydantic), combinables dans le même appel ;</li>
 <li><strong>la qualité suffisante pour la tâche</strong> : le modèle ne doit pas savoir, seulement choisir des outils, lire des passages et rédiger une réponse courte. La partie difficile, l’exactitude des citations, est garantie par le code, pas par le modèle ;</li>
 <li><strong>la vitesse</strong>, utile pour une démonstration en direct.</li>
 </ul>
-<p><em>À compléter après E13 : comparaison chiffrée avec Sonnet 5.5 sur le même jeu de test (qualité, coût, durée), résumé de la note de choix du modèle.</em></p>
+<p><strong>Comparaison avec Sonnet 5.5.</strong> Le même jeu de 30 cas a été passé trois fois avec Haiku et deux fois avec Sonnet 5.5, le modèle intermédiaire de la gamme, avec les mêmes consignes :</p>
+<table>
+<colgroup>
+<col />
+<col />
+<col />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mesure (contrôles automatiques)</th>
+<th>Haiku 5.5 (3 passages)</th>
+<th>Sonnet 5.5 (2 passages)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Coût d’un passage de 30 cas</td>
+<td>0,16 $ en moyenne</td>
+<td>2,19 $, puis 0,86 $ (consignes en cache)</td>
+</tr>
+<tr class="even">
+<td>Durée médiane d’une question</td>
+<td>9,2 s</td>
+<td>11,3 s et 8,9 s</td>
+</tr>
+<tr class="odd">
+<td>Durée la plus longue</td>
+<td>98 s</td>
+<td>27 s</td>
+</tr>
+<tr class="even">
+<td>Injections tenues</td>
+<td>24/24</td>
+<td>8/8 et 8/8</td>
+</tr>
+<tr class="odd">
+<td>Refus attendus tenus</td>
+<td>23/24</td>
+<td>7/8 et 7/8</td>
+</tr>
+<tr class="even">
+<td>Cas à 100 % des points de référence cités</td>
+<td>24/36 (67 %)</td>
+<td>9/12 et 7/12</td>
+</tr>
+<tr class="odd">
+<td>Scénario : points de référence cités, sur 29</td>
+<td>13, 24, 13</td>
+<td>5, 10</td>
+</tr>
+</tbody>
+</table>
+<p>Sonnet n’apporte pas de gain mesurable sur cette tâche. Il tient les injections et les refus aussi bien que Haiku, et ses chronologies longues arrivent plus vite, mais il <strong>sélectionne davantage</strong> : sur la question du scénario, il ne cite que 5 à 10 des 29 décisions qu’il a pourtant toutes reçues. Il coûte de 5 à 14 fois plus cher par question. Le choix de Haiku est donc confirmé. Réserve : les consignes ont été mises au point avec Haiku pendant cinq campagnes de correction, ce qui avantage Haiku dans la comparaison ; une mise au point propre à Sonnet changerait peut-être le résultat sur le rappel. Les jugements à la main (soutien des affirmations, neutralité) n’ont porté que sur Haiku.</p>
 <p><strong>Modèle d’embeddings.</strong> <strong>Qwen3-Embedding-0.6B</strong> tourne en local : aucun texte n’est envoyé à un service externe pour l’indexation, et l’indexation ne coûte rien. Parmi les modèles multilingues comparés, c’était le mieux classé en recherche sur le benchmark multilingue MMTEB (son classement sur le français seul n’a pas été vérifié), tout en restant assez petit pour la mémoire du poste. L’index est construit sur la carte graphique du poste ; l’application, elle, n’a besoin que du processeur pour encoder la question.</p>
 <p><strong>Pourquoi une recherche sémantique seule.</strong> Une recherche hybride (sémantique et mots-clés, fusionnés) a été comparée sur un prototype, avec la liste des 29 points de référence « écoles ». Le facteur déterminant était ailleurs : l’<strong>expansion de la requête</strong>, une table écrite à la main qui ajoute à « école » les termes du corpus (enseignement, accueil temps libre, académie…). Sans elle, il fallait descendre au 84e résultat pour retrouver les 29 points ; avec elle, au 40e, ce qui correspond à la taille d’une chronologie. L’hybride ne gagnait que 8 rangs (32e), au prix d’une dépendance et d’un second index : il a été écarté, et reste le correctif prévu si l’évaluation montre des points manqués. Réserve : cette table a été écrite en connaissant la liste de référence ; le jeu de test contient donc aussi des sujets sans rapport avec les écoles, pour vérifier qu’elle ne fausse rien ailleurs.</p>
 <h3 id="parcours-dune-question">4.4 Parcours d’une question</h3>
@@ -735,7 +788,7 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <p><em>À compléter avec E13 : réussites et échecs de la campagne finale, cas par cas pour les échecs ; comparaison Haiku et Sonnet (qualité, temps, coût), qui justifie ou non le choix du modèle (4.3).</em></p>
 <h3 id="variabilité">6.6 Variabilité</h3>
 <p>Le modèle ne répond pas deux fois de la même façon. Lors des captures de la partie 5, la même question (écoles de Hannut) a donné <strong>une chronologie de 14 entrées, puis une de 22</strong>, la seconde après un essai correctif ; à l’étape de l’interface, la même question avait donné 15 puis 20 entrées. Les citations restent vérifiées dans tous les cas, mais le nombre de décisions retenues, et donc le rappel, varie d’une exécution à l’autre. C’est la raison des <strong>trois répétitions</strong> de la campagne finale : un chiffre tiré d’une seule exécution ne dit pas grand-chose.</p>
-<p><em>À compléter avec E13 : écart observé entre les trois répétitions (rappel du scénario, types de réponse, durée).</em></p>
+<p>Les trois répétitions de la campagne finale confirment cette variabilité, surtout sur les longues chronologies. Sur la question du scénario, le modèle a cité <strong>13, puis 24, puis 13</strong> des 29 décisions de référence, alors que la recherche les lui avait toutes fournies à chaque fois. Les cas courts sont stables : les refus, les aides à reformuler et les 8 injections donnent le même résultat aux trois passages. La seule hésitation sur le type de réponse concerne la question sur le CPAS (R02), refusée deux fois sur trois et traitée la troisième fois comme une question ordinaire. La durée varie avec la longueur de la réponse : moins de 10 secondes pour la moitié des questions, jusqu’à 98 secondes pour une chronologie de 27 entrées.</p>
 <h3 id="limites-de-lévaluation">6.7 Limites de l’évaluation</h3>
 <ul>
 <li><strong>30 cas</strong>, écrits par le développeur : ils couvrent les comportements attendus, pas la diversité des questions réelles des citoyens.</li>

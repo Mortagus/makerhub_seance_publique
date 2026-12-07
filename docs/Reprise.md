@@ -1,9 +1,14 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 7 décembre 2026, après-midi (E16 : premier jet complet ; ensuite E13). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 7 décembre 2026, fin d'après-midi (E13 : campagnes passées, jugements à faire). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
+> **7 déc. 2026 (fin d'après-midi) : E13, campagnes passées et commitées.** Haiku × 3 (`2026-12-07-131819`, 0,48 $), Sonnet × 2 (`2026-12-07-134350`, 2,19 $ ; `2026-12-07-134853`, 0,86 $ grâce au cache) ; coût total du projet 4,26 $. Notes sécurité et choix du modèle **fondues dans le dossier** (décision de Benj) : 3.5 complétée (base légale, agrégation, coquille reprise, biais), 4.3 (tableau Haiku/Sonnet, Haiku confirmé, réserve : consignes mises au point sur Haiku) et 6.6 rédigées. **Prochaine action (Benj)** : (1) relire lui-même les rapports des campagnes (`eval/resultats/2026-12-07-*/rapport.md` et `eval/resumes/`) ; (2) jugements à la main : `uv run seance-publique evaluer --juger eval/resultats/2026-12-07-131819-claude-haiku-5-5`. Ensuite Claude remplit 6.5 et le résumé du dossier, puis l'historique de conversation. Points ouverts à trancher avec Benj :
+> - **Scénario du jury fragile** : rappel de S01 avec Haiku 13, 24, 13 sur 29 (23/29 le 5 déc.), tout récupéré à chaque fois ; correction en E14 ? cause non analysée.
+> - **R02 (CPAS)** : réponse courte au lieu du refus `non_couvert` (Haiku 1/3, Sonnet 2/2) ; vraie erreur ou cas trop strict ? à voir sur les réponses.
+> - Défaut du rapport (E14) : « seuil du tarif de Haiku » affiché aussi pour Sonnet (libellé codé en dur). Les résumés Sonnet disent « modifications non commitées » : seulement le dossier en cours d'édition, code inchangé.
+>
 > **7 déc. 2026 (après-midi) : E16, premier jet complet** (parties 1 à 7, annexes A à C, résumé), commité. **Prochaine action : E13** (campagnes finales et notes ; fiche dans `Plan_implementation.md`), **puis l'historique de conversation, désormais dans la V0** (décision de Benj, 7 déc. 2026 : le temps gagné le permet ; version minimale décrite dans la section Bonus du plan). Conséquence : après l'historique, relancer au moins les cas de relance, sinon les chiffres d'E13 mesurent la version sans historique (le dire dans le dossier). Repères pour la suite du dossier :
 > - **Emplacements à remplir après E13** (marqués en italique « À compléter ») : résumé, 4.3 (comparaison Haiku et Sonnet), 6.5 (tableau, colonne de droite, et réussites et échecs), 6.6 (écart entre les 3 répétitions). **Aucune mention des étapes de travail (« E13 »…) dans la version finale** (demande de Benj).
 > - **Longueur** : 42 pages ; cible d'une vingtaine **hors annexes** (conseil du formateur). Benj laisse décanter, puis réécrit et coupe lui-même.

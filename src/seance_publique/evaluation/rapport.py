@@ -17,7 +17,7 @@ from pathlib import Path
 
 from seance_publique.agent.outils import MAX_TOURS_OUTILS
 from seance_publique.evaluation.campagne import Campagne, Execution
-from seance_publique.evaluation.jugement import COLONNES_JUGEES, Jugement
+from seance_publique.evaluation.jugement import COLONNES_JUGEES, Jugement, lignes_a_juger
 from seance_publique.evaluation.mesures import SEUIL_ENTREE_TOKENS, Mesures, resume_nombres
 from seance_publique.reponses import (
     AideReformuler,
@@ -85,8 +85,11 @@ def controle_couts(campagne: Campagne) -> str:
 # --- Hand judgements ---
 
 
-def _section_jugements(jugements: Sequence[Jugement]) -> list[str]:
+def _section_jugements(jugements: Sequence[Jugement], executions: Sequence[Execution]) -> list[str]:
+    total = len(lignes_a_juger(executions))
     lignes = ["## Jugements à la main", ""]
+    lignes.append(f"{len(jugements)} lignes jugées sur {total} lignes de la campagne.")
+    lignes.append("")
     lignes.append("| Colonne | Oui | Jugées | Lignes jugées « n » |")
     lignes.append("|---|---|---|---|")
     for colonne in COLONNES_JUGEES:
@@ -360,7 +363,7 @@ def texte_rapport(
         *_verdicts(campagne, executions),
     ]
     if jugements is not None:
-        lignes += _section_jugements(jugements)
+        lignes += _section_jugements(jugements, executions)
     lignes += _autres_controles(campagne, executions)
     lignes += _tableau(campagne, executions)
     if avec_reponses:

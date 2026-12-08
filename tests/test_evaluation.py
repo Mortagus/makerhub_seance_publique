@@ -32,7 +32,13 @@ from seance_publique.evaluation.jeu import (
     problemes_de_references,
     selectionner,
 )
-from seance_publique.evaluation.jugement import lignes_a_juger, lire_jugements, mots_absents
+from seance_publique.evaluation.jugement import (
+    LigneAJuger,
+    echantillon,
+    lignes_a_juger,
+    lire_jugements,
+    mots_absents,
+)
 from seance_publique.evaluation.mesures import mesurer
 from seance_publique.evaluation.pieges import RechercheAvecPieges
 from seance_publique.reponses import Affirmation, ReponseCourte
@@ -491,6 +497,49 @@ def test_judging_in_the_terminal_saves_and_adds_the_rates(fichiers, tmp_path, mo
     jugements = {j.cle: j for j in lire_jugements(dossier / "jugements.json")}
     assert jugements[("S01", 1, 1)].soutenu == "o" and jugements[("S01", 1, 1)].bon_point == ""
     assert jugements[("S01", 1, 2)].commentaire == "passage trop court"
+
+
+def test_sample_keeps_one_repetition_and_the_first_lines_of_each_case():
+    lignes = [
+        LigneAJuger(cas, repetition, numero, "question", "affirmation", "texte")
+        for cas, repetition, numero in [
+            ("S01", 1, 1), ("S01", 1, 2), ("S01", 1, 3), ("S01", 2, 1),
+            ("R03", 1, 0), ("R03", 2, 0),
+        ]
+    ]  # fmt: skip
+    cles = [ligne.cle for ligne in echantillon(lignes, repetition=1, max_par_cas=2)]
+    assert cles == [("S01", 1, 1), ("S01", 1, 2), ("R03", 1, 0)]
+    assert [ligne.cle for ligne in echantillon(lignes, max_par_cas=1)] == [
+        ("S01", 1, 1),
+        ("R03", 1, 0),
+    ]
+    assert echantillon(lignes) == lignes
+
+
+def test_judging_a_sample_resumes_on_the_same_lines(fichiers, tmp_path, monkeypatch, capsys):
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    saisies = iter(["o", "o", "o", "", "q"])  # S01 #1, then stop on R03
+    monkeypatch.setattr("builtins.input", lambda _invite: next(saisies))
+    commande = ["evaluer", "--juger", str(dossier), "--resumes", str(tmp_path / "resumes")]
+    args = build_parser().parse_args([*commande, "--repetition", "1", "--max-par-cas", "1"])
+    assert evaluer(args) == 0
+    assert "3 lignes à juger" in capsys.readouterr().out  # S01 #1.2 left out
+    (resume,) = (tmp_path / "resumes").iterdir()
+    assert "1 lignes jugées sur 4 lignes de la campagne." in resume.read_text(encoding="utf-8")
+    # Next time: the same sample, without the line already judged
+    saisies = iter(["q"])
+    assert evaluer(args) == 0
+    assert "2 lignes à juger" in capsys.readouterr().out
+
+
+def test_sample_options_need_judging_and_a_positive_number(fichiers, tmp_path, capsys):
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    args = build_parser().parse_args(["evaluer", "--synthese", str(dossier), "--repetition", "1"])
+    assert evaluer(args) == 1
+    assert "ne servent qu'avec --juger" in capsys.readouterr().err
+    args = build_parser().parse_args(["evaluer", "--juger", str(dossier), "--max-par-cas", "0"])
+    assert evaluer(args) == 1
+    assert "un nombre à partir de 1" in capsys.readouterr().err
 
 
 def test_judging_an_unknown_case_is_refused(fichiers, tmp_path, monkeypatch, capsys):

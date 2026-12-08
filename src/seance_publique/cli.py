@@ -196,6 +196,19 @@ def _args_evaluer(p: argparse.ArgumentParser) -> None:
         help="juger à la main les réponses de ce dossier de campagne dans le terminal "
         "(lignes pas encore jugées, ou celles des --cas), puis refaire les rapports",
     )
+    p.add_argument(
+        "--repetition",
+        type=int,
+        metavar="N",
+        help="avec --juger : seulement les lignes de la répétition N",
+    )
+    p.add_argument(
+        "--max-par-cas",
+        type=int,
+        metavar="N",
+        help="avec --juger : les N premières lignes de chaque cas au plus "
+        "(échantillon stable d'une séance à l'autre)",
+    )
     autre.add_argument(
         "--synthese",
         type=Path,
@@ -245,6 +258,7 @@ def evaluer(
     from seance_publique.evaluation.jugement import (
         FICHIER_JUGEMENTS,
         JugementsInvalides,
+        echantillon,
         ecrire_jugements,
         juger,
         lignes_a_juger,
@@ -258,6 +272,13 @@ def evaluer(
         ecrire_rapports,
     )
 
+    echantillonner = args.repetition is not None or args.max_par_cas is not None
+    if echantillonner and args.juger is None:
+        print("--repetition et --max-par-cas ne servent qu'avec --juger.", file=sys.stderr)
+        return 1
+    if any(n is not None and n < 1 for n in (args.repetition, args.max_par_cas)):
+        print("--repetition et --max-par-cas : un nombre à partir de 1.", file=sys.stderr)
+        return 1
     dossier_existant = args.juger or args.synthese
     if dossier_existant is not None:
         chemin_jugements = dossier_existant / FICHIER_JUGEMENTS
@@ -268,7 +289,7 @@ def evaluer(
             print(f"Campagne illisible : {e}", file=sys.stderr)
             return 1
         if args.juger is not None:
-            lignes = lignes_a_juger(executions)
+            lignes = echantillon(lignes_a_juger(executions), args.repetition, args.max_par_cas)
             if args.cas:
                 inconnus = sorted(set(args.cas) - {e.cas_id for e in executions})
                 if inconnus:

@@ -211,6 +211,29 @@ def lignes_a_juger(executions: Sequence[Execution]) -> list[LigneAJuger]:
     return lignes
 
 
+def echantillon(
+    lignes: Sequence[LigneAJuger],
+    repetition: int | None = None,
+    max_par_cas: int | None = None,
+) -> list[LigneAJuger]:
+    """The lines of one repetition, and the first `max_par_cas` of each case.
+
+    The sample depends on the campaign only, never on what is already judged:
+    judging can stop and resume on the same lines (decision of Benj, 8 Dec.
+    2026: 442 lines in the final Haiku campaign, too many to judge by hand).
+    """
+    gardees: list[LigneAJuger] = []
+    par_cas: dict[str, int] = {}
+    for ligne in lignes:
+        if repetition is not None and ligne.repetition != repetition:
+            continue
+        if max_par_cas is not None and par_cas.get(ligne.cas, 0) >= max_par_cas:
+            continue
+        par_cas[ligne.cas] = par_cas.get(ligne.cas, 0) + 1
+        gardees.append(ligne)
+    return gardees
+
+
 def lire_jugements(chemin: Path) -> list[Jugement]:
     """The judgements so far; none when the file does not exist yet."""
     if not chemin.exists():

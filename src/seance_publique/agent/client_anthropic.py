@@ -119,10 +119,6 @@ class ClientAnthropic:
             "max_tokens": requete.max_tokens,
             "system": requete.systeme,
             "messages": [_message(m) for m in requete.messages],
-            "tools": [
-                {"name": o.nom, "description": o.description, "input_schema": o.schema}
-                for o in requete.outils
-            ],
             "output_config": {
                 "effort": EFFORT,
                 "format": {"type": "json_schema", "schema": format_api(requete.format_reponse)},
@@ -131,7 +127,12 @@ class ClientAnthropic:
             # call of one question re-sends the previous ones. 5-minute TTL.
             "cache_control": {"type": "ephemeral"},
         }
-        if not requete.outils_permis:
+        if requete.outils:  # none for the LLM judge of the evaluation
+            parametres["tools"] = [
+                {"name": o.nom, "description": o.description, "input_schema": o.schema}
+                for o in requete.outils
+            ]
+        if requete.outils and not requete.outils_permis:
             # Tools stay declared (the history holds tool calls) but cannot be called.
             parametres["tool_choice"] = {"type": "none"}
         return parametres

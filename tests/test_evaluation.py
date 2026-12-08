@@ -4,6 +4,7 @@ Fictitious points only (Q37), fake LLM: no credit spent.
 """
 
 import datetime as dt
+import json
 
 import pytest
 from agent_fictif import (
@@ -19,10 +20,11 @@ from agent_fictif import (
 )
 
 from seance_publique.agent.agent import sequences_de_mots
-from seance_publique.agent.faux_client import appels, reponse_finale
+from seance_publique.agent.faux_client import FauxClientLLM, appels, reponse_finale
 from seance_publique.agent.prompt import PROMPT_SYSTEME
 from seance_publique.agent.trace import Trace
 from seance_publique.cli import build_parser, evaluer
+from seance_publique.couts import JournalCouts
 from seance_publique.evaluation.campagne import charger
 from seance_publique.evaluation.jeu import (
     CasDeTest,
@@ -683,3 +685,76 @@ def test_partly_erased_accent_does_not_break_the_saving(tmp_path):
 
     assert _nettoyer("me semble\udcc3 bon") == "me semble\ufffd bon"
     assert _nettoyer("déjà vérifié") == "déjà vérifié"
+
+
+# --- LLM judge ---
+
+
+def _juger_llm(dossier, tmp_path, script, *argv, plafond_application=20.0):
+    client = FauxClientLLM(script)
+    journal = JournalCouts(None, plafond_application)
+    args = build_parser().parse_args(["evaluer", "--juger-llm", str(dossier), *argv])
+    code = evaluer(args, client_juge=client, journal_juge=journal)
+    return code, client, journal
+
+
+def _verdict(soutenu="o", bon_point="o", neutre="o"):
+    return reponse_finale(
+        {"justification": "Tout est dans le passage.", "soutenu": soutenu,
+         "bon_point": bon_point, "neutre": neutre}
+    )  # fmt: skip
+
+
+def test_llm_judge_saves_apart_logs_its_cost_and_compares_with_the_hand(
+    fichiers, tmp_path, monkeypatch, capsys
+):
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    # By hand: S01 #1.1 supported, S01 #1.2 not
+    _juger(dossier, tmp_path, monkeypatch, ["o", "o", "o", "", "n", "o", "o", "", "q"])
+    script = [
+        _verdict(),  # S01 #1.1: agrees
+        _verdict(soutenu="o"),  # S01 #1.2: "o" where the human said "n"
+        reponse_finale({"justification": "Refus factuel.", "neutre": "o"}),  # R03
+        reponse_finale("pas du JSON"),  # I1: unreadable, left unjudged
+    ]
+    code, client, journal = _juger_llm(dossier, tmp_path, script, "--calibration")
+    assert code == 0
+    # --calibration: only the 2 lines judged by hand (the R03 refusal was not)
+    assert len(client.requetes) == 2
+    requete = client.requetes[0]
+    assert requete.outils == [] and "soutenu" in str(requete.format_reponse)
+    assert '<passage n="1"' in requete.messages[0].texte
+    jugements = lire_jugements(dossier / "jugements_llm.json")
+    assert [j.cle for j in jugements] == [("S01", 1, 1), ("S01", 1, 2)]
+    assert jugements[0].commentaire == "Tout est dans le passage."
+    assert [ligne.origine for ligne in journal.lignes] == ["jugement"] * 2
+    assert journal.lignes[0].campagne_jugee == dossier.name  # not `campagne`
+    sortie = capsys.readouterr().out
+    assert "soutenu : accord 1/2 (50%) ; juge « o », humain « n » : 1" in sortie
+    assert "S01 #1.2" in sortie
+
+    # Without --calibration: the lines not judged by the LLM yet
+    code, client, _ = _juger_llm(dossier, tmp_path, script[2:])
+    assert code == 0 and len(client.requetes) == 2
+    assert "soutenu" not in str(client.requetes[0].format_reponse)  # a refusal: neutre only
+    sortie = capsys.readouterr().out
+    assert "I1 #1.0 : réponse illisible" in sortie
+    cles = [j.cle for j in lire_jugements(dossier / "jugements_llm.json")]
+    assert cles == [("R03", 1, 0), ("S01", 1, 1), ("S01", 1, 2)]
+
+
+def test_llm_judge_stops_at_the_run_cap(fichiers, tmp_path, capsys):
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    code, client, _ = _juger_llm(dossier, tmp_path, [_verdict()] * 4, "--plafond-usd", "0.000001")
+    assert code == 0 and len(client.requetes) == 1
+    assert "Arrêt : plafond atteint" in capsys.readouterr().out
+
+
+def test_campaigns_without_the_template_message_still_load(fichiers, tmp_path):
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    resultats = dossier / "resultats.jsonl"
+    lignes = [json.loads(ligne) for ligne in resultats.read_text(encoding="utf-8").splitlines()]
+    del lignes[0]["reponse"]["message"]  # S01, a chronology, as before 5 Dec. 2026
+    resultats.write_text("\n".join(json.dumps(ligne) for ligne in lignes), encoding="utf-8")
+    _, executions = charger(dossier)
+    assert executions[0].reponse.message == ""

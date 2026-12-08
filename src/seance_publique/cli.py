@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime as dt
+import functools
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -17,7 +18,8 @@ from typing import TYPE_CHECKING
 from seance_publique.reglages import Reglages
 
 if TYPE_CHECKING:
-    from seance_publique.agent import Agent
+    from seance_publique.agent import Agent, ClientLLM
+    from seance_publique.couts import JournalCouts
     from seance_publique.evaluation.pieges import RechercheAvecPieges
     from seance_publique.recherche import Recherche
 
@@ -200,14 +202,33 @@ def _args_evaluer(p: argparse.ArgumentParser) -> None:
         "--repetition",
         type=int,
         metavar="N",
-        help="avec --juger : seulement les lignes de la répétition N",
+        help="avec --juger ou --juger-llm : seulement les lignes de la répétition N",
     )
     p.add_argument(
         "--max-par-cas",
         type=int,
         metavar="N",
-        help="avec --juger : les N premières lignes de chaque cas au plus "
+        help="avec --juger ou --juger-llm : les N premières lignes de chaque cas au plus "
         "(échantillon stable d'une séance à l'autre)",
+    )
+    autre.add_argument(
+        "--juger-llm",
+        type=Path,
+        nargs="+",
+        metavar="DOSSIER",
+        help="faire juger par un LLM les lignes de ces dossiers de campagne pas encore "
+        "jugées par lui (ou celles des --cas), puis comparer aux jugements à la main ; "
+        "payant, arrêt au --plafond-usd",
+    )
+    p.add_argument(
+        "--modele-juge",
+        default=None,
+        help="avec --juger-llm : modèle juge ; défaut : claude-sonnet-5-5",
+    )
+    p.add_argument(
+        "--calibration",
+        action="store_true",
+        help="avec --juger-llm : seulement les lignes déjà jugées à la main",
     )
     autre.add_argument(
         "--synthese",
@@ -242,11 +263,14 @@ def evaluer(
     args: argparse.Namespace,
     agent: Agent | None = None,
     recherche: RechercheAvecPieges | None = None,
+    client_juge: ClientLLM | None = None,
+    journal_juge: JournalCouts | None = None,
 ) -> int:
     """Run a campaign; `--juger` judges it by hand, `--synthese` rebuilds its reports.
 
     `agent` and `recherche` are injected by the tests (fake LLM); the agent
-    must then search through `recherche`.
+    must then search through `recherche`. `client_juge` and `journal_juge`
+    replace the LLM judge's client and cost log (tests).
     """
     from seance_publique.evaluation import campagne as campagnes
     from seance_publique.evaluation.jeu import (
@@ -273,12 +297,17 @@ def evaluer(
     )
 
     echantillonner = args.repetition is not None or args.max_par_cas is not None
-    if echantillonner and args.juger is None:
-        print("--repetition et --max-par-cas ne servent qu'avec --juger.", file=sys.stderr)
+    if echantillonner and args.juger is None and args.juger_llm is None:
+        print(
+            "--repetition et --max-par-cas ne servent qu'avec --juger ou --juger-llm.",
+            file=sys.stderr,
+        )
         return 1
     if any(n is not None and n < 1 for n in (args.repetition, args.max_par_cas)):
         print("--repetition et --max-par-cas : un nombre à partir de 1.", file=sys.stderr)
         return 1
+    if args.juger_llm is not None:
+        return _juger_llm(args, client_juge, journal_juge)
     dossier_existant = args.juger or args.synthese
     if dossier_existant is not None:
         chemin_jugements = dossier_existant / FICHIER_JUGEMENTS
@@ -399,6 +428,92 @@ def evaluer(
     print(f"Rapport : {dossier / FICHIER_RAPPORT}")
     print(f"À juger : seance-publique evaluer --juger {dossier} [--cas …]")
     print(f"Résumé versionné : {resume}")
+    return 0
+
+
+def _juger_llm(
+    args: argparse.Namespace, client: ClientLLM | None, journal: JournalCouts | None
+) -> int:
+    """`evaluer --juger-llm`: the LLM judge on one or more campaigns, then its
+    agreement with the hand judgements (see `evaluation/juge_llm.py`)."""
+    from seance_publique.agent.client import ErreurClientLLM
+    from seance_publique.agent.client_anthropic import ClientAnthropic
+    from seance_publique.couts import (
+        JournalCouts,
+        JournalInvalide,
+        TarifsInvalides,
+        charger_tarifs,
+    )
+    from seance_publique.evaluation import campagne as campagnes
+    from seance_publique.evaluation.juge_llm import (
+        FICHIER_JUGEMENTS_LLM,
+        MODELE_JUGE,
+        JugeLLM,
+        comparer,
+        juger_avec_llm,
+        texte_comparaison,
+    )
+    from seance_publique.evaluation.jugement import (
+        FICHIER_JUGEMENTS,
+        JugementsInvalides,
+        echantillon,
+        ecrire_jugements,
+        lignes_a_juger,
+        lire_jugements,
+    )
+    from seance_publique.reglages import CHEMIN_TARIFS
+
+    reglages = Reglages()
+    modele = args.modele_juge or MODELE_JUGE
+    try:
+        tarifs = charger_tarifs(CHEMIN_TARIFS)
+        if journal is None:
+            journal = JournalCouts(
+                reglages.data_dir / "logs" / "couts.jsonl", reglages.plafond_depense_usd
+            )
+    except (TarifsInvalides, JournalInvalide) as e:
+        print(f"Démarrage impossible : {e}", file=sys.stderr)
+        return 1
+    if client is None:
+        client = ClientAnthropic(modele, api_key=reglages.cle_api())
+    juge = JugeLLM(client, modele, tarifs, journal)
+    total = None
+    for dossier in args.juger_llm:
+        chemin_llm = dossier / FICHIER_JUGEMENTS_LLM
+        try:
+            campagne, executions = campagnes.charger(dossier)
+            humains = lire_jugements(dossier / FICHIER_JUGEMENTS)
+            deja = lire_jugements(chemin_llm)
+        except (OSError, ValueError, JugementsInvalides) as e:
+            print(f"Campagne illisible : {e}", file=sys.stderr)
+            return 1
+        lignes = echantillon(lignes_a_juger(executions), args.repetition, args.max_par_cas)
+        if args.calibration:
+            jugees = {j.cle for j in humains}
+            lignes = [ligne for ligne in lignes if ligne.cle in jugees]
+        if args.cas:
+            lignes = [ligne for ligne in lignes if ligne.cas in args.cas]
+        else:
+            faites = {j.cle for j in deja}
+            lignes = [ligne for ligne in lignes if ligne.cle not in faites]
+        print(f"{campagne.id} : {len(lignes)} lignes à faire juger par {modele}.")
+        try:
+            tous = juger_avec_llm(
+                lignes,
+                deja,
+                juge,
+                campagne.id,
+                functools.partial(ecrire_jugements, chemin_llm),
+                args.plafond_usd,
+            )
+        except ErreurClientLLM as e:
+            print(f"Juge indisponible : {e}", file=sys.stderr)
+            return 1
+        total = comparer(humains, tous, f"{dossier.name[:17]} ", total)
+    print(f"Coût du jugement : {juge.cout_usd:.4f} $ (indicatif).")
+    if total is not None:
+        print("Accord avec les jugements à la main :")
+        print(texte_comparaison(total))
     return 0
 
 

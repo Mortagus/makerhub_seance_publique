@@ -138,6 +138,23 @@ class LigneQuestion(BaseModel):
     motif: Motif | None = None  # refusal reason
 
 
+class LigneJugement(BaseModel):
+    """One call of the LLM judge (`evaluer --juger-llm`): counts only, never content.
+
+    `campagne_jugee`, not `campagne`: the cost of a campaign, cross-checked
+    against this log, must not include the cost of judging it afterwards.
+    """
+
+    horodatage: dt.datetime
+    origine: Literal["jugement"] = "jugement"
+    campagne_jugee: str
+    modele: str
+    appels: list[AppelJournal]
+    cout_usd: float | None
+    cout_plafond_usd: float
+    duree_s: float
+
+
 class JournalCouts:
     """Appends to the log and keeps the total spent, for the cap.
 
@@ -148,7 +165,7 @@ class JournalCouts:
     def __init__(self, chemin: Path | None, plafond_usd: float):
         self.chemin = chemin
         self.plafond_usd = plafond_usd
-        self.lignes: list[LigneQuestion] = []
+        self.lignes: list[LigneQuestion | LigneJugement] = []
         self._depense = _depense_du_journal(chemin) if chemin else 0.0
 
     @property
@@ -159,7 +176,7 @@ class JournalCouts:
         """`en_cours_usd`: what the current question has already spent."""
         return self._depense + en_cours_usd >= self.plafond_usd
 
-    def ajouter(self, ligne: LigneQuestion) -> None:
+    def ajouter(self, ligne: LigneQuestion | LigneJugement) -> None:
         self.lignes.append(ligne)
         self._depense += ligne.cout_plafond_usd
         if self.chemin:

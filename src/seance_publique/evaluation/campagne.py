@@ -9,10 +9,11 @@ Folder `eval/resultats/<campagne>/`, ignored by Git (corpus excerpts, Q41):
 from __future__ import annotations
 
 import datetime as dt
+import json
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 from pydantic.main import IncEx
@@ -197,5 +198,19 @@ def charger(dossier: Path) -> tuple[Campagne, list[Execution]]:
         (dossier / FICHIER_CAMPAGNE).read_text(encoding="utf-8")
     )
     with (dossier / FICHIER_RESULTATS).open(encoding="utf-8") as fichier:
-        executions = [Execution.model_validate_json(ligne) for ligne in fichier if ligne.strip()]
+        executions = [
+            Execution.model_validate(_ancien_format(json.loads(ligne)))
+            for ligne in fichier
+            if ligne.strip()
+        ]
     return campagne, executions
+
+
+def _ancien_format(donnees: dict[str, Any]) -> dict[str, Any]:
+    """Campaigns run before 5 Dec. 2026 have no template `message` in their
+    answers; an empty one lets them load (their hand judgements calibrate the
+    LLM judge)."""
+    reponse = donnees.get("reponse")
+    if isinstance(reponse, dict) and reponse.get("type") in ("reponse_courte", "chronologie"):
+        reponse.setdefault("message", "")
+    return donnees

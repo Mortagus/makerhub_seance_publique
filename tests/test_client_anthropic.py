@@ -112,6 +112,23 @@ def test_tools_forbidden_means_tool_choice_none_with_tools_still_declared():
     assert p["tool_choice"] == {"type": "none"} and len(p["tools"]) == 1
 
 
+def test_request_without_tools_sends_no_tool_parameter():
+    # The LLM judge of the evaluation declares no tool.
+    sdk = _SDK(_message({"type": "text", "text": "{}"}))
+    requete = _requete(outils_permis=False)
+    sans_outils = RequeteLLM(
+        systeme=requete.systeme,
+        messages=requete.messages,
+        outils=[],
+        outils_permis=False,
+        format_reponse=requete.format_reponse,
+        max_tokens=requete.max_tokens,
+    )
+    ClientAnthropic(MODELE, sdk=sdk).creer(sans_outils)
+    p = sdk.messages.appels[0]
+    assert "tools" not in p and "tool_choice" not in p
+
+
 def test_history_replays_assistant_blocks_and_groups_tool_results():
     premier = _message(
         {"type": "thinking", "thinking": "", "signature": "sig"},

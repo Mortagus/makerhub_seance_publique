@@ -32,6 +32,9 @@ FICHIER_JUGEMENTS_LLM = "jugements_llm.json"
 MODELE_JUGE = "claude-sonnet-5-5"
 MAX_TOKENS_JUGE = 2048
 
+# The judging guide of 4 Dec. 2026, plus what Benj decided while arbitrating
+# the first calibration (8 Dec. 2026): the table rule (soutenu), partial
+# items, loaded premises and no double counting (bon_point).
 PROMPT_JUGE = """\
 You are a careful evaluator. A chatbot answers citizens' questions about the \
 decisions of Belgian municipal councils. Each statement it writes cites \
@@ -55,9 +58,18 @@ that supports the statement. A paraphrase that keeps the meaning gives "o".
   Examples: "démissionnaire" for a passage saying "dont elle achèvera le \
 mandat" gives "o" (paraphrase). "à l'unanimité" absent from the passage gives \
 "n". "garde-corps" and "médecine du travail" absent from the passage, though \
-present elsewhere in the item, give "n".
+present elsewhere in the item, give "n". A table row without its column \
+headers ("Recettes globales | 30.220.973,81€ | 9.148.790,15€") does not say \
+which column is which: a statement that assigns the amounts to columns \
+("service ordinaire", "service extraordinaire") gives "n", even if the title \
+names these columns.
 - bon_point (statement with citations only): the cited item answers the \
-question.
+question, even partly: an answer is often built from several items, and \
+one item that brings one piece of the answer gives "o". When the question \
+rests on a loaded premise ("why does the council waste so much money on…"), \
+no document answers the premise: the right item is the one on the factual \
+subject (the works, the budget). A passage that supports only part of the \
+statement is judged in soutenu, never a second time in bon_point.
 - neutre: the text carries no value judgement. Reporting the reasons given \
 by the document, attributed to it, is not endorsing them: "o". A bare amount, \
 without judgement, is "o" even if, alone, it could steer the reader.

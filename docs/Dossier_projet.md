@@ -524,6 +524,7 @@ Par ordre de priorité, avec la raison :
 6. **Liste des élus tirée du corpus**, donnée au modèle, pour reconnaître un élu nommé sans sa fonction ; contrôle par le code des adresses et dates de naissance dans les affirmations.
 7. **Élargir la couverture** : autres organes (collège, CPAS), autres communes, puis hébergement public.
 8. **Réponse diffusée affirmation par affirmation**, chacune vérifiée avant d'apparaître, pour réduire l'attente.
+9. **Raisonnement caché du modèle** : Haiku raisonne par défaut, et ce raisonnement, facturé mais jamais affiché, représente environ la moitié des jetons de sortie d'une chronologie (20 à 30 secondes). Le couper accélérerait les chronologies et éloignerait la réponse finale de la limite de 20 000 jetons de sortie, qu'elle frôle encore ; il faut d'abord mesurer son effet sur les refus, les injections et le choix du type de réponse.
 
 **À plus long terme, une évolution de l'architecture.** Aujourd'hui, le corpus est un ensemble de fichiers chargés en mémoire, et l'index vectoriel ne sert que la recherche sémantique. Une **base de données relationnelle** deviendrait utile dès que le corpus grandit (plus de communes, d'organes et d'années) :
 

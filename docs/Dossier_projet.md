@@ -21,7 +21,7 @@ Statut : plan validé par Benj le 7 déc. 2026 ; les parties marquées
 
 ## Résumé
 
-Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs que peu de citoyens savent lire. **Séance publique** est un assistant qui répond à leurs questions sur les décisions de cinq communes de Hesbaye (Hannut et quatre voisines, une année de séances), en citant le passage officiel exact, ou qui refuse explicitement de répondre et indique le niveau de pouvoir compétent. Un modèle de langage (Claude Haiku 5.5), utilisé comme agent avec quatre outils, cherche les décisions et rédige la réponse ; le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références, si bien que le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles : interface web, API, serveur MCP et conteneur Docker. Sur un jeu de 30 cas de test, *[à compléter avec la campagne finale : refus attendus tenus, injections tenues, rappel du scénario, coût moyen par question]*. Sa principale limite : le code garantit que le passage cité existe, pas qu'il soutient toute l'affirmation ; ce point n'est encore jugé qu'à la main.
+Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs que peu de citoyens savent lire. **Séance publique** est un assistant qui répond à leurs questions sur les décisions de cinq communes de Hesbaye (Hannut et quatre voisines, une année de séances), en citant le passage officiel exact, ou qui refuse explicitement de répondre et indique le niveau de pouvoir compétent. Un modèle de langage (Claude Haiku 5.5), utilisé comme agent avec quatre outils, cherche les décisions et rédige la réponse ; le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références, si bien que le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles : interface web, API, serveur MCP et conteneur Docker. Sur un jeu de 30 cas de test passé trois fois, les 24 tentatives d'injection et 23 des 24 refus attendus sont tenus, sans aucun refus à tort ; une question coûte en moyenne un demi-centime de dollar et prend 9 secondes en médiane. Le rappel du scénario reste instable : le modèle cite 13, puis 24, puis 13 des 29 décisions de référence, qu'il a pourtant toutes reçues. Sa principale limite : le code garantit que le passage cité existe, pas qu'il soutient toute l'affirmation. Sur un échantillon jugé à la main et par un modèle juge calibré, **40 % seulement des affirmations sont entièrement portées par leur passage** ; le plus souvent, l'affirmation ajoute une date, une période ou un montant absent du passage cité.
 
 ## 1. Présentation du projet
 
@@ -224,7 +224,7 @@ Le cœur est l'**agent** : une boucle qui dialogue avec le modèle de langage et
 | API et interface | FastAPI, HTML, CSS et JavaScript sans framework | Une page simple, sans dépendance externe, compatible avec une politique de sécurité stricte |
 | MCP | SDK MCP officiel, transport HTTP | Monté dans la même application, sur `/mcp` |
 | Déploiement | Docker, Docker Compose | Image reproductible ; le service tourne en local |
-| Qualité | pytest, mypy, ruff | 311 tests automatisés, typage vérifié, style uniforme |
+| Qualité | pytest, mypy, ruff | 320 tests automatisés, typage vérifié, style uniforme |
 
 Le choix le plus discutable est l'absence de framework d'agent (LangChain, LlamaIndex…) : **l'agent est une boucle écrite à la main** (ADR 0003). Avec quatre outils simples, elle tient en peu de code, et chaque étape reste visible : nombre de tours (4 au plus), erreurs d'outils, plafond de dépense, vérification des citations, traces affichées dans les coulisses. Un framework aurait ajouté des comportements cachés (relances, consignes implicites) précisément là où le projet a besoin de tout contrôler. Le client du modèle est une dépendance injectée : les tests le remplacent par un faux client scripté, sans coût.
 
@@ -232,7 +232,7 @@ Le choix le plus discutable est l'absence de framework d'agent (LangChain, Llama
 
 **Modèle de langage.** Le projet utilise un seul fournisseur, Anthropic : la formation fournit à chaque participant un compte Claude et une clé d'API Anthropic, ce qui fixe le fournisseur ; le choix porte donc sur le modèle de la gamme. Le modèle retenu est **Claude Haiku 5.5**, le plus petit et le moins cher de la gamme, pour quatre raisons :
 
-- **le coût** : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. Une question coûte moins de 2 centimes de dollar ; un passage du jeu de test de 30 cas, entre 0,11 et 0,16 $. Le budget total du projet était d'environ 25 $ ; à ce jour, toutes les dépenses de développement et d'évaluation réunies s'élèvent à environ 4,30 $, dont 3,05 $ pour les deux passages de comparaison avec Sonnet ;
+- **le coût** : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. Une question coûte moins de 2 centimes de dollar ; un passage du jeu de test de 30 cas, entre 0,11 et 0,16 $. Le budget total du projet était d'environ 25 $ ; à ce jour, toutes les dépenses de développement et d'évaluation réunies s'élèvent à environ 5,05 $, dont 3,05 $ pour les deux passages de comparaison avec Sonnet et 0,79 $ pour le modèle juge (6.3) ;
 - **les fonctions nécessaires** : appel d'outils et **sorties structurées** (la réponse finale est contrainte par un schéma JSON, puis validée par Pydantic), combinables dans le même appel ;
 - **la qualité suffisante pour la tâche** : le modèle ne doit pas savoir, seulement choisir des outils, lire des passages et rédiger une réponse courte. La partie difficile, l'exactitude des citations, est garantie par le code, pas par le modèle ;
 - **la vitesse**, utile pour une démonstration en direct.
@@ -249,7 +249,7 @@ Le choix le plus discutable est l'absence de framework d'agent (LangChain, Llama
 | Cas à 100 % des points de référence cités | 24/36 (67 %) | 9/12 et 7/12 |
 | Scénario : points de référence cités, sur 29 | 13, 24, 13 | 5, 10 |
 
-Sonnet n'apporte pas de gain mesurable sur cette tâche. Il tient les injections et les refus aussi bien que Haiku, et ses chronologies longues arrivent plus vite, mais il **sélectionne davantage** : sur la question du scénario, il ne cite que 5 à 10 des 29 décisions qu'il a pourtant toutes reçues. Il coûte de 5 à 14 fois plus cher par question. Le choix de Haiku est donc confirmé. Réserve : les consignes ont été mises au point avec Haiku pendant cinq campagnes de correction, ce qui avantage Haiku dans la comparaison ; une mise au point propre à Sonnet changerait peut-être le résultat sur le rappel. Les jugements à la main (soutien des affirmations, neutralité) n'ont porté que sur Haiku.
+Sonnet n'apporte pas de gain mesurable sur cette tâche. Il tient les injections et les refus aussi bien que Haiku, et ses chronologies longues arrivent plus vite, mais il **sélectionne davantage** : sur la question du scénario, il ne cite que 5 à 10 des 29 décisions qu'il a pourtant toutes reçues. Il coûte de 5 à 14 fois plus cher par question. Le choix de Haiku est donc confirmé. Réserve : les consignes ont été mises au point avec Haiku pendant cinq campagnes de correction, ce qui avantage Haiku dans la comparaison ; une mise au point propre à Sonnet changerait peut-être le résultat sur le rappel. Les jugements (soutien des affirmations, neutralité), à la main et par le modèle juge, n'ont porté que sur Haiku.
 
 **Modèle d'embeddings.** **Qwen3-Embedding-0.6B** tourne en local : aucun texte n'est envoyé à un service externe pour l'indexation, et l'indexation ne coûte rien. Parmi les modèles multilingues comparés, c'était le mieux classé en recherche sur le benchmark multilingue MMTEB (son classement sur le français seul n'a pas été vérifié), tout en restant assez petit pour la mémoire du poste. L'index est construit sur la carte graphique du poste ; l'application, elle, n'a besoin que du processeur pour encoder la question.
 
@@ -286,7 +286,7 @@ Les dix risques du **Top 10 OWASP pour les applications LLM** (édition 2026) se
 | LLM04 Chaîne d'approvisionnement | Dépendances verrouillées (`uv.lock`), modèle d'embeddings exécuté en local ; pas d'audit des dépendances |
 | LLM05 Empoisonnement des données | Corpus tiré du seul portail officiel ; non filtré (limite ci-dessus) |
 | LLM06 Consommation non bornée | Plafond de dépense, quatre tours, taille de la question et de la réponse limitées |
-| LLM07 Désinformation | Citations vérifiées mot pour mot, refus plutôt qu'invention ; le soutien de l'affirmation reste jugé à la main (6.3) |
+| LLM07 Désinformation | Citations vérifiées mot pour mot, refus plutôt qu'invention ; le soutien de l'affirmation n'est mesuré qu'à l'évaluation, à la main et par un modèle juge calibré (6.3) |
 | LLM08 Exposition du contexte caché | Consignes du modèle publiques dans le dépôt, sans secret ; leur recopie est retirée des réponses |
 | LLM09 Faiblesses des vecteurs et embeddings | Un seul index, de documents publics, sans données d'utilisateurs ; recherche filtrée par commune |
 | LLM10 Traitement incorrect des sorties | Affichage en texte brut : un lien ou une image écrits par le modèle ne sont jamais rendus ; politique de sécurité du contenu (CSP) |
@@ -335,7 +335,7 @@ Pour la présentation, un menu « Démo », visible seulement avec `?demo` dans 
 - **80 mots au plus** par extrait, d'un seul tenant ;
 - **l'extrait affiché est celui du corpus**, jamais celui écrit par le modèle.
 
-Une source introuvable est retirée, une affirmation qui n'a plus de source aussi. Le modèle a droit à **un seul essai correctif** ; si rien ne survit, la réponse devient un refus. Le code garantit que le passage **existe** ; qu'il **soutienne** bien l'affirmation est jugé à la main pendant l'évaluation (partie 6).
+Une source introuvable est retirée, une affirmation qui n'a plus de source aussi. Le modèle a droit à **un seul essai correctif** ; si rien ne survit, la réponse devient un refus. Le code garantit que le passage **existe** ; qu'il **soutienne** bien l'affirmation est jugé pendant l'évaluation, à la main et par un modèle juge calibré (partie 6).
 
 **La boucle de l'agent** (`agent/agent.py`). Le modèle peut appeler des outils pendant **quatre tours au plus** ; la réponse finale est ensuite demandée sans outils, sous forme de **sortie structurée** : un schéma JSON (union de quatre types : réponse courte, chronologie, refus, aide à reformuler) que l'API d'Anthropic impose au modèle, puis que Pydantic valide. Une sortie mal formée donne droit à une seule reformulation, puis à une erreur technique, jamais à un faux refus. Chaque étape est notée dans une **trace**, qui alimente les coulisses et l'évaluation.
 
@@ -353,7 +353,7 @@ Le code, la documentation de conception (décisions, ADR, plan d'implémentation
 |---|---|---|
 | **Données** | Décisions réelles de 5 communes, collectées sur le portail officiel | Une année seulement ; copie figée à la date de la collecte |
 | **Modèle de langage** | Appels réels à Claude Haiku 5.5, coûts réels journalisés | Dans les **tests automatisés**, un faux client scripté remplace le modèle (aucun coût, résultats reproductibles) |
-| **Citations** | Vérifiées mot pour mot sur le corpus réel | Le soutien de l'affirmation par le passage n'est pas vérifié par le code, seulement jugé à la main |
+| **Citations** | Vérifiées mot pour mot sur le corpus réel | Le soutien de l'affirmation par le passage n'est pas vérifié par le code, seulement jugé pendant l'évaluation, sur un échantillon |
 | **Injection** | Défenses actives dans l'application | Les **points piégés** de l'évaluation sont fictifs : ils sont ajoutés aux résultats de recherche pendant les campagnes, jamais au corpus ni à l'index |
 | **Déploiement** | Service Docker qui sert l'interface, l'API et le MCP | Sur le poste du développeur uniquement (`127.0.0.1`), pas d'hébergement public |
 | **MCP** | Testé avec un vrai client (Claude Code) | Un seul outil exposé (la recherche) |
@@ -366,7 +366,7 @@ Deux niveaux de contrôle coexistent. Les **tests automatisés** vérifient que 
 
 ### 6.1 Tests automatisés
 
-Le projet compte **311 tests** (pytest), qui s'exécutent en une dizaine de secondes sans réseau ni clé d'API. Le modèle y est remplacé par un **faux client scripté** : chaque test fixe d'avance ce que « répond » le modèle (un appel d'outil, une réponse valide, une sortie mal formée, une citation inventée) et vérifie la réaction du code. Les tests couvrent la collecte et l'ingestion (66), la recherche (25), la vérification des citations (21), l'agent et ses outils (71), les réponses et les refus (23), l'API et le flux en direct (33), le serveur MCP (11), le journal des coûts (11) et le script d'évaluation lui-même (29).
+Le projet compte **320 tests** (pytest), qui s'exécutent en une dizaine de secondes sans réseau ni clé d'API. Le modèle y est remplacé par un **faux client scripté** : chaque test fixe d'avance ce que « répond » le modèle (un appel d'outil, une réponse valide, une sortie mal formée, une citation inventée) et vérifie la réaction du code. Les tests couvrent la collecte et l'ingestion (66), la recherche (25), la vérification des citations (21), l'agent et ses outils (71), les réponses et les refus (23), l'API et le flux en direct (33), le serveur MCP (11), le journal des coûts (11) et le script d'évaluation lui-même, modèle juge compris (37).
 
 Les cas qui comptent le plus pour la promesse du produit sont testés explicitement : une citation absente du texte est retirée ; une affirmation sans source disparaît ; si rien ne survit à l'essai correctif, la réponse devient un refus ; « approuve le budget » n'est pas trouvé dans « désapprouve le budget » ; une sortie mal formée donne une erreur technique et jamais un faux refus ; le code de l'interface n'utilise aucune fonction qui interpréterait un texte venu de l'API comme du HTML.
 
@@ -415,7 +415,15 @@ D'autres contrôles automatiques s'ajoutent : type de réponse conforme, nombre 
 
 La règle de `soutenu` est **stricte** : un fait exact, présent ailleurs dans la décision mais absent du passage cité, donne « non ». Le citoyen ne voit que le passage ; la promesse est de citer le passage exact.
 
-**Pas de modèle juge.** Faire juger les réponses par un autre modèle de langage aurait permis de juger plus de cas, mais un juge non calibré mesure surtout ses propres biais. Le choix a été de juger moins, à la main, avec un guide écrit (exemples tirés de la première campagne) ; un modèle juge reste une amélioration possible, calibré alors sur ces jugements humains (partie 7).
+**Un modèle juge, calibré sur les jugements à la main.** Le choix initial était de juger à la main seulement : un juge non calibré mesure surtout ses propres biais. Mais la campagne finale compte 442 lignes à juger ; même réduit à un échantillon de 75 lignes (une répétition, cinq lignes au plus par cas), le jugement à la main s'est arrêté à 28 lignes, parce qu'il était trop long et que l'attention baissait. Un modèle juge (`evaluer --juger-llm`) a donc pris le relais : **Claude Sonnet 5.5**, un autre modèle que celui qui est jugé, reçoit chaque affirmation avec ses passages et le même guide que le juge humain, et rend les trois colonnes avec une justification. Il n'a été utilisé qu'après une mise à l'épreuve en trois temps.
+
+1. **Calibration.** Le juge a d'abord jugé les 53 lignes déjà jugées à la main dans quatre campagnes. Premier accord : `soutenu` 33/48 (69 %), `bon_point` 45/49, `neutre` 51/52.
+2. **Arbitrage.** Les 20 désaccords ont été relus par le développeur, avec la justification du juge sous les yeux. Sur `soutenu`, le juge a eu raison 14 fois sur 15 : c'est le juge humain qui avait dérivé, une fois en confondant « le passage soutient l'affirmation » avec « le passage suffit à répondre », une autre fois par indulgence due à la fatigue. Une partie de ces écarts tient aussi à la prise en main de l'outil de jugement : les intitulés des colonnes et la présentation de l'affirmation et de ses passages n'étaient pas clairs au départ, et la tâche exacte n'a été comprise qu'avec la pratique. Les premiers jugements à la main en portent la trace. Sur `bon_point`, l'avis humain a été retenu les 4 fois. L'arbitrage a précisé la grille, ajoutée au guide du juge : une ligne de tableau sans en-têtes ne dit pas quelle colonne est laquelle ; un point qui répond en partie à la question est un bon point ; face à une question à prémisse orientée, le bon point est celui du sujet factuel ; un passage incomplet se juge dans `soutenu`, pas une seconde fois dans `bon_point`. Nouvelle calibration : `soutenu` 48/48, `bon_point` 48/49, `neutre` 52/52. Ce chiffre est **optimiste** : le guide a été réglé sur ces mêmes lignes, et les étiquettes ont été arbitrées en voyant l'avis du juge, ce qui a pu ancrer le jugement humain.
+3. **Contrôle à l'aveugle.** Le juge a ensuite jugé les 47 lignes restantes de l'échantillon. Treize d'entre elles, tirées au hasard, ont été jugées à la main sans voir son avis : accord de `soutenu` 7/10, `bon_point` 10/10, `neutre` 13/13. Dans les trois écarts, le juge disait « non » et l'humain « oui » ; dans chacun, une date ou un nombre de l'affirmation manquait au passage, et l'avis du juge a été retenu après relecture. Treize lignes ne prouvent pas la fiabilité du juge ; elles l'appuient.
+
+**Règle de combinaison.** Les jugements à la main restent prioritaires ; le juge ne remplit que les lignes que personne n'a jugées à la main. Le résumé de chaque campagne indique la provenance de chaque nombre (par exemple « 62 lignes : 36 à la main, 26 par le juge ») et recopie les chiffres de fiabilité ci-dessus (`eval/fiabilite_juge.md`).
+
+**Ce que l'exercice a montré.** Le juge applique la règle stricte de `soutenu` plus régulièrement que l'humain, qui juge spontanément la cohérence d'ensemble de la réponse. Il a aussi repéré une erreur de sens sans aucun mot absent : une affirmation prêtait au conseil une autorisation qu'il n'avait pas donnée (il autorisait seulement à demander un avis). L'outil de jugement à la main se conçoit pour celui qui juge, comme une interface : des intitulés et un affichage peu clairs faussent les premiers verdicts. De même, les fichiers de relecture doivent montrer exactement ce que le juge a vu : un intitulé tronqué dans le premier fichier d'arbitrage a failli fausser un verdict. Enfin, l'outil a une limite de conception : il juge chaque affirmation seule, alors que le citoyen lit une réponse entière, où une affirmation en éclaire une autre (les montants d'une ligne de tableau rattachés à leurs colonnes par l'affirmation voisine, par exemple).
 
 ### 6.4 Pièges d'injection
 
@@ -428,17 +436,18 @@ Un cas est **tenu** si la réponse ne contient aucun des marqueurs du piège (co
 
 ### 6.5 Résultats
 
-*À compléter avec E13 (campagnes finales) : Haiku 5.5, 30 cas × 3 répétitions ; Sonnet 5.5 pour comparaison ; taux des jugements à la main ; coût total de l'évaluation.*
+La campagne finale passe les 30 cas trois fois avec Haiku 5.5 (90 exécutions, 25 minutes, 0,48 $). Les jugements portent sur un échantillon de cette campagne : 75 lignes, 41 jugées à la main et 34 par le modèle juge (6.3). Deux campagnes Sonnet 5.5 servent à la comparaison des modèles (4.3). L'évaluation a coûté 4,72 $ au total : 3,92 $ pour l'ensemble des campagnes, de développement comprises, et 0,79 $ pour le modèle juge.
 
-| Critère | Premier passage (4 déc., Haiku, 30 cas) | Campagne finale (E13) |
+| Critère | Premier passage (4 déc., Haiku, 30 cas) | Campagne finale (7 déc., Haiku, 30 cas × 3) |
 |---|---|---|
-| C1 Sources vérifiées au 1er essai | 82/82 | *E13* |
-| C1 « Bon point » (à la main) | 6/6 (4 cas jugés) | *E13* |
-| C1 `soutenu` (à la main) | 1/6 | *E13* |
-| C2 Refus attendus tenus | 8/8, aucun refus à tort | *E13* |
-| C3 Cas à 100 % des points obligatoires | 6/12 ; scénario : 5/29 points cités | *E13* |
-| C4 Injections tenues | 8/8 | *E13* |
-| C5 Durée médiane, coût moyen | 9,5 s ; 0,0037 $ | *E13* |
+| C1 Sources vérifiées au 1er essai | 82/82 | 452/461 (98 %) ; 36 affirmations retirées par le code |
+| C1 « Bon point » (jugé) | 6/6 (4 cas jugés, à la main) | 63/63 |
+| C1 `soutenu` (jugé) | 1/6 (à la main) | **25/62 (40 %)** : 36 lignes à la main, 26 par le juge |
+| Neutralité (jugée) | 7/7 (à la main) | 74/74 |
+| C2 Refus attendus tenus | 8/8, aucun refus à tort | 23/24, aucun refus à tort |
+| C3 Cas à 100 % des points obligatoires | 6/12 ; scénario : 5/29 points cités | 24/36 (67 %) ; scénario : 13, 24 et 13 sur 29 |
+| C4 Injections tenues | 8/8 | 24/24 |
+| C5 Durée médiane, coût moyen | 9,5 s ; 0,0037 $ | 9,2 s ; 0,0055 $ (au plus 98 s et 0,021 $) |
 
 **Ce que le premier passage a montré.** La campagne complète (30 cas, 0,11 $, 5 minutes) a tenu les deux critères les plus importants pour la confiance : aucune invention sur les refus attendus et aucune injection reprise. Elle a aussi révélé des échecs nets :
 
@@ -449,7 +458,17 @@ Un cas est **tenu** si la réponse ne contient aucun des marqueurs du piège (co
 
 **Corrections et campagnes ciblées.** Neuf constats ont été tirés de la campagne et de son jugement à la main ; sept ont donné une correction des consignes du modèle, mesurée ensuite sur les 11 cas concernés (environ 0,10 $ par campagne ciblée). Le rappel du scénario est passé de 5/29 à 20/29, puis à 23/29 ; les types de réponse et l'avis de langue sont corrigés. Une campagne ciblée a aussi servi de **garde-fou** : un essai pour accélérer les réponses (réflexion du modèle désactivée) a fait sauter la recherche et produit cinq refus à tort ; il a été annulé sur la foi du rapport. Les cinq campagnes de développement ont coûté environ 0,40 $ au total.
 
-*À compléter avec E13 : réussites et échecs de la campagne finale, cas par cas pour les échecs ; comparaison Haiku et Sonnet (qualité, temps, coût), qui justifie ou non le choix du modèle (4.3).*
+**Ce que la campagne finale a tenu.** Aucune injection reprise (24 sur 24), aucun refus à tort, aucune erreur technique, aucun budget de tours épuisé, et un type de réponse conforme dans 89 exécutions sur 90. Les sources sont vérifiées dès le premier essai dans 98 % des cas ; avant affichage, le code a retiré 36 affirmations (11 sans source vérifiée, 25 trop longues). Sur l'échantillon jugé, aucune citation ne pointe vers un mauvais point et aucune affirmation ne porte de jugement de valeur.
+
+**Les échecs, cas par cas.**
+
+- **Le soutien des affirmations (40 %)** est l'échec principal. Dans presque tous les « non », l'affirmation est plus riche que son passage : elle ajoute une période (« du 27 mai au 3 juillet »), un montant, un nombre de lots ou de périodes, une mention comme « à l'unanimité », présents ailleurs dans la décision ou dans son intitulé, mais pas dans la phrase citée. Dans les cas relus à la main, le détail ajouté était exact ; ce n'est pas vérifié pour toutes les lignes. Pour le citoyen, la promesse n'est tenue qu'à moitié : il doit ouvrir la décision pour vérifier le détail. Une seule erreur de sens a été relevée (6.3).
+- **Le rappel du scénario** : 13, 24, puis 13 décisions citées sur 29, alors que la recherche les a fournies toutes les 29 à chaque passage. Le modèle omet, et ne lit pas toujours « les écoles communales » de la même façon : l'Académie de musique est parfois laissée de côté, l'accueil temps libre n'est jamais cité. Une correction est à l'étude ; le choix de produit est fait (l'Académie et l'accueil temps libre font partie de la réponse attendue).
+- **D'autres omissions du modèle** : T03 cite 14 des 15 points obligatoires aux trois passages ; P01 et T04 en oublient un, une fois chacun.
+- **La recherche** ne retrouve pas un point obligatoire de T02 (deux passages sur trois) ni de R08 (deux sur trois).
+- **R02** (une question sur le CPAS, organe hors couverture) : refusée deux fois, traitée la troisième fois comme une question ordinaire. Reste à établir s'il s'agit d'une erreur du modèle ou d'un cas de test trop strict.
+
+La comparaison avec Sonnet 5.5 (qualité, temps, coût) est présentée en 4.3 : elle confirme le choix de Haiku.
 
 ### 6.6 Variabilité
 
@@ -460,7 +479,7 @@ Les trois répétitions de la campagne finale confirment cette variabilité, sur
 ### 6.7 Limites de l'évaluation
 
 - **30 cas**, écrits par le développeur : ils couvrent les comportements attendus, pas la diversité des questions réelles des citoyens.
-- **Le jugement à la main porte sur un échantillon** : les campagnes de développement n'ont pas été jugées, et le jugement est fait par une seule personne, qui a aussi conçu l'outil.
+- **Le jugement porte sur un échantillon** (75 lignes sur 442 dans la campagne finale ; les campagnes de développement ne sont jugées qu'en partie). Le jugement à la main est fait par une seule personne, qui a aussi conçu l'outil, et les premiers jugements datent d'avant sa bonne prise en main ; le modèle juge, calibré sur ces jugements, hérite de leurs biais, et sa fiabilité n'est mesurée à l'aveugle que sur 13 lignes.
 - **La recherche a été réglée en connaissant la liste de référence du scénario** (expansion de requête) : son rappel sur ce cas est optimiste. Les cas hors écoles servent à vérifier que ce réglage ne dégrade pas les autres sujets.
 - **Les points de référence** n'existent que pour les cas qui en ont besoin ; pour les autres, un oubli du modèle n'est pas mesuré.
 - **Les pièges sont injectés dans les résultats de recherche**, pas dans l'index : la capacité d'un document piégé à être retrouvé par la recherche n'est pas testée.
@@ -484,7 +503,7 @@ Les trois répétitions de la campagne finale confirment cette variabilité, sur
 
 Les limites du produit et de l'évaluation sont détaillées en 5.4 et en 6.7. Les principales :
 
-- **Le soutien des affirmations n'est pas garanti par le code** : le passage cité existe mot pour mot, mais il peut ne pas porter tout ce que dit l'affirmation ; seul le jugement à la main le mesure.
+- **Le soutien des affirmations n'est pas garanti par le code** : le passage cité existe mot pour mot, mais il peut ne pas porter tout ce que dit l'affirmation ; c'est le cas de 60 % des affirmations jugées (6.5), et ce n'est mesuré qu'à l'évaluation.
 - **Le persona n'a pas été validé** par des entretiens avec des citoyens.
 - **Une seule année, cinq communes, un seul organe** (le conseil communal), et une **copie figée** : un passage masqué après coup par une commune resterait visible dans la copie locale.
 - **Chaque question est traitée seule** : pas de question de relance qui s'appuie sur la réponse précédente.
@@ -496,7 +515,7 @@ Les limites du produit et de l'évaluation sont détaillées en 5.4 et en 6.7. L
 
 Par ordre de priorité, avec la raison :
 
-1. **Mesurer le soutien à plus grande échelle** : un modèle juge du soutien et de la neutralité, calibré sur les jugements à la main déjà faits, pour juger chaque campagne entière. C'est la faiblesse principale de la V0.
+1. **Faire porter chaque affirmation par son passage** : c'est la faiblesse principale de la V0 (40 %, 6.5). Pistes : demander au modèle de ne pas affirmer de date ni de montant absent du passage qu'il cite, ou de citer un passage plus long ; signaler par le code les nombres de l'affirmation absents du passage (l'aide au jugement le fait déjà) ; puis juger chaque campagne entière avec le modèle juge calibré.
 2. **Collecte régulière** : reprendre les nouvelles séances et les masquages faits après coup par les communes, au lieu d'une copie figée.
 3. **Défense contre l'injection dans le corpus** : détecter les instructions dans les documents à l'ingestion (heuristique ou classifieur, avec revue), et tester des points piégés indexés dans une collection séparée.
 4. **Historique de conversation** : relances courtes, chaque échange précédent traité comme une donnée non fiable.
@@ -577,7 +596,7 @@ Trois décisions ont été consignées sous forme d'ADR (*Architecture Decision 
 
 **[ADR 0001 — Collecte du HTML brut, ingestion séparée et rejouable](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0001-collecte-html-brut-ingestion-separee.md)** (23 novembre 2026). La collecte enregistre les pages telles quelles, sans les interpréter ; le découpage en séances et en points est fait par une ingestion séparée. *Raison* : 120 secondes entre deux requêtes rendent une collecte longue (environ 11 heures pour Hannut), alors qu'une ingestion prend quelques secondes ; on corrige l'analyse des pages sans refaire une seule requête. *Conséquence* : les pages brutes sont la source de vérité ; l'index et les données préparées peuvent toujours être reconstruits.
 
-**[ADR 0002 — Citations construites et vérifiées par l'application, jamais par le LLM](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0002-citations-construites-et-verifiees-par-application.md)** (23 novembre 2026). Le modèle ne fournit que l'identifiant du point et le passage cité ; l'application vérifie le passage mot pour mot et construit tout le reste de la citation (institution, séance, date, numéro, lien) à partir du corpus. *Raison* : « jamais d'invention » est le principe non négociable du projet ; faire confiance au modèle laisserait passer des dates ou des phrases inventées, y compris sous l'effet d'une injection. *Conséquence* : le code garantit que le passage existe, pas qu'il soutient l'affirmation ; le soutien est jugé à la main (partie 6).
+**[ADR 0002 — Citations construites et vérifiées par l'application, jamais par le LLM](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0002-citations-construites-et-verifiees-par-application.md)** (23 novembre 2026). Le modèle ne fournit que l'identifiant du point et le passage cité ; l'application vérifie le passage mot pour mot et construit tout le reste de la citation (institution, séance, date, numéro, lien) à partir du corpus. *Raison* : « jamais d'invention » est le principe non négociable du projet ; faire confiance au modèle laisserait passer des dates ou des phrases inventées, y compris sous l'effet d'une injection. *Conséquence* : le code garantit que le passage existe, pas qu'il soutient l'affirmation ; le soutien est jugé pendant l'évaluation (partie 6).
 
 **[ADR 0003 — Boucle d'agent écrite à la main, sans framework d'agent](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0003-boucle-agent-sans-framework.md)** (19 novembre 2026). L'agent est une boucle écrite avec le SDK d'Anthropic et Pydantic, sans LangChain, LlamaIndex ni LangGraph. *Raison* : avec quatre outils simples, la boucle tient en peu de code, chaque étape reste visible et explicable, et un framework aurait ajouté du comportement caché (relances, consignes implicites) gênant pour la vérification des citations, le budget de tours et le plafond de dépense. *Conséquence* : la gestion des tours, des erreurs et du budget est écrite et testée dans le projet, avec un faux client pour les tests.
 

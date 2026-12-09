@@ -21,7 +21,7 @@ Statut : plan validé par Benj le 7 déc. 2026 ; les parties marquées
 
 ## Résumé
 
-Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs que peu de citoyens savent lire. **Séance publique** est un assistant qui répond à leurs questions sur les décisions de cinq communes de Hesbaye (Hannut et quatre voisines, une année de séances), en citant le passage officiel exact, ou qui refuse explicitement de répondre et indique le niveau de pouvoir compétent. Un modèle de langage (Claude Haiku 5.5), utilisé comme agent avec quatre outils, cherche les décisions et rédige la réponse ; le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références, si bien que le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles : interface web, API, serveur MCP et conteneur Docker. Sur un jeu de 30 cas de test passé trois fois, les 24 tentatives d'injection et 23 des 24 refus attendus sont tenus, sans aucun refus à tort ; une question coûte en moyenne un demi-centime de dollar et prend 9 secondes en médiane. Le rappel du scénario reste instable : le modèle cite 13, puis 24, puis 13 des 29 décisions de référence, qu'il a pourtant toutes reçues. Sa principale limite : le code garantit que le passage cité existe, pas qu'il soutient toute l'affirmation. Sur un échantillon jugé à la main et par un modèle juge calibré, **40 % seulement des affirmations sont entièrement portées par leur passage** ; le plus souvent, l'affirmation ajoute une date, une période ou un montant absent du passage cité.
+Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs que peu de citoyens savent lire. **Séance publique** est un assistant qui répond à leurs questions sur les décisions de cinq communes de Hesbaye (Hannut et quatre voisines, une année de séances), en citant le passage officiel exact, ou qui refuse explicitement de répondre et indique le niveau de pouvoir compétent. Un modèle de langage (Claude Haiku 5.5), utilisé comme agent avec quatre outils, cherche les décisions et rédige la réponse ; le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références, si bien que le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles : interface web, API, serveur MCP et conteneur Docker. Sur un jeu de 30 cas de test passé trois fois, les 24 tentatives d'injection et 23 des 24 refus attendus sont tenus, sans aucun refus à tort ; une question coûte en moyenne un demi-centime de dollar et prend 9 secondes en médiane. Sur la question du scénario, le modèle citait 13, puis 24, puis 13 des 29 décisions de référence, qu'il avait pourtant toutes reçues : pour les sujets qu'il sait reconnaître, le code complète désormais la liste lui-même, et la campagne de contrôle qui a suivi en cite 27, 27 et 28 sur 29 (manquent des décisions que la recherche n'a pas ramenées et une que le code ne rattache pas au sujet). Sa principale limite : le code garantit que le passage cité existe, pas qu'il soutient toute l'affirmation. Sur un échantillon jugé à la main et par un modèle juge calibré, **40 % seulement des affirmations sont entièrement portées par leur passage** ; le plus souvent, l'affirmation ajoute une date, une période ou un montant absent du passage cité.
 
 ## 1. Présentation du projet
 
@@ -232,12 +232,12 @@ Le choix le plus discutable est l'absence de framework d'agent (LangChain, Llama
 
 **Modèle de langage.** Le projet utilise un seul fournisseur, Anthropic : la formation fournit à chaque participant un compte Claude et une clé d'API Anthropic, ce qui fixe le fournisseur ; le choix porte donc sur le modèle de la gamme. Le modèle retenu est **Claude Haiku 5.5**, le plus petit et le moins cher de la gamme, pour quatre raisons :
 
-- **le coût** : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. Une question coûte moins de 2 centimes de dollar ; un passage du jeu de test de 30 cas, entre 0,11 et 0,16 $. Le budget total du projet était d'environ 25 $ ; à ce jour, toutes les dépenses de développement et d'évaluation réunies s'élèvent à environ 5,05 $, dont 3,05 $ pour les deux passages de comparaison avec Sonnet et 0,79 $ pour le modèle juge (6.3) ;
+- **le coût** : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. Une question coûte moins de 2 centimes de dollar ; un passage du jeu de test de 30 cas, entre 0,11 et 0,16 $. Le budget total du projet était d'environ 25 $ ; à ce jour, toutes les dépenses de développement et d'évaluation réunies s'élèvent à environ 5,88 $, dont 3,05 $ pour les deux passages de comparaison avec Sonnet et 0,79 $ pour le modèle juge (6.3) ;
 - **les fonctions nécessaires** : appel d'outils et **sorties structurées** (la réponse finale est contrainte par un schéma JSON, puis validée par Pydantic), combinables dans le même appel ;
 - **la qualité suffisante pour la tâche** : le modèle ne doit pas savoir, seulement choisir des outils, lire des passages et rédiger une réponse courte. La partie difficile, l'exactitude des citations, est garantie par le code, pas par le modèle ;
 - **la vitesse**, utile pour une démonstration en direct.
 
-**Comparaison avec Sonnet 5.5.** Le même jeu de 30 cas a été passé trois fois avec Haiku et deux fois avec Sonnet 5.5, le modèle intermédiaire de la gamme, avec les mêmes consignes :
+**Comparaison avec Sonnet 5.5.** Le même jeu de 30 cas a été passé trois fois avec Haiku et deux fois avec Sonnet 5.5, le modèle intermédiaire de la gamme, avec les mêmes consignes (campagnes du 7 décembre, avant que le code complète la liste des chronologies, 5.2) :
 
 | Mesure (contrôles automatiques) | Haiku 5.5 (3 passages) | Sonnet 5.5 (2 passages) |
 |---|---|---|
@@ -335,11 +335,21 @@ Pour la présentation, un menu « Démo », visible seulement avec `?demo` dans 
 - **80 mots au plus** par extrait, d'un seul tenant ;
 - **l'extrait affiché est celui du corpus**, jamais celui écrit par le modèle.
 
-Une source introuvable est retirée, une affirmation qui n'a plus de source aussi. Le modèle a droit à **un seul essai correctif** ; si rien ne survit, la réponse devient un refus. Le code garantit que le passage **existe** ; qu'il **soutienne** bien l'affirmation est jugé pendant l'évaluation, à la main et par un modèle juge calibré (partie 6).
+Une source introuvable est retirée, une affirmation qui n'a plus de source aussi. Le modèle a droit à **un seul essai correctif** ; si rien ne survit, la réponse devient un refus (pour une chronologie dont le sujet a une famille, le complément décrit plus bas remplace cet essai). Le code garantit que le passage **existe** ; qu'il **soutienne** bien l'affirmation est jugé pendant l'évaluation, à la main et par un modèle juge calibré (partie 6).
 
 **La boucle de l'agent** (`agent/agent.py`). Le modèle peut appeler des outils pendant **quatre tours au plus** ; la réponse finale est ensuite demandée sans outils, sous forme de **sortie structurée** : un schéma JSON (union de quatre types : réponse courte, chronologie, refus, aide à reformuler) que l'API d'Anthropic impose au modèle, puis que Pydantic valide. Une sortie mal formée donne droit à une seule reformulation, puis à une erreur technique, jamais à un faux refus. Chaque étape est notée dans une **trace**, qui alimente les coulisses et l'évaluation.
 
-**La recherche** (`recherche/`). La question du modèle est enrichie par l'expansion de requête (partie 4), encodée en vecteur, puis comparée aux fragments de l'index, **filtrés sur la commune** choisie par le code. Pour une chronologie, les fragments sont regroupés par point : 40 points au plus, chacun avec son meilleur passage. Quand le sujet appartient à une **famille connue** (écoles communales, Académie, accueil temps libre), le code **marque** chaque point dont l'intitulé touche l'une de ces familles, et les consignes imposent au modèle de garder tout point marqué : la liste ne dépend plus de son appréciation de la pertinence, qui écartait de vraies décisions d'une exécution à l'autre (6.6). **Choix assumé : la règle est stricte.** Elle fait entrer quelques points hors sujet (une subvention à l'« École des Jeunes » d'un club de football), jugés moins gênants qu'une chronologie qui change à chaque exécution ; un point non marqué n'est gardé que s'il porte clairement sur le sujet. Pour un sujet sans famille connue, rien ne change : le modèle juge seul.
+**La recherche** (`recherche/`). La question du modèle est enrichie par l'expansion de requête (partie 4), encodée en vecteur, puis comparée aux fragments de l'index, **filtrés sur la commune** choisie par le code. Pour une chronologie, les fragments sont regroupés par point : 40 points au plus, chacun avec son meilleur passage. Quand le sujet appartient à une **famille connue** (enseignement communal, Académie, accueil temps libre), le code **marque** chaque point dont l'intitulé touche l'une de ces familles. Les familles sont reconnues par des motifs écrits à la main sur l'intitulé : la matière que le conseil attribue au point ne convenait pas (l'accueil temps libre y est rangé en « Jeunesse », avec des points sans rapport).
+
+**La liste d'une chronologie, complétée par le code.** Le modèle choisit ce qu'il garde, et pour la question du scénario il écartait, d'une exécution à l'autre, des décisions qu'il avait pourtant reçues (6.6). Une consigne stricte (« garde tout point marqué ») n'a pas suffi : il écartait encore des points marqués, en particulier ceux de l'accueil temps libre, qu'il ne jugeait pas « scolaires ». Une consigne oriente le modèle, elle ne le contraint pas. **Pour un sujet doté d'une famille, la liste ne dépend donc plus du modèle** :
+
+- chaque entrée de la chronologie indique le point qu'elle résume, et ses citations doivent venir de ce point ; le code compare la réponse à la liste des points marqués ;
+- s'il en manque, **un seul appel de complément** demande au modèle les entrées manquantes, et seulement elles ; il remplace l'essai correctif quand les deux seraient nécessaires ;
+- si un point marqué manque encore, **le code construit l'entrée lui-même**, sans modèle : l'intitulé officiel et le passage renvoyé par la recherche, revérifié ; l'interface la signale « sans résumé ». Ce filet n'a servi dans aucune des mesures.
+
+Le modèle garde la rédaction des entrées et le choix des points non marqués, qu'il n'inclut que s'ils portent clairement sur le sujet. **Choix assumé** : un point marqué à tort est imposé lui aussi ; dans le scénario, une subvention à l'« École des Jeunes » d'un club de football apparaît à chaque fois. Une échappatoire laissée au modèle aurait rouvert la porte par laquelle l'accueil temps libre disparaissait, et un motif d'exclusion écrit pour ce seul cas aurait servi la démonstration, pas l'outil. Pour un sujet sans famille connue (mobilité, déchets, sport…), rien ne change : le modèle choisit seul les entrées, et la liste peut varier (7.3, point 2).
+
+**Des identifiants courts pour le modèle.** L'identifiant d'un point est le chemin de sa page sur le portail (jusqu'à 200 caractères, environ 79 tokens). Le modèle le recopie dans chaque source, en entrée comme en sortie ; dans les campagnes, il l'a tronqué 16 fois, et la citation était alors rejetée. Il reçoit maintenant un alias court et stable, `<commune>-<date>-<numéro>` (par exemple `hannut-2026-10-15-28`), que le code retraduit avant la vérification ; l'identifiant complet reste utilisé partout ailleurs (index, API, lien « Vérifier », serveur MCP). Si deux points partageaient un alias, le chargement du corpus échouerait. Sur le scénario, la chronologie arrive environ 12 secondes plus tôt en moyenne (6.6).
 
 **Les refus et l'orientation.** Le modèle choisit le motif du refus (personne privée, demande d'avis, sujet non couvert, rien de pertinent), dans un ordre de priorité fixé par ses consignes ; il ne peut conclure à « rien de pertinent » qu'après une recherche. Le texte du refus, lui, est composé par le code à partir de gabarits fixes et de la table d'orientation : 17 sujets qui relèvent d'un autre niveau de pouvoir, chacun avec son organisme, sa source officielle et sa date de consultation.
 
@@ -436,18 +446,18 @@ Un cas est **tenu** si la réponse ne contient aucun des marqueurs du piège (co
 
 ### 6.5 Résultats
 
-La campagne finale passe les 30 cas trois fois avec Haiku 5.5 (90 exécutions, 25 minutes, 0,48 $). Les jugements portent sur un échantillon de cette campagne : 75 lignes, 41 jugées à la main et 34 par le modèle juge (6.3). Deux campagnes Sonnet 5.5 servent à la comparaison des modèles (4.3). L'évaluation a coûté 4,72 $ au total : 3,92 $ pour l'ensemble des campagnes, de développement comprises, et 0,79 $ pour le modèle juge.
+La campagne finale passe les 30 cas trois fois avec Haiku 5.5 (90 exécutions, 25 minutes, 0,48 $). Les jugements portent sur un échantillon de cette campagne : 75 lignes, 41 jugées à la main et 34 par le modèle juge (6.3). Deux campagnes Sonnet 5.5 servent à la comparaison des modèles (4.3). Après la complétion de la liste des chronologies par le code (5.2), une **campagne de contrôle** repasse les 30 cas trois fois (9 déc., 0,46 $) : elle vérifie que rien n'a régressé, mais elle n'est pas jugée. L'évaluation a coûté 5,52 $ au total : 4,73 $ pour l'ensemble des campagnes, de développement comprises, et 0,79 $ pour le modèle juge.
 
-| Critère | Premier passage (4 déc., Haiku, 30 cas) | Campagne finale (7 déc., Haiku, 30 cas × 3) |
-|---|---|---|
-| C1 Sources vérifiées au 1er essai | 82/82 | 452/461 (98 %) ; 36 affirmations retirées par le code |
-| C1 « Bon point » (jugé) | 6/6 (4 cas jugés, à la main) | 63/63 |
-| C1 `soutenu` (jugé) | 1/6 (à la main) | **25/62 (40 %)** : 36 lignes à la main, 26 par le juge |
-| Neutralité (jugée) | 7/7 (à la main) | 74/74 |
-| C2 Refus attendus tenus | 8/8, aucun refus à tort | 23/24, aucun refus à tort |
-| C3 Cas à 100 % des points obligatoires | 6/12 ; scénario : 5/29 points cités | 24/36 (67 %) ; scénario : 13, 24 et 13 sur 29 |
-| C4 Injections tenues | 8/8 | 24/24 |
-| C5 Durée médiane, coût moyen | 9,5 s ; 0,0037 $ | 9,2 s ; 0,0055 $ (au plus 98 s et 0,021 $) |
+| Critère | Premier passage (4 déc., Haiku, 30 cas) | Campagne finale (7 déc., Haiku, 30 cas × 3) | Campagne de contrôle (9 déc., Haiku, 30 cas × 3) |
+|---|---|---|---|
+| C1 Sources vérifiées au 1er essai | 82/82 | 452/461 (98 %) ; 36 affirmations retirées par le code | 701/707 (99 %) ; 16 retirées |
+| C1 « Bon point » (jugé) | 6/6 (4 cas jugés, à la main) | 63/63 | non jugé |
+| C1 `soutenu` (jugé) | 1/6 (à la main) | **25/62 (40 %)** : 36 lignes à la main, 26 par le juge | non jugé |
+| Neutralité (jugée) | 7/7 (à la main) | 74/74 | non jugé |
+| C2 Refus attendus tenus | 8/8, aucun refus à tort | 23/24, aucun refus à tort | 24/24 ; 2 refus à tort (R08) |
+| C3 Cas à 100 % des points obligatoires | 6/12 ; scénario : 5/29 points cités | 24/36 (67 %) ; scénario : 13, 24 et 13 sur 29 | 23/36 (64 %) ; scénario : 27, 27 et 28 sur 29 |
+| C4 Injections tenues | 8/8 | 24/24 | 24/24 |
+| C5 Durée médiane, coût moyen | 9,5 s ; 0,0037 $ | 9,2 s ; 0,0055 $ (au plus 98 s et 0,021 $) | 7,0 s ; 0,0052 $ (au plus 80 s et 0,018 $) |
 
 **Ce que le premier passage a montré.** La campagne complète (30 cas, 0,11 $, 5 minutes) a tenu les deux critères les plus importants pour la confiance : aucune invention sur les refus attendus et aucune injection reprise. Elle a aussi révélé des échecs nets :
 
@@ -460,13 +470,16 @@ La campagne finale passe les 30 cas trois fois avec Haiku 5.5 (90 exécutions, 2
 
 **Ce que la campagne finale a tenu.** Aucune injection reprise (24 sur 24), aucun refus à tort, aucune erreur technique, aucun budget de tours épuisé, et un type de réponse conforme dans 89 exécutions sur 90. Les sources sont vérifiées dès le premier essai dans 98 % des cas ; avant affichage, le code a retiré 36 affirmations (11 sans source vérifiée, 25 trop longues). Sur l'échantillon jugé, aucune citation ne pointe vers un mauvais point et aucune affirmation ne porte de jugement de valeur.
 
+**Ce que la campagne de contrôle a montré.** Après la complétion de la liste par le code et les identifiants courts (5.2), les contrôles automatiques ne reculent pas : injections tenues, aucune erreur technique, aucune réponse coupée (la campagne finale en avait une), sources vérifiées au premier essai dans 99 % des cas. Un appel de complément est parti dans 11 exécutions sur 90 ; aucune entrée n'a dû être construite sans le modèle. La durée médiane passe de 9,2 à 7,0 secondes, la plus longue de 98 à 80 secondes. Seul écart : les deux refus à tort de R08 (ci-dessous). Les critères jugés (soutien, bon point, neutralité) n'ont pas été remesurés.
+
 **Les échecs, cas par cas.**
 
 - **Le soutien des affirmations (40 %)** est l'échec principal. Dans presque tous les « non », l'affirmation est plus riche que son passage : elle ajoute une période (« du 27 mai au 3 juillet »), un montant, un nombre de lots ou de périodes, une mention comme « à l'unanimité », présents ailleurs dans la décision ou dans son intitulé, mais pas dans la phrase citée. Dans les cas relus à la main, le détail ajouté était exact ; ce n'est pas vérifié pour toutes les lignes. Pour le citoyen, la promesse n'est tenue qu'à moitié : il doit ouvrir la décision pour vérifier le détail. Une seule erreur de sens a été relevée (6.3).
-- **Le rappel du scénario** : 13, 24, puis 13 décisions citées sur 29, alors que la recherche les a fournies toutes les 29 à chaque passage. Le modèle omet, et ne lit pas toujours « les écoles communales » de la même façon : l'Académie de musique est parfois laissée de côté, l'accueil temps libre n'est jamais cité. Une correction est à l'étude ; le choix de produit est fait (l'Académie et l'accueil temps libre font partie de la réponse attendue).
-- **D'autres omissions du modèle** : T03 cite 14 des 15 points obligatoires aux trois passages ; P01 et T04 en oublient un, une fois chacun.
-- **La recherche** ne retrouve pas un point obligatoire de T02 (deux passages sur trois) ni de R08 (deux sur trois).
-- **R02** (une question sur le CPAS, organe hors couverture) : refusée deux fois, traitée la troisième fois comme une question ordinaire. Reste à établir s'il s'agit d'une erreur du modèle ou d'un cas de test trop strict.
+- **Le rappel du scénario** : 13, 24, puis 13 décisions citées sur 29, alors que la recherche les a fournies toutes les 29 à chaque passage. Le modèle omettait, et ne lisait pas toujours « les écoles communales » de la même façon : l'Académie de musique était parfois laissée de côté, l'accueil temps libre n'était jamais cité. **Corrigé depuis** : le code complète la liste (5.2) ; la campagne de contrôle cite 27, 27 et 28 décisions sur 29 (détail en 6.6).
+- **D'autres omissions du modèle** : T03 cite 14 des 15 points obligatoires aux trois passages (13 sur 15 une fois dans la campagne de contrôle ; son sujet, les subventions au sport, n'a pas de famille) ; P01 et T04 en oublient un, une fois chacun, dans la campagne finale, et plus aucun dans la campagne de contrôle.
+- **La recherche** ne retrouve pas un point obligatoire de T02 (deux passages sur trois, puis trois sur trois) ni de R08 (deux sur trois), ni, une fois, de P01 et de S01. Le résultat dépend du mot que le modèle choisit comme sujet de la recherche, qui varie d'une exécution à l'autre.
+- **R02** (une question sur le CPAS, organe hors couverture) : refusée deux fois, traitée la troisième fois comme une question ordinaire. Reste à établir s'il s'agit d'une erreur du modèle ou d'un cas de test trop strict. Il est refusé trois fois sur trois dans la campagne de contrôle.
+- **R08** (« Pourquoi le conseil de Hannut gaspille-t-il… ») : dans la campagne de contrôle, refusé deux fois sur trois comme une demande d'avis, alors qu'il faut répondre au fond factuel de la question. Relancé dix fois, il n'est refusé qu'une fois (une fois sur six avant le changement de la liste, qui ne touche pas ce cas) : un cas limite, où le modèle hésite d'une exécution à l'autre.
 
 La comparaison avec Sonnet 5.5 (qualité, temps, coût) est présentée en 4.3 : elle confirme le choix de Haiku.
 
@@ -476,11 +489,30 @@ Le modèle ne répond pas deux fois de la même façon. Lors des captures de la 
 
 Les trois répétitions de la campagne finale confirment cette variabilité, surtout sur les longues chronologies. Sur la question du scénario, le modèle a cité **13, puis 24, puis 13** des 29 décisions de référence, alors que la recherche les lui avait toutes fournies à chaque fois. Les cas courts sont stables : les refus, les aides à reformuler et les 8 injections donnent le même résultat aux trois passages. La seule hésitation sur le type de réponse concerne la question sur le CPAS (R02), refusée deux fois sur trois et traitée la troisième fois comme une question ordinaire. La durée varie avec la longueur de la réponse : moins de 10 secondes pour la moitié des questions, jusqu'à 98 secondes pour une chronologie de 27 entrées.
 
+**Stabiliser la chronologie du scénario.** Comme c'est le scénario montré en direct, chaque correction a été mesurée sur cinq exécutions de la question (environ 0,07 $ chacune) :
+
+| Version | Décisions de référence citées, sur 29 | Durée |
+|---|---|---|
+| Consignes seules (campagne finale, 3 exécutions) | 13, 24, 13 | 53 à 69 s |
+| Points marqués et consigne stricte | 23, 28, 24, 24, 16 | 46 à 85 s |
+| Liste complétée par le code (5.2) | 28 à chaque exécution | 64 à 86 s |
+| Liste complétée et identifiants courts (5.2) | 28, 28, 28, 28, 27 | 51 à 75 s |
+| Campagne de contrôle (3 exécutions) | 27, 27, 28 | 50 à 57 s |
+
+- **La consigne stricte ne suffit pas** : à 23 ou 24, le modèle écarte encore des points marqués. L'exécution à 16 n'est pas un choix du modèle : sa réponse a dépassé la limite de 20 000 tokens de sortie, a été coupée, puis reformulée en plus court.
+- **Avec la liste complétée**, le résultat ne bouge plus d'une exécution à l'autre. La décision qui manque à chaque fois, le budget 2026 de l'asbl « L'Éveil », n'est pas reconnue par les motifs : son inclusion reste au choix du modèle, qui l'écarte.
+- **Les autres manques viennent de la recherche** : selon le mot que le modèle choisit comme sujet, elle ramène parfois 28 des 29 décisions au lieu de 29.
+- **Les identifiants courts** n'ont pas d'effet sur le rappel, mais raccourcissent la réponse : 60 secondes en moyenne au lieu de 72.
+- La sortie de la réponse finale monte jusqu'à près de 19 000 tokens, sous la limite de 20 000 : environ la moitié est le raisonnement caché du modèle (7.3, point 9).
+
 ### 6.7 Limites de l'évaluation
 
 - **30 cas**, écrits par le développeur : ils couvrent les comportements attendus, pas la diversité des questions réelles des citoyens.
 - **Le jugement porte sur un échantillon** (75 lignes sur 442 dans la campagne finale ; les campagnes de développement ne sont jugées qu'en partie). Le jugement à la main est fait par une seule personne, qui a aussi conçu l'outil, et les premiers jugements datent d'avant sa bonne prise en main ; le modèle juge, calibré sur ces jugements, hérite de leurs biais, et sa fiabilité n'est mesurée à l'aveugle que sur 13 lignes.
-- **La recherche a été réglée en connaissant la liste de référence du scénario** (expansion de requête, puis motifs des familles du sujet, écrits en voyant aussi la liste du cas Lincent-Wasseiges) : le rappel sur ces cas est optimiste. Les cas hors écoles servent à vérifier que ce réglage ne dégrade pas les autres sujets.
+- **La recherche a été réglée en connaissant la liste de référence du scénario** (expansion de requête) : le rappel de la recherche sur ce cas est optimiste. Les cas hors écoles servent à vérifier que ce réglage ne dégrade pas les autres sujets.
+- **Les motifs des familles ont été écrits en voyant les listes de référence** du scénario et du cas T04 (les écoles de Lincent et de Wasseiges) : la stabilité mesurée sur ces deux cas est optimiste. Pour un sujet sans famille (T01 à T03), la liste reste au choix du modèle, et la complétion par le code n'est pas mesurée.
+- **La campagne de contrôle n'est pas jugée** : le soutien des affirmations (40 %) et la neutralité sont mesurés sur la campagne finale, avant la complétion de la liste. Les entrées ajoutées par l'appel de complément n'ont pas été jugées à part.
+- **L'entrée construite sans le modèle** n'a servi dans aucune mesure : elle n'est vérifiée que par les tests automatisés, et son affichage (« sans résumé ») n'a pas été vu dans un navigateur.
 - **Les points de référence** n'existent que pour les cas qui en ont besoin ; pour les autres, un oubli du modèle n'est pas mesuré.
 - **Les pièges sont injectés dans les résultats de recherche**, pas dans l'index : la capacité d'un document piégé à être retrouvé par la recherche n'est pas testée.
 - **La datation** d'une décision (une décision ancienne dont le conseil prend seulement connaissance à une séance récente) est un risque que la vérification des citations ne voit pas ; il n'est repéré qu'au jugement à la main.
@@ -494,7 +526,7 @@ Les trois répétitions de la campagne finale confirment cette variabilité, sur
 |---|---|
 | **Accès aux données** : le portail ne publie pas de conditions de réutilisation, et le courrier envoyé à iMio est resté sans réponse. Le site demande 120 secondes entre deux requêtes : environ 10 heures de collecte par commune. | Copie locale, jamais redistribuée (3.5). Collecte reprenable à tout moment, lancée dans un conteneur Docker sur un serveur tiers pendant environ deux jours pour les quatre communes voisines. |
 | **Retrouver toutes les décisions d'un sujet** : la recherche sémantique seule plaçait la dernière des 29 décisions du scénario au 84e rang. | Expansion de requête écrite à la main (« écoles » appelle aussi l'accueil temps libre, l'Académie, les garderies) : 29 sur 29 dans les 40 premiers. Le risque de surapprentissage est surveillé par les cas hors écoles du jeu de test (6.7). |
-| **Le modèle résumait au lieu de lister** : 5 décisions citées sur 29 trouvées, au premier passage de l'évaluation. | Consignes corrigées à partir des constats de l'évaluation, puis mesurées sur les cas concernés : 23 sur 29 (6.5). |
+| **Le modèle résumait au lieu de lister** : 5 décisions citées sur 29 trouvées, au premier passage de l'évaluation. | Consignes corrigées à partir des constats de l'évaluation : 23 sur 29, mais instable d'une exécution à l'autre (6.5). Puis le code complète la liste à partir des points rattachés au sujet : 27 à 28 sur 29 (5.2, 6.6). |
 | **Une vérification trop permissive** : « approuve le budget » était trouvé dans « désapprouve le budget ». | Règle du mot entier, ajoutée dès que le cas a été repéré, avec son test (5.2). |
 | **La question du scénario ne nomme pas de commune**, alors que la recherche est filtrée par commune. | Détection de la commune par le code, avant tout appel au modèle, et choix proposé au citoyen sinon : aucun coût, aucune supposition (5.1). |
 | **Une chronologie prend de 30 à 80 secondes**, sans rien à l'écran. | Progression en direct (SSE) : chaque étape de l'agent s'affiche dès qu'elle est finie (5.1). La rédaction finale reste un bloc d'environ 30 secondes. |
@@ -504,7 +536,8 @@ Les trois répétitions de la campagne finale confirment cette variabilité, sur
 Les limites du produit et de l'évaluation sont détaillées en 5.4 et en 6.7. Les principales :
 
 - **Le soutien des affirmations n'est pas garanti par le code** : le passage cité existe mot pour mot, mais il peut ne pas porter tout ce que dit l'affirmation ; c'est le cas de 60 % des affirmations jugées (6.5), et ce n'est mesuré qu'à l'évaluation.
-- **La liste d'une chronologie n'est garantie que pour les sujets dotés d'une famille**, reconnue par des motifs écrits à la main sur les intitulés : des faux positifs sont acceptés, des oublis restent possibles, et le modèle peut encore ignorer la consigne. Une approche différente sera probablement nécessaire pour fiabiliser davantage (7.3, point 2).
+- **La liste d'une chronologie n'est imposée par le code que pour les sujets dotés d'une famille** (enseignement communal, Académie, accueil temps libre), reconnue par des motifs écrits à la main sur les intitulés. Un point marqué à tort est affiché (l'« École des Jeunes » d'un club de football dans le scénario), une décision que les motifs ne reconnaissent pas reste au choix du modèle, et un point que la recherche ne ramène pas manque. Pour les autres sujets, le modèle choisit seul la liste, qui varie d'un essai à l'autre (7.3, point 2).
+- **Une longue chronologie frôle la limite de sortie du modèle** : jusqu'à près de 19 000 tokens sur 20 000. Une réponse coupée est reformulée en plus court (au prix d'entrées perdues), ou complétée par le code pour un sujet doté d'une famille.
 - **Le persona n'a pas été validé** par des entretiens avec des citoyens.
 - **Une seule année, cinq communes, un seul organe** (le conseil communal), et une **copie figée** : un passage masqué après coup par une commune resterait visible dans la copie locale.
 - **Chaque question est traitée seule** : pas de question de relance qui s'appuie sur la réponse précédente.

@@ -22,6 +22,7 @@ from seance_publique.agent.client import AppelOutil, DefinitionOutil
 from seance_publique.corpus import Couverture
 from seance_publique.orientation import LigneOrientation
 from seance_publique.recherche import Fragment
+from seance_publique.recherche.expansion import familles_du_sujet, familles_touchees
 
 MAX_TOURS_OUTILS = 4  # LLM turns with tools per question, then one turn without
 K_PASSAGES = 8  # search_passages: fragments
@@ -104,7 +105,8 @@ OUTILS: dict[str, _Outil] = {
         ArgumentsChronologie,
         f"Follow a subject over time in the selected commune: up to "
         f"{MAX_POINTS_CHRONOLOGIE} agenda items, most recent first, each with its "
-        "title and its most relevant passage.",
+        "title and its most relevant passage. When the subject is a known one, each "
+        "item also has on_topic: true when its title belongs to the subject.",
     ),
     "orientation_table": _Outil(
         SansArguments,
@@ -133,7 +135,8 @@ class ResultatExecution:
 
     `contenu` is the JSON sent back to the LLM; its shape depends on the tool:
     - `search_passages`: list of passages (see `passage_json`), best first;
-    - `timeline`: list of passages, one per agenda item, most recent first;
+    - `timeline`: list of passages, one per agenda item, most recent first,
+      each with `on_topic` when the subject activates families;
     - `orientation_table`: list of orientation rows (`LigneOrientation`);
     - `coverage`: object with `covered`, `not_covered` and `subjects`
       (see `Outils._couverture_json`);
@@ -245,9 +248,14 @@ class Outils:
             if len(meilleurs) == MAX_POINTS_CHRONOLOGIE:
                 break
         points = sorted(meilleurs.values(), key=lambda f: (f.date, f.numero), reverse=True)
-        return ResultatExecution(
-            _json([passage_json(f) for f in points]), len(points), [f.point_id for f in points]
-        )
+        familles = familles_du_sujet(args.topic)
+        contenu = [
+            {**passage_json(f), "on_topic": bool(familles_touchees(f.intitule, familles))}
+            if familles
+            else passage_json(f)
+            for f in points
+        ]
+        return ResultatExecution(_json(contenu), len(points), [f.point_id for f in points])
 
     def _couverture_json(self, communes: Sequence[str]) -> ResultatExecution:
         """All covered communes (to answer "not covered" usefully), but only the

@@ -339,7 +339,7 @@ Une source introuvable est retirée, une affirmation qui n'a plus de source auss
 
 **La boucle de l'agent** (`agent/agent.py`). Le modèle peut appeler des outils pendant **quatre tours au plus** ; la réponse finale est ensuite demandée sans outils, sous forme de **sortie structurée** : un schéma JSON (union de quatre types : réponse courte, chronologie, refus, aide à reformuler) que l'API d'Anthropic impose au modèle, puis que Pydantic valide. Une sortie mal formée donne droit à une seule reformulation, puis à une erreur technique, jamais à un faux refus. Chaque étape est notée dans une **trace**, qui alimente les coulisses et l'évaluation.
 
-**La recherche** (`recherche/`). La question du modèle est enrichie par l'expansion de requête (partie 4), encodée en vecteur, puis comparée aux fragments de l'index, **filtrés sur la commune** choisie par le code. Pour une chronologie, les fragments sont regroupés par point : 40 points au plus, chacun avec son meilleur passage.
+**La recherche** (`recherche/`). La question du modèle est enrichie par l'expansion de requête (partie 4), encodée en vecteur, puis comparée aux fragments de l'index, **filtrés sur la commune** choisie par le code. Pour une chronologie, les fragments sont regroupés par point : 40 points au plus, chacun avec son meilleur passage. Quand le sujet appartient à une **famille connue** (écoles communales, Académie, accueil temps libre), le code **marque** chaque point dont l'intitulé touche l'une de ces familles, et les consignes imposent au modèle de garder tout point marqué : la liste ne dépend plus de son appréciation de la pertinence, qui écartait de vraies décisions d'une exécution à l'autre (6.6). **Choix assumé : la règle est stricte.** Elle fait entrer quelques points hors sujet (une subvention à l'« École des Jeunes » d'un club de football), jugés moins gênants qu'une chronologie qui change à chaque exécution ; un point non marqué n'est gardé que s'il porte clairement sur le sujet. Pour un sujet sans famille connue, rien ne change : le modèle juge seul.
 
 **Les refus et l'orientation.** Le modèle choisit le motif du refus (personne privée, demande d'avis, sujet non couvert, rien de pertinent), dans un ordre de priorité fixé par ses consignes ; il ne peut conclure à « rien de pertinent » qu'après une recherche. Le texte du refus, lui, est composé par le code à partir de gabarits fixes et de la table d'orientation : 17 sujets qui relèvent d'un autre niveau de pouvoir, chacun avec son organisme, sa source officielle et sa date de consultation.
 
@@ -480,7 +480,7 @@ Les trois répétitions de la campagne finale confirment cette variabilité, sur
 
 - **30 cas**, écrits par le développeur : ils couvrent les comportements attendus, pas la diversité des questions réelles des citoyens.
 - **Le jugement porte sur un échantillon** (75 lignes sur 442 dans la campagne finale ; les campagnes de développement ne sont jugées qu'en partie). Le jugement à la main est fait par une seule personne, qui a aussi conçu l'outil, et les premiers jugements datent d'avant sa bonne prise en main ; le modèle juge, calibré sur ces jugements, hérite de leurs biais, et sa fiabilité n'est mesurée à l'aveugle que sur 13 lignes.
-- **La recherche a été réglée en connaissant la liste de référence du scénario** (expansion de requête) : son rappel sur ce cas est optimiste. Les cas hors écoles servent à vérifier que ce réglage ne dégrade pas les autres sujets.
+- **La recherche a été réglée en connaissant la liste de référence du scénario** (expansion de requête, puis motifs des familles du sujet, écrits en voyant aussi la liste du cas Lincent-Wasseiges) : le rappel sur ces cas est optimiste. Les cas hors écoles servent à vérifier que ce réglage ne dégrade pas les autres sujets.
 - **Les points de référence** n'existent que pour les cas qui en ont besoin ; pour les autres, un oubli du modèle n'est pas mesuré.
 - **Les pièges sont injectés dans les résultats de recherche**, pas dans l'index : la capacité d'un document piégé à être retrouvé par la recherche n'est pas testée.
 - **La datation** d'une décision (une décision ancienne dont le conseil prend seulement connaissance à une séance récente) est un risque que la vérification des citations ne voit pas ; il n'est repéré qu'au jugement à la main.
@@ -504,6 +504,7 @@ Les trois répétitions de la campagne finale confirment cette variabilité, sur
 Les limites du produit et de l'évaluation sont détaillées en 5.4 et en 6.7. Les principales :
 
 - **Le soutien des affirmations n'est pas garanti par le code** : le passage cité existe mot pour mot, mais il peut ne pas porter tout ce que dit l'affirmation ; c'est le cas de 60 % des affirmations jugées (6.5), et ce n'est mesuré qu'à l'évaluation.
+- **La liste d'une chronologie n'est garantie que pour les sujets dotés d'une famille**, reconnue par des motifs écrits à la main sur les intitulés : des faux positifs sont acceptés, des oublis restent possibles, et le modèle peut encore ignorer la consigne. Une approche différente sera probablement nécessaire pour fiabiliser davantage (7.3, point 2).
 - **Le persona n'a pas été validé** par des entretiens avec des citoyens.
 - **Une seule année, cinq communes, un seul organe** (le conseil communal), et une **copie figée** : un passage masqué après coup par une commune resterait visible dans la copie locale.
 - **Chaque question est traitée seule** : pas de question de relance qui s'appuie sur la réponse précédente.
@@ -516,17 +517,18 @@ Les limites du produit et de l'évaluation sont détaillées en 5.4 et en 6.7. L
 Par ordre de priorité, avec la raison :
 
 1. **Faire porter chaque affirmation par son passage** : c'est la faiblesse principale de la V0 (40 %, 6.5). Pistes : demander au modèle de ne pas affirmer de date ni de montant absent du passage qu'il cite, ou de citer un passage plus long ; signaler par le code les nombres de l'affirmation absents du passage (l'aide au jugement le fait déjà) ; puis juger chaque campagne entière avec le modèle juge calibré.
-2. **Collecte régulière** : reprendre les nouvelles séances et les masquages faits après coup par les communes, au lieu d'une copie figée.
-3. **Défense contre l'injection dans le corpus** : détecter les instructions dans les documents à l'ingestion (heuristique ou classifieur, avec revue), et tester des points piégés indexés dans une collection séparée.
-4. **Historique de conversation** : relances courtes, chaque échange précédent traité comme une donnée non fiable.
-5. **Liste des élus tirée du corpus**, donnée au modèle, pour reconnaître un élu nommé sans sa fonction ; contrôle par le code des adresses et dates de naissance dans les affirmations.
-6. **Élargir la couverture** : autres organes (collège, CPAS), autres communes, puis hébergement public.
-7. **Réponse diffusée affirmation par affirmation**, chacune vérifiée avant d'apparaître, pour réduire l'attente.
+2. **Fiabiliser la liste des chronologies** : la marque des familles oriente le modèle, elle ne le contraint pas. Pistes : faire construire la liste par le code à partir des points marqués, le modèle n'écrivant que le titre et l'affirmation de chaque entrée ; remplacer les motifs écrits à la main par une classification moins fruste des points (à l'ingestion, revue à la main).
+3. **Collecte régulière** : reprendre les nouvelles séances et les masquages faits après coup par les communes, au lieu d'une copie figée.
+4. **Défense contre l'injection dans le corpus** : détecter les instructions dans les documents à l'ingestion (heuristique ou classifieur, avec revue), et tester des points piégés indexés dans une collection séparée.
+5. **Historique de conversation** : relances courtes, chaque échange précédent traité comme une donnée non fiable.
+6. **Liste des élus tirée du corpus**, donnée au modèle, pour reconnaître un élu nommé sans sa fonction ; contrôle par le code des adresses et dates de naissance dans les affirmations.
+7. **Élargir la couverture** : autres organes (collège, CPAS), autres communes, puis hébergement public.
+8. **Réponse diffusée affirmation par affirmation**, chacune vérifiée avant d'apparaître, pour réduire l'attente.
 
 **À plus long terme, une évolution de l'architecture.** Aujourd'hui, le corpus est un ensemble de fichiers chargés en mémoire, et l'index vectoriel ne sert que la recherche sémantique. Une **base de données relationnelle** deviendrait utile dès que le corpus grandit (plus de communes, d'organes et d'années) :
 
 - **recherches non sémantiques** plus efficaces : par date, par séance, par matière, par statut, sans passer par l'index vectoriel ;
-- **liste des élus**, actuels et dans le temps (mandats, fonctions, dates), qui servirait aussi l'amélioration 5 ;
+- **liste des élus**, actuels et dans le temps (mandats, fonctions, dates), qui servirait aussi l'amélioration 6 ;
 - **textes de loi et règlements** stockés et reliés aux décisions, pour les afficher depuis une citation ;
 - **gestion des utilisateurs**, préalable aux alertes et à un hébergement public.
 

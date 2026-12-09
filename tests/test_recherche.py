@@ -12,7 +12,16 @@ from seance_publique.corpus import Corpus, Point, Seance, ecrire_jsonl
 from seance_publique.couts import LigneIndexation, ajouter_au_journal
 from seance_publique.recherche import IndexIncompatible, Recherche, construire_index
 from seance_publique.recherche.decoupage import decouper
-from seance_publique.recherche.expansion import etendre, sans_accents
+from seance_publique.recherche.expansion import (
+    ACADEMIE,
+    ACCUEIL_TEMPS_LIBRE,
+    ECOLES_COMMUNALES,
+    Famille,
+    etendre,
+    familles_du_sujet,
+    familles_touchees,
+    sans_accents,
+)
 
 
 class FauxEncodeur:
@@ -150,6 +159,76 @@ def test_childcare_query_gets_childcare_terms_only():
 )
 def test_other_queries_are_unchanged(requete):
     assert etendre(requete) == requete
+
+
+# --- Subject families (marks in the timeline result) ---
+
+
+def noms(familles: list[Famille]) -> list[str]:
+    return [f.nom for f in familles]
+
+
+def test_school_subject_activates_the_three_families():
+    assert noms(familles_du_sujet("écoles communales")) == [
+        ECOLES_COMMUNALES.nom,
+        ACADEMIE.nom,
+        ACCUEIL_TEMPS_LIBRE.nom,
+    ]
+
+
+def test_childcare_subject_activates_its_family_only():
+    assert noms(familles_du_sujet("garderies")) == [ACCUEIL_TEMPS_LIBRE.nom]
+
+
+def test_subject_activating_two_entries_lists_each_family_once():
+    assert noms(familles_du_sujet("écoles et garderies")) == [
+        ECOLES_COMMUNALES.nom,
+        ACADEMIE.nom,
+        ACCUEIL_TEMPS_LIBRE.nom,
+    ]
+
+
+@pytest.mark.parametrize("sujet", ["voirie", "projets écologiques", "Écolo"])
+def test_other_subjects_activate_no_family(sujet):
+    assert familles_du_sujet(sujet) == []
+
+
+@pytest.mark.parametrize(
+    ("intitule", "attendu"),
+    [
+        (
+            'ATL - Site de "La Saline" - Mise à disposition de locaux',
+            [ACCUEIL_TEMPS_LIBRE],
+        ),
+        ("Accueil Temps Libre - Représentation communale au sein de la CCA", [ACCUEIL_TEMPS_LIBRE]),
+        (
+            "Enseignement - Organisation de l'année scolaire 2025-2026 sur base du décret",
+            [ECOLES_COMMUNALES],
+        ),
+        (
+            "Déclaration des emplois vacants pour l'année scolaire 2026-2027",
+            [ECOLES_COMMUNALES],
+        ),
+        ("Représentation communale au sein de la COPALOC", [ECOLES_COMMUNALES]),
+        ("Rénovations - Travaux divers dans les écoles communales", [ECOLES_COMMUNALES]),
+        ('Académie "Julien Gerstmans" - Projet pédagogique et artistique', [ACADEMIE]),
+        (
+            "Enseignement secondaire artistique à horaire réduit - Déclaration de vacance",
+            [ECOLES_COMMUNALES, ACADEMIE],
+        ),
+        ("Budget communal pour l'exercice 2026 - Modifications n°2", []),
+        # A school, but not a communal one: "scolaire" alone is not enough.
+        ("Octroi d'une subvention à l'établissement scolaire de l'Athénée royal", []),
+        ("Projets écologiques - Approbation", []),
+    ],
+)
+def test_families_are_found_in_the_title(intitule, attendu):
+    tous = [ECOLES_COMMUNALES, ACADEMIE, ACCUEIL_TEMPS_LIBRE]
+    assert familles_touchees(intitule, tous) == noms(attendu)
+
+
+def test_only_the_families_of_the_subject_are_looked_for():
+    assert familles_touchees("ATL - Site de La Saline", [ACADEMIE]) == []
 
 
 # --- Index and search ---

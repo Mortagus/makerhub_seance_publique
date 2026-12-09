@@ -95,6 +95,41 @@ def test_timeline_keeps_the_best_fragment_of_40_points_most_recent_first():
     assert cles == sorted(cles, reverse=True)
 
 
+def titre(point_id: str, intitule: str, numero: int) -> Fragment:
+    return fragment(point_id, "2031-01-01", numero, 0).model_copy(update={"intitule": intitule})
+
+
+TITRES = [
+    titre("atl", "ATL - Site de La Saline - Convention", 3),
+    titre("academie", "Académie communale - Projet éducatif", 2),
+    titre("budget", "Budget communal - Modifications n°1", 1),
+]
+
+
+def test_timeline_marks_the_points_whose_title_touches_a_family_of_the_subject():
+    # A plain boolean: a family name ("out-of-school care") let the LLM
+    # argue the point away from "schools" (S01, 9 Dec. 2026).
+    outils = Outils(RechercheScriptee(TITRES), COUVERTURE, {}, ORIENTATION)
+    points = executer(outils, "timeline", {"topic": "écoles communales"})
+    assert {p["point_id"]: p["on_topic"] for p in points} == {
+        "atl": True,
+        "academie": True,
+        "budget": False,
+    }
+
+
+def test_timeline_has_no_mark_when_the_subject_has_no_family():
+    outils = Outils(RechercheScriptee(TITRES), COUVERTURE, {}, ORIENTATION)
+    points = executer(outils, "timeline", {"topic": "voirie"})
+    assert all("on_topic" not in p for p in points)
+
+
+def test_search_passages_has_no_mark():
+    outils = Outils(RechercheScriptee(TITRES), COUVERTURE, {}, ORIENTATION)
+    passages = executer(outils, "search_passages", {"query": "écoles communales"})
+    assert all("on_topic" not in p for p in passages)
+
+
 def test_search_passes_dates_and_the_commune_of_the_code():
     recherche = FauxRecherche()
     outils = Outils(recherche, COUVERTURE, CORPUS.matieres_par_commune(), ORIENTATION)

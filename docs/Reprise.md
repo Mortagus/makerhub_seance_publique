@@ -1,8 +1,16 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 9 décembre 2026, fin de matinée (E13 faite ; prochaine action : concevoir l'option B de S01). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 9 décembre 2026, après-midi (option B de S01 faite et insuffisante ; prochaine action : concevoir l'option C). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **9 déc. 2026 (après-midi) : option B de S01 codée, mesurée, commitée ; insuffisante. Décision de Benj : option C complète avant le jury. Prochaine action (Claude avec Benj) : concevoir l'option C**, sans coder, décisions validées une par une.
+>
+> - **Point de départ** : `.scratch/rappel-s01/spec.md`, section « Option C : conception à faire » (7 questions : schéma de sortie, place dans `Agent.repondre`, sujet sans famille, vérification, faux positifs, coût et durée, tests et mesures). **Principe** : le code construit la liste de la chronologie à partir des points marqués ; le LLM n'écrit que le titre et l'affirmation de chaque entrée.
+> - **Option B (commitée)** : familles du sujet dans `recherche/expansion.py` (écoles communales, académie, accueil temps libre ; motifs sur l'intitulé), champ booléen `on_topic` dans le résultat de `timeline`, consigne stricte dans le prompt. Mesures S01 × 5 (Haiku, 0,07 $ chacune) : noms de familles 22 à 24/29 (ATL jamais cité) ; booléen 16 à 28/29. Le modèle écarte les points marqués : un prompt oriente, il ne contraint pas. **La recherche n'est pas en cause** (29/29 récupérés, 3 listes distinctes sur 13 exécutions). T01 à T04 et P01 non relancés.
+> - **Dossier** : 5.2 (choix de la règle stricte), 6.7, 7.2 et 7.3 (nouveau point 2 « Fiabiliser la liste des chronologies ») décrivent l'option B ; à réécrire une fois C faite, avec 6.5 et 6.6 (chiffres).
+> - **Ordre ensuite** : historique de conversation, E14, E16 (coupes du dossier), E15. **Rendu : mer. 16 déc. avant 16 h.** Commits locaux non poussés (par Benj ou sur son feu vert).
+> - Questions de Benj sur l'ingestion et les métadonnées : utiles (classification des points pour généraliser C ; découpage pour le soutien des affirmations), mais après le rendu.
 
 > **9 déc. 2026 (fin de matinée) : E13 faite et commitée (`492604f`, `ac572c6`, non poussés). Prochaine action (Claude avec Benj) : concevoir l'option B de S01**, sans coder.
 >

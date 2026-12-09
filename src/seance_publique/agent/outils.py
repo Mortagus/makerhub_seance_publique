@@ -158,14 +158,16 @@ def _json(donnees: object) -> str:
     return json.dumps(donnees, ensure_ascii=False, default=str)
 
 
-def passage_json(f: Fragment) -> dict[str, object]:
+def passage_json(f: Fragment, identifiant: str | None = None) -> dict[str, object]:
     """One passage as the LLM sees it: where it comes from, then its text.
 
-    `point_id` is what the LLM must copy in its sources; `texte` is the only
-    place a quoted passage can come from (checked word for word afterwards).
+    `point_id` is what the LLM must copy in its sources: the short alias of
+    the point when one is given (`identifiant`, D8), else its canonical id
+    (MCP server); `texte` is the only place a quoted passage can come from
+    (checked word for word afterwards).
     """
     return {
-        "point_id": f.point_id,
+        "point_id": identifiant or f.point_id,
         "commune": f.commune,
         "date": f.date,
         "numero": f.numero,
@@ -190,6 +192,7 @@ class Outils:
         couverture: Couverture,
         matieres: Mapping[str, list[str]],
         orientation: list[LigneOrientation],
+        alias: Mapping[str, str] | None = None,
     ):
         """
         Args:
@@ -197,7 +200,10 @@ class Outils:
             couverture: covered communes and periods, and what is not covered.
             matieres: subjects of each commune (slug), most frequent first.
             orientation: rows of the orientation table.
+            alias: point id -> short alias shown to the LLM (D8); a point
+                without alias (trap of the evaluation) keeps its id.
         """
+        self._alias = alias or {}
         self._recherche = recherche
         self._couverture = couverture
         self._matieres = matieres
@@ -233,7 +239,7 @@ class Outils:
             args.query, K_PASSAGES, _iso(args.date_from), _iso(args.date_to), communes
         )
         return ResultatExecution(
-            _json([passage_json(f) for f in fragments]),
+            _json([self._passage(f) for f in fragments]),
             len(fragments),
             list(dict.fromkeys(f.point_id for f in fragments)),
         )
@@ -255,14 +261,17 @@ class Outils:
         marques = [f for f in points if familles and familles_touchees(f.intitule, familles)]
         ids_marques = {f.point_id for f in marques}
         contenu = [
-            {**passage_json(f), "on_topic": f.point_id in ids_marques}
+            {**self._passage(f), "on_topic": f.point_id in ids_marques}
             if familles
-            else passage_json(f)
+            else self._passage(f)
             for f in points
         ]
         return ResultatExecution(
             _json(contenu), len(points), [f.point_id for f in points], points_marques=marques
         )
+
+    def _passage(self, f: Fragment) -> dict[str, object]:
+        return passage_json(f, self._alias.get(f.point_id))
 
     def _couverture_json(self, communes: Sequence[str]) -> ResultatExecution:
         """All covered communes (to answer "not covered" usefully), but only the

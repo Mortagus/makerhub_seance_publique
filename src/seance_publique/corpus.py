@@ -96,6 +96,10 @@ def institution(commune: str) -> str:
     return f"Conseil communal {de_nom(nom_commune(commune))}"
 
 
+class AliasEnDouble(ValueError):
+    """Two points share the short alias the LLM sees: the corpus cannot be used."""
+
+
 @dataclass(frozen=True)
 class Corpus:
     seances: dict[str, Seance]
@@ -112,6 +116,31 @@ class Corpus:
 
     def matieres(self) -> list[str]:
         return matieres_presentes(self.points.values())
+
+    def alias_des_points(self) -> dict[str, str]:
+        """Point id -> the short alias the LLM reads and writes (D8).
+
+        `<commune>-<date ISO>-<number>`, e.g. `hannut-2026-10-15-28`: about 9
+        tokens instead of about 79 for the canonical path, which the LLM
+        sometimes truncated. Stable from one question to the next.
+
+        Raises:
+            AliasEnDouble: two points would share an alias (two sessions of a
+                commune on the same day, for instance): the time must then be
+                added to the alias, never two points mixed up silently.
+        """
+        alias: dict[str, str] = {}
+        points_par_alias: dict[str, str] = {}
+        for point in self.points.values():
+            seance = self.seance_de(point)
+            nom = f"{seance.commune}-{seance.date.isoformat()}-{point.numero}"
+            if nom in points_par_alias:
+                raise AliasEnDouble(
+                    f"Alias {nom} partagé par {points_par_alias[nom]} et {point.id}"
+                )
+            points_par_alias[nom] = point.id
+            alias[point.id] = nom
+        return alias
 
     def matieres_par_commune(self) -> dict[str, list[str]]:
         """Subjects of each commune, most frequent first."""
@@ -144,7 +173,9 @@ def charger_corpus(processed_dir: Path) -> Corpus:
     orphelins = [p.id for p in points.values() if p.seance_id not in seances]
     if orphelins:
         raise ValueError(f"Points sans séance dans le corpus : {orphelins[:3]}")
-    return Corpus(seances=seances, points=points)
+    corpus = Corpus(seances=seances, points=points)
+    corpus.alias_des_points()  # fails loudly now rather than during a question
+    return corpus
 
 
 # --- Coverage register (agent tools ticket, decision 6) ---

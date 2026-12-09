@@ -2,10 +2,12 @@ import datetime as dt
 from pathlib import Path
 
 import pytest
+from agent_fictif import CLASSE_AUTRE, ECOLE_SUBSIDE
 from agent_fictif import CORPUS as CORPUS_FICTIF
 from pages_fictives import page_point
 
 from seance_publique.corpus import (
+    AliasEnDouble,
     Corpus,
     Point,
     calculer_couverture,
@@ -97,3 +99,31 @@ def test_subjects_are_grouped_by_commune():
 )
 def test_preposition_before_a_commune_name(nom, attendu):
     assert de_nom(nom) == attendu
+
+
+# --- Short aliases of the points for the LLM (D8, .scratch/rappel-s01) ---
+
+
+def test_alias_of_a_point_is_its_commune_date_and_number():
+    alias = CORPUS_FICTIF.alias_des_points()
+    assert alias[ECOLE_SUBSIDE.id] == "fictiville-2031-03-03-1"
+    assert alias[CLASSE_AUTRE.id] == "autreville-2031-05-05-1"
+    assert len(set(alias.values())) == len(alias) == len(CORPUS_FICTIF.points)
+
+
+def test_two_points_sharing_an_alias_fail_loudly():
+    double = ECOLE_SUBSIDE.model_copy(update={"id": ECOLE_SUBSIDE.id + "-bis"})
+    corpus = Corpus(
+        seances=CORPUS_FICTIF.seances, points={**CORPUS_FICTIF.points, double.id: double}
+    )
+    with pytest.raises(AliasEnDouble, match="fictiville-2031-03-03-1"):
+        corpus.alias_des_points()
+
+
+def test_loading_a_corpus_where_two_points_share_an_alias_fails(processed):
+    fichier = processed / "fictiville" / "points.jsonl"
+    point = Point.model_validate_json(fichier.read_text(encoding="utf-8").splitlines()[0])
+    with fichier.open("a", encoding="utf-8") as f:
+        f.write(point.model_copy(update={"id": point.id + "-bis"}).model_dump_json() + "\n")
+    with pytest.raises(AliasEnDouble):
+        charger_corpus(processed)

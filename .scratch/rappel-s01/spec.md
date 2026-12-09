@@ -161,3 +161,20 @@ Constat (gratuit, toutes les campagnes de `eval/resultats/`) : 26 sources retir�
 - Code : `EntreeLLM.point_id`, `Affirmation.redigee`, `EtapeOutil.points_marques`, `EtapeSecours`, rôle LLM `complement`, raison `autre_point`, `MESSAGE_COMPLEMENT`, `verification.extrait_de_secours`, `Agent._chronologie_imposee` ; rapport d'évaluation : colonne « Correctif » (`complément`, `N secours`) et compteurs ; interface : étiquette « sans résumé » et étapes de progression. Tests : `tests/test_chronologie_imposee.py` (20) + 1 dans `test_evaluation.py` ; 3 tests existants passés à `search_passages` ou à un sujet sans famille pour garder leur objet (correction).
 - Vérification gratuite (D4c) : 2 503 fragments sur 2 506 se retrouvent tels quels dans leur point ; les 3 autres sont des points d'information sans texte (aucune citation possible, le filet les omet).
 - **S01 × 5 (`2026-12-09-110036`, Haiku, 0,086 $)** : **28/29 à chaque exécution** (manque toujours le budget de l'Asbl « L'Éveil », point non marqué), 0 entrée de secours, un complément à chaque fois (13 à 15 s, ~3 000 à 3 900 jetons), **durée 64 à 86 s** (critère ≤ 90 s tenu), aucune réponse coupée (sortie de l'appel final jusqu'à 18 259 jetons : marge faible sous 20 000).
+
+## D8 codée (9 déc. 2026, non commitée) et mesurée
+
+- Code : `Corpus.alias_des_points()` et `AliasEnDouble` (appelé par `charger_corpus` : échec au chargement), `Outils(alias=…)` et `passage_json(f, identifiant)` (serveur MCP inchangé), `Agent._lire` / `_traduire` (alias → identifiant canonique dès la lecture, alias inconnu gardé tel quel → `point_inconnu`), messages de correction et de complément en alias. Tests : `tests/test_alias.py` (4), 3 dans `test_corpus.py`, 2 dans `test_outils.py` ; helper `source()` des tests en alias.
+- **S01 × 5 (`2026-12-09-115218`, 0,070 $)**, comparé à C seule (`2026-12-09-110036`, 0,086 $) :
+
+| | C seule | C + alias |
+|---|---|---|
+| Points de référence cités | 28 × 5 | 28, 28, 28, 28, 27 |
+| Durée | 64 à 86 s (moy. 72) | 51 à 75 s (moy. 60) |
+| Entrée de l'appel final | ~42 700 jetons | ~39 600 |
+| Sortie de l'appel final | 14 192 à 18 259 | 11 527 à 18 946 |
+| Compléments | 5 sur 5, 3 100 à 3 900 jetons, 13 à 15 s | 4 sur 5, 440 à 2 900 jetons, 3 à 13 s |
+| `point_inconnu` | 0 | 0 |
+
+- Le 27/29 de l'exécution 5 vient de la **recherche** : `timeline` n'a pas ramené le point de Merdorp (40 points, 28 marqués) ; déjà vu avant C (28/29 récupérés deux fois sur 13). Sans rapport avec les alias.
+- La sortie de l'appel final varie surtout avec le raisonnement caché : jusqu'à 18 946 jetons, **marge encore faible sous 20 000**. Critère de D6 (≤ 90 s, aucune coupure) tenu ; D9 à reposer à Benj avec ces chiffres.

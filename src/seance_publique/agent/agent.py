@@ -102,6 +102,7 @@ from seance_publique.reponses import (
     ReponseCourte,
     ReponseCourteLLM,
     ReponseLLM,
+    SourceLLM,
     TypeReponse,
     aide_reformuler,
     ligne_couverture,
@@ -249,7 +250,12 @@ class Agent:
         self._horloge = horloge or _maintenant
         self._systeme = systeme
         self._sequences_prompt = sequences_de_mots(systeme)
-        self._outils = Outils(recherche, couverture, corpus.matieres_par_commune(), orientation)
+        # Short aliases between the code and the LLM (D8); canonical ids everywhere else.
+        self._alias = corpus.alias_des_points()
+        self._point_par_alias = {nom: point_id for point_id, nom in self._alias.items()}
+        self._outils = Outils(
+            recherche, couverture, corpus.matieres_par_commune(), orientation, self._alias
+        )
         self._definitions = definitions_outils()
         self._format = schema_reponse_llm()
 
@@ -483,11 +489,11 @@ class Agent:
                 raise _Interruption("sortie_invalide")
             tours += 1
             ech.messages.append(ResultatsOutils([self._executer(ech, a) for a in r.appels_outils]))
-        reponse, erreur = _lire(r)
+        reponse, erreur = self._lire(r)
         if reponse is not None:
             return reponse
         ech.messages.append(MessageUtilisateur(MESSAGE_REFORMULATION.format(erreur=erreur)))
-        reponse, _ = _lire(self._appeler(ech, "reformulation", False))
+        reponse, _ = self._lire(self._appeler(ech, "reformulation", False))
         if reponse is None:
             raise _Interruption("sortie_invalide")
         return reponse
@@ -603,7 +609,7 @@ class Agent:
             ech.messages.append(
                 MessageUtilisateur(MESSAGE_CORRECTION.format(problemes="\n".join(a_corriger)))
             )
-            corrigee, _ = _lire(self._appeler(ech, "correction", False))
+            corrigee, _ = self._lire(self._appeler(ech, "correction", False))
             if corrigee is not None and not gardees:
                 return self._traiter(ech, corrigee, correction_faite=True)
             # From here on, a verified statement is worth more than a refusal,
@@ -693,7 +699,7 @@ class Agent:
         ech.messages.append(
             MessageUtilisateur(
                 MESSAGE_COMPLEMENT.format(
-                    points="\n".join(f"- {pid}" for pid in manquants),
+                    points="\n".join(f"- {self._vers_alias(pid)}" for pid in manquants),
                     problemes="\n".join(a_corriger) or "- none",
                 )
             )
@@ -703,7 +709,7 @@ class Agent:
         except _Interruption as e:
             ech.retirer("complement", f"appel impossible : {e.code}")
             return None
-        complement, erreur = _lire(r)
+        complement, erreur = self._lire(r)
         if not isinstance(complement, ChronologieLLM):
             raison = erreur or f"réponse de type {complement.type if complement else '?'}"
             ech.retirer("complement", raison[:200])
@@ -753,8 +759,8 @@ class Agent:
                         )
                     )
                     a_corriger.append(
-                        f"- autre_point: source point_id={source.point_id!r} in the entry "
-                        f"of point_id={element.point_id!r}"
+                        f"- autre_point: source point_id={self._vers_alias(source.point_id)!r} "
+                        f"in the entry of point_id={self._vers_alias(element.point_id)!r}"
                     )
                     continue
                 point = self._corpus.points.get(source.point_id)
@@ -773,7 +779,7 @@ class Agent:
                         )
                     )
                     a_corriger.append(
-                        f"- {raison}: point_id={source.point_id!r}, "
+                        f"- {raison}: point_id={self._vers_alias(source.point_id)!r}, "
                         f"passage={source.passage[:300]!r}"
                     )
                     continue
@@ -856,6 +862,55 @@ class Agent:
         )
 
     # --- Helpers ---
+
+    def _lire(self, r: ReponseClient) -> tuple[ReponseLLM | None, str]:
+        """The final answer with canonical point ids, or why it cannot be read."""
+        reponse, erreur = _lire(r)
+        return (self._traduire(reponse) if reponse is not None else None), erreur
+
+    def _traduire(self, llm: ReponseLLM) -> ReponseLLM:
+        """Aliases written by the LLM -> canonical point ids (D8).
+
+        An unknown alias is kept as written: the check then removes it as
+        `point_inconnu`, like an invented id.
+        """
+
+        def sources(element: AffirmationLLM) -> list[SourceLLM]:
+            return [
+                SourceLLM(point_id=self._vers_point(s.point_id), passage=s.passage)
+                for s in element.sources
+            ]
+
+        match llm:
+            case ReponseCourteLLM():
+                return llm.model_copy(
+                    update={
+                        "affirmations": [
+                            a.model_copy(update={"sources": sources(a)}) for a in llm.affirmations
+                        ]
+                    }
+                )
+            case ChronologieLLM():
+                return llm.model_copy(
+                    update={
+                        "entrees": [
+                            e.model_copy(
+                                update={
+                                    "point_id": self._vers_point(e.point_id),
+                                    "sources": sources(e),
+                                }
+                            )
+                            for e in llm.entrees
+                        ]
+                    }
+                )
+        return llm
+
+    def _vers_point(self, identifiant: str) -> str:
+        return self._point_par_alias.get(identifiant, identifiant)
+
+    def _vers_alias(self, point_id: str) -> str:
+        return self._alias.get(point_id, point_id)
 
     def _commune_de(self, point: Point) -> str:
         return self._corpus.seance_de(point).commune

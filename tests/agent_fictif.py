@@ -206,8 +206,16 @@ def fabriquer(
     return agent, client, journal, recherche
 
 
+ALIAS = CORPUS.alias_des_points()
+
+
+def alias(point: Point) -> str:
+    """What the LLM sees and copies instead of the point id (D8)."""
+    return ALIAS[point.id]
+
+
 def source(point: Point, passage: str) -> dict[str, str]:
-    return {"point_id": point.id, "passage": passage}
+    return {"point_id": alias(point), "passage": passage}
 
 
 def affirmation(texte: str, *sources: dict[str, str]) -> dict[str, object]:

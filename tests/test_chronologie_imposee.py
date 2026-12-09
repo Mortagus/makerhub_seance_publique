@@ -20,6 +20,7 @@ from agent_fictif import (
     VOIRIE,
     FauxRecherche,
     affirmation,
+    alias,
     chronologie,
     fabriquer,
     source,
@@ -93,8 +94,8 @@ def test_missing_marked_point_is_asked_once_and_added():
     assert points_des_entrees(resultat.reponse) == [GARDERIES.id, ECOLE_SUBSIDE.id]
     complement = client.requetes[2]
     assert not complement.outils_permis
-    assert GARDERIES.id in complement.messages[-1].texte
-    assert ECOLE_SUBSIDE.id not in complement.messages[-1].texte  # already written
+    assert alias(GARDERIES) in complement.messages[-1].texte
+    assert alias(ECOLE_SUBSIDE) not in complement.messages[-1].texte  # already written
     assert [e.role for e in resultat.coulisses.appels_llm] == ["tour", "tour", "complement"]
     assert [v.essai for v in resultat.coulisses.etapes if isinstance(v, EtapeVerification)] == [
         1,
@@ -226,7 +227,7 @@ def test_problems_of_unmarked_entries_join_the_complement():
     )
     assert points_des_entrees(resultat.reponse) == [PISCINE.id, GARDERIES.id, ECOLE_SUBSIDE.id]
     message = client.requetes[2].messages[-1].texte
-    assert GARDERIES.id in message and "passage_introuvable" in message
+    assert alias(GARDERIES) in message and "passage_introuvable" in message
     assert len(client.requetes) == 3
     assert not resultat.coulisses.essai_correctif  # a complement, not a correction
 

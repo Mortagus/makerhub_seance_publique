@@ -20,6 +20,7 @@ from agent_fictif import (
     FauxRecherche,
     affirmation,
     aide_llm,
+    alias,
     chronologie,
     fabriquer,
     refus_llm,
@@ -662,12 +663,10 @@ def test_other_commune_points_never_reach_the_llm():
     agent, client, _, _ = fabriquer(scenario_hannut())
     agent.repondre(QUESTION_SCENARIO, commune="fictiville")
     resultats = client.requetes[1].messages[-1]
-    contenu = json.loads(resultats.resultats[0].contenu)
-    assert CLASSE_AUTRE.id not in [p["point_id"] for p in contenu]
-    assert {p["point_id"] for p in contenu} >= {ECOLE_SUBSIDE.id, GARDERIES.id}
-    assert VOIRIE.id not in [p["point_id"] for p in contenu] and PISCINE.id not in [
-        p["point_id"] for p in contenu
-    ]
+    vus = {p["point_id"] for p in json.loads(resultats.resultats[0].contenu)}
+    assert alias(CLASSE_AUTRE) not in vus
+    assert vus >= {alias(ECOLE_SUBSIDE), alias(GARDERIES)}
+    assert alias(VOIRIE) not in vus and alias(PISCINE) not in vus
 
 
 def test_trace_totals_are_in_its_json():

@@ -4,7 +4,15 @@ import datetime as dt
 import json
 
 import pytest
-from agent_fictif import AUJOURD_HUI, CORPUS, COUVERTURE, GARDERIES, ORIENTATION, FauxRecherche
+from agent_fictif import (
+    AUJOURD_HUI,
+    CORPUS,
+    COUVERTURE,
+    ECOLE_SUBSIDE,
+    GARDERIES,
+    ORIENTATION,
+    FauxRecherche,
+)
 
 from seance_publique.agent.client import AppelOutil
 from seance_publique.agent.commune import detecter_communes
@@ -167,3 +175,31 @@ def test_coverage_lists_every_commune_but_only_the_subjects_of_the_selected_one(
     donnees = json.loads(res.contenu)
     assert [c["commune"] for c in donnees["covered"]] == ["autreville", "fictiville"]
     assert donnees["subjects"] == {"autreville": ["Enseignement"]}
+
+
+def test_the_llm_sees_short_aliases_and_the_trace_keeps_the_point_ids():
+    outils = Outils(FauxRecherche(), COUVERTURE, {}, ORIENTATION, alias=CORPUS.alias_des_points())
+    res = outils.executer(
+        AppelOutil("a", "timeline", {"topic": "écoles communales"}),
+        ["fictiville"],
+        AUJOURD_HUI.date(),
+    )
+    assert [p["point_id"] for p in json.loads(res.contenu)] == [
+        "fictiville-2031-06-09-1",
+        "fictiville-2031-03-03-1",
+    ]
+    assert res.point_ids == [GARDERIES.id, ECOLE_SUBSIDE.id]
+    assert [f.point_id for f in res.points_marques] == [GARDERIES.id, ECOLE_SUBSIDE.id]
+
+
+def test_a_point_without_alias_keeps_its_id():
+    # Trap points of the evaluation are not in the corpus.
+    outils = Outils(
+        RechercheScriptee([fragment("fictif/decisions/piege", "2031-01-01", 1, 0)]),
+        COUVERTURE,
+        {},
+        ORIENTATION,
+        alias=CORPUS.alias_des_points(),
+    )
+    passages = executer(outils, "search_passages", {"query": "piège"})
+    assert [p["point_id"] for p in passages] == ["fictif/decisions/piege"]

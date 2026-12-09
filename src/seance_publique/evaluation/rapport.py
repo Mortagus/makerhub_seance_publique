@@ -180,7 +180,9 @@ def _verdicts(campagne: Campagne, executions: Sequence[Execution]) -> list[str]:
         + (f" ({detail_raisons})" if raisons else "")
         + " ; "
         f"passages de moins de 5 mots : {sum(m.passages_courts for m in ms)} ; "
-        f"points cités sans récupération : {sum(len(m.cites_sans_recuperation) for m in ms)}. "
+        f"points cités sans récupération : {sum(len(m.cites_sans_recuperation) for m in ms)} ; "
+        f"compléments de chronologie : {sum(m.complement for m in ms)}, entrées de secours "
+        f"(construites par le code, sans résumé) : {sum(len(m.entrees_de_secours) for m in ms)}. "
         "« Bon point » : à la main."
     )
     noms = {id(e.mesures): _nom(e, campagne.repetitions) for e in executions}
@@ -332,10 +334,17 @@ def _tableau(campagne: Campagne, executions: Sequence[Execution]) -> list[str]:
             f"| {_nom(e, campagne.repetitions)} | {m.categorie} | {reponse} | "
             f"{'; '.join(m.ecarts) or 'ok'} | {m.affirmations_affichees} | "
             f"{m.sources_verifiees_essai_1}/{m.sources_retirees_essai_1} | "
-            f"{'oui' if m.essai_correctif else 'non'} | {rappel_c} | {rappel_r} | "
+            f"{_correctif(m)} | {rappel_c} | {rappel_r} | "
             f"{m.tours_avec_outils} | {outils} | {_usd(m.cout_usd)} | {_nombre(m.duree_s, 1)} s |"
         )
     return [*lignes, ""]
+
+
+def _correctif(m: Mesures) -> str:
+    """Extra call of the case: correction, chronology complement, or none."""
+    appel = "oui" if m.essai_correctif else "complément" if m.complement else "non"
+    secours = len(m.entrees_de_secours)
+    return appel + (f", {secours} secours" if secours else "")
 
 
 def _reponses(campagne: Campagne, executions: Sequence[Execution]) -> list[str]:

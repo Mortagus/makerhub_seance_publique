@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, ValidationInfo, model_validator
@@ -149,6 +149,9 @@ class ResultatExecution:
     nb_resultats: int  # passages, rows or communes returned
     point_ids: list[str]  # points the LLM has seen, in order, without duplicates
     erreur: str | None = None  # None when the call succeeded
+    # timeline only: best fragment of each point marked on_topic (option C:
+    # each one gets a chronology entry; the fragment feeds the safety net).
+    points_marques: list[Fragment] = field(default_factory=list)
 
 
 def _json(donnees: object) -> str:
@@ -249,13 +252,17 @@ class Outils:
                 break
         points = sorted(meilleurs.values(), key=lambda f: (f.date, f.numero), reverse=True)
         familles = familles_du_sujet(args.topic)
+        marques = [f for f in points if familles and familles_touchees(f.intitule, familles)]
+        ids_marques = {f.point_id for f in marques}
         contenu = [
-            {**passage_json(f), "on_topic": bool(familles_touchees(f.intitule, familles))}
+            {**passage_json(f), "on_topic": f.point_id in ids_marques}
             if familles
             else passage_json(f)
             for f in points
         ]
-        return ResultatExecution(_json(contenu), len(points), [f.point_id for f in points])
+        return ResultatExecution(
+            _json(contenu), len(points), [f.point_id for f in points], points_marques=marques
+        )
 
     def _couverture_json(self, communes: Sequence[str]) -> ResultatExecution:
         """All covered communes (to answer "not covered" usefully), but only the

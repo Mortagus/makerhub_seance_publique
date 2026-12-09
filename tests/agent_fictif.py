@@ -214,11 +214,18 @@ def affirmation(texte: str, *sources: dict[str, str]) -> dict[str, object]:
     return {"texte": texte, "sources": list(sources)}
 
 
+def _point_de(entree: dict[str, object]) -> str:
+    sources = entree.get("sources") or []
+    assert isinstance(sources, list)
+    return str(sources[0]["point_id"]) if sources else ""
+
+
 def chronologie(*entrees: dict[str, object], pas_en_francais: bool = False) -> dict[str, object]:
     return {
         "type": "chronologie",
-        # Every entry needs its short label: a default one unless the test sets it.
-        "entrees": [{"titre": "Titre court", **e} for e in entrees],
+        # Every entry needs its short label and its point: defaults unless the
+        # test sets them (the point of the first source).
+        "entrees": [{"titre": "Titre court", "point_id": _point_de(e), **e} for e in entrees],
         "question_pas_en_francais": pas_en_francais,
     }
 

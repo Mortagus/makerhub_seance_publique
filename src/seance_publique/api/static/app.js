@@ -350,6 +350,7 @@ function texteProgression(etape) {
     case "llm": {
       const duree = ` (${secondes(etape.duree_s)})`;
       if (etape.role === "correction") return `Le modèle a corrigé ses citations${duree}`;
+      if (etape.role === "complement") return `Le modèle a complété la chronologie${duree}`;
       if (etape.role === "reformulation") return `Le modèle a réécrit sa réponse${duree}`;
       if (etape.outils_demandes.length > 0) return `Le modèle a choisi ses recherches${duree}`;
       return `Le modèle a rédigé sa réponse${duree}`;
@@ -358,6 +359,10 @@ function texteProgression(etape) {
       if (etape.erreur) return "Recherche refusée (paramètres invalides), le modèle va réessayer";
       const texte = OUTILS_PROGRESSION[etape.nom];
       return texte ? texte(etape.nb_resultats) : `Outil ${etape.nom}`;
+    }
+    case "secours": {
+      const n = etape.point_ids.length;
+      return `${pluriel(n, "décision")} ajoutée${n > 1 ? "s" : ""} sans résumé, avec le passage officiel`;
     }
     case "verification": {
       const n = etape.sources_verifiees;
@@ -458,6 +463,10 @@ function chronologieParSeance(entrees) {
       item.append(entree.titre || entree.texte);
       if (entree.citations.some((c) => c.statut === "Projet de décision")) {
         item.append(" ", element("span", "etiquette-projet", "projet de décision"));
+      }
+      // Entry built by the agent without the model: official title and passage only.
+      if (entree.redigee === false) {
+        item.append(" ", element("span", "etiquette-secours", "sans résumé, voir le passage officiel"));
       }
       item.append(" ", renvoi(i + 1));
       liste.append(item);

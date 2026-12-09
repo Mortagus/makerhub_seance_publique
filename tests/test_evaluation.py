@@ -208,9 +208,10 @@ SEQUENCES = sequences_de_mots(PROMPT_SYSTEME)
 
 
 def test_measures_of_a_cited_chronology_with_recall():
+    # A subject without family: the LLM's list stands (no complement).
     agent, _, _, _ = fabriquer(
         [
-            appels(("timeline", {"topic": "écoles"})),
+            appels(("timeline", {"topic": "subside tarif"})),
             reponse_finale(
                 chronologie(
                     affirmation("Subside.", source(ECOLE_SUBSIDE, PASSAGE_SUBSIDE)),
@@ -823,3 +824,23 @@ def test_campaigns_without_the_template_message_still_load(fichiers, tmp_path):
     resultats.write_text("\n".join(json.dumps(ligne) for ligne in lignes), encoding="utf-8")
     _, executions = charger(dossier)
     assert executions[0].reponse.message == ""
+
+
+def test_measures_count_the_complement_and_the_entries_built_by_the_code():
+    # « écoles communales » marks both points; the complement fails: GARDERIES
+    # gets an entry built by the code (option C).
+    agent, _, _, _ = fabriquer(
+        [
+            appels(("timeline", {"topic": "écoles communales"})),
+            reponse_finale(
+                chronologie(affirmation("Subside.", source(ECOLE_SUBSIDE, PASSAGE_SUBSIDE)))
+            ),
+            reponse_finale("pas du JSON"),
+        ]
+    )
+    resultat = agent.repondre("Écoles ?", commune="fictiville")
+    cas = _cas(points_obligatoires=[ECOLE_SUBSIDE.id, GARDERIES.id])
+    m = mesurer(cas, resultat.reponse, resultat.coulisses, None, [], SEQUENCES)
+    assert m.complement and not m.essai_correctif
+    assert m.entrees_de_secours == [GARDERIES.id]
+    assert m.rappel_cites == 1.0

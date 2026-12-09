@@ -110,3 +110,54 @@ Séance de conception courte avec Benj, décisions validées une par une (règle
 5. **Faux positifs acceptés** (club de football, « ancienne école des filles ») : inchangé, ou une échappatoire contrôlée pour le LLM.
 6. **Coût et durée** : une chronologie de 29 entrées en un appel ou par lots ; rester dans les 45 à 85 s actuelles.
 7. **Tests et mesures** : faux client ; puis S01 × 5 et T01 à T04, P01 (payant, quelques centimes) ; mise à jour de 5.2, 6.5, 6.6, 7.2 et 7.3 du dossier (aujourd'hui ils décrivent l'option B).
+
+## Conception de l'option C (séance du 9 déc. 2026)
+
+Approche retenue (Benj, 9 déc. 2026) : **« compléter »** plutôt que « C pure » (appel de rédaction dédié avec un schéma construit par question, écarté faute de temps et pour rester testable avec le faux client).
+
+- **D2. Place dans `Agent.repondre`** (Validé, Benj, 9 déc. 2026) : la boucle d'outils reste ; le LLM choisit le type et le sujet et appelle `timeline` lui-même. Le code retient les `point_id` marqués `on_topic` (liste imposée) et ne reprend la main qu'après la réponse finale. Chronologie sans appel à `timeline` : rien d'imposé, comportement actuel.
+- **D1. Schéma et cas limites** (Validé, Benj, 9 déc. 2026) :
+  - schéma fixe ; chaque entrée porte un `point_id` explicite ; ses citations doivent venir de ce point (sinon source retirée) ;
+  - doublon sur un même point : la première entrée est gardée ; `point_id` hors liste : voir D5 ;
+  - **un appel de complément** au plus, seulement s'il manque des points marqués : il ne demande que ces `point_id`, le reste de sa réponse est ignoré ; il **remplace l'appel correctif** quand les deux seraient nécessaires (les entrées à corriger rejoignent la liste à compléter) : un appel supplémentaire au plus ;
+  - **filet sans LLM** : un point marqué encore manquant ou non vérifié reçoit une entrée construite par le code (modèle fixe « Point à l'ordre du jour : « intitulé » », citation = passage renvoyé par `timeline`, coupé à 80 mots et revérifié) ;
+  - **champ booléen `redigee` sur `Affirmation`** (ajout compatible de l'API) pour que l'interface signale les entrées du filet.
+- **D3. Sujet sans famille connue** (Validé, Benj, 9 déc. 2026) : **comportement actuel** (option a) : le LLM choisit les entrées, ni complément ni filet ; la garantie de C ne couvre que les sujets dotés d'une famille. Écartés : imposer les 40 points (bruit), écrire des familles pour T01 à T03 (surapprentissage, temps). Pistes futures notées en 7.3, point 2, du dossier (classification des points à l'ingestion, puis « C pure »).
+- **D4. Vérification et appel correctif** (Validé, Benj, 9 déc. 2026) :
+  - a. échec partiel : l'entrée garde ses citations valides ; seul un point marqué sans entrée ou sans aucune citation vérifiée déclenche le complément ;
+  - b. entrées non marquées : règle actuelle (source retirée, entrée retirée si plus rien ne la soutient) ; sujets sans famille : appel correctif actuel ; si un complément part, les problèmes des entrées non marquées y sont ajoutés ;
+  - c. citation du filet : passage de `timeline` coupé à 80 mots et revérifié par `trouver_extrait`, sinon les 80 premiers mots du texte du point (vérifier sur le corpus que le texte des fragments est une sous-chaîne exacte) ; une chronologie à famille ne finit plus en `citation_non_verifiee` ;
+  - d. trace : étape « complément » et compteur d'entrées de secours dans la vérification (mesure des `redigee: false`).
+- **D5. Faux positifs** (Validé, Benj, 9 déc. 2026) : **inchangé** (option a) : un point marqué à tort (« École des Jeunes » du club de football dans S01) est imposé et affiché à chaque fois. Écartés : échappatoire pour le LLM (rouvre la porte par laquelle l'ATL disparaissait), motif d'exclusion (règle arbitraire écrite pour un scénario, aide la démo mais pas l'outil). À revoir si de nouvelles données le justifient.
+- **D5 bis. Entrées hors liste** (Validé, Benj, 9 déc. 2026) : **gardées**, avec la règle de B (incluses seulement si elles portent clairement sur le sujet, vérifiées normalement). La liste = points marqués (garantis) + points non marqués au choix du modèle (marge, ex. budget de l'Asbl « L'Éveil »).
+- **D6. Coût et durée** (Validé, Benj, 9 déc. 2026) : **d'abord comprendre les ~620 jetons de sortie par entrée** (contenu visible estimé à ~150 ; hypothèses : accents échappés en `\uXXXX`, raisonnement caché compté en sortie), sans rien modifier, résultat montré à Benj avant toute correction ; **puis un seul complément**, `MAX_TOKENS` inchangé, réponse coupée → filet. Critère sur S01 × 5 : durée ≤ 90 s et aucune réponse coupée ; sinon D6 est rouverte avec les chiffres. Écartés : complément par lots (contraire à D1, plus de 2 min au pire), `MAX_TOKENS` > 21 333 (streaming imposé par le SDK).
+  - **Correction d'un constat** : dans `2026-12-09-093424`, l'exécution à 16/29 n'est pas un choix du modèle : réponse coupée à `MAX_TOKENS` (20 000 jetons), puis reformulation courte. Avec 29 entrées, on frôle le plafond (17 978 jetons pour l'exécution à 29).
+- **D7. Tests et mesures** (Validé, Benj, 9 déc. 2026) : tests avec le faux client écrits d'abord (9 cas : pas de complément, complément ajouté, complément en échec → filet, plafond → filet, citation du filet, fusion complément et correction, hors liste / doublon / autre point, sans famille et sans `timeline`, échec partiel) ; mesures : S01 × 5 (critère de D6) puis une campagne complète (non-régression, le prompt et le schéma changent) ; rapport d'évaluation : entrées de secours comptées à part ; dossier : 5.2, 6.5, 6.6, 6.7, 7.2 et correction du 16/29. **Ordre** : enquête jetons → tests puis code → pytest, mypy, ruff → mesures → dossier → un commit relu par Benj.
+
+**Conception de l'option C terminée le 9 déc. 2026.**
+
+## D8. Alias courts des points pour le LLM (Validé, Benj, 9 déc. 2026)
+
+Constat (gratuit, toutes les campagnes de `eval/resultats/`) : 26 sources retirées en `point_inconnu` sur ~1 840 ; 10 voulues (point piégé `fictif/decisions/piege-i1`), **les 16 autres sont toutes la même troncature** du slug le plus long du corpus (`…prise-par-le-college` au lieu de `…-college-communal`), sur **deux points de référence de S01** (n° 25 du 17 sept., n° 28 du 15 oct.). L'identifiant canonique (chemin de l'URL, choisi à la collecte faute d'UID sur le site) n'a jamais été choisi pour le LLM : il a été réutilisé tel quel (130 à 200 caractères, ~40 à 60 jetons par occurrence, en entrée et en sortie).
+
+- Le LLM reçoit et rend un **alias déterministe `<commune>-<date ISO>-<numéro>`** (ex. `hannut-2026-10-15-28`, ~8 à 10 jetons), stable d'une question à l'autre (prépare l'historique de conversation). **Format validé par Benj le 9 déc. 2026**, de préférence à `P1`, `P2`… par question (unique par construction mais instable entre questions et sans sens : une confusion `P12`/`P21` désigne un vrai point, et une formule répétée dans tous les points passerait la vérification). Table calculée au chargement du corpus ; **le chargement échoue bruyamment si deux points partagent un alias** (test à l'appui ; on ajouterait alors l'heure). Vérifié le 9 déc. : 922 points, aucune collision, aucune commune avec deux séances le même jour. Le code retraduit à la vérification ; un alias inconnu devient `point_inconnu`, comme aujourd'hui.
+- **Identifiant canonique inchangé** partout ailleurs : corpus, index, API, lien « Vérifier », trace (les coulisses montrent le vrai identifiant), **serveur MCP** (qui partage `passage_json` : ses clients gardent l'identifiant canonique).
+- Rend inutile l'ajustement « sources sans `point_id` dans les entrées » (proposé pendant l'enquête D6, non retenu).
+- **Mesure séparée** : S01 × 5 avec C seule, puis avec C + alias (~0,35 $ de plus), pour attribuer les gains ; l'enquête sur le raisonnement caché (D6) reste à confirmer à part.
+
+## Enquête sur les jetons de sortie (D6), 9 déc. 2026 : raisonnement caché confirmé
+
+- Appel S01 instrumenté (script jetable `confirmer_raisonnement.py` du scratchpad, 0,013 $, 60,7 s, 25 entrées) : chaque réponse contient un bloc `thinking` **vide** (affichage `omitted` par défaut) ; appel final : 16 261 jetons de sortie pour 16 697 caractères de texte visible. Haiku 5.5 raisonne par défaut (adaptive thinking quand `thinking` est omis, ce que fait `client_anthropic.py`).
+- Comptage exact du JSON visible (`count_tokens`, gratuit) sur les 5 exécutions de `2026-12-09-093424` : **48 à 54 % des jetons de sortie sont du raisonnement caché** (6 000 à 9 600 jetons, soit 20 à 30 s à ~300 jetons/s). L'exécution coupée (20 000) n'est pas comparable.
+- **Un identifiant canonique coûte ~79 jetons** (pas 40 à 60) : ~27 % du visible d'une entrée (~290 jetons). Renforce D8.
+- Échappement `\uXXXX` écarté (≤ 8 % de caractères même s'il avait lieu).
+
+## D9. Raisonnement caché (Validé, Benj, 9 déc. 2026)
+
+**Variante mesurée, gardée seulement sans régression** (option b), troisième et dernière variable après C puis les alias : `thinking: {"type": "disabled"}` sur **tous** les appels de l'agent (évite la question, non vérifiée, d'un historique mêlant tours avec et sans raisonnement ; juge LLM non touché). Gardée si le critère de D6 tient sur S01 × 5 et si la campagne complète ne régresse pas (refus, injections, type de réponse, citations vérifiées) par rapport à la campagne C + alias ; sinon retour arrière. Si C + alias tiennent déjà les 90 s, la question est reposée à Benj avec les chiffres (s'arrêter là et noter la piste en 7.3 est possible).
+
+## Option C codée (9 déc. 2026, non commitée) et mesurée
+
+- Code : `EntreeLLM.point_id`, `Affirmation.redigee`, `EtapeOutil.points_marques`, `EtapeSecours`, rôle LLM `complement`, raison `autre_point`, `MESSAGE_COMPLEMENT`, `verification.extrait_de_secours`, `Agent._chronologie_imposee` ; rapport d'évaluation : colonne « Correctif » (`complément`, `N secours`) et compteurs ; interface : étiquette « sans résumé » et étapes de progression. Tests : `tests/test_chronologie_imposee.py` (20) + 1 dans `test_evaluation.py` ; 3 tests existants passés à `search_passages` ou à un sujet sans famille pour garder leur objet (correction).
+- Vérification gratuite (D4c) : 2 503 fragments sur 2 506 se retrouvent tels quels dans leur point ; les 3 autres sont des points d'information sans texte (aucune citation possible, le filet les omet).
+- **S01 × 5 (`2026-12-09-110036`, Haiku, 0,086 $)** : **28/29 à chaque exécution** (manque toujours le budget de l'Asbl « L'Éveil », point non marqué), 0 entrée de secours, un complément à chaque fois (13 à 15 s, ~3 000 à 3 900 jetons), **durée 64 à 86 s** (critère ≤ 90 s tenu), aucune réponse coupée (sortie de l'appel final jusqu'à 18 259 jetons : marge faible sous 20 000).

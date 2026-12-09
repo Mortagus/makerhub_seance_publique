@@ -56,8 +56,13 @@ class ReponseCourteLLM(_ModeleLLM):
 
 
 class EntreeLLM(AffirmationLLM):
-    """A chronology entry: the statement, plus a short label for the conversation."""
+    """A chronology entry: one point, its statement and a short label.
 
+    `point_id` names the point the entry is about; its sources must come from
+    that point (option C: the code knows which marked points have an entry).
+    """
+
+    point_id: str
     titre: str
 
 
@@ -122,8 +127,12 @@ class Citation(BaseModel):
 class Affirmation(BaseModel):
     texte: str
     citations: list[Citation]
-    # Chronology entries only; None when the LLM's label was removed (too long…).
+    # Chronology entries only; None when the LLM's label was removed (too long…)
+    # and for the entries built by the code.
     titre: str | None = None
+    # False: entry built by the code for a marked point (official title and
+    # passage), because the LLM gave no verified entry for it.
+    redigee: bool = True
 
 
 class ReponseCourte(BaseModel):
@@ -255,6 +264,14 @@ MESSAGE_CHRONOLOGIE_ARRET = (
     " La chronologie s'arrête au {derniere} ; la séance la plus récente disponible "
     "date du {seance_la_plus_recente}."
 )
+
+
+# Entry built by the code for a marked point the LLM gave no verified entry for.
+TEXTE_ENTREE_SECOURS = "Point à l'ordre du jour : « {intitule} »."
+
+
+def texte_entree_secours(intitule: str) -> str:
+    return TEXTE_ENTREE_SECOURS.format(intitule=intitule)
 
 
 def message_reponse_courte() -> str:

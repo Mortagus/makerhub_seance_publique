@@ -47,6 +47,10 @@ class Mesures(BaseModel):
     essai_correctif: bool
     sources_verifiees_essai_2: int | None
     sources_retirees_essai_2: int | None
+    # Option C: complement call made, and entries built by the code (their
+    # point; default for the campaigns measured before C).
+    complement: bool = False
+    entrees_de_secours: list[str] = []
     affirmations_retirees: list[RaisonRetrait]
     passages_courts: int
     cites_sans_recuperation: list[str]
@@ -233,6 +237,10 @@ def mesurer(
         essai_correctif=trace.essai_correctif,
         sources_verifiees_essai_2=essai_2.sources_verifiees if essai_2 else None,
         sources_retirees_essai_2=len(essai_2.sources_retirees) if essai_2 else None,
+        complement=any(e.role == "complement" for e in trace.appels_llm),
+        entrees_de_secours=[
+            e.citations[0].point_id for e in elements if not getattr(e, "redigee", True)
+        ],
         affirmations_retirees=[r for v in verifications for r in v.affirmations_retirees],
         passages_courts=verifications[-1].passages_courts if verifications else 0,
         cites_sans_recuperation=list(

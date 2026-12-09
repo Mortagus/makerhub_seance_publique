@@ -22,8 +22,9 @@ class EtapeCommune(BaseModel):
 
 
 # tour: tools allowed; dernier_tour: budget spent, tools forbidden;
-# reformulation: after an invalid output; correction: after unverified sources.
-RoleLLM = Literal["tour", "dernier_tour", "reformulation", "correction"]
+# reformulation: after an invalid output; correction: after unverified sources;
+# complement: chronology entries asked for the marked points still missing.
+RoleLLM = Literal["tour", "dernier_tour", "reformulation", "correction", "complement"]
 
 
 class EtapeLLM(BaseModel):
@@ -47,6 +48,9 @@ class EtapeOutil(BaseModel):
     arguments: dict[str, object]
     nb_resultats: int
     point_ids: list[str]
+    # timeline only: points whose title belongs to the subject; each one gets
+    # a chronology entry, written by the LLM or by the code (option C).
+    points_marques: list[str] = []
     erreur: str | None = None  # invalid arguments: the LLM gets an error result
     duree_s: float
 
@@ -58,6 +62,7 @@ RaisonRetrait = Literal[
     "affirmation_trop_longue",
     "affirmation_sans_source",
     "extrait_du_prompt",
+    "autre_point",  # chronology entry: source from another point than the entry's
 ]
 
 
@@ -86,8 +91,16 @@ class EtapeRetrait(BaseModel):
     raison: str
 
 
+class EtapeSecours(BaseModel):
+    """Marked points still without a verified entry: entries built by the code,
+    official title and passage, no summary (`Affirmation.redigee` False)."""
+
+    type: Literal["secours"] = "secours"
+    point_ids: list[str]
+
+
 Etape = Annotated[
-    EtapeCommune | EtapeLLM | EtapeOutil | EtapeVerification | EtapeRetrait,
+    EtapeCommune | EtapeLLM | EtapeOutil | EtapeVerification | EtapeRetrait | EtapeSecours,
     Field(discriminator="type"),
 ]
 

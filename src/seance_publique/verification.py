@@ -113,3 +113,21 @@ def trouver_extrait(point: Point, passage: str) -> Extrait | None:
         paragraphe=texte.count("\n\n", 0, debut),
         nb_mots=nb_mots,
     )
+
+
+def extrait_de_secours(point: Point, texte_fragment: str) -> Extrait | None:
+    """The citation of an entry built by the code (option C, safety net).
+
+    The passage the search returned for the point, cut to `MAX_MOTS` words and
+    checked like any other; if it is not found in the point, the first
+    `MAX_MOTS` words of the point. None only if neither is found.
+    """
+    for candidat in (texte_fragment, point.texte):
+        mots = candidat.split()
+        n = MAX_MOTS
+        while n > 0 and compter_mots(" ".join(mots[:n])) > MAX_MOTS:
+            n -= 1
+        extrait = trouver_extrait(point, " ".join(mots[:n]))
+        if extrait is not None:
+            return extrait
+    return None

@@ -11,6 +11,7 @@ from seance_publique.agent.trace import (
     EtapeLLM,
     EtapeOutil,
     EtapeRetrait,
+    EtapeSecours,
     EtapeVerification,
     Trace,
 )
@@ -49,7 +50,8 @@ def texte_reponse(reponse: ReponseAPI) -> str:
 
 
 def _affirmation(numero: int, affirmation: Affirmation) -> list[str]:
-    lignes = [f"{numero}. {affirmation.texte}"]
+    secours = "" if affirmation.redigee else " [sans résumé : entrée construite par le code]"
+    lignes = [f"{numero}. {affirmation.texte}{secours}"]
     for c in affirmation.citations:
         lignes.append(
             f"   « {c.extrait} »"
@@ -92,6 +94,8 @@ def texte_trace(trace: Trace) -> str:
                 )
             case EtapeRetrait():
                 lignes.append(f"  retrait : {etape.champ} ({etape.raison})")
+            case EtapeSecours():
+                lignes.append(f"  entrées de secours (sans résumé) : {etape.point_ids}")
     drapeaux = [
         nom
         for nom, actif in (

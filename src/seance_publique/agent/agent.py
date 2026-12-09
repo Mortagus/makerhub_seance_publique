@@ -44,7 +44,12 @@ from seance_publique.agent.client import (
 )
 from seance_publique.agent.commune import detecter_communes
 from seance_publique.agent.outils import MAX_TOURS_OUTILS, Outils, Rechercheur, definitions_outils
-from seance_publique.agent.prompt import MESSAGE_CORRECTION, MESSAGE_REFORMULATION, PROMPT_SYSTEME
+from seance_publique.agent.prompt import (
+    MESSAGE_COMPLEMENT,
+    MESSAGE_CORRECTION,
+    MESSAGE_REFORMULATION,
+    PROMPT_SYSTEME,
+)
 from seance_publique.agent.question import nettoyer_question
 from seance_publique.agent.trace import (
     Etape,
@@ -52,6 +57,7 @@ from seance_publique.agent.trace import (
     EtapeLLM,
     EtapeOutil,
     EtapeRetrait,
+    EtapeSecours,
     EtapeVerification,
     RaisonRetrait,
     RoleLLM,
@@ -67,6 +73,7 @@ from seance_publique.corpus import (
 )
 from seance_publique.couts import AppelJournal, JournalCouts, LigneQuestion, Origine, Tarifs
 from seance_publique.orientation import LigneOrientation
+from seance_publique.recherche import Fragment
 from seance_publique.recherche.expansion import sans_accents
 from seance_publique.reponses import (
     ADAPTATEUR_LLM,
@@ -104,8 +111,15 @@ from seance_publique.reponses import (
     refus,
     resume_couverture,
     schema_reponse_llm,
+    texte_entree_secours,
 )
-from seance_publique.verification import MAX_MOTS, Extrait, compter_mots, trouver_extrait
+from seance_publique.verification import (
+    MAX_MOTS,
+    Extrait,
+    compter_mots,
+    extrait_de_secours,
+    trouver_extrait,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -164,6 +178,9 @@ class _Echange:
     on_etape: ObservateurEtape | None
     communes: list[str] = field(default_factory=list)
     messages: list[Message] = field(default_factory=list)
+    # Points marked on_topic by timeline, with their best fragment: each one
+    # gets a chronology entry (option C, `.scratch/rappel-s01/spec.md`).
+    marques: dict[str, Fragment] = field(default_factory=dict)
 
     def ajouter(self, etape: Etape) -> None:
         self.trace.etapes.append(etape)
@@ -478,12 +495,15 @@ class Agent:
     def _executer(self, ech: _Echange, appel: AppelOutil) -> ResultatOutil:
         debut = time.perf_counter()
         res = self._outils.executer(appel, ech.communes, ech.trace.date_du_jour)
+        for f in res.points_marques:
+            ech.marques.setdefault(f.point_id, f)
         ech.ajouter(
             EtapeOutil(
                 nom=appel.nom,
                 arguments=appel.arguments,
                 nb_resultats=res.nb_resultats,
                 point_ids=res.point_ids,
+                points_marques=[f.point_id for f in res.points_marques],
                 erreur=res.erreur,
                 duree_s=round(time.perf_counter() - debut, 3),
             )
@@ -574,6 +594,8 @@ class Agent:
     def _citee(
         self, ech: _Echange, llm: ReponseCourteLLM | ChronologieLLM, correction_faite: bool
     ) -> ReponseFinale:
+        if isinstance(llm, ChronologieLLM) and ech.marques and not correction_faite:
+            return self._chronologie_imposee(ech, llm)
         elements = llm.affirmations if isinstance(llm, ReponseCourteLLM) else llm.entrees
         gardees, a_corriger = self._verifier(ech, elements, essai=2 if correction_faite else 1)
         if a_corriger and not correction_faite:
@@ -601,11 +623,103 @@ class Agent:
             return ReponseCourte(
                 message=message_reponse_courte(), affirmations=gardees, couverture=couverture
             )
-        gardees.sort(key=lambda a: max((c.date, c.numero) for c in a.citations), reverse=True)
+        return self._chronologie(ech, gardees)
+
+    def _chronologie(self, ech: _Echange, entrees: list[Affirmation]) -> Chronologie:
+        entrees.sort(key=lambda a: max((c.date, c.numero) for c in a.citations), reverse=True)
         return Chronologie(
-            message=message_chronologie(gardees, self._couverture, ech.communes),
-            entrees=gardees,
-            couverture=couverture,
+            message=message_chronologie(entrees, self._couverture, ech.communes),
+            entrees=entrees,
+            couverture=ligne_couverture(self._couverture, ech.communes, self._corpus),
+        )
+
+    def _chronologie_imposee(self, ech: _Echange, llm: ChronologieLLM) -> ReponseFinale:
+        """A chronology where every marked point has an entry (option C).
+
+        The LLM's entries are verified as usual; a marked point without a
+        verified entry is asked for in one complement call (with the problems
+        of the removed unmarked entries, so there is one extra call at most);
+        what is still missing gets an entry built by the code. Entries the LLM
+        chose outside the marked points are kept.
+        """
+        gardees, a_corriger = self._verifier(ech, llm.entrees, essai=1)
+        entrees: dict[str, Affirmation] = {}
+        self._ajouter_entrees(ech, entrees, gardees)
+        manquants = [pid for pid in ech.marques if pid not in entrees]
+        if manquants:
+            # Unmarked entries removed by the check may come back corrected.
+            demandes = {*manquants, *(e.point_id for e in llm.entrees)} - entrees.keys()
+            complement = self._complement(ech, manquants, a_corriger)
+            if complement is not None:
+                retenues: list[EntreeLLM] = []
+                for entree in complement.entrees:
+                    if entree.point_id in demandes:
+                        retenues.append(entree)
+                    else:
+                        ech.retirer("complement", f"point non demandé : {entree.point_id[:80]}")
+                gardees, _ = self._verifier(ech, retenues, essai=2)
+                self._ajouter_entrees(ech, entrees, gardees)
+            secours = [pid for pid in manquants if pid not in entrees]
+            if secours:
+                for pid in secours:
+                    entree_secours = self._entree_secours(ech.marques[pid])
+                    if entree_secours is not None:
+                        entrees[pid] = entree_secours
+                ech.ajouter(EtapeSecours(point_ids=secours))
+        if not entrees:
+            return self._citation_non_verifiee(ech, llm.entrees)
+        return self._chronologie(ech, list(entrees.values()))
+
+    @staticmethod
+    def _ajouter_entrees(
+        ech: _Echange, entrees: dict[str, Affirmation], gardees: list[Affirmation]
+    ) -> None:
+        """One entry per point: the first one stays, a later one is removed."""
+        for affirmation in gardees:
+            pid = affirmation.citations[0].point_id
+            if pid in entrees:
+                ech.retirer("entree", f"deuxième entrée pour le point {pid[:80]}")
+            else:
+                entrees[pid] = affirmation
+
+    def _complement(
+        self, ech: _Echange, manquants: list[str], a_corriger: list[str]
+    ) -> ChronologieLLM | None:
+        """The complement call; None when it cannot be made or read.
+
+        A provider failure or the spending cap does not stop the answer here:
+        the safety net builds the missing entries without the LLM.
+        """
+        ech.messages.append(
+            MessageUtilisateur(
+                MESSAGE_COMPLEMENT.format(
+                    points="\n".join(f"- {pid}" for pid in manquants),
+                    problemes="\n".join(a_corriger) or "- none",
+                )
+            )
+        )
+        try:
+            r = self._appeler(ech, "complement", False)
+        except _Interruption as e:
+            ech.retirer("complement", f"appel impossible : {e.code}")
+            return None
+        complement, erreur = _lire(r)
+        if not isinstance(complement, ChronologieLLM):
+            raison = erreur or f"réponse de type {complement.type if complement else '?'}"
+            ech.retirer("complement", raison[:200])
+            return None
+        return complement
+
+    def _entree_secours(self, fragment: Fragment) -> Affirmation | None:
+        """Entry built by the code: official title, official passage, no summary."""
+        point = self._corpus.points.get(fragment.point_id)
+        extrait = extrait_de_secours(point, fragment.texte) if point else None
+        if point is None or extrait is None:
+            return None
+        return Affirmation(
+            texte=texte_entree_secours(point.intitule),
+            citations=[self._citation(point, extrait)],
+            redigee=False,
         )
 
     def _verifier(
@@ -632,6 +746,17 @@ class Agent:
                 continue
             citations: list[Citation] = []
             for source in element.sources:
+                if isinstance(element, EntreeLLM) and source.point_id != element.point_id:
+                    retirees.append(
+                        SourceRetiree(
+                            point_id=source.point_id, passage=source.passage, raison="autre_point"
+                        )
+                    )
+                    a_corriger.append(
+                        f"- autre_point: source point_id={source.point_id!r} in the entry "
+                        f"of point_id={element.point_id!r}"
+                    )
+                    continue
                 point = self._corpus.points.get(source.point_id)
                 extrait = trouver_extrait(point, source.passage) if point else None
                 if point is None or extrait is None:

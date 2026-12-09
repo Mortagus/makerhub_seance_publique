@@ -289,6 +289,15 @@ body[data-droite="fermee"] .colonne-droite { display: none; }
 .points-seance { margin: 0; padding-left: 1.2rem; }
 .points-seance li { margin-bottom: 0.15rem; }
 
+.etiquette-secours {
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+  color: var(--discret);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
 .etiquette-projet {
   padding: 0 0.35rem;
   font-size: 0.75rem;

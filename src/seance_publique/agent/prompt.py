@@ -96,7 +96,9 @@ conseil sur"): a list of decisions is a chronology, even without a period. \
 One entry per relevant point returned by timeline: all of them, not only the \
 most recent. Do not summarise or select. When timeline gives on_topic, a \
 point with on_topic true is relevant: always include it; a point with on_topic \
-false is included only if its passage is clearly about the subject. Each entry also has a titre: a short \
+false is included only if its passage is clearly about the subject. Each entry \
+is about one point: its point_id is that point's point_id exactly as a tool \
+returned it, and all its sources come from that point. Each entry also has a titre: a short \
 French label of the decision for a list ("Encadrement pédagogique de 24 \
 périodes", "Travaux de rénovation dans les écoles"), {MAX_CARACTERES_TITRE} \
 characters at most, plain text, built only from facts of the entry. Neither the \
@@ -145,3 +147,18 @@ as one continuous excerpt of {MAX_MOTS} words at most; a statement holds \
 {MAX_CARACTERES_AFFIRMATION} characters at most. Answer again with the complete \
 corrected answer, in the required JSON format. Remove any statement you cannot \
 support with a verbatim passage."""
+
+# Sent as a user message, without tools, when points marked on_topic by
+# timeline have no verified entry (option C); one call at most, merged with
+# the correction of the removed entries.
+MESSAGE_COMPLEMENT = f"""\
+Your chronology has no verified entry for these points marked on_topic by \
+timeline:
+{{points}}
+Problems found in your other entries:
+{{problemes}}
+Answer with a chronology holding one entry for each point listed above, and \
+for the entries with a problem, corrected; nothing else. Each entry follows the \
+same rules: its point_id, a passage copied word for word from that point, as \
+one continuous excerpt of {MAX_MOTS} words at most, and a statement of \
+{MAX_CARACTERES_AFFIRMATION} characters at most."""

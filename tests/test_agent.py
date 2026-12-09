@@ -190,6 +190,7 @@ def test_question_is_cleaned_before_reaching_the_llm():
 
 
 def test_invented_point_id_is_removed_and_corrected_once():
+    # search_passages: no marked point, so a correction, not a complement (option C).
     invente = chronologie(
         affirmation(
             "Une décision inventée.",
@@ -207,7 +208,7 @@ def test_invented_point_id_is_removed_and_corrected_once():
     )
     agent, client, _, _ = fabriquer(
         [
-            appels(("timeline", {"topic": "écoles"})),
+            appels(("search_passages", {"query": "écoles"})),
             reponse_finale(invente),
             reponse_finale(corrigee),
         ]
@@ -280,14 +281,15 @@ def test_correction_turned_into_a_refusal_is_accepted_when_nothing_was_verified(
 
 def test_correction_with_nothing_verified_keeps_the_survivors_of_the_first_answer():
     # Seen with Haiku on the jury scenario (5 Dec. 2026): one miscopied
-    # point_id, then an empty chronology as correction.
+    # point_id, then an empty chronology as correction. search_passages, not
+    # timeline: no marked point, so the correction call (option C aside).
     premiere = chronologie(
         affirmation("Vrai.", source(GARDERIES, PASSAGE_GARDERIES)),
         affirmation("Faux.", {"point_id": "fictiville/decisions/x/faux", "passage": "décide"}),
     )
     agent, client, _, _ = fabriquer(
         [
-            appels(("timeline", {"topic": "écoles"})),
+            appels(("search_passages", {"query": "écoles"})),
             reponse_finale(premiere),
             reponse_finale(chronologie()),
         ]

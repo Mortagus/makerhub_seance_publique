@@ -51,6 +51,9 @@ class EtapeOutil(BaseModel):
     # timeline only: points whose title belongs to the subject; each one gets
     # a chronology entry, written by the LLM or by the code (option C).
     points_marques: list[str] = []
+    # timeline only: families activated by the subject (names, no question
+    # text: written to the campaign results, unlike `arguments`).
+    familles: list[str] = []
     erreur: str | None = None  # invalid arguments: the LLM gets an error result
     duree_s: float
 

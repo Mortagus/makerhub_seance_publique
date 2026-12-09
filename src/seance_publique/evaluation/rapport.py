@@ -284,6 +284,11 @@ def _autres_controles(campagne: Campagne, executions: Sequence[Execution]) -> li
             f"recherche : {liste(lambda m: m.refus_sans_recherche)}."
         ),
         (
+            f"- Familles du sujet activées (liste de chronologie imposée) : "
+            f"{liste(lambda m: bool(m.familles_activees))} ; trop d'entrées : "
+            f"{liste(lambda m: m.max_entrees is not None and m.affirmations_affichees > m.max_entrees)}."
+        ),
+        (
             f"- Outils demandés dans un même tour, au plus : "
             f"{max((m.max_outils_par_tour for m in ms), default=0)}."
         ),

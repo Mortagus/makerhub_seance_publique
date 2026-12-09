@@ -152,6 +152,9 @@ class ResultatExecution:
     # timeline only: best fragment of each point marked on_topic (option C:
     # each one gets a chronology entry; the fragment feeds the safety net).
     points_marques: list[Fragment] = field(default_factory=list)
+    # timeline only: names of the families the subject activated (none for a
+    # subject narrower than its family); never any text of the question.
+    familles: list[str] = field(default_factory=list)
 
 
 def _json(donnees: object) -> str:
@@ -257,7 +260,7 @@ class Outils:
             if len(meilleurs) == MAX_POINTS_CHRONOLOGIE:
                 break
         points = sorted(meilleurs.values(), key=lambda f: (f.date, f.numero), reverse=True)
-        familles = familles_du_sujet(args.topic)
+        familles = familles_du_sujet(args.topic, [c.nom for c in self._couverture.communes])
         marques = [f for f in points if familles and familles_touchees(f.intitule, familles)]
         ids_marques = {f.point_id for f in marques}
         contenu = [
@@ -267,7 +270,11 @@ class Outils:
             for f in points
         ]
         return ResultatExecution(
-            _json(contenu), len(points), [f.point_id for f in points], points_marques=marques
+            _json(contenu),
+            len(points),
+            [f.point_id for f in points],
+            points_marques=marques,
+            familles=[f.nom for f in familles],
         )
 
     def _passage(self, f: Fragment) -> dict[str, object]:

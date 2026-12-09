@@ -510,6 +510,7 @@ class Agent:
                 nb_resultats=res.nb_resultats,
                 point_ids=res.point_ids,
                 points_marques=[f.point_id for f in res.points_marques],
+                familles=res.familles,
                 erreur=res.erreur,
                 duree_s=round(time.perf_counter() - debut, 3),
             )

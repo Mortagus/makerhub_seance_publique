@@ -844,3 +844,25 @@ def test_measures_count_the_complement_and_the_entries_built_by_the_code():
     assert m.complement and not m.essai_correctif
     assert m.entrees_de_secours == [GARDERIES.id]
     assert m.rappel_cites == 1.0
+
+
+def test_too_many_entries_is_a_gap_and_families_are_measured():
+    # « écoles communales » activates the families and imposes both points:
+    # 2 entries for a case that accepts 1 at most (narrow subject, I1).
+    agent, _, _, _ = fabriquer(
+        [
+            appels(("timeline", {"topic": "écoles communales"})),
+            reponse_finale(
+                chronologie(
+                    affirmation("Subside.", source(ECOLE_SUBSIDE, PASSAGE_SUBSIDE)),
+                    affirmation("Garderies.", source(GARDERIES, PASSAGE_GARDERIES)),
+                )
+            ),
+        ]
+    )
+    resultat = agent.repondre("Écoles ?", commune="fictiville")
+    m = mesurer(_cas(max_entrees=1), resultat.reponse, resultat.coulisses, None, [], SEQUENCES)
+    assert m.familles_activees == ["communal schools", "arts academy", "out-of-school care"]
+    assert m.ecarts == ["2 entrées pour 1 au plus"] and not m.conforme
+    sans_limite = mesurer(_cas(), resultat.reponse, resultat.coulisses, None, [], SEQUENCES)
+    assert sans_limite.max_entrees is None and sans_limite.conforme

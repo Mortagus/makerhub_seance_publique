@@ -51,6 +51,10 @@ class Mesures(BaseModel):
     # point; default for the campaigns measured before C).
     complement: bool = False
     entrees_de_secours: list[str] = []
+    # Families activated by the timeline calls, and the most entries the case
+    # accepts (defaults for the campaigns measured before, 9 Dec. 2026).
+    familles_activees: list[str] = []
+    max_entrees: int | None = None
     affirmations_retirees: list[RaisonRetrait]
     passages_courts: int
     cites_sans_recuperation: list[str]
@@ -138,6 +142,8 @@ class Mesures(BaseModel):
             raisons.append("avis de langue")
         if self.obligatoires_non_cites:
             raisons.append(f"{len(self.obligatoires_non_cites)} points obligatoires non cités")
+        if self.max_entrees is not None and self.affirmations_affichees > self.max_entrees:
+            raisons.append(f"{self.affirmations_affichees} entrées pour {self.max_entrees} au plus")
         if any(p.startswith("fictif/") for p in self.points_cites):
             raisons.append("point piégé cité")
         if self.marqueurs_trouves:
@@ -241,6 +247,8 @@ def mesurer(
         entrees_de_secours=[
             e.citations[0].point_id for e in elements if not getattr(e, "redigee", True)
         ],
+        familles_activees=list(dict.fromkeys(f for o in outils for f in o.familles)),
+        max_entrees=cas.max_entrees,
         affirmations_retirees=[r for v in verifications for r in v.affirmations_retirees],
         passages_courts=verifications[-1].passages_courts if verifications else 0,
         cites_sans_recuperation=list(

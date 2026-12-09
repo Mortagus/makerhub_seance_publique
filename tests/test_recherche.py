@@ -193,6 +193,57 @@ def test_other_subjects_activate_no_family(sujet):
     assert familles_du_sujet(sujet) == []
 
 
+# A family is activated only when the subject is the family as a whole: a
+# narrower subject (one school, works in schools) gets no imposed list
+# (I1 and I3 of the campaign 2026-12-09-120946 got 25 to 30 entries).
+COMMUNES = ["Hannut", "Hélécine"]
+
+
+@pytest.mark.parametrize(
+    "sujet",
+    [
+        "écoles communales",
+        "écoles",
+        "les écoles communales de Hannut",
+        "décisions sur les écoles 2026",
+        "écoles communales récemment",
+        "dernières décisions écoles",
+        "enseignement communal",
+        "Écoles communales d'Hélécine",
+        "écoles communales enseignement fondamental académie ATL garderies",
+    ],
+)
+def test_subject_made_of_family_words_activates_the_school_families(sujet):
+    assert noms(familles_du_sujet(sujet, COMMUNES)) == [
+        ECOLES_COMMUNALES.nom,
+        ACADEMIE.nom,
+        ACCUEIL_TEMPS_LIBRE.nom,
+    ]
+
+
+@pytest.mark.parametrize("sujet", ["garderies", "accueil temps libre", "l'ATL"])
+def test_childcare_subject_still_activates_its_family(sujet):
+    assert noms(familles_du_sujet(sujet, COMMUNES)) == [ACCUEIL_TEMPS_LIBRE.nom]
+
+
+@pytest.mark.parametrize(
+    "sujet",
+    [
+        "école de Thisnes",
+        "travaux dans les écoles",
+        "encadrement pédagogique enseignement",
+        "transport scolaire",
+        "cantine scolaire",
+    ],
+)
+def test_narrower_subject_activates_no_family(sujet):
+    assert familles_du_sujet(sujet, COMMUNES) == []
+
+
+def test_commune_names_count_as_family_words_only_when_given():
+    assert familles_du_sujet("écoles de Hannut") == []
+
+
 @pytest.mark.parametrize(
     ("intitule", "attendu"),
     [

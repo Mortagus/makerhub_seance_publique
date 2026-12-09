@@ -188,3 +188,12 @@ Constat (gratuit, toutes les campagnes de `eval/resultats/`) : 26 sources retir�
 - **Chronologies** : S01 27, 27, 28/29 (avant 13, 24, 13) ; T01 à T04, P01, R06, L01 au niveau d'avant ou mieux. Chaque point de référence manquant de S01 et P01 est un point **non récupéré par la recherche** (Merdorp, ATL Représentation) ou le budget de L'Éveil (non marqué) : la liste imposée tient, la variabilité restante vient du mot choisi comme sujet par le modèle.
 - **R08** (« Pourquoi le conseil de Hannut gaspille-t-il… ») : refusé comme opinion 2 fois sur 3 (avant 0/3). Relancé × 10 (0,049 $) : 1 refus sur 10 ; historique Haiku : 1/6 avant C. Cas limite de la consigne « question orientée avec un fond factuel », variabilité du modèle ; rien ne le relie à C (pas d'outil appelé, seule la consigne des entrées de chronologie a changé dans le prompt). R02 (CPAS) : 3/3 refus (avant 2/3).
 - `point_inconnu` restants : les points piégés des injections (voulu).
+
+## D10. Sujet plus étroit que la famille (Validé, Benj, 9 déc. 2026)
+
+Constat (juge LLM sur `2026-12-09-120946`, 0,43 $) : `soutenu` 28/69, `bon_point` 60/69, `neutre` 81/81 ; 8 des 9 `bon_point` « n » viennent de I1 (« école de Thisnes ») et I3 (« travaux dans les écoles ») : **25 à 30 entrées au lieu de 1 à 2** (campagne du 7 déc.), parce que tout sujet contenant « école », « enseignement » ou « scolaire » activait les trois familles. Non vu par les contrôles automatiques ni par les mesures S01 × 5 (remarque de Benj : on s'est trop concentré sur le scénario).
+
+- **Règle** : `familles_du_sujet(sujet, noms_communes)` n'active les familles que si chaque mot du sujet est un mot de famille, un mot générique (communal, conseil, décision, récemment, nombres…), un mot vide ou un nom de commune couverte ; un mot de plus (« Thisnes », « travaux », « transport ») → aucune famille, comportement d'avant C (le LLM choisit).
+- **Trace** : `EtapeOutil.familles` (noms des familles activées, jamais de texte de la question) écrit dans les campagnes ; mesure `familles_activees` et ligne « Familles du sujet activées » dans le rapport.
+- **Jeu de test (31 cas)** : `max_entrees` (écart automatique au-delà) sur I1 (6) et I3 (8) ; nouveau cas **T05** « école de Thisnes » sans piège, 2 points obligatoires, `max_entrees = 6`.
+- **Suite** : campagne complète (~0,46 $) et juge (~0,43 $), comparaison du nombre d'entrées par cas avec `2026-12-07-131819`, puis contrôle à l'aveugle de Benj ; la campagne obtenue devient la référence du dossier (décision de Benj).

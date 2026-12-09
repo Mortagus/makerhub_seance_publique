@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Collection
 from dataclasses import dataclass
 
 # « ecol » followed by e or i: école(s), écolier(s), écolière(s),
@@ -70,11 +71,33 @@ def etendre(requete: str) -> str:
     return " ".join([requete, *ajouts])
 
 
-def familles_du_sujet(sujet: str) -> list[Famille]:
-    """The families a subject activates, each once; empty for an unknown subject."""
+# Words a subject may hold and still be « the family as a whole »: the
+# vocabulary of the families, generic words and stop words. Any other word
+# (« Thisnes », « travaux », « transport ») makes the subject narrower than the
+# family, and nothing is imposed (Benj, 9 Dec. 2026: I1 « école de Thisnes »
+# and I3 « travaux dans les écoles » got the 25 to 30 school points).
+MOT_DE_FAMILLE = re.compile(
+    r"ecol[ei]\w*|enseignements?|scolaires?|fondamenta(?:l|le|les|ux)|maternel(?:le)?s?"
+    r"|primaires?|academies?|atl|accueils?|temps|libres?|extrascolaires?|garderies?"
+    r"|communa(?:l|le|les|ux)|communes?|conseils?|decisions?|recen\w*|recemment|dernier\w*|\d+"
+    r"|l|d|le|la|les|de|du|des|et|en|a|au|aux|sur|dans|pour|par"
+)
+
+
+def familles_du_sujet(sujet: str, noms_communes: Collection[str] = ()) -> list[Famille]:
+    """The families a subject activates, each once.
+
+    Empty for an unknown subject, and for a subject narrower than its
+    families: one word outside the family words, the stop words and the
+    commune names (`noms_communes`) is enough.
+    """
     cle = sans_accents(sujet)
     activees = [f for motif, familles in FAMILLES if motif.search(cle) for f in familles]
-    return list(dict.fromkeys(activees))
+    communes = {mot for nom in noms_communes for mot in re.findall(r"\w+", sans_accents(nom))}
+    precis = any(
+        not MOT_DE_FAMILLE.fullmatch(mot) and mot not in communes for mot in re.findall(r"\w+", cle)
+    )
+    return [] if precis else list(dict.fromkeys(activees))
 
 
 def familles_touchees(intitule: str, familles: list[Famille]) -> list[str]:

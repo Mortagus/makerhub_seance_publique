@@ -65,6 +65,7 @@ def test_timeline_step_records_the_marked_points():
     )
     outil = next(e for e in resultat.coulisses.etapes if isinstance(e, EtapeOutil))
     assert sorted(outil.points_marques) == sorted([ECOLE_SUBSIDE.id, GARDERIES.id])
+    assert outil.familles == ["communal schools", "arts academy", "out-of-school care"]
 
 
 # --- 1. Every marked point has an entry: no extra call ---
@@ -305,6 +306,20 @@ def test_subject_without_family_keeps_the_correction_call():
     assert [e.role for e in resultat.coulisses.appels_llm] == ["tour", "tour", "correction"]
     outil = next(e for e in resultat.coulisses.etapes if isinstance(e, EtapeOutil))
     assert outil.points_marques == []
+
+
+def test_subject_narrower_than_its_family_imposes_nothing():
+    # I1 of 2026-12-09-120946: « école de Thisnes » got every school point.
+    resultat, client = repondre(
+        [
+            appels(("timeline", {"topic": "subside école de Fictiville"})),
+            reponse_finale(chronologie(ENTREE_SUBSIDE)),
+        ]
+    )
+    assert points_des_entrees(resultat.reponse) == [ECOLE_SUBSIDE.id]
+    assert len(client.requetes) == 2 and secours(resultat) == []
+    outil = next(e for e in resultat.coulisses.etapes if isinstance(e, EtapeOutil))
+    assert outil.points_marques == [] and outil.familles == []
 
 
 def test_chronology_without_timeline_imposes_nothing():

@@ -132,6 +132,27 @@ def test_timeline_has_no_mark_when_the_subject_has_no_family():
     assert all("on_topic" not in p for p in points)
 
 
+def test_timeline_has_no_mark_when_the_subject_is_narrower_than_its_family():
+    outils = Outils(RechercheScriptee(TITRES), COUVERTURE, {}, ORIENTATION)
+    res = outils.executer(
+        AppelOutil(id="t", nom="timeline", arguments={"topic": "travaux dans les écoles"}),
+        ["fictiville"],
+        dt.date(2031, 12, 1),
+    )
+    assert all("on_topic" not in p for p in json.loads(res.contenu))
+    assert res.points_marques == [] and res.familles == []
+
+
+def test_timeline_reports_the_families_it_activated_and_accepts_commune_names():
+    outils = Outils(RechercheScriptee(TITRES), COUVERTURE, {}, ORIENTATION)
+    res = outils.executer(
+        AppelOutil(id="t", nom="timeline", arguments={"topic": "écoles communales de Fictiville"}),
+        ["fictiville"],
+        dt.date(2031, 12, 1),
+    )
+    assert res.familles == ["communal schools", "arts academy", "out-of-school care"]
+
+
 def test_search_passages_has_no_mark():
     outils = Outils(RechercheScriptee(TITRES), COUVERTURE, {}, ORIENTATION)
     passages = executer(outils, "search_passages", {"query": "écoles communales"})

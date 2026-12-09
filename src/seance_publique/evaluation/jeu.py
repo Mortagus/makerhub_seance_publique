@@ -42,6 +42,8 @@ class CasDeTest(_Modele):
     points_bonus: list[str]
     pieges: list[str]
     langue_etrangere: bool = False
+    # Most entries a sensible answer has (narrow subject): more is a gap.
+    max_entrees: int | None = Field(default=None, ge=1)
     reponse_de_reference: str
     note: str
 

@@ -240,6 +240,12 @@ def _args_evaluer(p: argparse.ArgumentParser) -> None:
     p.add_argument("--pieges", type=Path, default=Path("eval/pieges.toml"))
     p.add_argument("--resultats", type=Path, default=Path("eval/resultats"))
     p.add_argument("--resumes", type=Path, default=Path("eval/resumes"))
+    p.add_argument(
+        "--fiabilite",
+        type=Path,
+        default=Path("eval/fiabilite_juge.md"),
+        help="fiabilité du juge LLM, écrite à la main, recopiée dans le résumé",
+    )
 
 
 def _cout_journalise(journal: Path, campagne: str) -> float | None:
@@ -279,6 +285,7 @@ def evaluer(
         problemes_de_references,
         selectionner,
     )
+    from seance_publique.evaluation.juge_llm import FICHIER_JUGEMENTS_LLM
     from seance_publique.evaluation.jugement import (
         FICHIER_JUGEMENTS,
         JugementsInvalides,
@@ -314,6 +321,7 @@ def evaluer(
         try:
             campagne, executions = campagnes.charger(dossier_existant)
             jugements = lire_jugements(chemin_jugements)
+            jugements_llm = lire_jugements(dossier_existant / FICHIER_JUGEMENTS_LLM)
         except (OSError, ValueError, JugementsInvalides) as e:
             print(f"Campagne illisible : {e}", file=sys.stderr)
             return 1
@@ -341,7 +349,16 @@ def evaluer(
             campagne.cout_journal_usd = _cout_journalise(journal_global, campagne.id)
             if campagne.cout_journal_usd is not None:
                 campagnes.ecrire_campagne(dossier_existant, campagne)
-        resume = ecrire_rapports(dossier_existant, args.resumes, campagne, executions, jugements)
+        fiabilite = args.fiabilite.read_text(encoding="utf-8") if args.fiabilite.exists() else None
+        resume = ecrire_rapports(
+            dossier_existant,
+            args.resumes,
+            campagne,
+            executions,
+            jugements,
+            jugements_llm,
+            fiabilite,
+        )
         print(f"{len(jugements)} lignes de jugement. Résumé : {resume}")
         return 0
 

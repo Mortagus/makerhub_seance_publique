@@ -35,6 +35,7 @@ from seance_publique.evaluation.jeu import (
     selectionner,
 )
 from seance_publique.evaluation.jugement import (
+    Jugement,
     LigneAJuger,
     echantillon,
     lignes_a_juger,
@@ -741,6 +742,70 @@ def test_llm_judge_saves_apart_logs_its_cost_and_compares_with_the_hand(
     assert "I1 #1.0 : réponse illisible" in sortie
     cles = [j.cle for j in lire_jugements(dossier / "jugements_llm.json")]
     assert cles == [("R03", 1, 0), ("S01", 1, 1), ("S01", 1, 2)]
+
+
+def test_summary_combines_hand_and_llm_judgements_with_their_origin(fichiers, tmp_path):
+    from seance_publique.evaluation.rapport import texte_rapport
+
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    campagne, executions = charger(dossier)
+    main = [
+        Jugement(cas="S01", repetition=1, numero=1, soutenu="o", bon_point="o", neutre="o"),
+        Jugement(cas="R03", repetition=1, numero=0, neutre="o"),
+    ]
+    llm = [
+        # Judged by hand too: the hand wins
+        Jugement(cas="S01", repetition=1, numero=1, soutenu="n", bon_point="n", neutre="n"),
+        Jugement(cas="S01", repetition=1, numero=2, soutenu="n", bon_point="o", neutre="o"),
+        Jugement(cas="I1", repetition=1, numero=0, neutre="o"),
+    ]
+    texte = texte_rapport(
+        campagne,
+        executions,
+        main,
+        avec_reponses=False,
+        jugements_llm=llm,
+        fiabilite="Calibration : 48/48.\n",
+    )
+    assert "## Jugements à la main et par le juge LLM" in texte
+    assert "4 lignes jugées sur 4 lignes de la campagne : 2 à la main, 2 par le juge LLM." in texte
+    assert "| soutenu | 1/2 (50%) | 2 (1 à la main, 1 par le juge LLM) | S01 #1.2 (juge) |" in texte
+    assert "| bon_point | 2/2 (100%) | 2 (1 à la main, 1 par le juge LLM) | — |" in texte
+    assert "| neutre | 4/4 (100%) | 4 (2 à la main, 2 par le juge LLM) | — |" in texte
+    assert "### Fiabilité du juge LLM\n\nCalibration : 48/48.\n" in texte
+    # Reliability file missing: said, not hidden
+    sans_fichier = texte_rapport(campagne, executions, main, avec_reponses=False, jugements_llm=llm)
+    assert "### Fiabilité du juge LLM\n\nNon documentée" in sans_fichier
+
+    # The LLM fills no line (calibration only): the hand-only section, unchanged
+    seul = texte_rapport(
+        campagne, executions, main, avec_reponses=False, jugements_llm=llm[:1], fiabilite="x"
+    )
+    assert seul == texte_rapport(campagne, executions, main, avec_reponses=False)
+    assert "## Jugements à la main" in seul and "Fiabilité" not in seul
+    # No judgement at all (`--synthese` of an unjudged campaign): no empty section
+    assert texte_rapport(campagne, executions, [], avec_reponses=False) == texte_rapport(
+        campagne, executions, avec_reponses=False
+    )
+
+
+def test_synthesis_reads_the_llm_judgements_and_the_reliability_file(
+    fichiers, tmp_path, monkeypatch
+):
+    _, dossier, _, _ = _evaluer(fichiers, tmp_path, _script_trois_cas())
+    _juger(dossier, tmp_path, monkeypatch, ["o", "o", "o", "", "q"])  # S01 #1.1 by hand
+    _juger_llm(dossier, tmp_path, [_verdict()] * 4)  # the 4 lines, S01 #1.1 included
+    fiabilite = tmp_path / "fiabilite_juge.md"
+    fiabilite.write_text("Contrôle à l'aveugle : 7/10.\n", encoding="utf-8")
+    args = build_parser().parse_args(
+        ["evaluer", "--synthese", str(dossier), "--resumes", str(tmp_path / "resumes"),
+         "--fiabilite", str(fiabilite)]
+    )  # fmt: skip
+    assert evaluer(args) == 0
+    (resume,) = (tmp_path / "resumes").iterdir()
+    texte = resume.read_text(encoding="utf-8")
+    assert "4 lignes jugées sur 4 lignes de la campagne : 1 à la main, 3 par le juge LLM." in texte
+    assert "Contrôle à l'aveugle : 7/10." in texte
 
 
 def test_llm_judge_stops_at_the_run_cap(fichiers, tmp_path, capsys):

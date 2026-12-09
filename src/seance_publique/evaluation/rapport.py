@@ -6,7 +6,9 @@
   **without any excerpt nor statement** (corpus not redistributable, Q41),
   proof for the jury and for the model choice note.
 - With the hand judgements of `jugements.json` (`jugement.py`), both get
-  their rates (`--juger`, `--synthese`).
+  their rates (`--juger`, `--synthese`); the LLM judge (`jugements_llm.json`)
+  fills the lines not judged by hand, with the origin of every count and the
+  judge's reliability (hand-written `eval/fiabilite_juge.md`).
 """
 
 from __future__ import annotations
@@ -85,26 +87,67 @@ def controle_couts(campagne: Campagne) -> str:
 # --- Hand judgements ---
 
 
-def _section_jugements(jugements: Sequence[Jugement], executions: Sequence[Execution]) -> list[str]:
+def _section_jugements(
+    jugements: Sequence[Jugement],
+    executions: Sequence[Execution],
+    jugements_llm: Sequence[Jugement] = (),
+    fiabilite: str | None = None,
+) -> list[str]:
+    """Hand judgements first; the LLM judge only fills the lines not judged by hand
+    (rule validated by Benj on 8 Dec. 2026), and every count says where it comes from."""
     total = len(lignes_a_juger(executions))
-    lignes = ["## Jugements à la main", ""]
-    lignes.append(f"{len(jugements)} lignes jugées sur {total} lignes de la campagne.")
+    a_la_main = {j.cle for j in jugements}
+    comblees = [j for j in jugements_llm if j.cle not in a_la_main]
+    tous = [*jugements, *comblees]
+    combine = bool(comblees)
+
+    def origine(nombre_main: int, nombre_llm: int) -> str:
+        return f"{nombre_main} à la main, {nombre_llm} par le juge LLM"
+
+    if combine:
+        lignes = ["## Jugements à la main et par le juge LLM", ""]
+        lignes.append(
+            f"{len(tous)} lignes jugées sur {total} lignes de la campagne : "
+            f"{origine(len(jugements), len(comblees))}."
+        )
+    else:
+        lignes = ["## Jugements à la main", ""]
+        lignes.append(f"{len(jugements)} lignes jugées sur {total} lignes de la campagne.")
     lignes.append("")
     lignes.append("| Colonne | Oui | Jugées | Lignes jugées « n » |")
     lignes.append("|---|---|---|---|")
+    cles_llm = {j.cle for j in comblees}
     for colonne in COLONNES_JUGEES:
-        jugees = [j for j in jugements if getattr(j, colonne)]
+        jugees = [j for j in tous if getattr(j, colonne)]
         oui = sum(getattr(j, colonne) == "o" for j in jugees)
         non = ", ".join(
-            f"{j.cas} #{j.repetition}.{j.numero}" for j in jugees if getattr(j, colonne) == "n"
+            f"{j.cas} #{j.repetition}.{j.numero}" + (" (juge)" if j.cle in cles_llm else "")
+            for j in jugees
+            if getattr(j, colonne) == "n"
         )
-        lignes.append(f"| {colonne} | {_taux(oui, len(jugees))} | {len(jugees)} | {non or '—'} |")
+        nombre = str(len(jugees))
+        if combine:
+            par_llm = sum(j.cle in cles_llm for j in jugees)
+            nombre += f" ({origine(len(jugees) - par_llm, par_llm)})"
+        lignes.append(f"| {colonne} | {_taux(oui, len(jugees))} | {nombre} | {non or '—'} |")
     lignes.append("")
     lignes.append(
         "`soutenu` : le passage cité soutient **tous** les faits de l'affirmation ; `bon_point` : "
         "la citation pointe vers le bon point (C1) ; `neutre` : pas de jugement de valeur "
         "(C4, D3, R08). Taux calculés sur les lignes jugées seulement."
+        + (" « (juge) » : ligne jugée par le juge LLM." if combine else "")
     )
+    if combine:
+        # Not recomputed here: the calibration spans several campaigns and the blind
+        # check was measured before arbitration (hand-written file, versioned).
+        lignes += [
+            "",
+            "### Fiabilité du juge LLM",
+            "",
+            fiabilite.strip()
+            if fiabilite
+            else "Non documentée : fichier de fiabilité du juge absent (`--fiabilite`).",
+        ]
     return [*lignes, ""]
 
 
@@ -332,6 +375,8 @@ def texte_rapport(
     jugements: Sequence[Jugement] | None = None,
     *,
     avec_reponses: bool,
+    jugements_llm: Sequence[Jugement] = (),
+    fiabilite: str | None = None,
 ) -> str:
     """The report; `avec_reponses=False` gives the versioned summary (no excerpt)."""
     commit = campagne.commit + (
@@ -362,8 +407,8 @@ def texte_rapport(
         "",
         *_verdicts(campagne, executions),
     ]
-    if jugements is not None:
-        lignes += _section_jugements(jugements, executions)
+    if jugements or jugements_llm:  # an unjudged campaign gets no empty section
+        lignes += _section_jugements(jugements or [], executions, jugements_llm, fiabilite)
     lignes += _autres_controles(campagne, executions)
     lignes += _tableau(campagne, executions)
     if avec_reponses:
@@ -377,14 +422,25 @@ def ecrire_rapports(
     campagne: Campagne,
     executions: Sequence[Execution],
     jugements: Sequence[Jugement] | None = None,
+    jugements_llm: Sequence[Jugement] = (),
+    fiabilite: str | None = None,
 ) -> Path:
     """Write `rapport.md` and the summary; returns the summary path."""
-    (dossier / FICHIER_RAPPORT).write_text(
-        texte_rapport(campagne, executions, jugements, avec_reponses=True), encoding="utf-8"
-    )
-    dossier_resumes.mkdir(parents=True, exist_ok=True)
+    for chemin, avec_reponses in (
+        (dossier / FICHIER_RAPPORT, True),
+        (dossier_resumes / f"{campagne.id}.md", False),
+    ):
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_text(
+            texte_rapport(
+                campagne,
+                executions,
+                jugements,
+                avec_reponses=avec_reponses,
+                jugements_llm=jugements_llm,
+                fiabilite=fiabilite,
+            ),
+            encoding="utf-8",
+        )
     resume = dossier_resumes / f"{campagne.id}.md"
-    resume.write_text(
-        texte_rapport(campagne, executions, jugements, avec_reponses=False), encoding="utf-8"
-    )
     return resume

@@ -863,6 +863,9 @@ def test_too_many_entries_is_a_gap_and_families_are_measured():
     resultat = agent.repondre("Écoles ?", commune="fictiville")
     m = mesurer(_cas(max_entrees=1), resultat.reponse, resultat.coulisses, None, [], SEQUENCES)
     assert m.familles_activees == ["communal schools", "arts academy", "out-of-school care"]
+    # Campaign only (test-set questions, no personal data): the subject the
+    # LLM gave to timeline, to see why a family is or is not activated.
+    assert m.sujets_timeline == ["écoles communales"]
     assert m.ecarts == ["2 entrées pour 1 au plus"] and not m.conforme
     sans_limite = mesurer(_cas(), resultat.reponse, resultat.coulisses, None, [], SEQUENCES)
     assert sans_limite.max_entrees is None and sans_limite.conforme

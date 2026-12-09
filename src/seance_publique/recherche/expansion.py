@@ -78,7 +78,7 @@ def etendre(requete: str) -> str:
 # and I3 « travaux dans les écoles » got the 25 to 30 school points).
 MOT_DE_FAMILLE = re.compile(
     r"ecol[ei]\w*|enseignements?|scolaires?|fondamenta(?:l|le|les|ux)|maternel(?:le)?s?"
-    r"|primaires?|academies?|atl|accueils?|temps|libres?|extrascolaires?|garderies?"
+    r"|primaires?|etablissements?|implantations?|academies?|atl|accueils?|temps|libres?|extrascolaires?|garderies?"
     r"|communa(?:l|le|les|ux)|communes?|conseils?|decisions?|recen\w*|recemment|dernier\w*|\d+"
     r"|l|d|le|la|les|de|du|des|et|en|a|au|aux|sur|dans|pour|par"
 )

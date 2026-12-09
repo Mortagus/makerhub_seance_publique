@@ -207,6 +207,11 @@ COMMUNES = ["Hannut", "Hélécine"]
         "les écoles communales de Hannut",
         "décisions sur les écoles 2026",
         "écoles communales récemment",
+        # Subjects seen in the campaigns (2026-12-09-135330, P01 #4).
+        "écoles, enseignement, établissements scolaires",
+        "écoles et enseignement communal",
+        "décisions du conseil communal sur les écoles",
+        "implantations scolaires",
         "dernières décisions écoles",
         "enseignement communal",
         "Écoles communales d'Hélécine",
@@ -234,6 +239,7 @@ def test_childcare_subject_still_activates_its_family(sujet):
         "encadrement pédagogique enseignement",
         "transport scolaire",
         "cantine scolaire",
+        "établissement scolaire de l'Athénée",
     ],
 )
 def test_narrower_subject_activates_no_family(sujet):

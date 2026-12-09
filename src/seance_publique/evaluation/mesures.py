@@ -55,6 +55,10 @@ class Mesures(BaseModel):
     # accepts (defaults for the campaigns measured before, 9 Dec. 2026).
     familles_activees: list[str] = []
     max_entrees: int | None = None
+    # Subjects given to timeline. Campaign only: the trace never writes tool
+    # arguments to disk (real questions may hold personal data), but a test
+    # case question is already saved in clear (Benj, 9 Dec. 2026, S01 D10).
+    sujets_timeline: list[str] = []
     affirmations_retirees: list[RaisonRetrait]
     passages_courts: int
     cites_sans_recuperation: list[str]
@@ -249,6 +253,7 @@ def mesurer(
         ],
         familles_activees=list(dict.fromkeys(f for o in outils for f in o.familles)),
         max_entrees=cas.max_entrees,
+        sujets_timeline=[str(o.arguments.get("topic", "")) for o in outils if o.nom == "timeline"],
         affirmations_retirees=[r for v in verifications for r in v.affirmations_retirees],
         passages_courts=verifications[-1].passages_courts if verifications else 0,
         cites_sans_recuperation=list(

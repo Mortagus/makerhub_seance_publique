@@ -289,6 +289,19 @@ def _autres_controles(campagne: Campagne, executions: Sequence[Execution]) -> li
             f"{liste(lambda m: m.max_entrees is not None and m.affirmations_affichees > m.max_entrees)}."
         ),
         (
+            "- Sujets donnés à timeline : "
+            + (
+                "; ".join(
+                    f"{noms[id(m)]} : {' / '.join(f'« {s} »' for s in m.sujets_timeline)}"
+                    + (" (familles)" if m.familles_activees else "")
+                    for m in ms
+                    if m.sujets_timeline
+                )
+                or "aucun"
+            )
+            + "."
+        ),
+        (
             f"- Outils demandés dans un même tour, au plus : "
             f"{max((m.max_outils_par_tour for m in ms), default=0)}."
         ),

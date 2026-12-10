@@ -41,13 +41,13 @@ const THEME = {
     dk1: "1F2328", // text
     lt1: "FFFFFF",
     dk2: "14233C", // ink navy: dark slides, titles
-    lt2: "F4F5F7", // card background
+    lt2: "E9EDF3", // background of content slides (cards stay white)
     accent1: "1D4F91", // blue of the interface
     accent2: "FFE45C", // highlight
     accent3: "8A4B00", // amber: limits, refusals
-    accent4: "E8F0FB", // ice blue
-    accent5: "59636E", // muted text
-    accent6: "FFF6E5", // amber background
+    accent4: "D6E4F7", // ice blue: icon circles, highlighted cards
+    accent5: "4A535E", // muted text
+    accent6: "FCEBCB", // amber background
     hlink: "1D4F91",
     folHlink: "5A3E8C",
   },
@@ -78,7 +78,7 @@ pres.defineSlideMaster({
 
 pres.defineSlideMaster({
   title: "CONTENU",
-  background: { color: C.background1 },
+  background: { color: C.background2 },
   objects: [
     {
       placeholder: {
@@ -126,7 +126,7 @@ function numero(slide, n, x, y, diametre = 0.6) {
   });
 }
 
-function carte(slide, x, y, w, h, fond = C.background2) {
+function carte(slide, x, y, w, h, fond = C.background1) {
   slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
     x, y, w, h, rectRadius: 0.12, fill: { color: fond }, line: { type: "none" },
   });
@@ -148,7 +148,7 @@ function texte(slide, contenu, options) {
 async function carteIcone(slide, { x, y, w, h, icon, titre, corps, fond }) {
   carte(slide, x, y, w, h, fond);
   const diametre = 0.75;
-  await pastille(slide, icon, x + 0.3, y + (h - diametre) / 2, diametre, C.background1);
+  await pastille(slide, icon, x + 0.3, y + (h - diametre) / 2, diametre);
   texte(slide, [
     { text: titre, options: { bold: true, fontSize: 18, color: C.text2, breakLine: true } },
     { text: corps, options: { fontSize: 15 } },
@@ -158,7 +158,7 @@ async function carteIcone(slide, { x, y, w, h, icon, titre, corps, fond }) {
 // A card with the icon above: title, then text.
 async function carteVerticale(slide, { x, y, w, h, icon, titre, corps, fond, rang }) {
   carte(slide, x, y, w, h, fond);
-  await pastille(slide, icon, x + 0.3, y + 0.3, 0.8, C.background1);
+  await pastille(slide, icon, x + 0.3, y + 0.3, 0.8);
   if (rang) {
     texte(slide, String(rang), {
       x: x + w - 0.9, y: y + 0.25, w: 0.6, h: 0.8, align: "right", fontFace: TITRES, fontSize: 40, bold: true, color: C.accent1,
@@ -349,8 +349,8 @@ async function construire() {
   ];
   for (const [i, [icon, titre, corps, sombre]] of blocs.entries()) {
     const x = MARGE + i * 4.2;
-    carte(s, x, 1.6, 3.7, 2.65, sombre ? C.text2 : C.background2);
-    await pastille(s, icon, x + 0.3, 1.85, 0.75, sombre ? C.accent1 : C.background1, sombre ? HEX.lt1 : HEX.accent1);
+    carte(s, x, 1.6, 3.7, 2.65, sombre ? C.text2 : C.background1);
+    await pastille(s, icon, x + 0.3, 1.85, 0.75, sombre ? C.accent1 : C.accent4, sombre ? HEX.lt1 : HEX.accent1);
     texte(s, titre, { x: x + 1.2, y: 1.85, w: 2.3, h: 0.75, fontSize: 19, bold: true, valign: "middle", color: sombre ? C.background1 : C.text2 });
     texte(s, corps, { x: x + 0.3, y: 2.8, w: 3.1, h: 1.6, fontSize: 15, color: sombre ? C.background1 : C.text1 });
     if (i < 2) s.addImage({ data: await icone("LuArrowRight", HEX.accent5), x: x + 3.76, y: 2.83, w: 0.42, h: 0.42 });
@@ -375,7 +375,7 @@ async function construire() {
   ];
   for (const [i, [titre, corps]] of pas.entries()) {
     const x = MARGE + i * 3.1;
-    carte(s, x, 1.6, 2.75, 2.85, i === 0 ? C.background2 : C.accent4);
+    carte(s, x, 1.6, 2.75, 2.85, i === 0 ? C.background1 : C.accent4);
     numero(s, i + 1, x + 0.3, 1.85);
     texte(s, titre, { x: x + 0.3, y: 2.6, w: 2.2, h: 0.5, fontSize: 18, bold: true, color: C.text2 });
     texte(s, corps, { x: x + 0.3, y: 3.15, w: 2.2, h: 1.2, fontSize: 15 });
@@ -405,7 +405,7 @@ async function construire() {
   ];
   for (const [i, [chiffre, libelle, limite]] of tuiles.entries()) {
     const x = MARGE + i * 3.06;
-    carte(s, x, 1.6, 2.85, 2.7, limite ? C.accent6 : C.background2);
+    carte(s, x, 1.6, 2.85, 2.7, limite ? C.accent6 : C.background1);
     texte(s, chiffre, {
       x: x + 0.2, y: 1.85, w: 2.45, h: 1.1, align: "center", valign: "middle",
       fontFace: TITRES, fontSize: limite ? 40 : 52, bold: true, color: limite ? C.accent3 : C.text2,

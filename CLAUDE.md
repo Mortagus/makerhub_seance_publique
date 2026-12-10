@@ -14,6 +14,8 @@ Le dépôt contient la documentation (en français, dans `docs/`), le script de 
 
 **Séance publique** : un chatbot qui répond aux questions des citoyens sur les décisions des institutions publiques belges, en citant le passage officiel exact (institution, séance, date, page). Projet de formation personnel (Masterbadge Hardskills Dev IA, Technobel).
 
+Le learning mode de la méthodologie globale ne s'applique pas ici : Claude Code implémente, Benj relit et valide (règles de travail dans `docs/Plan_implementation.md`).
+
 Principes non négociables :
 
 - **Refus explicite** si l'information n'est pas dans les documents (jamais d'invention), avec indication du niveau de pouvoir compétent quand c'est possible.

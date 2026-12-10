@@ -105,7 +105,13 @@ def test_interface_is_served_at_the_root_without_inline_script_or_style(api):
     assert "<style" not in page.text and " style=" not in page.text
     assert not re.search(r"\son[a-z]+=", page.text)  # no inline event handler
     sources = re.findall(r'(?:src|href)="([^"]+)"', page.text)
-    assert set(sources) == {"/favicon.svg", "/style.css", "/app.js", "/dossier.html"}
+    assert set(sources) == {
+        "/favicon.svg",
+        "/style.css",
+        "/app.js",
+        "/dossier.html",
+        "/carte_du_code.html",
+    }
     for source in sources:
         assert client.get(source).status_code == 200
     # The API still wins over the interface mounted at /.
@@ -125,6 +131,24 @@ def test_project_report_is_served_without_script_or_inline_style(api):
     assert client.get("/dossier.css").status_code == 200
     for image in re.findall(r'<img[^>]+src="([^"]+)"', page.text):
         assert client.get(f"/{image}").status_code == 200, image
+
+
+def test_code_map_is_served_without_inline_script_style_or_external_resource(api):
+    # Hand-written page: its style and script sit in files of their own (CSP).
+    import re
+
+    client, _, _, _ = api
+    page = client.get("/carte_du_code.html")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    scripts = re.findall(r"<script([^>]*)>(.*?)</script>", page.text, flags=re.DOTALL)
+    assert scripts and all(content.strip() == "" for _, content in scripts)
+    assert "<style" not in page.text and " style=" not in page.text
+    assert not re.search(r"\son[a-z]+=", page.text)
+    resources = re.findall(r'(?:src|href)="(/[^"]*)"', page.text)
+    assert set(resources) == {"/", "/carte_du_code.css", "/carte_du_code.js"}  # "/": back link
+    for resource in resources:
+        assert client.get(resource).status_code == 200
+    assert not re.search(r'(?:src|href)="https?:', page.text)
 
 
 def test_interface_script_never_inserts_html():

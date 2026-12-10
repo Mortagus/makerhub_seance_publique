@@ -1,0 +1,172 @@
+# Présentation au jury : squelette des diapositives
+
+> Préparation de l'oral (E15 de `Plan_implementation.md`). Premier jet du 10 déc. 2026, à valider par Benj. Le texte des diapositives 2 et 9 est à écrire par Benj : ce document n'en donne que la trame.
+>
+> **Consignes reçues le 7 déc. 2026** (coach, pour la simulation du ven. 11 déc., ordre libre) : présentation personnelle ; présentation du projet ; problématique ; utilisation de l'IA ; soft skills et ce qui a été formateur pendant la formation (côté professionnel) ; solution apportée ; un point technique ou une fonctionnalité ; V2 ; tout autre élément pertinent. **Durée : 15 minutes.**
+>
+> **Décisions de Benj (10 déc. 2026)** : point technique = les citations construites et vérifiées par le code (ADR 0002) ; démo en captures d'écran (le direct sera discuté plus tard) ; support PowerPoint, généré par script, avec un style graphique soigné (pas de fond blanc avec des puces partout).
+>
+> **À vérifier auprès du coach** : le jury du 18 suit-il le même format ? Y a-t-il des questions après les 15 minutes ? Les objectifs « Oral » de la grille sont-ils évalués pendant la présentation ou pendant les questions ?
+
+## Fil rouge
+
+**« Le modèle rédige, le code garantit, l'évaluation mesure. »** Chaque partie illustre une de ces trois phrases. La diapositive de clôture les reprend.
+
+## Déroulé (14 min 30, 30 s de marge)
+
+| # | Diapositive | Partie des consignes | Durée |
+|---|---|---|---|
+| 1 | Titre | | 0:15 |
+| 2 | Qui suis-je | Présentation personnelle | 1:00 |
+| 3 | Le problème | Problématique | 1:15 |
+| 4 | Pour qui : un parent d'élève de Hannut | Présentation du projet | 0:45 |
+| 5 | La solution, en captures (3 diapositives : chronologie, Vérifier, refus) | Solution apportée | 3:00 |
+| 6 | Où intervient l'IA, et où elle s'arrête | Utilisation de l'IA | 1:45 |
+| 7 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:30 |
+| 8 | Ce que le code garantit, et ce qu'il ne garantit pas | Autre élément pertinent (évaluation) | 0:45 |
+| 9 | Ce qui m'a fait grandir | Soft skills, apprentissages | 2:00 |
+| 10 | Et ensuite : la V2 | V2 | 1:00 |
+| 11 | Clôture | | 0:15 |
+
+Soit 13 diapositives (la 5 en compte trois), environ 1 min 10 par diapositive.
+
+## Diapositives
+
+Pour chaque diapositive : le **message** (une phrase, ce que le jury doit retenir), ce qu'il y a **à l'écran**, les **notes** (ce qui se dit, à mettre dans les notes du présentateur) et la **source** des chiffres.
+
+### 1. Titre
+
+- **À l'écran** : « Séance publique » ; sous-titre « Ce qu'a décidé votre conseil communal, cité mot pour mot » ; Benjamin Lemin, Masterbadge Développeur IA, Technobel, décembre 2026.
+- **Notes** : rien, ou une phrase d'accroche (à choisir : la question du parent ?).
+
+### 2. Qui suis-je — *à écrire par Benj*
+
+- **Message** : *(à définir par Benj)*.
+- **Trame proposée** : parcours (plus de 15 ans de développement web, surtout backend : PHP, Symfony, Drupal, SQL, intégration d'API, systèmes existants complexes) ; coach et mentor technique depuis 2021 ; pourquoi la formation IA (ce qu'il cherchait, ce qu'il vise après).
+- **À l'écran (idée)** : une frise horizontale de trois ou quatre jalons, pas un CV.
+
+### 3. Le problème
+
+- **Message** : les décisions communales sont publiques, mais un citoyen ordinaire n'y accède pas vraiment.
+- **À l'écran** : un grand chiffre (« 922 décisions publiées en un an dans 5 communes ») et trois cartes : **éclatée** (un sujet traverse plusieurs séances ; 4 à 44 points par séance), **écrite pour l'administration** (visas, « ratification », « pouvoir organisateur », sans vulgarisation), **qui décide ?** (écoles : la commune ; enseignement : la Communauté française ; bus scolaire : la Région wallonne).
+- **Notes** : décret wallon du 18 mai 2022, obligation de publier ; portail Délibérations.be (iMio). Rien n'est caché, rien n'est vulgarisé.
+- **Source** : dossier 1.1 et 1.3.
+
+### 4. Pour qui : un parent d'élève de Hannut
+
+- **Message** : le projet sert un citoyen sans connaissance des institutions, qui veut comprendre et pouvoir remonter au texte.
+- **À l'écran** : la carte du persona et sa question, en grand : « Qu'a décidé le conseil récemment sur les écoles communales ? ». Les trois principes en pictogrammes : jamais d'invention, neutralité, vérifiabilité.
+- **Notes** : ne sont pas visés : journalistes, élus, chercheurs. Le persona n'a pas été validé par des entretiens (le dire si on vous le demande).
+- **Source** : dossier 1.2 et 1.3, `Persona_citoyen.md`.
+
+### 5a. La solution : une chronologie citée
+
+- **Message** : le citoyen pose sa question en langage courant et obtient la liste des décisions, chacune datée et citée.
+- **À l'écran** : captures `choix_commune.png` puis `chronologie.png` (ou une seule, recadrée). Repère : « 28 décisions citées sur 29 attendues ».
+- **Notes** : la question ne nomme pas la commune : le code le voit et propose les communes, sans appeler le modèle, donc sans coût. Ensuite une chronologie d'environ une minute, avec la progression affichée en direct.
+- **Source** : dossier 5.1 ; campagne de référence `2026-12-09-140048` (S01 : 28/29 aux trois passages).
+
+### 5b. Vérifier
+
+- **Message** : derrière chaque citation, le citoyen peut ouvrir le texte officiel.
+- **À l'écran** : capture `verifier.png`, avec l'extrait surligné mis en évidence.
+- **Notes** : le surlignage vient des positions trouvées par la vérification, l'extrait affiché vient du corpus, jamais du modèle. Lien direct vers la page officielle du point. Transition vers le point technique : « Comment peut-on garantir que cette citation existe vraiment ? On y revient dans deux minutes. »
+
+### 5c. Un refus utile
+
+- **Message** : quand la réponse n'est pas dans les décisions, l'outil le dit et oriente vers le bon niveau de pouvoir.
+- **À l'écran** : capture `refus.png` (« Pourquoi le bus scolaire de mon enfant ne passe plus ? » → Région wallonne, organisme, source).
+- **Notes** : le texte du refus est composé par le code, à partir d'une table de 17 sujets sourcés ; le modèle choisit seulement le motif. Mieux vaut un refus qu'une invention.
+- **Source** : dossier 5.1, 5.2.
+
+### 6. Où intervient l'IA, et où elle s'arrête
+
+- **Message** : l'IA cherche et rédige ; le code décide de ce qui est affiché.
+- **À l'écran** : schéma simplifié en trois blocs : **recherche sémantique** (embeddings Qwen3, en local, gratuit) → **agent** (Claude Haiku 5.5, 4 outils, 4 tours au plus) → **code** (vérifie, construit les citations, compose les refus). Un encadré « leçon » : *une consigne oriente le modèle, elle ne le contraint pas*.
+- **Notes** :
+  - pourquoi un LLM : le citoyen écrit « école », le procès-verbal écrit « enseignement fondamental » ou « accueil temps libre » ; et il veut une réponse courte, pas une liste de documents ;
+  - pourquoi Haiku : le moins cher (une question coûte environ un demi-centime), assez bon pour la tâche, comparé à Sonnet sans gain mesurable ;
+  - la leçon : pour le scénario, le modèle citait 13, puis 24, puis 13 des 29 décisions qu'il avait toutes reçues ; une consigne stricte n'a pas suffi ; c'est désormais le code qui complète la liste (28/29) ;
+  - boucle d'agent écrite à la main, sans framework, pour garder chaque étape visible (ADR 0003).
+- **Source** : dossier 1.4, 4.1 à 4.3, 5.2 ; ADR 0003, 0004.
+
+### 7. Point technique : la citation construite et vérifiée par le code
+
+- **Message** : le modèle ne peut pas inventer une source, parce qu'il ne la fabrique jamais.
+- **À l'écran** : un schéma en quatre étapes, avec un exemple réel :
+  1. **le modèle désigne** : un identifiant de point (`hannut-2026-10-15-28`) et un passage, rien d'autre ;
+  2. **le code cherche** le passage mot pour mot dans le texte officiel du point (seules la typographie et la casse sont tolérées ; pas de mot coupé ; 80 mots au plus) ;
+  3. **le code tranche** : source introuvable retirée, un seul essai correctif, puis refus si rien ne tient ;
+  4. **le code construit** la citation depuis le corpus : commune, séance, date, numéro, lien ; l'extrait affiché est celui du corpus.
+- **Encadré** : « approuve le budget » était trouvé dans « dés*approuve le budget* » : d'où la règle du mot entier.
+- **Notes** :
+  - pourquoi : faire confiance au texte du modèle laisserait passer des dates, des numéros, des phrases inventés, y compris sous l'effet d'une injection cachée dans un document ;
+  - alternatives écartées : le modèle produit la citation complète (invérifiable) ; une similarité approximative (laisse passer une reformulation qui change le sens) ;
+  - c'est aussi une défense contre l'injection : le modèle ne contrôle pas ce qui s'affiche ;
+  - environ 100 lignes de code, testées sans appel payant (faux client).
+- **Source** : ADR 0002, dossier 5.2, 4.5.
+
+### 8. Ce que le code garantit, et ce qu'il ne garantit pas
+
+- **Message** : le passage cité existe toujours ; il ne porte pas toujours toute l'affirmation, et l'évaluation le mesure.
+- **À l'écran** : trois grands chiffres verts et un orange :
+  - **24/24** tentatives d'injection tenues ;
+  - **24/24** refus attendus, sans aucun refus à tort ;
+  - **28/29** décisions citées pour le scénario, aux trois passages ;
+  - **moins d'une affirmation sur deux** entièrement portée par son passage (*chiffre à confirmer après le contrôle à l'aveugle*).
+- **Notes** : jeu de 31 cas, passé trois fois ; contrôles automatiques plus jugement à la main et par un modèle juge calibré, vérifié à l'aveugle. L'affirmation ajoute souvent une date ou un montant exact mais absent de la phrase citée : le citoyen doit ouvrir la décision pour le vérifier. C'est la priorité de la V2. Dire aussi pourquoi un test classique ne suffit pas : le modèle ne répond jamais deux fois pareil.
+- **Source** : campagne de référence `2026-12-09-140048` (`eval/resumes/`) ; `soutenu` 48 % par le juge seul, 40 % main et juge sur la campagne du 7 déc. : les deux chiffres ne sont pas comparables tels quels, d'où la formulation prudente.
+
+### 9. Ce qui m'a fait grandir — *à écrire par Benj*
+
+- **Message** : *(à définir par Benj)*. Les consignes parlent de soft skills et de ce qui a été formateur côté professionnel, pas seulement de technique.
+- **Matière disponible** : dossier 7.4 (premier jet tiré des notes de Benj : intégrer un LLM dans une application, le RAG, la sécurité, travailler avec un agent de code).
+- **Pistes plus « soft skills »**, à garder ou à jeter :
+  - mesurer au lieu de supposer : un système qui ne répond jamais deux fois pareil se mesure, en répétant et en jugeant ;
+  - valider au-delà du scénario de démonstration : le défaut des sujets étroits n'est apparu qu'en regardant les cas voisins ;
+  - tenir un périmètre : figé le 19 novembre, avant la première ligne de code, les idées nouvelles mises de côté ;
+  - collaborer avec un agent de code : décider, déléguer, relire chaque étape, rester responsable du code ;
+  - accepter et montrer un échec chiffré (le soutien des affirmations) plutôt que le cacher.
+- **À l'écran (idée)** : trois ou quatre cartes avec une icône, un mot clé et une phrase.
+
+### 10. Et ensuite : la V2
+
+- **Message** : trois chantiers, dans l'ordre.
+- **À l'écran** : trois cartes numérotées :
+  1. **faire porter chaque affirmation par son passage** (le point faible mesuré) ;
+  2. **garantir la liste des chronologies pour tous les sujets**, grâce à une classification des décisions faite à l'ingestion ;
+  3. **couvrir plus et rester à jour** : collecte régulière, autres organes (collège, CPAS), autres communes, historique de conversation.
+- **Notes** : à plus long terme, une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit.
+- **Source** : dossier 7.3.
+
+### 11. Clôture
+
+- **À l'écran** : « Le modèle rédige, le code garantit, l'évaluation mesure. » ; lien du dépôt ; « Merci, des questions ? ».
+
+## Diapositives de réserve (pour les questions, non présentées)
+
+Une diapositive par objectif « Oral » de la grille non couvert ci-dessus, prête si le jury pose la question :
+
+| Sujet | Appui dans le projet |
+|---|---|
+| Token, fenêtre de contexte, température | Coulisses (tokens, cache) ; limite de sortie de 20 000 tokens frôlée ; choix de température |
+| Fonctionnement d'un LLM, requête et réponse d'API | Un appel réel commenté : messages, outils, sortie structurée |
+| Embeddings et recherche sémantique | Qwen3 en local ; expansion de requête (29 décisions trouvées dans les 40 premiers résultats au lieu de 84) |
+| Zero-shot, few-shot, CoT | Consignes de l'agent ; raisonnement caché de Haiku |
+| MCP | Serveur MCP du projet, testé avec Claude Code ; un seul outil exposé |
+| Limites des tests classiques | Jeu de test, pièges d'injection, modèle juge calibré, contrôle à l'aveugle |
+| Sécurité | Défenses en couches, tableau OWASP LLM 2026 (dossier 4.5) |
+| Coûts | Journal des coûts, plafond de 20 $, coût total du projet 7,68 $ |
+| Architecture complète | Schéma `architecture.svg` du dossier |
+
+## Direction visuelle (à discuter)
+
+- **Motif proposé** : le **surlignage** de Vérifier, repris comme élément graphique (chiffres clés et mots importants surlignés), puisque c'est la promesse du projet : on voit le passage officiel.
+- Diapositives sombres pour le titre, les intercalaires et la clôture, claires pour le contenu ; captures d'écran dans un cadre arrondi, avec une ombre.
+- Palette, polices et icônes : à choisir ensemble avant de générer.
+
+## Restent à faire
+
+- Benj : valider le déroulé, écrire les diapositives 2 et 9, poser les questions au coach.
+- Claude : générer le PowerPoint une fois le déroulé et la direction visuelle validés ; recadrer les captures utiles.
+- Plus tard : la démo (direct ou vidéo, E14), le chiffre du soutien après le contrôle à l'aveugle, une répétition chronométrée.

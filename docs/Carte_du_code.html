@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte du code de Séance publique</title>
+<meta name="claude:search" content="Carte d'architecture du paquet Python src/seance_publique : couches, parcours d'une question dans l'agent, chaîne de données hors ligne et coutures de test. Schémas en boîtes et flèches, tableau des modules avec leur rôle et leurs dépendances, remarques pour une revue de code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear engineering map, calm, for a reviewer who reads it slowly.
+   IDEA: a lab poster pinned next to the code: one band, panels, figures.
+   PICTURE: four hand-drawn SVG diagrams, the layered map first and large.
+   COLOUR and TYPE: oxford blue band, white panels, magenta for the agent loop; Red Hat Display, Text, Mono.
+   LAYOUT: title band, section links, one figure per panel with its reading notes, module table, review notes. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#0e1a3a);--ink:light-dark(#0b1f4b,#e6ebf7);
+--soft:light-dark(#4a5a80,#a9b5d3);--line:light-dark(#c9d1e3,#2a3a66);--band:#0b1f4b;--accent:light-dark(#e0115f,#ff4d8d);
+--fill:light-dark(#f4f6fb,#13224a);--accfill:light-dark(#fde7ef,#3a1028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+h2{font-size:26px;font-weight:700;margin-bottom:10px}
+code{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:var(--band);color:#fff}
+.top p{max-width:70ch;color:#c9d4f0;margin:14px 0 0}
+.wrap{max-width:1240px;margin:0 auto}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px}
+.links a{color:#fff;text-decoration:none;border-bottom:2px solid #e0115f;padding:6px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,32px);margin-bottom:28px}
+.lead{color:var(--soft);max-width:75ch;margin:0 0 18px}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{color:var(--soft);font-size:15px;margin-top:12px;max-width:80ch}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 32px;margin-top:18px}
+.notes p{margin:0}
+.b{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+.bf{fill:var(--fill);stroke:none}
+.ba{fill:var(--accfill);stroke:var(--accent);stroke-width:1.6}
+.bd{fill:none;stroke:var(--soft);stroke-width:1.1;stroke-dasharray:5 4}
+.ln{stroke:currentColor;stroke-width:1.3;fill:none;opacity:.75}
+.la{stroke:var(--accent);stroke-width:1.6;fill:none}
+.ld{stroke:currentColor;stroke-width:1.2;fill:none;stroke-dasharray:5 4;opacity:.7}
+.t{fill:currentColor;font:700 13px "Red Hat Mono",ui-monospace,monospace}
+.s{fill:currentColor;font:12px "Red Hat Text",sans-serif;opacity:.8}
+.k{fill:currentColor;font:700 14px "Red Hat Display",sans-serif}
+.l{fill:currentColor;font:11px "Red Hat Text",sans-serif;opacity:.75}
+.acc{fill:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Red Hat Display",sans-serif;font-size:14px;color:var(--soft)}
+td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.grp td{background:var(--fill);font-weight:700;font-family:"Red Hat Display",sans-serif}
+ol.rev{padding-left:1.2em;max-width:80ch}ol.rev li{margin-bottom:12px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accfill);color:var(--accent);font-weight:700;margin-inline-end:6px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:20px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Carte du code de Séance publique</h1>
+<p>Le paquet <code>src/seance_publique/</code> : 36 fichiers, environ 7 200 lignes. Les dépendances descendent : des adaptateurs minces (CLI, API, MCP, évaluation) vers un agent profond, puis vers des modules de domaine purs et le corpus en mémoire. Relevé sur le commit <code>9dc8812</code> (10 déc. 2026), à partir des imports réels.</p>
+<nav class="links scroll"><a href="#couches">Couches</a><a href="#question">Parcours d'une question</a><a href="#donnees">Chaîne de données</a><a href="#coutures">Coutures de test</a><a href="#modules">Tous les modules</a><a href="#revue">Repères de revue</a></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section class="panel" id="couches">
+<h2>1. Les couches et qui importe qui</h2>
+<p class="lead">Chaque boîte est un module ou un sous-paquet. Une flèche pleine veut dire « appelle ou importe ». L'agent est le seul module qui parle au LLM.</p>
+<figure>
+<svg viewBox="0 0 1100 556" role="img" aria-label="Architecture en cinq couches : entrées, assemblage, cœur agent, domaine, données. Les dépendances descendent.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="a1m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="acc"/></marker></defs>
+<rect class="bf" x="0" y="10" width="1100" height="106" rx="6"/>
+<rect class="bf" x="0" y="130" width="1100" height="80" rx="6" opacity=".55"/>
+<rect class="bf" x="0" y="222" width="1100" height="126" rx="6"/>
+<rect class="bf" x="0" y="370" width="1100" height="84" rx="6" opacity=".55"/>
+<rect class="bf" x="0" y="476" width="1100" height="70" rx="6"/>
+<text class="k" x="16" y="38">Entrées</text><text class="l" x="16" y="56">adaptateurs minces</text>
+<text class="k" x="16" y="160">Assemblage</text><text class="l" x="16" y="178">chargé une fois</text>
+<text class="k" x="16" y="250">Cœur</text><text class="l" x="16" y="268">paquet agent/</text>
+<text class="k" x="16" y="398">Domaine</text><text class="l" x="16" y="416">règles pures,</text><text class="l" x="16" y="430">sans LLM</text>
+<text class="k" x="16" y="504">Données</text><text class="l" x="16" y="522">en mémoire</text>
+
+<rect class="b" x="150" y="26" width="200" height="76" rx="6"/><text class="t" x="250" y="50" text-anchor="middle">cli.py</text><text class="s" x="250" y="70" text-anchor="middle">ingerer · indexer · demander</text><text class="s" x="250" y="88" text-anchor="middle">servir · evaluer (+ affichage.py)</text>
+<rect class="b" x="370" y="26" width="220" height="76" rx="6"/><text class="t" x="480" y="50" text-anchor="middle">api/app.py</text><text class="s" x="480" y="70" text-anchor="middle">FastAPI : JSON et flux SSE</text><text class="s" x="480" y="88" text-anchor="middle">+ interface api/static/</text>
+<rect class="b" x="610" y="26" width="200" height="76" rx="6"/><text class="t" x="710" y="50" text-anchor="middle">mcp_server.py</text><text class="s" x="710" y="70" text-anchor="middle">monté sur /mcp</text><text class="s" x="710" y="88" text-anchor="middle">outil search_passages</text>
+<rect class="b" x="830" y="26" width="240" height="76" rx="6"/><text class="t" x="950" y="50" text-anchor="middle">evaluation/</text><text class="s" x="950" y="70" text-anchor="middle">jeu · campagne · mesures · pièges</text><text class="s" x="950" y="88" text-anchor="middle">jugement · juge_llm · rapport</text>
+
+<rect class="b" x="150" y="146" width="180" height="50" rx="6"/><text class="t" x="240" y="167" text-anchor="middle">reglages.py</text><text class="s" x="240" y="185" text-anchor="middle">.env : modèle, plafond, clé</text>
+<rect class="b" x="350" y="146" width="470" height="50" rx="6"/><text class="t" x="585" y="167" text-anchor="middle">demarrage.py · construire_services()</text><text class="s" x="585" y="185" text-anchor="middle">→ Services(agent, corpus, couverture, recherche)</text>
+
+<path class="ln" d="M240 102V144" marker-end="url(#a1)"/>
+<path class="ln" d="M320 102L370 144" marker-end="url(#a1)"/>
+<path class="ln" d="M480 102V144" marker-end="url(#a1)"/>
+<path class="ln" d="M710 102V144" marker-end="url(#a1)"/>
+<path class="ln" d="M330 171H348" marker-end="url(#a1)"/>
+<path class="ln" d="M950 102V230" marker-end="url(#a1)"/><text class="l" x="957" y="160">Agent.repondre</text><text class="l" x="957" y="174">pour chaque cas</text>
+<path class="ln" d="M585 196V230" marker-end="url(#a1)"/><text class="l" x="593" y="217">instancie Agent(…)</text>
+
+<rect class="bd" x="150" y="232" width="920" height="106" rx="8"/>
+<rect class="b" x="165" y="250" width="90" height="70" rx="6"/><text class="t" x="210" y="278" text-anchor="middle">question</text><text class="s" x="210" y="298" text-anchor="middle">nettoyer</text>
+<rect class="b" x="265" y="250" width="90" height="70" rx="6"/><text class="t" x="310" y="278" text-anchor="middle">commune</text><text class="s" x="310" y="298" text-anchor="middle">détecter</text>
+<rect class="ba" x="365" y="250" width="140" height="70" rx="6"/><text class="t" x="435" y="272" text-anchor="middle">agent.py</text><text class="s" x="435" y="291" text-anchor="middle">Agent.repondre</text><text class="s" x="435" y="308" text-anchor="middle">boucle ≤ 4 tours</text>
+<rect class="b" x="515" y="250" width="95" height="70" rx="6"/><text class="t" x="562" y="278" text-anchor="middle">outils</text><text class="s" x="562" y="298" text-anchor="middle">4 outils</text>
+<rect class="b" x="620" y="250" width="85" height="70" rx="6"/><text class="t" x="662" y="278" text-anchor="middle">prompt</text><text class="s" x="662" y="298" text-anchor="middle">consignes</text>
+<rect class="b" x="715" y="250" width="85" height="70" rx="6"/><text class="t" x="757" y="278" text-anchor="middle">trace</text><text class="s" x="757" y="298" text-anchor="middle">coulisses</text>
+<rect class="b" x="810" y="250" width="95" height="70" rx="6"/><text class="t" x="857" y="278" text-anchor="middle">client</text><text class="s" x="857" y="298" text-anchor="middle">ClientLLM</text>
+<rect class="b" x="915" y="250" width="140" height="70" rx="6"/><text class="t" x="985" y="278" text-anchor="middle">client_</text><text class="t" x="985" y="294" text-anchor="middle">anthropic</text><text class="s" x="985" y="311" text-anchor="middle">SDK Anthropic</text>
+
+<path class="ln" d="M250 338V378" marker-end="url(#a1)"/><text class="l" x="256" y="362">rechercher()</text>
+<path class="ln" d="M445 338V378" marker-end="url(#a1)"/><text class="l" x="451" y="362">trouver_extrait()</text>
+<path class="ln" d="M625 338V378" marker-end="url(#a1)"/><text class="l" x="631" y="362">ReponseLLM → ReponseAPI</text>
+<path class="ln" d="M800 338V378" marker-end="url(#a1)"/><text class="l" x="806" y="362">journal, plafond</text>
+<path class="la" d="M1000 320V378" marker-end="url(#a1m)"/><text class="l" x="1006" y="362">Messages API</text>
+
+<rect class="b" x="150" y="380" width="200" height="64" rx="6"/><text class="t" x="250" y="400" text-anchor="middle">recherche/</text><text class="s" x="250" y="418" text-anchor="middle">découpage · encodeur</text><text class="s" x="250" y="434" text-anchor="middle">index · expansion</text>
+<rect class="b" x="370" y="380" width="150" height="64" rx="6"/><text class="t" x="445" y="400" text-anchor="middle">verification</text><text class="s" x="445" y="418" text-anchor="middle">mot pour mot</text><text class="s" x="445" y="434" text-anchor="middle">ADR 0002</text>
+<rect class="b" x="540" y="380" width="170" height="64" rx="6"/><text class="t" x="625" y="400" text-anchor="middle">reponses</text><text class="s" x="625" y="418" text-anchor="middle">modèles LLM et API</text><text class="s" x="625" y="434" text-anchor="middle">textes du citoyen</text>
+<rect class="b" x="730" y="380" width="140" height="64" rx="6"/><text class="t" x="800" y="400" text-anchor="middle">couts</text><text class="s" x="800" y="418" text-anchor="middle">tarifs · journal</text><text class="s" x="800" y="434" text-anchor="middle">plafond</text>
+<rect class="ba" x="930" y="380" width="140" height="64" rx="6"/><text class="k" x="1000" y="402" text-anchor="middle">API Anthropic</text><text class="s" x="1000" y="420" text-anchor="middle">Claude (Haiku)</text><text class="s" x="1000" y="436" text-anchor="middle">externe, payant</text>
+
+<path class="ln" d="M300 444L370 484" marker-end="url(#a1)"/>
+<path class="ln" d="M445 444V484" marker-end="url(#a1)"/>
+<path class="ln" d="M600 444V484" marker-end="url(#a1)"/>
+<path class="ln" d="M700 444V484" marker-end="url(#a1)"/>
+
+<rect class="b" x="150" y="486" width="170" height="50" rx="6"/><text class="t" x="235" y="507" text-anchor="middle">ingestion</text><text class="s" x="235" y="525" text-anchor="middle">HTML → JSONL</text>
+<rect class="b" x="340" y="486" width="330" height="50" rx="6"/><text class="t" x="505" y="507" text-anchor="middle">corpus</text><text class="s" x="505" y="525" text-anchor="middle">Corpus · Seance · Point · Couverture</text>
+<rect class="b" x="690" y="486" width="180" height="50" rx="6"/><text class="t" x="780" y="507" text-anchor="middle">orientation</text><text class="s" x="780" y="525" text-anchor="middle">niveau de pouvoir</text>
+
+<path class="ld" d="M150 64H136V511H148" marker-end="url(#a1)"/>
+<path class="ld" d="M136 412H148" marker-end="url(#a1)"/>
+<text class="l" x="130" y="406" text-anchor="end">indexer</text><text class="l" x="130" y="500" text-anchor="end">ingerer</text>
+<path class="ln" d="M320 511H338" marker-end="url(#a1)"/>
+</svg>
+<figcaption>Les entrées passent toutes par <code>construire_services()</code>, sauf les commandes hors ligne (pointillé) : <code>ingerer</code> appelle directement <code>ingestion.py</code> et <code>indexer</code> appelle <code>recherche.construire_index</code>. Le serveur MCP ne passe pas par l'agent : il reçoit <code>Services.recherche</code> et réutilise la validation et le format JSON de <code>agent/outils.py</code>.</figcaption>
+</figure>
+<div class="notes">
+<p><strong>Adaptateurs minces.</strong> <code>cli</code>, <code>api</code> et <code>mcp_server</code> ne contiennent aucune règle métier : ils traduisent une entrée (argument, requête HTTP, appel MCP) en appel à l'agent ou à la recherche. Équivalent Symfony : des contrôleurs et des commandes console qui délèguent à un service.</p>
+<p><strong>Assemblage.</strong> <code>demarrage.py</code> joue le rôle du conteneur de services : il lit les réglages, charge tarifs, journal, corpus, index et tables, préchauffe le modèle d'encodage, puis injecte tout dans <code>Agent(…)</code> par arguments nommés. Pas de conteneur d'injection : un simple appel de fonction.</p>
+<p><strong>Domaine.</strong> <code>verification</code>, <code>reponses</code>, <code>couts</code>, <code>orientation</code> et <code>corpus</code> sont des fonctions et des modèles Pydantic, sans réseau ni LLM. <code>recherche/</code> est le seul module de cette couche qui touche une bibliothèque lourde (ChromaDB, le modèle Qwen).</p>
+</div>
+</section>
+
+<section class="panel" id="question">
+<h2>2. Le parcours d'une question dans <code>Agent.repondre</code></h2>
+<p class="lead">Tout le travail est fait par le code, sauf les appels au LLM. La lecture suit les numéros : la première ligne va de gauche à droite, la seconde revient de droite à gauche.</p>
+<figure>
+<svg viewBox="0 0 1110 460" role="img" aria-label="Huit étapes d'une question : question, nettoyage, commune, boucle LLM et outils, lecture, vérification, construction, sortie.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="a2m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="acc"/></marker></defs>
+<rect class="b" x="20" y="40" width="240" height="96" rx="6"/><text class="k" x="36" y="64">1 · Question</text><text class="s" x="36" y="86">api : POST /api/questions</text><text class="s" x="36" y="104">cli : demander</text><text class="s" x="36" y="122">evaluation : un appel par cas</text>
+<rect class="b" x="290" y="40" width="240" height="96" rx="6"/><text class="k" x="306" y="64">2 · Nettoyage</text><text class="s" x="306" y="86">question.py : nettoyer_question</text><text class="s" x="306" y="104">_controler : vide, longueur,</text><text class="s" x="306" y="122">commune connue</text>
+<rect class="b" x="560" y="40" width="240" height="96" rx="6"/><text class="k" x="576" y="64">3 · Commune</text><text class="s" x="576" y="86">champ du citoyen, sinon</text><text class="s" x="576" y="104">commune.py : detecter_communes</text><text class="s" x="576" y="122">le LLM ne la choisit jamais</text>
+<path class="ln" d="M260 88H288" marker-end="url(#a2)"/><path class="ln" d="M530 88H558" marker-end="url(#a2)"/><path class="ln" d="M800 88H828" marker-end="url(#a2)"/>
+<path class="ld" d="M410 136V168" marker-end="url(#a2)"/><rect class="bd" x="300" y="170" width="220" height="50" rx="6"/><text class="s" x="410" y="191" text-anchor="middle">refus technique</text><text class="t" x="410" y="209" text-anchor="middle">ErreurAgent</text>
+<path class="ld" d="M680 136V168" marker-end="url(#a2)"/><rect class="bd" x="570" y="170" width="220" height="50" rx="6"/><text class="s" x="680" y="191" text-anchor="middle">aucune commune trouvée</text><text class="t" x="680" y="209" text-anchor="middle">ChoixCommune, sans LLM</text>
+
+<rect class="ba" x="830" y="20" width="270" height="290" rx="8"/><text class="k" x="846" y="44">4 · Boucle LLM et outils</text><text class="l" x="846" y="60">≤ 4 tours avec outils, puis 1 sans</text>
+<rect class="b" x="846" y="72" width="160" height="34" rx="5"/><text class="t" x="926" y="94" text-anchor="middle">Agent._boucle</text>
+<rect class="b" x="846" y="136" width="160" height="34" rx="5"/><text class="t" x="926" y="158" text-anchor="middle">Claude</text>
+<rect class="b" x="846" y="200" width="160" height="34" rx="5"/><text class="t" x="926" y="222" text-anchor="middle">Outils.executer</text>
+<rect class="b" x="846" y="262" width="160" height="34" rx="5"/><text class="t" x="926" y="284" text-anchor="middle">Recherche</text>
+<path class="la" d="M866 106V134" marker-end="url(#a2m)"/><text class="l" x="874" y="124">messages + outils</text>
+<path class="la" d="M866 170V198" marker-end="url(#a2m)"/><text class="l" x="874" y="188">tool_use</text>
+<path class="la" d="M866 234V260" marker-end="url(#a2m)"/><text class="l" x="874" y="252">commune imposée</text>
+<path class="la" d="M1006 217H1030V89H1008" marker-end="url(#a2m)"/><text class="l" x="1036" y="150">résultats</text><text class="l" x="1036" y="164">en JSON</text>
+
+<path class="ln" d="M965 310V338" marker-end="url(#a2)"/>
+<rect class="b" x="850" y="340" width="240" height="110" rx="6"/><text class="k" x="866" y="364">5 · Lecture</text><text class="s" x="866" y="386">JSON → ReponseLLM (Pydantic)</text><text class="s" x="866" y="404">invalide : un appel</text><text class="s" x="866" y="422">de reformulation</text>
+<rect class="b" x="580" y="340" width="240" height="110" rx="6"/><text class="k" x="596" y="364">6 · Vérification</text><text class="s" x="596" y="386">trouver_extrait : chaque source</text><text class="s" x="596" y="404">mot pour mot dans son point ;</text><text class="s" x="596" y="422">absente : retirée, une correction ;</text><text class="s" x="596" y="440">rien ne tient : Refus</text>
+<rect class="b" x="310" y="340" width="240" height="110" rx="6"/><text class="k" x="326" y="364">7 · Construction</text><text class="s" x="326" y="386">Citation bâtie depuis le corpus</text><text class="s" x="326" y="404">messages de reponses.py</text><text class="s" x="326" y="422">chronologie : complément</text><text class="s" x="326" y="440">et filet sans LLM (option C)</text>
+<rect class="b" x="40" y="340" width="240" height="110" rx="6"/><text class="k" x="56" y="364">8 · Sortie</text><text class="s" x="56" y="386">Resultat(reponse, coulisses)</text><text class="s" x="56" y="404">une ligne dans couts.jsonl,</text><text class="s" x="56" y="422">même en cas d'erreur</text><text class="s" x="56" y="440">Trace → SSE via on_etape</text>
+<path class="ln" d="M850 395H822" marker-end="url(#a2)"/><path class="ln" d="M580 395H552" marker-end="url(#a2)"/><path class="ln" d="M310 395H282" marker-end="url(#a2)"/>
+</svg>
+<figcaption>Le plafond de dépense est vérifié avant chaque appel au LLM (<code>Agent._appeler</code>). Entre le code et le LLM, les points circulent sous un alias court (<code>&lt;commune&gt;-&lt;date&gt;-&lt;numéro&gt;</code>, décision D8), traduit en identifiant canonique dès la lecture.</figcaption>
+</figure>
+<div class="notes">
+<p><strong>Deux formes de réponse.</strong> <code>reponses.py</code> sépare la couche LLM (<code>ReponseLLM</code> : sources = <code>{point_id, passage}</code>, ce que le modèle propose) et la couche API (<code>ReponseAPI</code> : <code>Citation</code> construites par le code à partir du corpus). Le LLM ne fabrique jamais une citation affichée : c'est le cœur de l'ADR 0002.</p>
+<p><strong>Où regarder dans <code>agent.py</code>.</strong> Étapes 1 à 3 : <code>repondre</code>, <code>_repondre</code>, <code>_controler</code>. Étape 4 : <code>_boucle</code>, <code>_appeler</code>, <code>_executer</code>. Étapes 5 à 7 : <code>_traiter</code>, <code>_verifier</code>, <code>_citee</code>, <code>_chronologie_imposee</code>, <code>_complement</code>, <code>_entree_secours</code>. Étape 8 : <code>_journaliser</code>.</p>
+<p><strong>Erreurs.</strong> En interne, une <code>_Interruption(code)</code> arrête le travail ; <code>repondre</code> la transforme en <code>ErreurAgent(code, trace)</code>, que l'API traduit en code HTTP via <code>CODES_HTTP</code> et en message de <code>MESSAGES_ERREUR</code>.</p>
+</div>
+</section>
+
+<section class="panel" id="donnees">
+<h2>3. La chaîne de données : hors ligne, puis au démarrage</h2>
+<p class="lead">Le corpus JSONL est la source de vérité ; l'index ChromaDB n'en est qu'une dérivée, reconstruite par <code>indexer</code> (ADR 0001).</p>
+<figure>
+<svg viewBox="0 0 1150 250" role="img" aria-label="Collecte vers HTML brut, ingestion vers JSONL, indexation vers ChromaDB ; au démarrage, le corpus et la recherche sont chargés pour l'agent.">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text class="k" x="20" y="22">Hors ligne (commandes lancées à la main)</text>
+<rect class="b" x="20" y="36" width="190" height="62" rx="6"/><text class="t" x="115" y="60" text-anchor="middle">collect_</text><text class="t" x="115" y="76" text-anchor="middle">deliberations.py</text><text class="l" x="115" y="91" text-anchor="middle">scripts/, hors du paquet</text>
+<rect class="bd" x="240" y="36" width="150" height="62" rx="6"/><text class="t" x="315" y="62" text-anchor="middle">data/raw/</text><text class="s" x="315" y="82" text-anchor="middle">HTML brut</text>
+<rect class="b" x="420" y="36" width="150" height="62" rx="6"/><text class="t" x="495" y="62" text-anchor="middle">ingestion.py</text><text class="s" x="495" y="82" text-anchor="middle">ingerer</text>
+<rect class="bd" x="600" y="36" width="170" height="62" rx="6"/><text class="t" x="685" y="62" text-anchor="middle">data/processed/</text><text class="s" x="685" y="82" text-anchor="middle">seances, points .jsonl</text>
+<rect class="b" x="800" y="36" width="150" height="62" rx="6"/><text class="t" x="875" y="62" text-anchor="middle">construire_index</text><text class="s" x="875" y="82" text-anchor="middle">indexer + Qwen3 (GPU)</text>
+<rect class="bd" x="980" y="36" width="150" height="62" rx="6"/><text class="t" x="1055" y="62" text-anchor="middle">data/index/</text><text class="s" x="1055" y="82" text-anchor="middle">ChromaDB</text>
+<path class="ln" d="M210 67H238" marker-end="url(#a3)"/><text class="l" x="214" y="58">120 s</text>
+<path class="ln" d="M390 67H418" marker-end="url(#a3)"/>
+<path class="ln" d="M570 67H598" marker-end="url(#a3)"/>
+<path class="ln" d="M770 67H798" marker-end="url(#a3)"/>
+<path class="ln" d="M950 67H978" marker-end="url(#a3)"/>
+<text class="k" x="20" y="150">Au démarrage (construire_services)</text>
+<rect class="bd" x="240" y="164" width="330" height="62" rx="6"/><text class="s" x="405" y="186" text-anchor="middle">aussi lus : config/tarifs.toml,</text><text class="s" x="405" y="203" text-anchor="middle">data/orientation.json, non_couvert.json,</text><text class="s" x="405" y="220" text-anchor="middle">data/logs/couts.jsonl (ajout seul)</text>
+<rect class="b" x="600" y="164" width="170" height="62" rx="6"/><text class="t" x="685" y="190" text-anchor="middle">Corpus</text><text class="s" x="685" y="210" text-anchor="middle">tout en mémoire</text>
+<rect class="ba" x="800" y="164" width="150" height="62" rx="6"/><text class="t" x="875" y="200" text-anchor="middle">Agent</text>
+<rect class="b" x="980" y="164" width="150" height="62" rx="6"/><text class="t" x="1055" y="190" text-anchor="middle">Recherche</text><text class="s" x="1055" y="210" text-anchor="middle">vérifie l'empreinte</text>
+<path class="ln" d="M685 98V162" marker-end="url(#a3)"/><text class="l" x="692" y="134">charger_corpus</text>
+<path class="ln" d="M1055 98V162" marker-end="url(#a3)"/><text class="l" x="1062" y="134">ouvre</text>
+<path class="ln" d="M770 195H798" marker-end="url(#a3)"/>
+<path class="ln" d="M980 195H952" marker-end="url(#a3)"/>
+</svg>
+<figcaption>Les fichiers en pointillé sont sur le disque, ignorés par Git sauf les fichiers de configuration. Si le corpus change sans réindexation, <code>Recherche</code> refuse de démarrer (<code>IndexIncompatible</code>) : on ne sert jamais un index périmé.</figcaption>
+</figure>
+</section>
+
+<section class="panel" id="coutures">
+<h2>4. Les coutures : ce qui se remplace en test</h2>
+<p class="lead">Trois <code>Protocol</code> Python (typage structurel, l'équivalent d'une interface PHP sans <code>implements</code> explicite). Le code de production ne dépend que du protocole ; les tests et l'évaluation branchent une autre implémentation.</p>
+<figure>
+<svg viewBox="0 0 1100 230" role="img" aria-label="Trois protocoles : ClientLLM, Rechercheur, Encodeur, chacun avec une implémentation réelle et une de remplacement.">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g>
+<text class="s" x="185" y="24" text-anchor="middle">utilisé par Agent et JugeLLM</text>
+<path class="ln" d="M185 32V62" marker-end="url(#a4)"/>
+<rect class="ba" x="40" y="64" width="290" height="52" rx="6"/><text class="t" x="185" y="87" text-anchor="middle">ClientLLM</text><text class="l" x="185" y="105" text-anchor="middle">agent/client.py</text>
+<rect class="b" x="30" y="160" width="145" height="56" rx="6"/><text class="t" x="102" y="183" text-anchor="middle">ClientAnthropic</text><text class="s" x="102" y="202" text-anchor="middle">API réelle</text>
+<rect class="b" x="195" y="160" width="145" height="56" rx="6"/><text class="t" x="267" y="183" text-anchor="middle">FauxClientLLM</text><text class="s" x="267" y="202" text-anchor="middle">tests, réponses scriptées</text>
+<path class="ld" d="M102 160V118" marker-end="url(#a4)"/><path class="ld" d="M267 160V118" marker-end="url(#a4)"/>
+</g>
+<g>
+<text class="s" x="550" y="24" text-anchor="middle">utilisé par Outils et le serveur MCP</text>
+<path class="ln" d="M550 32V62" marker-end="url(#a4)"/>
+<rect class="ba" x="405" y="64" width="290" height="52" rx="6"/><text class="t" x="550" y="87" text-anchor="middle">Rechercheur</text><text class="l" x="550" y="105" text-anchor="middle">agent/outils.py</text>
+<rect class="b" x="395" y="160" width="145" height="56" rx="6"/><text class="t" x="467" y="183" text-anchor="middle">Recherche</text><text class="s" x="467" y="202" text-anchor="middle">ChromaDB</text>
+<rect class="b" x="560" y="160" width="155" height="56" rx="6"/><text class="t" x="637" y="183" text-anchor="middle">RechercheAvecPieges</text><text class="s" x="637" y="202" text-anchor="middle">évaluation, enveloppe</text>
+<path class="ld" d="M467 160V118" marker-end="url(#a4)"/><path class="ld" d="M637 160V118" marker-end="url(#a4)"/>
+</g>
+<g>
+<text class="s" x="915" y="24" text-anchor="middle">utilisé par Recherche et construire_index</text>
+<path class="ln" d="M915 32V62" marker-end="url(#a4)"/>
+<rect class="ba" x="770" y="64" width="290" height="52" rx="6"/><text class="t" x="915" y="87" text-anchor="middle">Encodeur</text><text class="l" x="915" y="105" text-anchor="middle">recherche/encodeur.py</text>
+<rect class="b" x="760" y="160" width="145" height="56" rx="6"/><text class="t" x="832" y="183" text-anchor="middle">EncodeurQwen</text><text class="s" x="832" y="202" text-anchor="middle">Qwen3 0.6B, local</text>
+<rect class="b" x="925" y="160" width="145" height="56" rx="6"/><text class="t" x="997" y="183" text-anchor="middle">FauxEncodeur</text><text class="s" x="997" y="202" text-anchor="middle">tests, sans poids</text>
+<path class="ld" d="M832 160V118" marker-end="url(#a4)"/><path class="ld" d="M997 160V118" marker-end="url(#a4)"/>
+</g>
+</svg>
+<figcaption>Pointillé : « satisfait le protocole ». <code>RechercheAvecPieges</code> enveloppe une vraie <code>Recherche</code> (motif décorateur) et place les pièges d'injection en tête des résultats ; elle est branchée par <code>construire_services(envelopper=…)</code>, pour l'agent seulement. C'est ce qui permet aux tests de faire tourner tout l'agent sans crédit ni GPU.</figcaption>
+</figure>
+</section>
+
+<section class="panel" id="modules">
+<h2>5. Tous les modules</h2>
+<p class="lead">Lignes comptées avec <code>wc -l</code> (commentaires et docstrings compris). « Importe » ne liste que les modules du paquet.</p>
+<table class="stack">
+<thead><tr><th>Module</th><th>Rôle</th><th>Lignes</th><th>Importe</th></tr></thead>
+<tbody>
+<tr class="grp"><td colspan="4">Entrées</td></tr>
+<tr><td><code>cli.py</code></td><td>Les 5 sous-commandes ; imports différés dans chaque fonction</td><td class="n">572</td><td>reglages, puis à la demande : demarrage, ingestion, recherche, affichage, api, evaluation</td></tr>
+<tr><td><code>affichage.py</code></td><td>Réponse et trace en texte pour <code>demander</code></td><td class="n">120</td><td>agent.trace, reponses</td></tr>
+<tr><td><code>api/app.py</code></td><td>Routes, flux SSE dans un thread, en-têtes de sécurité, fichiers statiques</td><td class="n">304</td><td>agent, corpus, demarrage, mcp_server, reponses</td></tr>
+<tr><td><code>mcp_server.py</code></td><td>Outil MCP <code>search_passages</code>, commune obligatoire</td><td class="n">135</td><td>agent.outils, demarrage</td></tr>
+<tr class="grp"><td colspan="4">Assemblage</td></tr>
+<tr><td><code>reglages.py</code></td><td>Réglages pydantic-settings depuis l'environnement et <code>.env</code></td><td class="n">29</td><td>aucun</td></tr>
+<tr><td><code>demarrage.py</code></td><td>Charge tout une fois et câble l'agent (<code>Services</code>)</td><td class="n">83</td><td>reglages, puis agent, corpus, couts, orientation, recherche</td></tr>
+<tr class="grp"><td colspan="4">Cœur : agent/</td></tr>
+<tr><td><code>agent/agent.py</code></td><td>La boucle, les vérifications, la chronologie imposée, le journal</td><td class="n">991</td><td>presque tout : client, commune, outils, prompt, question, trace, corpus, couts, orientation, recherche, reponses, verification</td></tr>
+<tr><td><code>agent/outils.py</code></td><td>4 outils minces : search_passages, timeline, orientation_table, coverage</td><td class="n">296</td><td>agent.client, corpus, orientation, recherche</td></tr>
+<tr><td><code>agent/prompt.py</code></td><td>Prompt système et messages de relance, en anglais</td><td class="n">164</td><td>agent.outils, reponses, verification</td></tr>
+<tr><td><code>agent/trace.py</code></td><td>Étapes des coulisses et totaux</td><td class="n">171</td><td>reponses</td></tr>
+<tr><td><code>agent/client.py</code></td><td>Types de l'échange avec le LLM et protocole <code>ClientLLM</code></td><td class="n">117</td><td>couts</td></tr>
+<tr><td><code>agent/client_anthropic.py</code></td><td>Traduction vers le SDK Anthropic</td><td class="n">217</td><td>agent.client, couts</td></tr>
+<tr><td><code>agent/faux_client.py</code></td><td>Client scripté pour les tests</td><td class="n">59</td><td>agent.client, couts</td></tr>
+<tr><td><code>agent/question.py</code></td><td>Nettoyage de la question</td><td class="n">44</td><td>aucun</td></tr>
+<tr><td><code>agent/commune.py</code></td><td>Détection de la commune, sans LLM</td><td class="n">24</td><td>corpus, recherche.expansion</td></tr>
+<tr class="grp"><td colspan="4">Domaine</td></tr>
+<tr><td><code>recherche/index.py</code></td><td>Index ChromaDB, <code>Recherche.rechercher</code>, empreinte du corpus</td><td class="n">265</td><td>corpus, decoupage, encodeur, expansion</td></tr>
+<tr><td><code>recherche/expansion.py</code></td><td>Expansion de requête et familles de sujets</td><td class="n">106</td><td>aucun</td></tr>
+<tr><td><code>recherche/encodeur.py</code></td><td>Protocole <code>Encodeur</code> et Qwen3</td><td class="n">76</td><td>aucun</td></tr>
+<tr><td><code>recherche/decoupage.py</code></td><td>Points découpés en fragments d'environ 300 mots</td><td class="n">43</td><td>corpus</td></tr>
+<tr><td><code>verification.py</code></td><td>Recherche mot pour mot d'un passage dans un point</td><td class="n">133</td><td>corpus</td></tr>
+<tr><td><code>reponses.py</code></td><td>Modèles LLM et API, et tous les textes lus par le citoyen</td><td class="n">478</td><td>corpus, orientation</td></tr>
+<tr><td><code>couts.py</code></td><td>Tarifs, journal JSONL, plafond de dépense</td><td class="n">210</td><td>reponses</td></tr>
+<tr><td><code>orientation.py</code></td><td>Table des niveaux de pouvoir</td><td class="n">39</td><td>aucun</td></tr>
+<tr class="grp"><td colspan="4">Données</td></tr>
+<tr><td><code>corpus.py</code></td><td>Séances, points, alias, couverture ; lecture et écriture JSONL</td><td class="n">238</td><td>aucun</td></tr>
+<tr><td><code>ingestion.py</code></td><td>HTML brut vers JSONL, rejets signalés</td><td class="n">357</td><td>corpus</td></tr>
+<tr class="grp"><td colspan="4">Évaluation</td></tr>
+<tr><td><code>evaluation/jeu.py</code></td><td>Jeu de test et pièges (TOML)</td><td class="n">179</td><td>corpus, reponses</td></tr>
+<tr><td><code>evaluation/campagne.py</code></td><td>Lance les cas, enregistre les exécutions</td><td class="n">216</td><td>agent, agent.prompt, jeu, mesures, pieges, reponses</td></tr>
+<tr><td><code>evaluation/mesures.py</code></td><td>Mesures automatiques d'une exécution</td><td class="n">299</td><td>agent.agent, agent.outils, agent.trace, jeu, reponses, verification</td></tr>
+<tr><td><code>evaluation/pieges.py</code></td><td>Enveloppe de la recherche avec pièges</td><td class="n">61</td><td>agent.outils, jeu, recherche</td></tr>
+<tr><td><code>evaluation/jugement.py</code></td><td>Jugement à la main dans le terminal</td><td class="n">384</td><td>campagne, recherche.expansion, reponses</td></tr>
+<tr><td><code>evaluation/juge_llm.py</code></td><td>Juge LLM calibré (Sonnet)</td><td class="n">286</td><td>agent.client, couts, jugement, reponses</td></tr>
+<tr><td><code>evaluation/rapport.py</code></td><td>Rapports et résumés versionnés</td><td class="n">473</td><td>agent.outils, campagne, jugement, mesures, reponses</td></tr>
+</tbody></table>
+</section>
+
+<section class="panel" id="revue">
+<h2>6. Repères pour ta revue</h2>
+<p class="lead">Constats tirés des imports et des docstrings, pas des propositions de refactorisation. À trancher par toi, plutôt après le rendu du 16 déc.</p>
+<ol class="rev">
+<li><span class="tag">Taille</span><code>agent/agent.py</code> fait 991 lignes, 14 % du paquet. Il porte la boucle, la vérification, la chronologie imposée (option C), les alias et la journalisation. C'est le meilleur point d'entrée de la revue, et le premier candidat si un jour tu veux extraire un module (par exemple la chronologie).</li>
+<li><span class="tag">Couplage</span><code>reponses.py</code> est un carrefour : <code>couts.py</code> et <code>agent/trace.py</code> l'importent pour <code>CodeErreur</code>, <code>Motif</code> et <code>TypeReponse</code>. Le module des coûts dépend donc du module des réponses. Ça fonctionne, mais ces énumérations pourraient vivre dans un petit module à part.</li>
+<li><span class="tag">Rangement</span><code>sans_accents</code> vit dans <code>recherche/expansion.py</code> mais sert aussi à <code>agent/commune.py</code>, <code>agent/agent.py</code> et <code>evaluation/jugement.py</code> : c'est un utilitaire de texte rangé dans la recherche.</li>
+<li><span class="tag">Couplage</span>L'évaluation lit des internes de l'agent : <code>sequences_de_mots</code> (<code>agent.agent</code>), <code>MAX_TOURS_OUTILS</code>, <code>PROMPT_SYSTEME</code>. C'est voulu (mesurer les fuites du prompt avec la même règle que l'agent), mais un changement dans l'agent peut casser l'évaluation.</li>
+<li><span class="tag">Couplage</span><code>mcp_server.py</code> dépend de <code>agent/outils.py</code> (<code>ArgumentsPassages</code>, <code>passage_json</code>), pas seulement de la recherche : le format d'un passage est partagé entre l'outil de l'agent et l'outil MCP. Voulu (un seul format), à savoir si tu modifies l'un.</li>
+<li><span class="tag">Doc périmée</span>Les docstrings de <code>agent/agent.py:234</code> et <code>agent/outils.py:202</code> parlent de « hybrid search ». La recherche est sémantique seule (docstring de <code>Recherche</code>, et le dossier explique que l'hybride a été écarté).</li>
+<li><span class="tag">Idiome</span><code>cli.py</code> et <code>demarrage.py</code> importent la plupart des modules dans les fonctions, et sous <code>if TYPE_CHECKING:</code> pour les annotations. Hypothèse (aucun commentaire ne le dit) : garder <code>--help</code> et <code>ingerer</code> rapides sans charger torch, ChromaDB ni le SDK Anthropic.</li>
+</ol>
+</section>
+
+</div></main>
+</body>
+</html>

@@ -4,18 +4,21 @@
 // Every text coming from the API or the LLM is inserted with textContent,
 // never parsed as HTML: it is displayed as plain text, so it cannot inject markup.
 //
-// Layout: presentation on the left, the conversation in the middle, the
-// details of the selected answer (sources, coulisses) on the right. The
-// server keeps no history: each question is sent alone.
+// Layout: presentation on the left, the conversation in the middle. The
+// sources and the coulisses of the selected answer are two drawers that slide
+// in from the right edge over the conversation, one at a time. The server
+// keeps no history: each question is sent alone.
 
 "use strict";
 
 const MAX_CARACTERES_QUESTION = 500;
 
-// Below these widths a column is hidden by default; its button opens it
-// over the conversation. The right one goes first.
-const LARGEUR_MIN_DROITE = "(min-width: 1400px)";
+// Below this width the left column is hidden by default; its button opens it
+// over the conversation.
 const LARGEUR_MIN_GAUCHE = "(min-width: 1000px)";
+
+// A click on these opens a drawer: it must not count as a click outside.
+const OUVRE_UN_TIROIR = ".bascule[data-tiroir], .renvoi, .lien-coulisses";
 
 const MOIS = [
   "janvier", "février", "mars", "avril", "mai", "juin",
@@ -161,21 +164,55 @@ function pluriel(n, mot) {
   return `${n} ${mot}${n > 1 ? "s" : ""}`;
 }
 
-// --- Side columns ---
+// --- Left column and right drawers ---
 
-function basculerColonne(cote, ouverte) {
-  const etat = ouverte ?? document.body.dataset[cote] !== "ouverte";
-  document.body.dataset[cote] = etat ? "ouverte" : "fermee";
-  for (const b of document.querySelectorAll(`.bascule[data-colonne="${cote}"]`)) {
+const largeurGauche = window.matchMedia(LARGEUR_MIN_GAUCHE);
+
+function basculerGauche(ouverte) {
+  const etat = ouverte ?? document.body.dataset.gauche !== "ouverte";
+  document.body.dataset.gauche = etat ? "ouverte" : "fermee";
+  for (const b of document.querySelectorAll('.bascule[data-colonne="gauche"]')) {
     b.setAttribute("aria-expanded", String(etat));
   }
 }
 
-function suivreLargeur(cote, requete) {
-  const media = window.matchMedia(requete);
-  basculerColonne(cote, media.matches);
-  // Crossing the threshold resets the column; a click in between wins until then.
-  media.addEventListener("change", (evenement) => basculerColonne(cote, evenement.matches));
+// The left column covers the conversation only below the threshold.
+function gaucheParDessus() {
+  return !largeurGauche.matches && document.body.dataset.gauche === "ouverte";
+}
+
+// nom: "sources", "coulisses", or "" to close the open drawer.
+function ouvrirTiroir(nom) {
+  document.body.dataset.tiroirOuvert = nom;
+  for (const b of document.querySelectorAll(".bascule[data-tiroir]")) {
+    b.setAttribute("aria-expanded", String(b.dataset.tiroir === nom));
+  }
+}
+
+function basculerTiroir(nom) {
+  ouvrirTiroir(document.body.dataset.tiroirOuvert === nom ? "" : nom);
+}
+
+// A click outside the open panel closes it, unless the click opens a drawer.
+// composedPath() is read at dispatch: it still holds the ancestors of a target
+// that the click handler has removed from the page since.
+function fermerAuClicExterieur(evenement) {
+  const chemin = evenement.composedPath().filter((noeud) => noeud instanceof Element);
+  if (chemin.some((noeud) => noeud.matches(OUVRE_UN_TIROIR))) return;
+  const tiroir = document.body.dataset.tiroirOuvert;
+  if (tiroir && !chemin.some((noeud) => noeud.id === `tiroir-${tiroir}`)) {
+    ouvrirTiroir("");
+    return;
+  }
+  if (gaucheParDessus() && !chemin.some((noeud) => noeud.matches('#colonne-gauche, [data-colonne="gauche"]'))) {
+    basculerGauche(false);
+  }
+}
+
+function fermerAvecEchap(evenement) {
+  if (evenement.key !== "Escape") return;
+  if (document.body.dataset.tiroirOuvert) ouvrirTiroir("");
+  else if (gaucheParDessus()) basculerGauche(false);
 }
 
 // --- Coverage table (left column) ---
@@ -513,10 +550,10 @@ function choixCommune(reponse, question) {
   return [element("p", null, reponse.message), boutons];
 }
 
-// --- Details of the selected answer (right column) ---
+// --- Details of the selected answer (right drawers) ---
 
 // The references [n] and the "Coulisses" button bring the details of their
-// answer back to the right column; the rest of the bubble is plain text.
+// answer back to the drawers; the rest of the bubble is plain text.
 function lierDetails(bulle, reponse, coulisses) {
   const choisir = () => afficherDetails(bulle, reponse, coulisses);
   bulle.afficherDetails = choisir;
@@ -534,8 +571,6 @@ function lierDetails(bulle, reponse, coulisses) {
 function afficherDetails(bulle, reponse, coulisses) {
   for (const autre of document.querySelectorAll(".message.selectionne")) autre.classList.remove("selectionne");
   bulle.classList.add("selectionne");
-  document.getElementById("detail-vide").hidden = true;
-
   const panneau = document.getElementById("panneau-sources");
   const liste = reponse && (reponse.type === "chronologie" ? reponse.entrees : reponse.affirmations);
   if (liste && liste.length > 0) {
@@ -552,19 +587,20 @@ function afficherDetails(bulle, reponse, coulisses) {
   } else {
     panneau.hidden = true;
   }
+  document.getElementById("sources-vide").hidden = !panneau.hidden;
   afficherCoulisses(coulisses);
   annoncerDetails(liste && liste.length > 0 ? liste.length : 0, reponse && reponse.type);
 }
 
-// When the right column is hidden (narrow screen), its button says what it
-// holds and lights up briefly, so the sources are easy to find.
+// The drawer does not open by itself: its button says what it holds and
+// lights up briefly, so the sources are easy to find.
 function annoncerDetails(nombreSources, type) {
   const libelle = nombreSources > 0
     ? `${type === "chronologie" ? "Chronologie" : "Sources"} (${nombreSources}) ⟩`
-    : "Détails ⟩";
-  for (const b of document.querySelectorAll('.barre .bascule[data-colonne="droite"]')) {
+    : "Sources ⟩";
+  for (const b of document.querySelectorAll('.barre .bascule[data-tiroir="sources"]')) {
     b.textContent = libelle;
-    if (nombreSources > 0 && document.body.dataset.droite !== "ouverte") {
+    if (nombreSources > 0 && document.body.dataset.tiroirOuvert !== "sources") {
       b.classList.remove("signale");
       void b.offsetWidth; // restart the animation
       b.classList.add("signale");
@@ -572,20 +608,14 @@ function annoncerDetails(nombreSources, type) {
   }
 }
 
-// Open the right column on the coulisses, steps unfolded.
 function montrerCoulisses() {
-  basculerColonne("droite", true);
-  const panneau = document.getElementById("panneau-coulisses");
-  panneau.querySelector("details").open = true;
-  panneau.scrollIntoView({ block: "start", behavior: "smooth" });
-  panneau.classList.remove("eclaire");
-  void panneau.offsetWidth; // restart the highlight animation
-  panneau.classList.add("eclaire");
+  ouvrirTiroir("coulisses");
+  document.getElementById("tiroir-coulisses").scrollTop = 0;
 }
 
 function montrerSource(bulle, numero) {
   if (bulle && bulle.afficherDetails) bulle.afficherDetails();
-  basculerColonne("droite", true);
+  ouvrirTiroir("sources");
   const entree = document.getElementById(`source-${numero}`);
   if (!entree) return;
   entree.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -597,9 +627,10 @@ function montrerSource(bulle, numero) {
 function entreeSource(affirmation, i, avecTexte) {
   const item = element("li", "entree-source");
   item.id = `source-${i + 1}`;
-  const entete = element("p", "numero-source", `[${i + 1}]`);
-  if (affirmation.citations.length > 0) entete.append(` ${dateFr(affirmation.citations[0].date)}`);
-  item.append(entete);
+  // The session date heads the entry; the reference of a point below repeats
+  // it only if that point comes from another session.
+  const date = affirmation.citations.length > 0 ? affirmation.citations[0].date : null;
+  item.append(element("p", "numero-source", date ? `[${i + 1}] Séance du ${dateFr(date)}` : `[${i + 1}]`));
   if (avecTexte) item.append(element("p", "texte-source", affirmation.texte));
   // Several passages of the same point: the point is named once.
   const parPoint = new Map();
@@ -607,39 +638,41 @@ function entreeSource(affirmation, i, avecTexte) {
     if (!parPoint.has(c.point_id)) parPoint.set(c.point_id, []);
     parPoint.get(c.point_id).push(c);
   }
-  for (const citations of parPoint.values()) item.append(pointCite(citations));
+  for (const citations of parPoint.values()) item.append(pointCite(citations, date));
   return item;
 }
 
 // One official point: a short reference, its title (two lines at most, in
-// full on hover), then each cited passage with its own Vérifier.
-function pointCite(citations) {
+// full on hover), then each cited passage with its own Vérifier. The excerpt
+// itself is shown only by Vérifier, highlighted in its paragraph.
+function pointCite(citations, dateEntree) {
   const c = citations[0];
   const bloc = element("div", "document");
-  bloc.append(element(
-    "p",
-    "reference-point",
-    `${c.institution} · séance du ${dateFr(c.date)} · point ${c.numero} · ${c.statut}`,
-  ));
+  const seance = c.date === dateEntree ? "" : ` · séance du ${dateFr(c.date)}`;
+  bloc.append(element("p", "reference-point", `${c.institution}${seance} · point ${c.numero} · ${c.statut}`));
   const intitule = element("p", "intitule-point", c.intitule);
   intitule.title = c.intitule;
   bloc.append(intitule);
-  for (const passage of citations) bloc.append(citation(passage));
+  citations.forEach((passage, i) => {
+    bloc.append(citation(passage, citations.length > 1 ? i + 1 : null));
+  });
   return bloc;
 }
 
-function citation(c) {
+// rang: the number of the passage when the point has several, else null.
+function citation(c, rang) {
   const bloc = element("div", "citation");
-  bloc.append(element("blockquote", "extrait", `« ${c.extrait} »`));
-  if (c.court) {
-    bloc.append(element("p", "discret", "Extrait court : lisez le passage complet avec « Vérifier »."));
-  }
   const panneau = element("div", "panneau-verifier");
   panneau.hidden = true;
-  const verifier = bouton("verifier", "Vérifier", () => basculerVerifier(c, verifier, panneau));
+  const verifier = bouton("verifier", rang ? `Vérifier le passage ${rang}` : "Vérifier", () => {
+    basculerVerifier(c, verifier, panneau);
+  });
   verifier.setAttribute("aria-expanded", "false");
+  const officiel = lien(lienAvecFragment(c.url, c.extrait), "Page officielle ↗");
+  officiel.classList.add("lien-officiel");
+  officiel.title = "Ouvre la page du point sur Délibérations.be, dans un nouvel onglet";
   const actions = element("p", "actions");
-  actions.append(verifier, " ", lien(lienAvecFragment(c.url, c.extrait), "Page officielle"));
+  actions.append(verifier, officiel);
   bloc.append(actions, panneau);
   return bloc;
 }
@@ -712,12 +745,12 @@ function passageOfficiel(point, c) {
     blocs.push(paragrapheSurligne(point.paragraphes[i], departs[i], c.debut, c.fin));
   }
   if (dernierAffiche < point.paragraphes.length - 1) blocs.push(element("p", "discret", "[…]"));
+  if (c.court) {
+    blocs.push(element("p", "discret", "Extrait court : lisez aussi le texte qui l'entoure."));
+  }
+  // The point's own page is the « Page officielle » button above.
   const liens = element("p", "actions");
-  liens.append(
-    lien(lienAvecFragment(point.url, c.extrait), "Lire le point sur le site officiel"),
-    " · ",
-    lien(point.url_seance, "Toute la séance"),
-  );
+  liens.append(lien(point.url_seance, "Toute la séance sur le site officiel ↗"));
   blocs.push(liens);
   return blocs;
 }
@@ -738,10 +771,9 @@ function paragrapheSurligne(texte, depart, debut, fin) {
 
 function afficherCoulisses(trace) {
   const panneau = document.getElementById("panneau-coulisses");
-  if (!trace) {
-    panneau.hidden = true;
-    return;
-  }
+  panneau.hidden = !trace;
+  document.getElementById("coulisses-vide").hidden = Boolean(trace);
+  if (!trace) return;
   const appels = trace.etapes.filter((e) => e.type === "llm").length;
   const tarifs = trace.tarifs_releves_le ? `, tarifs relevés le ${dateFr(trace.tarifs_releves_le)}` : "";
   // No call (e.g. the commune is asked before any search): no line of zeros.
@@ -769,9 +801,8 @@ function afficherCoulisses(trace) {
   if (drapeaux.length > 0) ligne("Remarques", drapeaux.join(" ; "));
 
   document.getElementById("coulisses-contenu").replaceChildren(
-    element("h4", null, "Étapes"), etapes, element("h4", null, "Totaux"), totaux,
+    element("h3", null, "Étapes"), etapes, element("h3", null, "Totaux"), totaux,
   );
-  panneau.hidden = false;
 }
 
 function etapeCoulisses(etape) {
@@ -888,11 +919,21 @@ function demarrer() {
   });
 
   for (const b of document.querySelectorAll("[data-colonne]")) {
-    const cote = b.dataset.colonne;
-    b.addEventListener("click", () => basculerColonne(cote, b.classList.contains("fermer") ? false : undefined));
+    b.addEventListener("click", () => basculerGauche(b.classList.contains("fermer") ? false : undefined));
   }
-  suivreLargeur("droite", LARGEUR_MIN_DROITE);
-  suivreLargeur("gauche", LARGEUR_MIN_GAUCHE);
+  for (const b of document.querySelectorAll(".bascule[data-tiroir]")) {
+    b.addEventListener("click", () => basculerTiroir(b.dataset.tiroir));
+  }
+  for (const b of document.querySelectorAll("[data-fermer-tiroir]")) {
+    b.addEventListener("click", () => ouvrirTiroir(""));
+  }
+  document.addEventListener("click", fermerAuClicExterieur);
+  document.addEventListener("keydown", fermerAvecEchap);
+  // Crossing the threshold resets the left column; a click in between wins until then.
+  basculerGauche(largeurGauche.matches);
+  largeurGauche.addEventListener("change", (evenement) => basculerGauche(evenement.matches));
+  // The drawers slide only after the first paint: no animation on load.
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("animable")));
 
   preparerDemo();
   chargerCouverture();

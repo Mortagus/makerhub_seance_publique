@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
-<body data-gauche="ouverte" data-droite="ouverte">
+<body data-gauche="ouverte" data-tiroir-ouvert="">
   <div class="application">
 
     <aside id="colonne-gauche" class="colonne colonne-gauche" aria-label="À propos">
@@ -55,7 +55,10 @@
               aria-expanded="false" aria-controls="menu-demo">Démo ▾</button>
             <ul id="menu-demo" class="menu-demo" hidden></ul>
           </div>
-          <button type="button" class="bascule" data-colonne="droite" aria-controls="colonne-droite">Détails ⟩</button>
+          <button type="button" class="bascule" data-tiroir="coulisses" aria-controls="tiroir-coulisses"
+            aria-expanded="false">Coulisses</button>
+          <button type="button" class="bascule" data-tiroir="sources" aria-controls="tiroir-sources"
+            aria-expanded="false">Sources ⟩</button>
         </div>
       </div>
 
@@ -95,29 +98,31 @@
       </form>
     </main>
 
-    <aside id="colonne-droite" class="colonne colonne-droite" aria-label="Détails de la réponse">
-      <div class="entete-colonne">
-        <h2>Détails de la réponse</h2>
-        <button type="button" class="fermer" data-colonne="droite" aria-label="Masquer les détails">×</button>
-      </div>
-      <p id="detail-vide" class="discret">
-        Les sources et les coulisses de la réponse s'afficheront ici.
-      </p>
-      <section id="panneau-sources" class="panneau-sources" hidden>
-        <h3 id="titre-sources">Sources</h3>
-        <ol id="liste-sources" class="liste-sources"></ol>
-        <p id="couverture-reponse" class="couverture-reponse"></p>
-      </section>
-      <section id="panneau-coulisses" class="panneau-coulisses" hidden>
-        <h3>Coulisses</h3>
-        <p id="coulisses-resume" class="resume-coulisses"></p>
-        <details>
-          <summary>Étapes et totaux</summary>
-          <div id="coulisses-contenu"></div>
-        </details>
-      </section>
-    </aside>
-
   </div>
+
+  <!-- Drawers: they slide in from the right edge over the conversation, one at a time. -->
+  <aside id="tiroir-sources" class="colonne tiroir" aria-labelledby="titre-sources">
+    <div class="entete-colonne">
+      <h2 id="titre-sources">Sources</h2>
+      <button type="button" class="fermer" data-fermer-tiroir aria-label="Fermer les sources">×</button>
+    </div>
+    <p id="sources-vide" class="discret">Les sources de la réponse s'afficheront ici.</p>
+    <section id="panneau-sources" class="panneau-sources" hidden>
+      <ol id="liste-sources" class="liste-sources"></ol>
+      <p id="couverture-reponse" class="couverture-reponse"></p>
+    </section>
+  </aside>
+
+  <aside id="tiroir-coulisses" class="colonne tiroir" aria-labelledby="titre-coulisses">
+    <div class="entete-colonne">
+      <h2 id="titre-coulisses">Coulisses</h2>
+      <button type="button" class="fermer" data-fermer-tiroir aria-label="Fermer les coulisses">×</button>
+    </div>
+    <p id="coulisses-vide" class="discret">Ce que l'outil a fait pour préparer la réponse s'affichera ici.</p>
+    <section id="panneau-coulisses" class="panneau-coulisses" hidden>
+      <p id="coulisses-resume" class="resume-coulisses"></p>
+      <div id="coulisses-contenu"></div>
+    </section>
+  </aside>
 </body>
 </html>

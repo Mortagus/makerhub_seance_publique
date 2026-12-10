@@ -1,6 +1,6 @@
 # Présentation au jury : squelette des diapositives
 
-> Préparation de l'oral (E15 de `Plan_implementation.md`). Premier jet du 10 déc. 2026, à valider par Benj. Le texte des diapositives 2 et 9 est à écrire par Benj : ce document n'en donne que la trame.
+> Préparation de l'oral (E15 de `Plan_implementation.md`). Premier jet du 10 déc. 2026, à valider par Benj. Diapositives 2 et 9 écrites à partir des textes de Benj (10 déc. 2026).
 >
 > **Consignes reçues le 7 déc. 2026** (coach, pour la simulation du ven. 11 déc., ordre libre) : présentation personnelle ; présentation du projet ; problématique ; utilisation de l'IA ; soft skills et ce qui a été formateur pendant la formation (côté professionnel) ; solution apportée ; un point technique ou une fonctionnalité ; V2 ; tout autre élément pertinent. **Durée : 15 minutes.**
 >
@@ -39,11 +39,21 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
 - **À l'écran** : « Séance publique » ; sous-titre « Ce qu'a décidé votre conseil communal, cité mot pour mot » ; Benjamin Lemin, Masterbadge Développeur IA, Technobel, décembre 2026.
 - **Notes** : rien, ou une phrase d'accroche (à choisir : la question du parent ?).
 
-### 2. Qui suis-je — *à écrire par Benj*
+### 2. Qui suis-je
 
-- **Message** : *(à définir par Benj)*.
-- **Trame proposée** : parcours (plus de 15 ans de développement web, surtout backend : PHP, Symfony, Drupal, SQL, intégration d'API, systèmes existants complexes) ; coach et mentor technique depuis 2021 ; pourquoi la formation IA (ce qu'il cherchait, ce qu'il vise après).
-- **À l'écran (idée)** : une frise horizontale de trois ou quatre jalons, pas un CV.
+- **Message** : je ne change pas de métier, je fais évoluer ma façon de l'exercer : développer avec l'IA, et développer des applications qui intègrent l'IA.
+- **À l'écran** : le message en une ligne sous le titre (la fin surlignée), puis une frise horizontale de quatre jalons :
+  - **Depuis 2011** : développeur web spécialisé backend, aujourd'hui senior ;
+  - **Depuis 2021** : coaching et transmission des connaissances ;
+  - **2026** : de nouvelles compétences en intelligence artificielle ;
+  - **Et demain** : associer mon expérience de développeur à une utilisation maîtrisée de l'IA.
+- **Notes** (une minute, repères) :
+  - 2011 : développeur web, surtout backend (PHP, Symfony, Drupal, SQL, intégration d'API, systèmes existants à faire vivre et moderniser) ;
+  - 2021 : coaching et accompagnement d'autres développeurs ; transmettre fait partie de mon métier ;
+  - 2026 : deux raisons de suivre la formation : revenir sur le marché de l'emploi avec des compétences à jour, et apprendre à utiliser l'IA de façon pertinente, en tirer vraiment parti ;
+  - je ne partais pas de zéro : j'avais déjà essayé le développement assisté par l'IA ;
+  - le message, sur deux plans : développer avec l'IA, et développer des applications qui intègrent l'IA ;
+  - transition : « Séance publique, c'est le deuxième plan. Je commence par le problème. »
 
 ### 3. Le problème
 
@@ -117,17 +127,23 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
 - **Notes** : jeu de 31 cas, passé trois fois ; contrôles automatiques plus jugement à la main et par un modèle juge calibré, vérifié à l'aveugle. L'affirmation ajoute souvent une date ou un montant exact mais absent de la phrase citée : le citoyen doit ouvrir la décision pour le vérifier. C'est la priorité de la V2. Dire aussi pourquoi un test classique ne suffit pas : le modèle ne répond jamais deux fois pareil.
 - **Source** : campagne de référence `2026-12-09-140048` (`eval/resumes/`) ; `soutenu` 48 % par le juge seul, 40 % main et juge sur la campagne du 7 déc. : les deux chiffres ne sont pas comparables tels quels, d'où la formulation prudente.
 
-### 9. Ce qui m'a fait grandir — *à écrire par Benj*
+### 9. Ce qui m'a fait grandir
 
-- **Message** : *(à définir par Benj)*. Les consignes parlent de soft skills et de ce qui a été formateur côté professionnel, pas seulement de technique.
-- **Matière disponible** : dossier 7.4 (premier jet tiré des notes de Benj : intégrer un LLM dans une application, le RAG, la sécurité, travailler avec un agent de code).
-- **Pistes plus « soft skills »**, à garder ou à jeter :
-  - mesurer au lieu de supposer : un système qui ne répond jamais deux fois pareil se mesure, en répétant et en jugeant ;
-  - valider au-delà du scénario de démonstration : le défaut des sujets étroits n'est apparu qu'en regardant les cas voisins ;
-  - tenir un périmètre : figé le 19 novembre, avant la première ligne de code, les idées nouvelles mises de côté ;
-  - collaborer avec un agent de code : décider, déléguer, relire chaque étape, rester responsable du code ;
-  - accepter et montrer un échec chiffré (le soutien des affirmations) plutôt que le cacher.
-- **À l'écran (idée)** : trois ou quatre cartes avec une icône, un mot clé et une phrase.
+- **Message** : la formation ne m'a pas seulement donné des compétences techniques ; elle m'a fait repenser ma façon de travailler et ce que je peux apporter comme développeur.
+- **À l'écran** : quatre cartes avec une icône, un titre et une phrase :
+  - **Repenser mon rapport à l'IA** : découvrir la richesse de son écosystème et comprendre les limites de son autonomie ;
+  - **Revaloriser l'analyse** : comprendre les systèmes, formuler les problèmes et concevoir les solutions ;
+  - **Faire évoluer mes méthodes de travail** : structurer, communiquer, déléguer et conserver la maîtrise du développement ;
+  - **Renforcer mon esprit critique** : ne pas confondre vraisemblance et exactitude ; vérifier, mesurer et questionner.
+- **Notes** (deux minutes, environ 30 s par carte, repères) :
+  - rapport à l'IA : ma plus grande surprise, la quantité et la diversité des outils qu'on peut brancher sur l'IA ; en même temps, elle est moins autonome que je l'imaginais (rappel de la diapositive 6 : une consigne oriente, elle ne contraint pas) ;
+  - analyse : connaître un langage reste important, mais les compétences transversales pèsent de plus en plus (comprendre le système, formuler le problème, concevoir une solution adaptée) ; quand l'agent écrit vite, la valeur est dans ce qu'on lui demande ;
+  - méthodes : collaboration structurée avec les agents de code : analyse en amont, intentions écrites, implémentation découpée, délégation, relecture et validation de chaque étape ; je reste responsable du code ;
+  - esprit critique : ma principale difficulté, rester alerte et vérifier autant que possible ; un texte vraisemblable n'est pas un texte exact, c'est tout le sujet de Séance publique ;
+  - exemple du modèle juge : au contrôle à l'aveugle, sur les désaccords, c'est le juge qui appliquait la règle le plus strictement, moi je jugeais la cohérence d'ensemble ; questionner aussi ses propres jugements et méthodes d'évaluation, pas seulement les résultats de l'IA ;
+  - idée à faire passer : le message ci-dessus ;
+  - transition : « Et pour le projet, la suite. »
+- **Source** : réflexions de Benj (10 déc. 2026) ; contrôle à l'aveugle du 8 déc. (`Reprise.md`).
 
 ### 10. Et ensuite : la V2
 
@@ -180,6 +196,6 @@ node scripts/build_presentation.js
 
 ## Restent à faire
 
-- Benj : écrire les diapositives 2 et 9 ; poser les questions au coach ; relire le deck (première simulation le 11 déc.).
-- Claude : reporter dans le script les textes de Benj et les retours de la simulation ; captures définitives (avec celles du dossier).
+- Benj : poser les questions au coach ; relire le deck, dont les diapositives 2 et 9 (première simulation le 11 déc.).
+- Claude : reporter dans le script les retours de la simulation ; captures définitives (avec celles du dossier).
 - Plus tard : la démo (direct ou vidéo, E14), le chiffre du soutien après le contrôle à l'aveugle, une répétition chronométrée, éventuellement les diapositives de réserve.

@@ -202,13 +202,17 @@ async function construire() {
   });
   s.addNotes("Accroche possible : la question du parent d'élève. Ou rien : enchaîner sur la présentation.");
 
-  // 2. Who am I (outline, to be rewritten by Benj)
+  // 2. Who am I
   s = nouvelleDiapo("CONTENU", "Ouverture", "Qui suis-je");
+  texte(s, [
+    { text: "Je ne change pas de métier : ", options: {} },
+    { text: "je fais évoluer ma façon de l'exercer.", options: { highlight: SURLIGNE } },
+  ], { x: MARGE, y: 1.45, w: UTILE, h: 0.6, fontFace: TITRES, italic: true, fontSize: 22, color: C.text2 });
   const jalons = [
-    ["LuCode", "Plus de 15 ans", "Développeur web backend : PHP, Symfony, Drupal, SQL, intégration d'API"],
-    ["LuUsers", "Depuis 2021", "Coach et mentor technique en programmation"],
-    ["LuGraduationCap", "2026", "Formation Développeur IA chez Technobel"],
-    ["LuCompass", "Et demain", "[À compléter : ce que je vise]"],
+    ["LuCode", "Depuis 2011", "Développeur web spécialisé backend, aujourd'hui senior"],
+    ["LuPresentation", "Depuis 2021", "Coaching et transmission des connaissances"],
+    ["LuGraduationCap", "2026", "De nouvelles compétences en intelligence artificielle"],
+    ["LuCombine", "Et demain", "Associer mon expérience de développeur à une utilisation maîtrisée de l'IA"],
   ];
   s.addShape(pres.shapes.LINE, { x: 1.9, y: 4.05, w: 9.5, h: 0, line: { color: C.accent4, width: 3 } });
   for (const [i, [nom, quand, quoi]] of jalons.entries()) {
@@ -217,7 +221,15 @@ async function construire() {
     await pastille(s, nom, centre - 0.5, 3.55, 1.0, C.accent1, HEX.lt1);
     texte(s, quoi, { x: centre - 1.45, y: 4.8, w: 2.9, h: 1.6, align: "center", fontSize: 16 });
   }
-  s.addNotes("Trame à réécrire par Benj (message à définir). Parcours, coaching depuis 2021, pourquoi la formation IA, ce que je vise ensuite. Une minute.");
+  s.addNotes([
+    "Une minute. Repères, pas un texte à réciter.",
+    "• 2011 : développeur web, surtout backend. PHP, Symfony, Drupal, SQL, intégration d'API, des systèmes existants à faire vivre et moderniser.",
+    "• 2021 : je commence à coacher et à accompagner d'autres développeurs. Transmettre, expliquer, c'est devenu une partie de mon métier.",
+    "• 2026 : la formation. Deux raisons : revenir sur le marché de l'emploi avec des compétences à jour, et apprendre à utiliser l'IA de façon pertinente, en tirer vraiment parti.",
+    "• Je ne partais pas de zéro : j'avais déjà essayé le développement assisté par l'IA.",
+    "• Message : je ne change pas de métier, je change ma façon de l'exercer. Sur deux plans : développer avec l'IA, et développer des applications qui intègrent l'IA.",
+    "• Transition : « Séance publique, c'est le deuxième plan. Je commence par le problème. »",
+  ].join("\n"));
 
   // 3. The problem
   pres.addSection({ title: "Le projet" });
@@ -396,19 +408,28 @@ async function construire() {
   texte(s, "Campagne de référence du 9 décembre 2026, Claude Haiku 5.5", { x: 6.73, y: 6.62, w: 6.0, h: 0.3, fontSize: 11, color: C.accent5, align: "right" });
   s.addNotes("Pourquoi un test classique ne suffit pas : le modèle ne répond jamais deux fois pareil. Le soutien des affirmations : 48 % par le juge seul sur la campagne de référence, 40 % main et juge sur celle du 7 déc. ; pas comparables tels quels, chiffre à confirmer après le contrôle à l'aveugle.");
 
-  // 9. What I learned (outline, to be rewritten by Benj)
+  // 9. What I learned
   pres.addSection({ title: "Bilan" });
   s = nouvelleDiapo("CONTENU", "Bilan", "Ce qui m'a fait grandir");
   const lecons = [
-    ["LuRuler", "Mesurer plutôt que supposer", "Un modèle ne répond jamais deux fois pareil : on répète, on compte, on juge."],
-    ["LuTarget", "Valider au-delà de la démo", "Un défaut n'est apparu qu'en regardant les questions voisines du scénario."],
-    ["LuFence", "Tenir un périmètre", "Figé avant la première ligne de code ; les idées nouvelles attendent."],
-    ["LuHandshake", "Collaborer avec un agent de code", "Décider, déléguer, relire chaque étape, rester responsable du code."],
+    ["LuSparkles", "Repenser mon rapport à l'IA", "Découvrir la richesse de son écosystème et comprendre les limites de son autonomie."],
+    ["LuBrain", "Revaloriser l'analyse", "Comprendre les systèmes, formuler les problèmes et concevoir les solutions."],
+    ["LuWorkflow", "Faire évoluer mes méthodes de travail", "Structurer, communiquer, déléguer et conserver la maîtrise du développement."],
+    ["LuScanSearch", "Renforcer mon esprit critique", "Ne pas confondre vraisemblance et exactitude. Vérifier, mesurer et questionner."],
   ];
   for (const [i, [icon, titre, corps]] of lecons.entries()) {
     await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.7 + Math.floor(i / 2) * 2.5, w: 5.97, h: 2.2, icon, titre, corps });
   }
-  s.addNotes("Trame à réécrire par Benj : les consignes parlent de soft skills et de ce qui a été formateur côté professionnel. Pistes à garder ou jeter ; matière aussi dans le dossier 7.4 (intégrer un LLM, RAG, sécurité, agent de code). Autre piste : montrer un échec chiffré plutôt que le cacher.");
+  s.addNotes([
+    "Deux minutes, environ 30 secondes par carte. Repères, pas un texte à réciter.",
+    "• Mon rapport à l'IA : ma plus grande surprise, c'est la quantité et la diversité des outils qu'on peut brancher sur l'IA. Et, en même temps, elle est moins autonome que je l'imaginais. Rappel de la diapo 6 : une consigne oriente le modèle, elle ne le contraint pas.",
+    "• L'analyse : connaître un langage reste important, mais ce qui pèse de plus en plus, ce sont les compétences transversales. Comprendre le système, bien formuler le problème, concevoir une solution adaptée. Quand l'agent écrit le code vite, la valeur est dans ce qu'on lui demande.",
+    "• Mes méthodes : j'ai structuré ma collaboration avec les agents de code. Analyse en amont, intentions écrites, implémentation découpée en étapes, délégation, puis relecture et validation de chaque étape. Je reste responsable du code.",
+    "• L'esprit critique : ma principale difficulté. Rester alerte, ne pas faire confiance aveuglément, vérifier autant que possible. Un texte vraisemblable n'est pas un texte exact : c'est d'ailleurs tout le sujet de Séance publique.",
+    "• Exemple du modèle juge : au contrôle à l'aveugle, sur les désaccords, c'est le juge qui appliquait la règle le plus strictement ; moi, je jugeais la cohérence d'ensemble. Il faut questionner aussi ses propres jugements et ses méthodes d'évaluation, pas seulement les résultats de l'IA.",
+    "• Idée à faire passer : je n'ai pas seulement appris des techniques. J'ai repensé ma façon de travailler et ce que je peux apporter comme développeur.",
+    "• Transition : « Et pour le projet, la suite. »",
+  ].join("\n"));
 
   // 10. V2
   s = nouvelleDiapo("CONTENU", "Bilan", "Et ensuite : la V2");

@@ -58,7 +58,7 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
 ### 3. Le problème
 
 - **Message** : les décisions communales sont publiques, mais un citoyen ordinaire n'y accède pas vraiment.
-- **À l'écran** : un grand chiffre (« 922 décisions publiées en un an dans 5 communes ») et trois cartes : **éclatée** (un sujet traverse plusieurs séances ; 4 à 44 points par séance), **écrite pour l'administration** (visas, « ratification », « pouvoir organisateur », sans vulgarisation), **qui décide ?** (écoles : la commune ; enseignement : la Communauté française ; bus scolaire : la Région wallonne).
+- **À l'écran** : un grand chiffre (« 922 décisions publiées en un an dans 5 communes ») et trois cartes : **dispersée** (un sujet traverse plusieurs séances ; 4 à 44 points par séance), **pas adaptée au public** (visas, « ratification », « pouvoir organisateur », sans vulgarisation), **quelle institution ?** (écoles : la commune ; enseignement : la Communauté française ; bus scolaire : la Région wallonne).
 - **Notes** : décret wallon du 18 mai 2022, obligation de publier ; portail Délibérations.be (iMio). Rien n'est caché, rien n'est vulgarisé.
 - **Source** : dossier 1.1 et 1.3.
 
@@ -189,6 +189,7 @@ PPTX_APPLY_THEME=<compétence pptx>/scripts/apply_theme.js \
 node scripts/build_presentation.js
 ```
 
+- Langue de tous les textes, notes comprises : français (Belgique), `fr-BE`, fixée sur le fichier produit (constante `LANGUE` du script).
 - Sortie : `dist/Presentation_jury.pptx` (ignoré par git : on versionne la source et le script, pas le fichier produit). Chaque couleur et chaque police est dans l'objet `THEME` du script.
 - Outils du poste, pas du projet : `pptxgenjs`, `react`, `react-dom`, `react-icons`, `sharp` dans `~/tools/slides/` ; `apply_theme.js` de la compétence pptx de Claude Code (dossier `~/.claude/skills/synced/…/pptx/`). Rendu de contrôle : LibreOffice Impress et les polices Carlito et Caladea (mêmes largeurs que Calibri et Cambria), installés le 10 déc. 2026.
 - Captures : `docs/presentation/captures/`, **provisoires** (réponses de la campagne de référence rejouées dans l'interface, sans appel au modèle).

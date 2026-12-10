@@ -24,6 +24,8 @@ if (!process.env.PPTX_APPLY_THEME) {
   throw new Error("Set PPTX_APPLY_THEME to the apply_theme.js of the pptx skill (see the header).");
 }
 const { applyTheme } = require(process.env.PPTX_APPLY_THEME);
+const JSZip = require(require.resolve("jszip", { paths: [require.resolve("pptxgenjs")] }));
+const fs = require("fs");
 
 const RACINE = path.resolve(__dirname, "..");
 const CAPTURES = path.join(RACINE, "docs", "presentation", "captures");
@@ -52,6 +54,7 @@ const THEME = {
 };
 const HEX = THEME.colors;
 const SURLIGNE = HEX.accent2; // text highlight takes hex only
+const LANGUE = "fr-BE"; // proofing language of every text, notes included
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
@@ -185,6 +188,18 @@ function nouvelleDiapo(masque, section, titre) {
   return slide;
 }
 
+// pptxgenjs hardcodes en-US in many places (notes, placeholders, default
+// text style), so the language is set on the written file, in every part.
+async function fixerLangue(fichier) {
+  const zip = await JSZip.loadAsync(fs.readFileSync(fichier));
+  for (const nom of Object.keys(zip.files).filter((n) => n.endsWith(".xml"))) {
+    const xml = await zip.file(nom).async("string");
+    const corrige = xml.replace(/(lang|altLang)="en-US"/g, `$1="${LANGUE}"`);
+    if (corrige !== xml) zip.file(nom, corrige);
+  }
+  fs.writeFileSync(fichier, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+}
+
 // --- Slides ---
 
 async function construire() {
@@ -240,9 +255,9 @@ async function construire() {
   texte(s, "décisions publiées en un an par cinq communes de Hesbaye", { x: MARGE, y: 3.85, w: 4.0, h: 1.0, fontSize: 20 });
   texte(s, "Délibérations.be, novembre 2025 à novembre 2026", { x: MARGE, y: 4.95, w: 4.0, h: 0.4, fontSize: 12, color: C.accent5 });
   const problemes = [
-    ["LuLayers", "Éclatée", "Un même sujet traverse plusieurs séances, de 4 à 44 points chacune."],
-    ["LuFileText", "Écrite pour l'administration", "Visas, « ratification », « pouvoir organisateur » : rien n'est caché, rien n'est vulgarisé."],
-    ["LuLandmark", "Qui décide ?", "L'école : la commune. L'enseignement : la Communauté française. Le bus scolaire : la Région."],
+    ["LuLayers", "Dispersée", "Un même sujet traverse plusieurs séances, de 4 à 44 points chacune."],
+    ["LuFileText", "Pas adaptée au public", "Visas, « ratification », « pouvoir organisateur » : rien n'est caché, rien n'est vulgarisé."],
+    ["LuLandmark", "Quelle institution ?", "L'école : la commune. L'enseignement : la Communauté française. Le bus scolaire : la Région."],
   ];
   for (const [i, [icon, titre, corps]] of problemes.entries()) {
     await carteIcone(s, { x: 5.2, y: 1.6 + i * 1.8, w: 7.53, h: 1.6, icon, titre, corps });
@@ -459,6 +474,7 @@ async function construire() {
 
   await pres.writeFile({ fileName: SORTIE });
   await applyTheme(SORTIE, THEME);
+  await fixerLangue(SORTIE);
   console.log(SORTIE);
 }
 

@@ -159,14 +159,27 @@ Une diapositive par objectif « Oral » de la grille non couvert ci-dessus, prê
 | Coûts | Journal des coûts, plafond de 20 $, coût total du projet 7,68 $ |
 | Architecture complète | Schéma `architecture.svg` du dossier |
 
-## Direction visuelle (à discuter)
+## Direction visuelle (validée par Benj le 10 déc. 2026)
 
-- **Motif proposé** : le **surlignage** de Vérifier, repris comme élément graphique (chiffres clés et mots importants surlignés), puisque c'est la promesse du projet : on voit le passage officiel.
-- Diapositives sombres pour le titre, les intercalaires et la clôture, claires pour le contenu ; captures d'écran dans un cadre arrondi, avec une ombre.
-- Palette, polices et icônes : à choisir ensemble avant de générer.
+- **Direction A, « Registre officiel »** : couleurs de l'interface (marine encre `14233C` pour les diapositives sombres et les titres, bleu `1D4F91`), jaune de surlignage `FFE45C` comme seul accent, ambre `8A4B00` pour les limites. Raison : les captures se fondent dans le deck, et le surlignage reprend la promesse du produit (on voit le passage officiel).
+- **Polices** : Cambria pour les titres, Calibri pour le texte. **Icônes** : Lucide (`react-icons/lu`), dans des cercles.
+- Diapositives sombres pour le titre et la clôture, claires pour le contenu ; captures avec une ombre.
+
+## Générer le deck
+
+```
+NODE_PATH=~/tools/slides/node_modules \
+PPTX_APPLY_THEME=<compétence pptx>/scripts/apply_theme.js \
+node scripts/build_presentation.js
+```
+
+- Sortie : `dist/Presentation_jury.pptx` (ignoré par git : on versionne la source et le script, pas le fichier produit). Chaque couleur et chaque police est dans l'objet `THEME` du script.
+- Outils du poste, pas du projet : `pptxgenjs`, `react`, `react-dom`, `react-icons`, `sharp` dans `~/tools/slides/` ; `apply_theme.js` de la compétence pptx de Claude Code (dossier `~/.claude/skills/synced/…/pptx/`). Rendu de contrôle : LibreOffice Impress et les polices Carlito et Caladea (mêmes largeurs que Calibri et Cambria), installés le 10 déc. 2026.
+- Captures : `docs/presentation/captures/`, **provisoires** (réponses de la campagne de référence rejouées dans l'interface, sans appel au modèle).
+- **Retouches à la main dans PowerPoint** : elles sont perdues à la régénération. Les reporter dans le script, ou ne retoucher à la main qu'à la toute fin.
 
 ## Restent à faire
 
-- Benj : valider le déroulé, écrire les diapositives 2 et 9, poser les questions au coach.
-- Claude : générer le PowerPoint une fois le déroulé et la direction visuelle validés ; recadrer les captures utiles.
-- Plus tard : la démo (direct ou vidéo, E14), le chiffre du soutien après le contrôle à l'aveugle, une répétition chronométrée.
+- Benj : écrire les diapositives 2 et 9 ; poser les questions au coach ; relire le deck (première simulation le 11 déc.).
+- Claude : reporter dans le script les textes de Benj et les retours de la simulation ; captures définitives (avec celles du dossier).
+- Plus tard : la démo (direct ou vidéo, E14), le chiffre du soutien après le contrôle à l'aveugle, une répétition chronométrée, éventuellement les diapositives de réserve.

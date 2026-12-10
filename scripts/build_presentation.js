@@ -287,7 +287,7 @@ async function construire() {
     await pastille(s, icon, x + 0.8, 5.15, 0.65, C.background1);
     texte(s, libelle, { x: x + 0.1, y: 5.85, w: 2.05, h: 0.5, align: "center", fontSize: 16, bold: true, color: C.text2 });
   }
-  s.addNotes("Ne sont pas visés : journalistes, élus, chercheurs. Les trois principes non négociables. Le persona n'a pas été validé par des entretiens (le dire si on le demande). Source : dossier 1.2, 1.3.");
+  s.addNotes("Origine (15 s) : « Au départ, je voulais couvrir toutes les décisions, de la commune au fédéral. J'ai resserré sur cinq communes, le conseil communal et une année, pour pouvoir garantir chaque citation plutôt que de tout couvrir à moitié. » Ne sont pas visés : journalistes, élus, chercheurs. Les trois principes non négociables. Le persona n'a pas été validé par des entretiens (le dire si on le demande). Source : dossier 1.2, 1.3.");
 
   // 5a. The solution: a chronology
   pres.addSection({ title: "La solution" });
@@ -456,7 +456,7 @@ async function construire() {
   for (const [i, [icon, titre, corps]] of chantiers.entries()) {
     await carteVerticale(s, { x: MARGE + i * 4.1, y: 1.9, w: 3.85, h: 4.0, icon, titre, corps, rang: i + 1 });
   }
-  s.addNotes("À plus long terme : une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit. Source : dossier 7.3.");
+  s.addNotes("À plus long terme : une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit. Pour boucler : « La vision d'origine reste l'horizon ; le chantier 3 en est la première étape. » Source : dossier 7.3.");
 
   // 11. Closing
   pres.addSection({ title: "Clôture" });

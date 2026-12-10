@@ -66,7 +66,7 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
 
 - **Message** : le projet sert un citoyen sans connaissance des institutions, qui veut comprendre et pouvoir remonter au texte.
 - **À l'écran** : la carte du persona et sa question, en grand : « Qu'a décidé le conseil récemment sur les écoles communales ? ». Les trois principes en pictogrammes : jamais d'invention, neutralité, vérifiabilité.
-- **Notes** : ne sont pas visés : journalistes, élus, chercheurs. Le persona n'a pas été validé par des entretiens (le dire si on vous le demande).
+- **Notes** : l'origine du projet, environ 15 s : « Au départ, je voulais couvrir toutes les décisions, de la commune au fédéral. J'ai resserré sur cinq communes, le conseil communal et une année, pour pouvoir garantir chaque citation plutôt que de tout couvrir à moitié. » (vision d'origine : `OnePager_projet.md`, 23 oct. ; cadre figé le 19 nov.). Ne sont pas visés : journalistes, élus, chercheurs. Le persona n'a pas été validé par des entretiens (le dire si on vous le demande).
 - **Source** : dossier 1.2 et 1.3, `Persona_citoyen.md`.
 
 ### 5a. La solution : une chronologie citée
@@ -152,7 +152,7 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
   1. **faire porter chaque affirmation par son passage** (le point faible mesuré) ;
   2. **garantir la liste des chronologies pour tous les sujets**, grâce à une classification des décisions faite à l'ingestion ;
   3. **couvrir plus et rester à jour** : collecte régulière, autres organes (collège, CPAS), autres communes, historique de conversation.
-- **Notes** : à plus long terme, une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit.
+- **Notes** : à plus long terme, une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit. Pour boucler avec la diapositive 4 : « La vision d'origine reste l'horizon ; le chantier 3 en est la première étape. »
 - **Source** : dossier 7.3.
 
 ### 11. Clôture

@@ -12,25 +12,42 @@
 
 **« Le modèle rédige, le code garantit, l'évaluation mesure. »** Chaque partie illustre une de ces trois phrases. La diapositive de clôture les reprend.
 
-## Déroulé (15 min 00 avec la diapositive 8 refaite, plus environ 20 s de transitions : environ 20 s de trop, à recaler)
+## Retours de la première simulation (11 déc. 2026)
 
-| # | Diapositive | Partie des consignes | Durée |
+Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck le jour même :
+
+- **Mise en contexte, storytelling** : le deck s'ouvre sur la scène du parent d'élève (ancienne diapositive 4, avec les trois principes reformulés en attentes du citoyen), puis « Qui suis-je ».
+- **Pas « senior »** : « 15 ans d'expérience ».
+- **Introduction plus rapide, moins de texte, moins d'explications** : textes des diapositives réduits à des mots-clés (chronologie, Vérifier, orientation, V2), explications passées dans les notes.
+- **Négativité** : titres reformulés (« Tout est publié : reste à le rendre lisible » ; « Pas du ressort de la commune ? L'outil oriente » ; « Ce que le jugement révèle… mesuré, donc améliorable »).
+- **Technologies et justification, points techniques vulgarisés** : nouvelle diapositive « Les briques, et pourquoi elles », en tête de Sous le capot.
+- **Vibe coder et ingénieur logiciel** : nouvelle diapositive « Avec l'IA, rester ingénieur logiciel », en tête du Bilan.
+- **En attente** : « Ce qui m'a fait grandir » à relier aux quatre soft skills du document reçu le 11 déc. (pas encore transmis).
+- **Pour l'oral, pas dans le deck** : mains dans les poches, trop de « on », débit trop rapide et trop de mots.
+
+## Déroulé (19 diapositives, environ 14 min 50)
+
+| Deck | Diapositive | Partie des consignes | Durée |
 |---|---|---|---|
 | 1 | Titre | | 0:15 |
-| 2 | Qui suis-je | Présentation personnelle | 1:00 |
-| 3 | Le problème | Problématique | 1:15 |
-| 4 | Pour qui : un parent d'élève de Hannut | Présentation du projet | 0:45 |
-| 5 | La solution, en captures (3 diapositives : chronologie, Vérifier, refus) | Solution apportée | 3:00 |
-| 6 | Où intervient l'IA, et où elle s'arrête | Utilisation de l'IA | 1:45 |
-| 7 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:30 |
-| 8 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
-| 9 | Ce qui m'a fait grandir | Soft skills, apprentissages | 2:00 |
-| 10 | Et ensuite : la V2 | V2 | 1:00 |
-| 11 | Clôture | | 0:15 |
+| 2 | Un parent d'élève, à Hannut | Présentation du projet | 0:45 |
+| 3 | Qui suis-je | Présentation personnelle | 0:45 |
+| 4 | *Transition : Le projet* | | 0:05 |
+| 5 | Tout est publié : reste à le rendre lisible | Problématique | 1:00 |
+| 6 | *Transition : La solution* | | 0:05 |
+| 7 à 9 | La solution, en captures (chronologie, Vérifier, orientation) | Solution apportée | 2:30 |
+| 10 | *Transition : Sous le capot* | | 0:05 |
+| 11 | Les briques, et pourquoi elles | Utilisation de l'IA | 1:00 |
+| 12 | L'IA cherche et rédige, le code décide | Utilisation de l'IA | 1:15 |
+| 13 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:00 |
+| 14 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
+| 15 | *Transition : Bilan* | | 0:05 |
+| 16 | Avec l'IA, rester ingénieur logiciel | Soft skills, méthode | 1:00 |
+| 17 | Ce qui m'a fait grandir | Soft skills, apprentissages | 1:45 |
+| 18 | Et ensuite : la V2 | V2 | 0:45 |
+| 19 | Clôture | | 0:15 |
 
-Soit 13 diapositives de contenu (la 5 en compte trois), environ 1 min 10 par diapositive, plus 4 diapositives de transition (voir ci-dessous), 17 en tout.
-
-**Transitions (ajoutées le 11 déc. 2026, à la demande de Benj)** : une diapositive sombre ouvre chacune des quatre parties : **Le projet** (3 et 4), **La solution** (5a à 5c), **Sous le capot** (6 à 8), **Bilan** (9 et 10). À gauche la partie qui commence (« Partie n sur 4 », titre surligné, une ligne de résumé) ; à droite le plan des quatre parties, la partie en cours en jaune, les autres atténuées. Elles aident le jury et l'orateur à se repérer. Quelques secondes chacune, à prendre sur la marge (environ 20 s sur les 30 s) : annoncer la partie et enchaîner. Les numéros de diapositive ci-dessous sont ceux du contenu, pas ceux du deck.
+Les sections ci-dessous gardent leur numérotation d'origine (contenu) ; la colonne « Deck » ci-dessus donne la position dans le fichier produit. Le texte exact de chaque diapositive fait foi dans `scripts/build_presentation.js`.
 
 ## Diapositives
 

@@ -191,10 +191,10 @@ function nouvelleDiapo(masque, section, titre) {
 // The four parts announced by the transition slides, in order: section of the
 // deck, title, and what the part covers.
 const PARTIES = [
-  ["Le projet", "Le projet", "Le problème, et pour qui"],
+  ["Le projet", "Le projet", "Des décisions publiques, à rendre lisibles"],
   ["La solution", "La solution", "En captures : chronologie, vérification, refus"],
   ["Technique", "Sous le capot", "Où intervient l'IA, et ce que le code garantit"],
-  ["Bilan", "Bilan", "Ce qui m'a fait grandir, et la suite"],
+  ["Bilan", "Bilan", "Ma façon de travailler, et la suite"],
 ];
 
 // A transition slide opens each part: the part in large on the left, the plan
@@ -258,120 +258,135 @@ async function construire() {
   texte(s, "Benjamin Lemin · Masterbadge Développeur IA · Technobel · décembre 2026", {
     x: 0.9, y: 6.3, w: 11, h: 0.4, fontSize: 15, color: C.accent4,
   });
-  s.addNotes("Accroche possible : la question du parent d'élève. Ou rien : enchaîner sur la présentation.");
+  s.addNotes("15 secondes : le titre, puis enchaîner sur la scène du parent d'élève.");
 
-  // 2. Who am I
-  s = nouvelleDiapo("CONTENU", "Ouverture", "Qui suis-je");
-  texte(s, [
-    { text: "Je ne change pas de métier : ", options: {} },
-    { text: "je fais évoluer ma façon de l'exercer.", options: { highlight: SURLIGNE } },
-  ], { x: MARGE, y: 1.45, w: UTILE, h: 0.6, fontFace: TITRES, italic: true, fontSize: 22, color: C.text2 });
-  const jalons = [
-    ["LuCode", "Depuis 2011", "Développeur web spécialisé backend, aujourd'hui senior"],
-    ["LuPresentation", "Depuis 2021", "Coaching et transmission des connaissances"],
-    ["LuGraduationCap", "2026", "De nouvelles compétences en intelligence artificielle"],
-    ["LuCombine", "Et demain", "Associer mon expérience de développeur à une utilisation maîtrisée de l'IA"],
-  ];
-  s.addShape(pres.shapes.LINE, { x: 1.9, y: 4.05, w: 9.5, h: 0, line: { color: C.accent4, width: 3 } });
-  for (const [i, [nom, quand, quoi]] of jalons.entries()) {
-    const centre = 1.9 + i * (9.5 / 3);
-    texte(s, quand, { x: centre - 1.5, y: 2.6, w: 3, h: 0.5, align: "center", fontFace: TITRES, fontSize: 22, bold: true, color: C.text2 });
-    await pastille(s, nom, centre - 0.5, 3.55, 1.0, C.accent1, HEX.lt1);
-    texte(s, quoi, { x: centre - 1.45, y: 4.8, w: 2.9, h: 1.6, align: "center", fontSize: 16 });
-  }
-  s.addNotes([
-    "Une minute. Repères, pas un texte à réciter.",
-    "• 2011 : développeur web, surtout backend. PHP, Symfony, Drupal, SQL, intégration d'API, des systèmes existants à faire vivre et moderniser.",
-    "• 2021 : je commence à coacher et à accompagner d'autres développeurs. Transmettre, expliquer, c'est devenu une partie de mon métier.",
-    "• 2026 : la formation. Deux raisons : revenir sur le marché de l'emploi avec des compétences à jour, et apprendre à utiliser l'IA de façon pertinente, en tirer vraiment parti.",
-    "• Je ne partais pas de zéro : j'avais déjà essayé le développement assisté par l'IA.",
-    "• Message : je ne change pas de métier, je change ma façon de l'exercer. Sur deux plans : développer avec l'IA, et développer des applications qui intègrent l'IA.",
-    "• Transition : « Séance publique, c'est le deuxième plan. Je commence par le problème. »",
-  ].join("\n"));
-
-  // 3. The problem
-  transition(0);
-  s = nouvelleDiapo("CONTENU", "Le projet", "Tout est publié, mais personne ne s'y retrouve");
-  texte(s, [{ text: "922", options: { highlight: SURLIGNE } }], {
-    x: MARGE, y: 1.9, w: 4.2, h: 1.6, fontFace: TITRES, fontSize: 100, bold: true, color: C.text2,
-  });
-  texte(s, "décisions publiées en un an par cinq communes de Hesbaye", { x: MARGE, y: 3.85, w: 4.0, h: 1.0, fontSize: 20 });
-  texte(s, "Délibérations.be, novembre 2025 à novembre 2026", { x: MARGE, y: 4.95, w: 4.0, h: 0.4, fontSize: 12, color: C.accent5 });
-  const problemes = [
-    ["LuLayers", "Dispersée", "Un même sujet traverse plusieurs séances, de 4 à 44 points chacune."],
-    ["LuFileText", "Pas adaptée au public", "Visas, « ratification », « pouvoir organisateur » : rien n'est caché, rien n'est vulgarisé."],
-    ["LuLandmark", "Quelle institution ?", "L'école : la commune. L'enseignement : la Communauté française. Le bus scolaire : la Région."],
-  ];
-  for (const [i, [icon, titre, corps]] of problemes.entries()) {
-    await carteIcone(s, { x: 5.2, y: 1.6 + i * 1.8, w: 7.53, h: 1.6, icon, titre, corps });
-  }
-  s.addNotes("Décret wallon du 18 mai 2022 : obligation de publier projets de décision et décisions. Portail Délibérations.be (iMio). Rien n'est caché, rien n'est vulgarisé. Source : dossier 1.1 et 1.3.");
-
-  // 4. Persona
-  s = nouvelleDiapo("CONTENU", "Le projet", "Pour qui : un parent d'élève de Hannut");
+  // 2. The scene: a parent in Hannut
+  s = nouvelleDiapo("CONTENU", "Ouverture", "Un parent d'élève, à Hannut");
   carte(s, MARGE, 1.6, 4.4, 4.9);
-  await pastille(s, "LuUser", MARGE + 0.35, 2.15, 1.1, C.accent1, HEX.lt1);
+  await pastille(s, "LuUser", MARGE + 0.35, 2.0, 1.1, C.accent1, HEX.lt1);
   texte(s, [
-    { text: "Un citoyen sans connaissance des institutions", options: { bold: true, fontSize: 18, color: C.text2, breakLine: true } },
     { text: "Il a entendu dire que « ça change à l'école ».", options: { breakLine: true } },
-    { text: "Il veut comprendre, simplement.", options: { breakLine: true } },
-    { text: "Et pouvoir remonter au texte officiel.", options: {} },
-  ], { x: MARGE + 0.35, y: 3.6, w: 3.7, h: 2.7, fontSize: 17, paraSpaceAfter: 10 });
+    { text: "Il ne connaît pas les institutions.", options: { breakLine: true } },
+    { text: "Il veut comprendre, simplement.", options: {} },
+  ], { x: MARGE + 0.35, y: 3.4, w: 3.7, h: 2.8, fontSize: 18, paraSpaceAfter: 12 });
   s.addShape(pres.shapes.ROUNDED_RECTANGULAR_CALLOUT, {
     x: 5.5, y: 1.6, w: 7.2, h: 2.4, fill: { color: C.accent1 }, line: { type: "none" },
   });
   texte(s, "« Qu'a décidé le conseil récemment sur les écoles communales ? »", {
     x: 5.9, y: 1.85, w: 6.4, h: 1.8, fontFace: TITRES, italic: true, fontSize: 28, color: C.background1, valign: "middle",
   });
-  const principes = [["LuBadgeCheck", "Jamais d'invention"], ["LuScale", "Neutralité"], ["LuEye", "Vérifiabilité"]];
-  for (const [i, [icon, libelle]] of principes.entries()) {
+  texte(s, "Ce qu'il attend", { x: 5.5, y: 4.45, w: 7.2, h: 0.4, fontSize: 16, bold: true, color: C.accent5 });
+  const attentes = [["LuBadgeCheck", "Une réponse juste"], ["LuScale", "Neutre"], ["LuEye", "Qu'il peut vérifier"]];
+  for (const [i, [icon, libelle]] of attentes.entries()) {
     const x = 5.5 + i * 2.45;
     carte(s, x, 5.0, 2.25, 1.5, C.accent4);
     await pastille(s, icon, x + 0.8, 5.15, 0.65, C.background1);
     texte(s, libelle, { x: x + 0.1, y: 5.85, w: 2.05, h: 0.5, align: "center", fontSize: 16, bold: true, color: C.text2 });
   }
-  s.addNotes("Origine (15 s) : « Au départ, je voulais couvrir toutes les décisions, de la commune au fédéral. J'ai resserré sur cinq communes, le conseil communal et une année, pour pouvoir garantir chaque citation plutôt que de tout couvrir à moitié. » Ne sont pas visés : journalistes, élus, chercheurs. Les trois principes non négociables. Le persona n'a pas été validé par des entretiens (le dire si on le demande). Source : dossier 1.2, 1.3.");
+  s.addNotes([
+    "45 secondes. Raconter, ne pas lire.",
+    "• Un parent d'élève de Hannut entend que « ça change à l'école ». Il ne sait pas qui décide, ni où chercher.",
+    "• Sa question, en langage courant : « Qu'a décidé le conseil récemment sur les écoles communales ? »",
+    "• Ce qu'il attend : une réponse juste (jamais d'invention), neutre (pas d'avis politique), qu'il peut vérifier (le texte officiel). Ce sont les trois principes du projet.",
+    "• Transition : « C'est pour lui que j'ai construit Séance publique. Avant, deux mots sur moi. »",
+  ].join("\n"));
+
+  // 3. Who am I
+  s = nouvelleDiapo("CONTENU", "Ouverture", "Qui suis-je");
+  texte(s, [
+    { text: "Je ne change pas de métier : ", options: {} },
+    { text: "je fais évoluer ma façon de l'exercer.", options: { highlight: SURLIGNE } },
+  ], { x: MARGE, y: 1.45, w: UTILE, h: 0.6, fontFace: TITRES, italic: true, fontSize: 22, color: C.text2 });
+  const jalons = [
+    ["LuCode", "Depuis 2011", "Développeur web backend, 15 ans d'expérience"],
+    ["LuPresentation", "Depuis 2021", "Coach et formateur"],
+    ["LuGraduationCap", "2026", "L'IA, en formation"],
+    ["LuCombine", "Et demain", "Mon expérience et l'IA, ensemble"],
+  ];
+  s.addShape(pres.shapes.LINE, { x: 1.9, y: 4.05, w: 9.5, h: 0, line: { color: C.accent4, width: 3 } });
+  for (const [i, [nom, quand, quoi]] of jalons.entries()) {
+    const centre = 1.9 + i * (9.5 / 3);
+    texte(s, quand, { x: centre - 1.5, y: 2.6, w: 3, h: 0.5, align: "center", fontFace: TITRES, fontSize: 22, bold: true, color: C.text2 });
+    await pastille(s, nom, centre - 0.5, 3.55, 1.0, C.accent1, HEX.lt1);
+    texte(s, quoi, { x: centre - 1.45, y: 4.8, w: 2.9, h: 1.2, align: "center", fontSize: 17 });
+  }
+  s.addNotes([
+    "45 secondes. Repères, pas un texte à réciter.",
+    "• 2011 : développeur web, surtout backend : PHP, Symfony, Drupal, SQL, intégration d'API, systèmes existants à faire vivre.",
+    "• 2021 : coach ; transmettre fait partie de mon métier.",
+    "• 2026 : la formation, pour revenir sur le marché avec des compétences à jour et tirer vraiment parti de l'IA.",
+    "• Message : développer avec l'IA, et développer des applications qui intègrent l'IA. Séance publique, c'est le second.",
+    "• Transition : « Revenons à notre parent. Pourquoi est-ce si difficile pour lui ? »",
+  ].join("\n"));
+
+  // 4. The problem
+  transition(0);
+  s = nouvelleDiapo("CONTENU", "Le projet", "Tout est publié : reste à le rendre lisible");
+  texte(s, "Depuis 2022, les communes wallonnes publient leurs décisions en ligne.", {
+    x: MARGE, y: 1.55, w: 4.2, h: 0.9, fontSize: 17, color: C.text2, bold: true,
+  });
+  texte(s, [{ text: "922", options: { highlight: SURLIGNE } }], {
+    x: MARGE, y: 2.55, w: 4.2, h: 1.6, fontFace: TITRES, fontSize: 100, bold: true, color: C.text2,
+  });
+  texte(s, "décisions en un an, pour cinq communes de Hesbaye", { x: MARGE, y: 4.4, w: 4.0, h: 0.9, fontSize: 20 });
+  const problemes = [
+    ["LuLayers", "Dispersées", "Un sujet, plusieurs séances."],
+    ["LuFileText", "Écrites pour l'administration", "« Ratification », « pouvoir organisateur »…"],
+    ["LuLandmark", "Qui décide ?", "Commune, Communauté, Région."],
+  ];
+  for (const [i, [icon, titre, corps]] of problemes.entries()) {
+    await carteIcone(s, { x: 5.2, y: 1.6 + i * 1.7, w: 7.53, h: 1.5, icon, titre, corps });
+  }
+  s.addNotes([
+    "1 minute.",
+    "• Le contexte, positif : décret wallon du 18 mai 2022, les communes publient leurs décisions sur Délibérations.be (iMio). C'est un vrai progrès de transparence.",
+    "• Mais pour notre parent : un sujet traverse plusieurs séances (4 à 44 points chacune) ; le texte est écrit pour l'administration ; et il faut savoir qui décide (l'école : la commune ; l'enseignement : la Communauté française ; le bus scolaire : la Région).",
+    "• Le projet : cinq communes, le conseil communal, une année. Au départ je voulais tout couvrir, de la commune au fédéral ; j'ai resserré pour pouvoir garantir chaque citation.",
+    "Source : dossier 1.1 à 1.3.",
+  ].join("\n"));
 
   // 5a. The solution: a chronology
   transition(1);
   s = nouvelleDiapo("CONTENU", "La solution", "Une question, une chronologie citée");
-  const etapes = [
-    "La question ne nomme pas la commune : l'outil propose les communes couvertes, sans appeler le modèle.",
-    "Une chronologie de 28 décisions sur 29 attendues, chacune datée et citée.",
-    "Le panneau Sources donne, pour chaque décision, la référence officielle.",
+  const motsCles = [
+    ["LuMessageCircleQuestion", "Langage courant"],
+    ["LuMapPin", "Commune au choix"],
+    ["LuCalendar", "Décisions datées"],
+    ["LuQuote", "Chacune citée"],
   ];
-  for (const [i, etape] of etapes.entries()) {
-    numero(s, i + 1, MARGE, 1.7 + i * 1.15);
-    texte(s, etape, { x: MARGE + 0.8, y: 1.7 + i * 1.15, w: 3.6, h: 1.05, fontSize: 15 });
+  for (const [i, [icon, libelle]] of motsCles.entries()) {
+    const y = 1.7 + i * 0.85;
+    await pastille(s, icon, MARGE, y, 0.65);
+    texte(s, libelle, { x: MARGE + 0.85, y, w: 3.5, h: 0.65, fontSize: 19, bold: true, color: C.text2, valign: "middle" });
   }
   capture(s, "choix_commune.png", MARGE, 5.15, 4.4, 4.4 * 490 / 1600);
   capture(s, "chronologie.png", 5.25, 1.6, 7.48, 7.48 * 1900 / 3000);
-  s.addNotes("La commune est détectée par le code ; sinon il la demande, sans appel au modèle, donc sans coût. Une chronologie prend environ une minute, la progression s'affiche en direct. Source : dossier 5.1 ; campagne de référence du 9 déc. (S01 : 28/29 aux trois passages).");
+  s.addNotes("La question ne nomme pas la commune : l'outil propose les communes couvertes, sans appeler le modèle, donc sans coût. Une chronologie prend environ une minute, la progression s'affiche en direct. Pour le scénario : 28 décisions citées sur 29 attendues, à chaque passage de l'évaluation. Source : dossier 5.1 ; campagne de référence du 9 déc.");
 
   // 5b. Vérifier
   s = nouvelleDiapo("CONTENU", "La solution", "Vérifier : le passage officiel, surligné");
   capture(s, "verifier.png", MARGE, 1.6, 5.2 * 950 / 878, 5.2);
   const preuves = [
-    ["LuHighlighter", "L'extrait est surligné dans son paragraphe, tiré du texte officiel, jamais du modèle."],
-    ["LuFileText", "« Page officielle » ouvre le point sur Délibérations.be."],
-    ["LuEye", "Le citoyen n'a pas à croire l'outil sur parole : il vérifie."],
+    ["LuHighlighter", "Le texte officiel, surligné"],
+    ["LuFileText", "Un clic vers Délibérations.be"],
+    ["LuEye", "Pas besoin de croire l'outil"],
   ];
   for (const [i, [icon, phrase]] of preuves.entries()) {
     await pastille(s, icon, 7.1, 2.0 + i * 1.55, 0.8);
-    texte(s, phrase, { x: 8.15, y: 1.8 + i * 1.55, w: 4.55, h: 1.2, fontSize: 17, valign: "middle" });
+    texte(s, phrase, { x: 8.15, y: 1.8 + i * 1.55, w: 4.55, h: 1.2, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
   }
-  s.addNotes("Le surlignage vient des positions trouvées par la vérification. Transition : « Comment peut-on garantir que cette citation existe vraiment ? On y revient dans deux minutes. »");
+  s.addNotes("Le surlignage vient des positions trouvées par la vérification ; l'extrait vient du texte officiel, jamais du modèle. « Page officielle » ouvre le point sur Délibérations.be. Transition : « Comment garantir que cette citation existe vraiment ? On y revient dans deux minutes. »");
 
-  // 5c. Refusal
-  s = nouvelleDiapo("CONTENU", "La solution", "Un refus utile plutôt qu'une invention");
+  // 5c. Orientation when the answer is elsewhere
+  s = nouvelleDiapo("CONTENU", "La solution", "Pas du ressort de la commune ? L'outil oriente");
   const raisons = [
-    ["LuCompass", "Il indique le niveau de pouvoir compétent et l'organisme, avec sa source."],
-    ["LuShieldCheck", "Son texte est composé par le code, à partir d'une table de 17 sujets sourcés."],
-    ["LuCircleAlert", "Aucune citation : aucune décision du conseil ne répond."],
+    ["LuCompass", "Le bon niveau de pouvoir"],
+    ["LuLandmark", "L'organisme et sa source"],
+    ["LuShieldCheck", "Rien d'inventé"],
   ];
   for (const [i, [icon, phrase]] of raisons.entries()) {
     await pastille(s, icon, MARGE, 2.0 + i * 1.5, 0.8, C.accent6, HEX.accent3);
-    texte(s, phrase, { x: MARGE + 1.0, y: 1.8 + i * 1.5, w: 3.4, h: 1.2, fontSize: 16, valign: "middle" });
+    texte(s, phrase, { x: MARGE + 1.0, y: 1.8 + i * 1.5, w: 3.6, h: 1.2, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
   }
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
     x: 6.33, y: 1.7, w: 6.4, h: 0.75, rectRadius: 0.12, fill: { color: C.accent1 }, line: { type: "none" },
@@ -380,22 +395,46 @@ async function construire() {
     x: 6.53, y: 1.7, w: 6.0, h: 0.75, fontSize: 15, color: C.background1, valign: "middle",
   });
   capture(s, "refus.png", 5.33, 2.75, 7.4, 7.4 * 531 / 1600);
-  s.addNotes("Le modèle choisit seulement le motif du refus ; le texte est un gabarit du code. Mieux vaut un refus qu'une invention. Source : dossier 5.1, 5.2.");
+  s.addNotes("Le transport scolaire relève de la Région wallonne : l'outil le dit, nomme l'organisme et donne sa page officielle. Ce texte est composé par le code, à partir d'une table de 17 sujets sourcés ; le modèle choisit seulement le motif. Aucune citation, puisqu'aucune décision du conseil ne répond. Source : dossier 5.1, 5.2.");
 
-  // 6. Where AI steps in
+  // 6a. The technologies, and why
   transition(2);
+  s = nouvelleDiapo("CONTENU", "Technique", "Les briques, et pourquoi elles");
+  const briques = [
+    ["LuCode", "Python et FastAPI", "Le langage de l'IA ; une seule application pour l'interface et l'API."],
+    ["LuBot", "Claude Haiku 5.5", "Le modèle le plus rapide et le moins cher : un demi-centime par question."],
+    ["LuSearch", "Qwen3, en local", "Cherche par le sens, pas par les mots. Gratuit, sur ma machine."],
+    ["LuDatabase", "ChromaDB", "Retrouve en un instant les passages proches de la question."],
+    ["LuBraces", "Pydantic", "Contrôle la forme de tout ce que renvoie le modèle."],
+    ["LuContainer", "Docker", "Le même environnement partout ; les tests passent aussi dans le conteneur."],
+  ];
+  for (const [i, [icon, titre, corps]] of briques.entries()) {
+    await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.6 + Math.floor(i / 2) * 1.65, w: 5.97, h: 1.45, icon, titre, corps });
+  }
+  s.addNotes([
+    "1 minute. Une phrase par brique, en langage simple.",
+    "• Python 3.14 avec uv (environnement et dépendances verrouillées) ; FastAPI sert l'interface, l'API JSON, la progression en direct et le serveur MCP.",
+    "• Claude Haiku 5.5 : le compte Anthropic est fourni par la formation ; dans la gamme, Haiku est le plus rapide et le moins cher, et Sonnet n'a pas fait mieux sur le jeu de test.",
+    "• Embeddings Qwen3-Embedding-0.6B : un texte devient une liste de nombres qui représente son sens ; deux textes proches ont des nombres proches. Modèle multilingue, gratuit, exécuté en local : aucun texte ne sort pour l'indexation.",
+    "• ChromaDB : la base qui range ces vecteurs et retrouve les plus proches de la question, avec un filtre par commune.",
+    "• Pydantic : la réponse du modèle est une sortie structurée (un schéma JSON) ; Pydantic la valide avant tout affichage.",
+    "• Docker : une image reproductible ; les 399 tests passent dans le conteneur (make docker-test).",
+    "Source : dossier 4.2 et 4.3.",
+  ].join("\n"));
+
+  // 6b. Where AI steps in
   s = nouvelleDiapo("CONTENU", "Technique", "L'IA cherche et rédige, le code décide de ce qui s'affiche");
   const blocs = [
-    ["LuSearch", "Recherche sémantique", "Embeddings Qwen3, calculés en local : « école » retrouve aussi « enseignement fondamental » ou « accueil temps libre ».", false],
-    ["LuBot", "Agent", "Claude Haiku 5.5 et quatre outils : il choisit ses recherches et rédige la réponse.", false],
-    ["LuShieldCheck", "Code", "Il vérifie chaque citation, construit les références et compose les refus.", true],
+    ["LuSearch", "Recherche sémantique", "« École » retrouve aussi « enseignement fondamental ».", false],
+    ["LuBot", "Agent", "Il choisit ses recherches et rédige la réponse.", false],
+    ["LuShieldCheck", "Code", "Il vérifie chaque citation et compose les refus.", true],
   ];
   for (const [i, [icon, titre, corps, sombre]] of blocs.entries()) {
     const x = MARGE + i * 4.2;
     carte(s, x, 1.6, 3.7, 2.65, sombre ? C.text2 : C.background1);
     await pastille(s, icon, x + 0.3, 1.85, 0.75, sombre ? C.accent1 : C.accent4, sombre ? HEX.lt1 : HEX.accent1);
     texte(s, titre, { x: x + 1.2, y: 1.85, w: 2.3, h: 0.75, fontSize: 19, bold: true, valign: "middle", color: sombre ? C.background1 : C.text2 });
-    texte(s, corps, { x: x + 0.3, y: 2.8, w: 3.1, h: 1.6, fontSize: 15, color: sombre ? C.background1 : C.text1 });
+    texte(s, corps, { x: x + 0.3, y: 2.8, w: 3.1, h: 1.6, fontSize: 17, color: sombre ? C.background1 : C.text1 });
     if (i < 2) s.addImage({ data: await icone("LuArrowRight", HEX.accent5), x: x + 3.76, y: 2.83, w: 0.42, h: 0.42 });
   }
   carte(s, MARGE, 4.6, UTILE, 1.85, C.accent4);
@@ -403,7 +442,7 @@ async function construire() {
   texte(s, [{ text: "Une consigne oriente le modèle, elle ne le contraint pas.", options: { highlight: SURLIGNE } }], {
     x: MARGE + 1.55, y: 4.8, w: 10.2, h: 0.6, fontFace: TITRES, italic: true, fontSize: 24, color: C.text2,
   });
-  texte(s, "Décisions citées pour le scénario, sur 29 : 13, 24 puis 13 avec des consignes seules ; 28 quand le code complète la liste.", {
+  texte(s, "Scénario : 13, 24, puis 13 décisions sur 29 avec les seules consignes ; 28 quand le code complète la liste.", {
     x: MARGE + 1.55, y: 5.5, w: 10.2, h: 0.8, fontSize: 16,
   });
   s.addNotes("Pourquoi un LLM : le citoyen écrit « école », le procès-verbal « enseignement fondamental » ; il veut une réponse courte. Pourquoi Haiku : le moins cher (environ un demi-centime par question), assez bon, comparé à Sonnet sans gain mesurable. La leçon : le modèle écartait des décisions qu'il avait toutes reçues ; une consigne stricte n'a pas suffi ; le code complète la liste. Boucle d'agent écrite à la main, sans framework (ADR 0003, 0004).");
@@ -473,10 +512,10 @@ async function construire() {
   const largeurDroite = LARGEUR - MARGE - droite;
   carte(s, droite, 2.55, largeurDroite, 4.15, C.accent6);
   await pastille(s, "LuScale", droite + 0.3, 2.75, 0.6, C.background1, HEX.accent3);
-  texte(s, "Il faut juger", { x: droite + 1.1, y: 2.75, w: 4.0, h: 0.6, fontSize: 20, bold: true, color: C.accent3, valign: "middle" });
+  texte(s, "Ce que le jugement révèle", { x: droite + 1.1, y: 2.75, w: 4.0, h: 0.6, fontSize: 20, bold: true, color: C.accent3, valign: "middle" });
   texte(s, [
     { text: "Le passage cité dit-il tout ce que dit la phrase ? ", options: { bold: true, color: C.text2 } },
-    { text: "Moins d'une fois sur deux.", options: { bold: true, color: C.accent3 } },
+    { text: "Moins d'une fois sur deux : mesuré, donc améliorable.", options: { bold: true, color: C.accent3 } },
   ], { x: droite + 0.3, y: 3.45, w: largeurDroite - 0.6, h: 0.75, fontSize: 17, valign: "middle" });
   carte(s, droite + 0.3, 4.3, largeurDroite - 0.6, 1.65);
   texte(s, [
@@ -500,8 +539,43 @@ async function construire() {
     "• Chiffres : 48 % par le juge seul sur la campagne de référence, 40 % main et juge sur celle du 7 déc. ; pas comparables tels quels, d'où « moins d'une fois sur deux ».",
   ].join("\n"));
 
-  // 9. What I learned
+  // 9a. Building with AI, as an engineer
   transition(3);
+  s = nouvelleDiapo("CONTENU", "Bilan", "Avec l'IA, rester ingénieur logiciel");
+  carte(s, MARGE, 1.6, 4.3, 4.9, C.accent4);
+  await pastille(s, "LuWandSparkles", MARGE + 0.35, 1.9, 0.8, C.background1, HEX.accent5);
+  texte(s, "Générer du code", { x: MARGE + 1.35, y: 1.9, w: 2.8, h: 0.8, fontSize: 20, bold: true, color: C.accent5, valign: "middle" });
+  texte(s, [
+    { text: "Décrire, générer, accepter.", options: { breakLine: true } },
+    { text: "Le code arrive vite.", options: { breakLine: true } },
+    { text: "Il a l'air de marcher.", options: {} },
+  ], { x: MARGE + 0.35, y: 3.0, w: 3.6, h: 3.2, fontSize: 18, color: C.accent5, paraSpaceAfter: 14 });
+  const preuvesIngenieur = [
+    ["LuClipboardList", "Cadrer d'abord", "Périmètre, persona, 4 décisions d'architecture écrites"],
+    ["LuGitCommitHorizontal", "Avancer par étapes", "17 étapes, chacune relue et validée par moi"],
+    ["LuTestTube", "Tester", "399 tests automatiques, sans appel payant"],
+    ["LuListChecks", "Mesurer", "31 cas passés trois fois, juge contrôlé à l'aveugle"],
+    ["LuShieldCheck", "Sécuriser", "Injections testées, risques OWASP passés en revue"],
+  ];
+  for (const [i, [icon, titre, corps]] of preuvesIngenieur.entries()) {
+    const y = 1.6 + i * 1.0;
+    carte(s, 5.2, y, 7.53, 0.88);
+    await pastille(s, icon, 5.4, y + 0.12, 0.64);
+    texte(s, [
+      { text: `${titre} : `, options: { bold: true, color: C.text2 } },
+      { text: corps, options: {} },
+    ], { x: 6.25, y, w: 6.3, h: 0.88, fontSize: 16, valign: "middle" });
+  }
+  s.addNotes([
+    "1 minute.",
+    "• À gauche, le « vibe coding » : on décrit, l'IA génère, on accepte. C'est rapide, ça a l'air de marcher, mais personne ne sait vraiment pourquoi, ni quand ça casse.",
+    "• À droite, ce que j'ai fait sur Séance publique, avec l'IA comme outil et pas comme pilote :",
+    "• cadrer d'abord (périmètre, persona, ADR 0001 à 0004) ; avancer en 17 étapes (E0 à E16), un commit par étape relu par moi ;",
+    "• tester (399 tests, avec un faux modèle, donc gratuits et reproductibles) ; mesurer (31 cas × 3, modèle juge calibré puis contrôlé à l'aveugle) ; sécuriser (pièges d'injection, revue OWASP LLM 2026).",
+    "• Idée à faire passer : l'IA écrit vite ; la valeur de l'ingénieur est dans ce qu'il lui demande, et dans ce qu'il vérifie.",
+  ].join("\n"));
+
+  // 9b. What I learned
   s = nouvelleDiapo("CONTENU", "Bilan", "Ce qui m'a fait grandir");
   const lecons = [
     ["LuSparkles", "Repenser mon rapport à l'IA", "Découvrir la richesse de son écosystème et comprendre les limites de son autonomie."],
@@ -526,9 +600,9 @@ async function construire() {
   // 10. V2
   s = nouvelleDiapo("CONTENU", "Bilan", "Et ensuite : la V2");
   const chantiers = [
-    ["LuTimer", "Une réponse qui s'affiche au fil de l'eau", "Chaque décision apparaît dès qu'elle est vérifiée, au lieu d'attendre jusqu'à une minute la chronologie entière."],
-    ["LuListChecks", "Des chronologies complètes pour tous les sujets", "Classer les décisions à l'ingestion, pour que le code garantisse la liste quel que soit le sujet."],
-    ["LuRefreshCw", "Une collecte régulière", "Reprendre automatiquement les nouvelles séances et les passages masqués après coup par les communes : « récemment » reste vrai."],
+    ["LuTimer", "Une réponse qui s'affiche au fil de l'eau", "Chaque décision s'affiche dès qu'elle est vérifiée."],
+    ["LuListChecks", "Des chronologies complètes pour tous les sujets", "Le code garantit la liste, quel que soit le sujet."],
+    ["LuRefreshCw", "Une collecte régulière", "Nouvelles séances et masquages repris automatiquement."],
   ];
   for (const [i, [icon, titre, corps]] of chantiers.entries()) {
     await carteVerticale(s, { x: MARGE + i * 4.1, y: 1.9, w: 3.85, h: 4.0, icon, titre, corps, rang: i + 1 });

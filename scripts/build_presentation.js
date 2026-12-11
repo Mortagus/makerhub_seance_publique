@@ -184,16 +184,31 @@ function capture(slide, fichier, x, y, w, h) {
 }
 
 // Every slide states that the work was done with AI: the decisions are the
-// author's, a large part of the production is Claude Code's. The icons are
-// rendered once, at the start of construire(), since this function is sync.
+// author's, a large part of the production is Claude Code's. The pictogram is
+// UQAC's level 3, "Assistance partagée" (free to use, unmodified; source on the
+// closing slide). Black on transparent: on dark slides it sits on a white pill.
 const MENTION_IA = "Réalisé avec l'IA (Claude Code) · décisions et relecture : Benjamin Lemin";
-const iconesIA = {};
+const PICTO_IA = { fichier: "picto_iag_assistance_partagee.png", largeurPx: 272, hauteurPx: 152 };
+const SOURCE_PICTO_IA = "https://www.uqac.ca/ressourcespedago/iag/";
 
 function mentionIA(slide, sombre) {
-  const largeur = 6.2;
+  const hauteur = 0.32;
+  const largeurPicto = hauteur * PICTO_IA.largeurPx / PICTO_IA.hauteurPx;
+  const largeur = 6.6;
   const x = (LARGEUR - largeur) / 2;
-  slide.addImage({ data: sombre ? iconesIA.sombre : iconesIA.clair, x, y: 7.03, w: 0.22, h: 0.22 });
-  texte(slide, MENTION_IA, { x: x + 0.3, y: 7.0, w: largeur - 0.3, h: 0.3, fontSize: 10, color: sombre ? C.accent4 : C.accent5, valign: "middle" });
+  const y = 6.99;
+  if (sombre) {
+    slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+      x: x - 0.04, y: y - 0.02, w: largeurPicto + 0.08, h: hauteur + 0.04, rectRadius: 0.18, fill: { color: C.background1 }, line: { type: "none" },
+    });
+  }
+  slide.addImage({
+    path: path.join(PRESENTATION, PICTO_IA.fichier), x, y, w: largeurPicto, h: hauteur,
+    altText: "Pictogramme UQAC : assistance partagée avec l'IA générative", hyperlink: { url: SOURCE_PICTO_IA },
+  });
+  texte(slide, MENTION_IA, {
+    x: x + largeurPicto + 0.15, y, w: largeur - largeurPicto - 0.15, h: hauteur, fontSize: 10, color: sombre ? C.accent4 : C.accent5, valign: "middle",
+  });
 }
 
 function nouvelleDiapo(masque, section, titre) {
@@ -261,9 +276,6 @@ async function fixerLangue(fichier) {
 // --- Slides ---
 
 async function construire() {
-  iconesIA.clair = await icone("LuSparkles", HEX.accent5);
-  iconesIA.sombre = await icone("LuSparkles", HEX.accent4);
-
   // 1. Title
   pres.addSection({ title: "Ouverture" });
   let s = nouvelleDiapo("SOMBRE", "Ouverture");
@@ -700,6 +712,10 @@ async function construire() {
   texte(s, [{ text: "github.com/Mortagus/makerhub_seance_publique", options: { hyperlink: { url: "https://github.com/Mortagus/makerhub_seance_publique" }, color: C.accent4 } }], {
     x: 0.9, y: 5.8, w: 11, h: 0.4, fontSize: 16,
   });
+  texte(s, [
+    { text: "Pictogramme et définition du niveau « Assistance partagée » : UQAC, ", options: {} },
+    { text: "uqac.ca/ressourcespedago/iag", options: { hyperlink: { url: SOURCE_PICTO_IA }, color: C.accent4 } },
+  ], { x: 0.9, y: 6.45, w: 11, h: 0.35, fontSize: 12, color: C.accent4 });
 
   await pres.writeFile({ fileName: SORTIE });
   await applyTheme(SORTIE, THEME);

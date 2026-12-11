@@ -575,25 +575,24 @@ async function construire() {
     "• Idée à faire passer : l'IA écrit vite ; la valeur de l'ingénieur est dans ce qu'il lui demande, et dans ce qu'il vérifie.",
   ].join("\n"));
 
-  // 9b. What I learned
+  // 9b. What I learned: four soft skills, shown in the project
   s = nouvelleDiapo("CONTENU", "Bilan", "Ce qui m'a fait grandir");
-  const lecons = [
-    ["LuSparkles", "Repenser mon rapport à l'IA", "Découvrir la richesse de son écosystème et comprendre les limites de son autonomie."],
-    ["LuBrain", "Revaloriser l'analyse", "Comprendre les systèmes, formuler les problèmes et concevoir les solutions."],
-    ["LuWorkflow", "Faire évoluer mes méthodes de travail", "Structurer, communiquer, déléguer et conserver la maîtrise du développement."],
-    ["LuScanSearch", "Renforcer mon esprit critique", "Ne pas confondre vraisemblance et exactitude. Vérifier, mesurer et questionner."],
+  const softSkills = [
+    ["LuScanSearch", "Esprit critique", "« approuve » trouvé dans « désapprouve » : la règle du mot entier. Un juge contrôlé à l'aveugle avant de lui confier l'évaluation."],
+    ["LuSparkles", "Agilité d'apprentissage", "Python, RAG, agents, évaluation d'un modèle : appris en formation, appliqués dans un projet complet."],
+    ["LuWorkflow", "Sens de l'organisation", "17 étapes planifiées et datées, chacune relue avant la suivante ; une note de reprise à chaque séance."],
+    ["LuBrain", "Orienté solution", "Le modèle oubliait des décisions : le code complète la liste, de 13 à 28 sur 29."],
   ];
-  for (const [i, [icon, titre, corps]] of lecons.entries()) {
+  for (const [i, [icon, titre, corps]] of softSkills.entries()) {
     await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.7 + Math.floor(i / 2) * 2.5, w: 5.97, h: 2.2, icon, titre, corps });
   }
+  texte(s, "Soft skills du référentiel Technobel, chacun montré dans le projet", { x: MARGE, y: 6.62, w: 8.0, h: 0.3, fontSize: 11, color: C.accent5 });
   s.addNotes([
-    "Deux minutes, environ 30 secondes par carte. Repères, pas un texte à réciter.",
-    "• Mon rapport à l'IA : ma plus grande surprise, c'est la quantité et la diversité des outils qu'on peut brancher sur l'IA. Et, en même temps, elle est moins autonome que je l'imaginais. Rappel de la diapo sur l'IA : une consigne oriente le modèle, elle ne le contraint pas.",
-    "• L'analyse : connaître un langage reste important, mais ce qui pèse de plus en plus, ce sont les compétences transversales. Comprendre le système, bien formuler le problème, concevoir une solution adaptée. Quand l'agent écrit le code vite, la valeur est dans ce qu'on lui demande.",
-    "• Mes méthodes : j'ai structuré ma collaboration avec les agents de code. Analyse en amont, intentions écrites, implémentation découpée en étapes, délégation, puis relecture et validation de chaque étape. Je reste responsable du code.",
-    "• L'esprit critique : ma principale difficulté. Rester alerte, ne pas faire confiance aveuglément, vérifier autant que possible. Un texte vraisemblable n'est pas un texte exact : c'est d'ailleurs tout le sujet de Séance publique.",
-    "• Exemple du modèle juge : au contrôle à l'aveugle, sur les désaccords, c'est le juge qui appliquait la règle le plus strictement ; moi, je jugeais la cohérence d'ensemble. Il faut questionner aussi ses propres jugements et ses méthodes d'évaluation, pas seulement les résultats de l'IA.",
-    "• Idée à faire passer : je n'ai pas seulement appris des techniques. J'ai repensé ma façon de travailler et ce que je peux apporter comme développeur.",
+    "1 min 45, environ 25 secondes par carte. Pour chacune : ce que c'est, où je l'ai montré, ce que j'en fais dans mon métier.",
+    "• Esprit critique (analyser, recouper, vérifier ses sources) : ma principale difficulté, rester alerte. Un texte vraisemblable n'est pas un texte exact, c'est tout le sujet de Séance publique. La vérification trouvait « approuve le budget » dans « désapprouve le budget » : d'où la règle du mot entier. Et le modèle juge n'a été utilisé qu'après un contrôle à l'aveugle ; sur les désaccords, c'est lui qui appliquait la règle le plus strictement. Questionner aussi ses propres jugements. Dans mon métier : relire le code généré, ne pas croire un résultat parce qu'il a l'air juste.",
+    "• Agilité d'apprentissage (savoir ce qui est pertinent d'apprendre) : ma plus grande surprise, la richesse de l'écosystème qu'on peut brancher sur l'IA ; et en même temps, elle est moins autonome que je l'imaginais. Python, RAG, agents, évaluation : appris en formation, appliqués de bout en bout. Dans mon métier : une veille ciblée, apprendre ce qui sert le projet.",
+    "• Sens de l'organisation (planifier dans un délai) : le plan E0 à E16, daté, un commit par étape relu et validé par moi, une note de reprise à chaque séance. Le travail avec les agents de code est structuré : analyse en amont, intentions écrites, délégation, relecture. Je reste responsable du code. Dans mon métier : découper, et rendre un projet transmissible.",
+    "• Orienté solution (mobiliser les ressources pour résoudre) : quand une consigne stricte n'a pas suffi (13, 24, puis 13 décisions sur 29), j'ai déplacé la responsabilité vers le code, qui complète la liste (28 sur 29). Connaître un langage reste utile, mais la valeur est de plus en plus dans l'analyse : comprendre le système, formuler le problème, concevoir la solution. Dans mon métier : résoudre par la conception, pas par l'insistance.",
     "• Transition : « Et pour le projet, la suite. »",
   ].join("\n"));
 

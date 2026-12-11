@@ -22,7 +22,7 @@ Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck
 - **Négativité** : titres reformulés (« Tout est publié : reste à le rendre lisible » ; « Pas du ressort de la commune ? L'outil oriente » ; « Ce que le jugement révèle… mesuré, donc améliorable »).
 - **Technologies et justification, points techniques vulgarisés** : nouvelle diapositive « Les briques, et pourquoi elles », en tête de Sous le capot.
 - **Vibe coder et ingénieur logiciel** : nouvelle diapositive « Avec l'IA, rester ingénieur logiciel », en tête du Bilan.
-- **En attente** : « Ce qui m'a fait grandir » à relier aux quatre soft skills du document reçu le 11 déc. (pas encore transmis).
+- **« Ce qui m'a fait grandir » trop superficiel** : refaite autour de quatre soft skills du référentiel Technobel (`prive/Softskills.pdf`, 13 soft skills, choix de Benj) : esprit critique, agilité d'apprentissage, sens de l'organisation, orienté solution. À l'écran, une preuve tirée du projet ; dans les notes, la définition, la démonstration et la projection dans le métier (critères d'attribution du référentiel).
 - **Pour l'oral, pas dans le deck** : mains dans les poches, trop de « on », débit trop rapide et trop de mots.
 
 ## Déroulé (19 diapositives, environ 14 min 50)
@@ -149,21 +149,16 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
 
 ### 9. Ce qui m'a fait grandir
 
-- **Message** : la formation ne m'a pas seulement donné des compétences techniques ; elle m'a fait repenser ma façon de travailler et ce que je peux apporter comme développeur.
-- **À l'écran** : quatre cartes avec une icône, un titre et une phrase :
-  - **Repenser mon rapport à l'IA** : découvrir la richesse de son écosystème et comprendre les limites de son autonomie ;
-  - **Revaloriser l'analyse** : comprendre les systèmes, formuler les problèmes et concevoir les solutions ;
-  - **Faire évoluer mes méthodes de travail** : structurer, communiquer, déléguer et conserver la maîtrise du développement ;
-  - **Renforcer mon esprit critique** : ne pas confondre vraisemblance et exactitude ; vérifier, mesurer et questionner.
-- **Notes** (deux minutes, environ 30 s par carte, repères) :
-  - rapport à l'IA : ma plus grande surprise, la quantité et la diversité des outils qu'on peut brancher sur l'IA ; en même temps, elle est moins autonome que je l'imaginais (rappel de la diapositive 6 : une consigne oriente, elle ne contraint pas) ;
-  - analyse : connaître un langage reste important, mais les compétences transversales pèsent de plus en plus (comprendre le système, formuler le problème, concevoir une solution adaptée) ; quand l'agent écrit vite, la valeur est dans ce qu'on lui demande ;
-  - méthodes : collaboration structurée avec les agents de code : analyse en amont, intentions écrites, implémentation découpée, délégation, relecture et validation de chaque étape ; je reste responsable du code ;
-  - esprit critique : ma principale difficulté, rester alerte et vérifier autant que possible ; un texte vraisemblable n'est pas un texte exact, c'est tout le sujet de Séance publique ;
-  - exemple du modèle juge : au contrôle à l'aveugle, sur les désaccords, c'est le juge qui appliquait la règle le plus strictement, moi je jugeais la cohérence d'ensemble ; questionner aussi ses propres jugements et méthodes d'évaluation, pas seulement les résultats de l'IA ;
-  - idée à faire passer : le message ci-dessus ;
-  - transition : « Et pour le projet, la suite. »
-- **Source** : réflexions de Benj (10 déc. 2026) ; contrôle à l'aveugle du 8 déc. (`Reprise.md`).
+> Refaite le 11 déc. 2026 après la première simulation (« trop superficiel, plus de concret, faire le lien avec les soft skills »). Le texte exact est dans le script ; ci-dessous, le choix et les preuves.
+
+- **Message** : quatre soft skills du référentiel Technobel, chacun démontré dans le projet.
+- **Critères d'attribution du référentiel** (`prive/Softskills.pdf`) : savoir le définir, l'avoir démontré, congruence entre le dire et le montrer, projection dans le métier.
+- **Les quatre cartes** (choix de Benj, 11 déc.) :
+  - **Esprit critique** : la règle du mot entier (« approuve » dans « désapprouve ») ; le juge contrôlé à l'aveugle avant de lui confier l'évaluation ;
+  - **Agilité d'apprentissage** : Python, RAG, agents, évaluation d'un modèle, appris en formation et appliqués de bout en bout ;
+  - **Sens de l'organisation** : 17 étapes planifiées et datées, chacune relue ; une note de reprise à chaque séance ;
+  - **Orienté solution** : le modèle oubliait des décisions ; le code complète la liste (13 → 28 sur 29).
+- **Notes** : les réflexions de Benj du 10 déc. (rapport à l'IA, analyse, méthodes, esprit critique) réparties dans ces quatre cartes, plus la projection de chacune dans le métier.
 
 ### 10. Et ensuite : la V2
 

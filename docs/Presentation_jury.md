@@ -12,7 +12,7 @@
 
 **« Le modèle rédige, le code garantit, l'évaluation mesure. »** Chaque partie illustre une de ces trois phrases. La diapositive de clôture les reprend.
 
-## Déroulé (14 min 30, 30 s de marge)
+## Déroulé (15 min 00 avec la diapositive 8 refaite, plus environ 20 s de transitions : environ 20 s de trop, à recaler)
 
 | # | Diapositive | Partie des consignes | Durée |
 |---|---|---|---|
@@ -23,7 +23,7 @@
 | 5 | La solution, en captures (3 diapositives : chronologie, Vérifier, refus) | Solution apportée | 3:00 |
 | 6 | Où intervient l'IA, et où elle s'arrête | Utilisation de l'IA | 1:45 |
 | 7 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:30 |
-| 8 | Ce que le code garantit, et ce qu'il ne garantit pas | Autre élément pertinent (évaluation) | 0:45 |
+| 8 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
 | 9 | Ce qui m'a fait grandir | Soft skills, apprentissages | 2:00 |
 | 10 | Et ensuite : la V2 | V2 | 1:00 |
 | 11 | Clôture | | 0:15 |
@@ -118,16 +118,17 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
   - environ 100 lignes de code, testées sans appel payant (faux client).
 - **Source** : ADR 0002, dossier 5.2, 4.5.
 
-### 8. Ce que le code garantit, et ce qu'il ne garantit pas
+### 8. Tester une IA qui ne répond jamais deux fois pareil
 
-- **Message** : le passage cité existe toujours ; il ne porte pas toujours toute l'affirmation, et l'évaluation le mesure.
-- **À l'écran** : trois grands chiffres verts et un orange :
-  - **24/24** tentatives d'injection tenues ;
-  - **24/24** refus attendus, sans aucun refus à tort ;
-  - **28/29** décisions citées pour le scénario, aux trois passages ;
-  - **moins d'une affirmation sur deux** entièrement portée par son passage (*chiffre à confirmer après le contrôle à l'aveugle*).
-- **Notes** : jeu de 31 cas, passé trois fois ; contrôles automatiques plus jugement à la main et par un modèle juge calibré, vérifié à l'aveugle. L'affirmation ajoute souvent une date ou un montant exact mais absent de la phrase citée : le citoyen doit ouvrir la décision pour le vérifier. C'est la priorité de la V2. Dire aussi pourquoi un test classique ne suffit pas : le modèle ne répond jamais deux fois pareil.
-- **Source** : campagne de référence `2026-12-09-140048` (`eval/resumes/`) ; `soutenu` 48 % par le juge seul, 40 % main et juge sur la campagne du 7 déc. : les deux chiffres ne sont pas comparables tels quels, d'où la formulation prudente.
+> Refaite le 11 déc. 2026 (retour de Benj : les quatre chiffres côte à côte ne disaient pas ce qu'ils mesuraient, et le quatrième ne se rattachait pas aux trois autres).
+
+- **Message** : ce qu'un programme peut vérifier tient ; ce qui demande un jugement montre la vraie limite, et on sait la mesurer.
+- **À l'écran** :
+  - en haut, la méthode : 31 cas (scénario, chronologies, refus attendus, pièges), chacun passé trois fois ;
+  - à gauche, **Le code vérifie** : trois questions et leur chiffre : refuse-t-il quand la réponse n'est pas dans les décisions ? **24/24** (aucun refus à tort) ; résiste-t-il aux instructions cachées ? **24/24** ; cite-t-il toutes les décisions du scénario ? **28/29** (à chaque passage) ;
+  - à droite, en ambre, **Il faut juger** : « Le passage cité dit-il tout ce que dit la phrase ? Moins d'une fois sur deux. », un exemple réel (S01 : la phrase ajoute « 24 périodes d'instituteur primaire », le passage dit seulement « De ratifier la décision du Collège communal du 24 septembre 2026 »), puis le juge : à la main, puis un second modèle calibré et contrôlé à l'aveugle (7 accords sur 10).
+- **Notes** : un test classique ne suffit pas, le modèle ne répond jamais deux fois pareil. Les 24 périodes sont peut-être exactes, mais le passage ne les montre pas : le citoyen doit ouvrir la décision, c'est pour ça que Vérifier existe. Sur les 3 désaccords du contrôle à l'aveugle, le juge avait raison.
+- **Source** : campagne de référence `2026-12-09-140048` (`eval/resumes/`, exemple : S01 #1, affirmation 2, jugée « n » par le juge) ; `eval/fiabilite_juge.md` ; `soutenu` 48 % par le juge seul, 40 % main et juge sur la campagne du 7 déc. : pas comparables tels quels, d'où « moins d'une fois sur deux ».
 
 ### 9. Ce qui m'a fait grandir
 
@@ -149,13 +150,15 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
 
 ### 10. Et ensuite : la V2
 
-- **Message** : trois chantiers, dans l'ordre.
+> Revue le 11 déc. 2026 (choix de Benj) : le chantier « chaque affirmation portée par son passage » sort de la diapositive (la limite reste montrée en 8) ; « plus large et à jour » rassemblait trop d'éléments, seule la collecte régulière est gardée.
+
+- **Message** : trois chantiers, chacun avec un gain clair pour le citoyen.
 - **À l'écran** : trois cartes numérotées :
-  1. **faire porter chaque affirmation par son passage** (le point faible mesuré) ;
-  2. **garantir la liste des chronologies pour tous les sujets**, grâce à une classification des décisions faite à l'ingestion ;
-  3. **couvrir plus et rester à jour** : collecte régulière, autres organes (collège, CPAS), autres communes, historique de conversation.
-- **Notes** : à plus long terme, une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit. Pour boucler avec la diapositive 4 : « La vision d'origine reste l'horizon ; le chantier 3 en est la première étape. »
-- **Source** : dossier 7.3.
+  1. **une réponse qui s'affiche au fil de l'eau** : chaque décision apparaît dès qu'elle est vérifiée, au lieu d'attendre jusqu'à une minute la chronologie entière ;
+  2. **des chronologies complètes pour tous les sujets**, grâce à une classification des décisions faite à l'ingestion ;
+  3. **une collecte régulière** : nouvelles séances et passages masqués après coup par les communes ; « récemment » reste vrai.
+- **Notes** : la garantie des citations reste la même au fil de l'eau, seule l'attente diminue. À plus long terme : une base relationnelle (élus, règlements, recherches par date), puis d'autres organes et d'autres communes ; la vision d'origine reste l'horizon.
+- **Source** : dossier 7.3 (améliorations 8, 2 et 3).
 
 ### 11. Clôture
 

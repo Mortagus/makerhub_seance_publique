@@ -438,33 +438,67 @@ async function construire() {
   ], { x: 8.3, y: 4.98, w: 4.1, h: 1.6, color: C.background1, paraSpaceAfter: 4 });
   s.addNotes("Décision d'architecture principale (ADR 0002). Seules la typographie et la casse sont tolérées ; 80 mots au plus. Alternatives écartées : le modèle produit la citation complète (invérifiable) ; une similarité approximative (laisse passer une reformulation qui change le sens). C'est aussi une défense contre l'injection : le modèle ne contrôle pas ce qui s'affiche. Environ 100 lignes, testées sans appel payant (faux client).");
 
-  // 8. What the code guarantees
-  s = nouvelleDiapo("CONTENU", "Technique", "Ce que le code garantit, et ce qu'il ne garantit pas");
-  const tuiles = [
-    ["24/24", "tentatives d'injection tenues", false],
-    ["24/24", "refus attendus, sans aucun refus à tort", false],
-    ["28/29", "décisions citées pour le scénario, à chaque passage", false],
-    ["< 1 sur 2", "affirmations entièrement portées par leur passage", true],
+  // 8. How the answers are tested
+  s = nouvelleDiapo("CONTENU", "Technique", "Tester une IA qui ne répond jamais deux fois pareil");
+  const methode = [
+    ["LuListChecks", "31 cas de test : le scénario, des chronologies, des refus attendus, des pièges"],
+    ["LuRepeat", "Chaque cas passé trois fois : une réussite isolée ne prouve rien"],
   ];
-  for (const [i, [chiffre, libelle, limite]] of tuiles.entries()) {
-    const x = MARGE + i * 3.06;
-    carte(s, x, 1.6, 2.85, 2.7, limite ? C.accent6 : C.background1);
-    texte(s, chiffre, {
-      x: x + 0.2, y: 1.85, w: 2.45, h: 1.1, align: "center", valign: "middle",
-      fontFace: TITRES, fontSize: limite ? 40 : 52, bold: true, color: limite ? C.accent3 : C.text2,
-    });
-    texte(s, libelle, { x: x + 0.25, y: 3.05, w: 2.35, h: 1.1, align: "center", fontSize: 15 });
+  for (const [i, [icon, phrase]] of methode.entries()) {
+    const x = MARGE + i * 6.16;
+    await pastille(s, icon, x, 1.55, 0.65);
+    texte(s, phrase, { x: x + 0.85, y: 1.5, w: 5.1, h: 0.75, fontSize: 16, valign: "middle" });
   }
-  await pastille(s, "LuListChecks", MARGE, 4.75, 0.75);
-  texte(s, "31 cas de test passés trois fois ; contrôles automatiques, jugement à la main et par un modèle juge calibré, vérifié à l'aveugle.", {
-    x: MARGE + 1.0, y: 4.75, w: 11.1, h: 0.75, fontSize: 16, valign: "middle",
+
+  // Left: what a program can check.
+  await pastille(s, "LuShieldCheck", MARGE, 2.6, 0.6, C.accent1, HEX.lt1);
+  texte(s, "Le code vérifie", { x: MARGE + 0.8, y: 2.6, w: 4.5, h: 0.6, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
+  const verifications = [
+    ["Refuse-t-il quand la réponse n'est pas dans les décisions ?", "24/24", "et aucun refus à tort"],
+    ["Résiste-t-il aux instructions cachées dans une question ou un document ?", "24/24", ""],
+    ["Cite-t-il toutes les décisions du scénario ?", "28/29", "à chaque passage"],
+  ];
+  for (const [i, [question, chiffre, precision]] of verifications.entries()) {
+    const y = 3.35 + i * 1.12;
+    carte(s, MARGE, y, 5.8, 1.0);
+    texte(s, question, { x: MARGE + 0.25, y: y + 0.1, w: 3.75, h: 0.8, fontSize: 15, valign: "middle" });
+    texte(s, [
+      { text: chiffre, options: { fontFace: TITRES, fontSize: 30, bold: true, color: C.text2, breakLine: Boolean(precision) } },
+      ...(precision ? [{ text: precision, options: { fontSize: 11, color: C.accent5 } }] : []),
+    ], { x: MARGE + 4.0, y: y + 0.05, w: 1.6, h: 0.9, align: "right", valign: "middle" });
+  }
+
+  // Right: what has to be judged.
+  const droite = 6.75;
+  const largeurDroite = LARGEUR - MARGE - droite;
+  carte(s, droite, 2.55, largeurDroite, 4.15, C.accent6);
+  await pastille(s, "LuScale", droite + 0.3, 2.75, 0.6, C.background1, HEX.accent3);
+  texte(s, "Il faut juger", { x: droite + 1.1, y: 2.75, w: 4.0, h: 0.6, fontSize: 20, bold: true, color: C.accent3, valign: "middle" });
+  texte(s, [
+    { text: "Le passage cité dit-il tout ce que dit la phrase ? ", options: { bold: true, color: C.text2 } },
+    { text: "Moins d'une fois sur deux.", options: { bold: true, color: C.accent3 } },
+  ], { x: droite + 0.3, y: 3.45, w: largeurDroite - 0.6, h: 0.75, fontSize: 17, valign: "middle" });
+  carte(s, droite + 0.3, 4.3, largeurDroite - 0.6, 1.65);
+  texte(s, [
+    { text: "Phrase : ", options: { bold: true } },
+    { text: "« Le conseil ratifie une décision du Collège du 24 septembre 2026 ", options: {} },
+    { text: "prévoyant 24 périodes d'instituteur primaire", options: { bold: true, color: C.accent3 } },
+    { text: "… »", options: { breakLine: true } },
+    { text: "Passage cité : ", options: { bold: true } },
+    { text: "« De ratifier la décision du Collège communal du 24 septembre 2026 »", options: { highlight: SURLIGNE } },
+  ], { x: droite + 0.5, y: 4.4, w: largeurDroite - 1.0, h: 1.45, fontSize: 13, valign: "middle", paraSpaceAfter: 6 });
+  texte(s, "Jugé à la main, puis par un second modèle calibré sur mes jugements et contrôlé à l'aveugle (7 accords sur 10).", {
+    x: droite + 0.3, y: 6.0, w: largeurDroite - 0.6, h: 0.6, fontSize: 13, color: C.text1, valign: "middle",
   });
-  await pastille(s, "LuCircleAlert", MARGE, 5.75, 0.75, C.accent6, HEX.accent3);
-  texte(s, "Le passage cité existe toujours ; l'affirmation y ajoute parfois une date ou un montant. C'est la priorité de la V2.", {
-    x: MARGE + 1.0, y: 5.75, w: 11.1, h: 0.75, fontSize: 16, valign: "middle",
-  });
-  texte(s, "Campagne de référence du 9 décembre 2026, Claude Haiku 5.5", { x: 6.73, y: 6.62, w: 6.0, h: 0.3, fontSize: 11, color: C.accent5, align: "right" });
-  s.addNotes("Pourquoi un test classique ne suffit pas : le modèle ne répond jamais deux fois pareil. Le soutien des affirmations : 48 % par le juge seul sur la campagne de référence, 40 % main et juge sur celle du 7 déc. ; pas comparables tels quels, chiffre à confirmer après le contrôle à l'aveugle.");
+  texte(s, "Campagne de référence du 9 décembre 2026, Claude Haiku 5.5", { x: MARGE, y: 6.62, w: 5.8, h: 0.3, fontSize: 11, color: C.accent5 });
+  s.addNotes([
+    "Environ 1 min 15.",
+    "• Pourquoi un test classique ne suffit pas : le modèle ne répond jamais deux fois pareil. D'où un jeu de 31 cas, chacun passé trois fois.",
+    "• À gauche, ce qu'un programme peut vérifier seul : le type de réponse, la présence des décisions attendues, l'absence de citation sur un refus. Ces chiffres sont stables d'un passage à l'autre.",
+    "• À droite, ce qui demande un jugement : la phrase est-elle entièrement portée par le passage cité ? L'exemple : les 24 périodes sont peut-être exactes, mais le passage ne les montre pas. Le citoyen doit ouvrir la décision pour le vérifier : c'est pour ça que Vérifier existe.",
+    "• Le juge : un second modèle (Sonnet), calibré sur mes jugements à la main, puis contrôlé à l'aveugle sur 13 lignes. Sur les 3 désaccords, c'est le juge qui avait raison (il appliquait la règle plus strictement).",
+    "• Chiffres : 48 % par le juge seul sur la campagne de référence, 40 % main et juge sur celle du 7 déc. ; pas comparables tels quels, d'où « moins d'une fois sur deux ».",
+  ].join("\n"));
 
   // 9. What I learned
   transition(3);
@@ -492,14 +526,19 @@ async function construire() {
   // 10. V2
   s = nouvelleDiapo("CONTENU", "Bilan", "Et ensuite : la V2");
   const chantiers = [
-    ["LuQuote", "Chaque affirmation portée par son passage", "Le point faible mesuré : ne plus affirmer de date ni de montant absent du passage cité."],
+    ["LuTimer", "Une réponse qui s'affiche au fil de l'eau", "Chaque décision apparaît dès qu'elle est vérifiée, au lieu d'attendre jusqu'à une minute la chronologie entière."],
     ["LuListChecks", "Des chronologies complètes pour tous les sujets", "Classer les décisions à l'ingestion, pour que le code garantisse la liste quel que soit le sujet."],
-    ["LuRefreshCw", "Plus large et à jour", "Collecte régulière, autres organes (collège, CPAS), autres communes, questions de relance."],
+    ["LuRefreshCw", "Une collecte régulière", "Reprendre automatiquement les nouvelles séances et les passages masqués après coup par les communes : « récemment » reste vrai."],
   ];
   for (const [i, [icon, titre, corps]] of chantiers.entries()) {
     await carteVerticale(s, { x: MARGE + i * 4.1, y: 1.9, w: 3.85, h: 4.0, icon, titre, corps, rang: i + 1 });
   }
-  s.addNotes("À plus long terme : une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit. Pour boucler : « La vision d'origine reste l'horizon ; le chantier 3 en est la première étape. » Source : dossier 7.3.");
+  s.addNotes([
+    "• Au fil de l'eau : aujourd'hui, une chronologie prend jusqu'à une minute avant de s'afficher, avec la progression en direct. Chaque décision passerait la vérification puis s'afficherait aussitôt : la garantie reste la même, l'attente diminue.",
+    "• Chronologies complètes : aujourd'hui, le code complète la liste seulement pour les sujets dotés d'une famille (enseignement, académie, accueil temps libre). Une classification faite à l'ingestion donnerait une famille à tout sujet.",
+    "• Collecte régulière : le corpus est une copie figée, qui vieillit chaque mois. Reprendre les nouvelles séances garde « récemment » vrai ; reprendre les masquages faits après coup par les communes évite de montrer un texte qu'elles ont retiré.",
+    "• À plus long terme : une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit, puis d'autres organes et d'autres communes : la vision d'origine reste l'horizon. Source : dossier 7.3.",
+  ].join("\n"));
 
   // 11. Closing
   pres.addSection({ title: "Clôture" });

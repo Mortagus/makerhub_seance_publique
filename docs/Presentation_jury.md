@@ -1,6 +1,6 @@
 # Présentation au jury : squelette des diapositives
 
-> Préparation de l'oral (E15 de `Plan_implementation.md`). Premier jet du 10 déc. 2026, à valider par Benj. Diapositives 2 et 9 écrites à partir des textes de Benj (10 déc. 2026).
+> Préparation de l'oral (E15 de `Plan_implementation.md`). Premier jet du 10 déc. 2026 ; repris le 11 déc. après la première simulation (section « Retours de la première simulation » et nouveau déroulé ci-dessous). Le texte exact de chaque diapositive fait foi dans `scripts/build_presentation.js` ; les sections « Diapositives » gardent la numérotation de contenu du premier jet.
 >
 > **Consignes reçues le 7 déc. 2026** (coach, pour la simulation du ven. 11 déc., ordre libre) : présentation personnelle ; présentation du projet ; problématique ; utilisation de l'IA ; soft skills et ce qui a été formateur pendant la formation (côté professionnel) ; solution apportée ; un point technique ou une fonctionnalité ; V2 ; tout autre élément pertinent. **Durée : 15 minutes.**
 >
@@ -201,10 +201,10 @@ Une diapositive par objectif « Oral » de la grille non couvert ci-dessus, prê
 ## Générer le deck
 
 ```
-NODE_PATH=~/tools/slides/node_modules \
-PPTX_APPLY_THEME=<compétence pptx>/scripts/apply_theme.js \
-node scripts/build_presentation.js
+make deck
 ```
+
+(soit `NODE_PATH=~/tools/slides/node_modules PPTX_APPLY_THEME=<compétence pptx>/scripts/apply_theme.js node scripts/build_presentation.js`, que le `Makefile` remplit).
 
 - Langue de tous les textes, notes comprises : français (Belgique), `fr-BE`, fixée sur le fichier produit (constante `LANGUE` du script).
 - Sortie : `dist/Presentation_jury.pptx` (ignoré par git : on versionne la source et le script, pas le fichier produit). Chaque couleur et chaque police est dans l'objet `THEME` du script.
@@ -214,6 +214,6 @@ node scripts/build_presentation.js
 
 ## Restent à faire
 
-- Benj : poser les questions au coach ; relire le deck, dont les diapositives 2 et 9 (première simulation le 11 déc.).
-- Claude : reporter dans le script les retours de la simulation. Captures définitives : faites le 11 déc. (dossier et deck).
-- Plus tard : la démo (direct ou vidéo, E14), le chiffre du soutien après le contrôle à l'aveugle, une répétition chronométrée, éventuellement les diapositives de réserve.
+- Benj : poser les questions au coach ; élaguer le deck (textes dans le script, puis `make deck`) ; relire les notes de « Ce qui m'a fait grandir » avec sa propre voix ; répétition chronométrée (cible : 15 minutes) ; seconde simulation le mer. 16 déc.
+- Claude : reporter dans le script les retours de la seconde simulation ; le chiffre du soutien après le contrôle à l'aveugle.
+- Plus tard : la démo (direct ou vidéo, E14), éventuellement les diapositives de réserve.

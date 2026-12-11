@@ -195,7 +195,7 @@ Statut : faite (9 déc. 2026, dossier relu par Benj) — campagnes passées ; ju
 - **Vérification** : `eval/resumes/` contient les 3 résumés avec les taux des jugements ; coût total cumulé < 20 $.
 
 ### E14 — Corrections et vidéo
-Statut : à faire
+Statut : en cours (11 déc. 2026) — affichage des jetons des coulisses corrigé, captures du dossier et du deck refaites ; reste la vidéo de secours
 - **Livrable** : corrections tirées du jeu de test, vidéo de secours du scénario.
 - **À corriger (noté le 7 déc. 2026, captures d'E16)** : coulisses, totaux : « Jetons en entrée : 10 (dont 50 883 lus en cache) » laisse croire que le cache est inclus ; écrire comme les lignes d'étapes (« 10 (+50 883 en cache) »), dans `app.js`. Refaire ensuite la capture `coulisses.png` du dossier (une chronologie, environ 0,015 $).
 - **À refaire (10 déc. 2026, interface des sources revue, `68eccff`)** : captures `verifier.png`, `chronologie.png` et `coulisses.png` du dossier, texte de 5.1 ; captures du deck (`docs/presentation/captures/`, provisoires) en même temps.
@@ -204,7 +204,7 @@ Statut : à faire
 - **Vérification** : scénario rejoué de bout en bout sur la version finale ; vidéo enregistrée.
 
 ### E15 — Présentation au jury
-Statut : en cours (10 déc. 2026) — mené par Benj, Claude prépare et relit ; consignes de l'oral reçues (15 min), squelette `docs/Presentation_jury.md`, deck généré par `scripts/build_presentation.js` (`dist/Presentation_jury.pptx`) ; diapositives 2 et 9 écrites (10 déc. 2026), deck relu par Benj le 10 déc. (satisfait, en attente des retours de la simulation du 11) ; reste les retours de la simulation, les captures définitives, la démo, la répétition chronométrée
+Statut : en cours (11 déc. 2026) — mené par Benj, Claude prépare et relit ; consignes de l'oral reçues (15 min), squelette et déroulé `docs/Presentation_jury.md`, deck généré par `scripts/build_presentation.js` (`make deck`, `dist/Presentation_jury.pptx`) ; première simulation faite le 11 déc., retours reportés le jour même (19 diapositives, soft skills du référentiel Technobel, captures définitives) ; reste l'élagage par Benj, la démo, la répétition chronométrée, la seconde simulation du 16 déc.
 - **Livrable** : diapositives et déroulé de la démo (scénario du jury, coulisses, Vérifier, refus). Elles couvrent les objectifs évalués à l'oral (token, fenêtre de contexte, température, fonctionnement d'un LLM, embeddings et recherche sémantique, RAG et refus, appel d'outils, MCP, limites des tests classiques) et les choix techniques (ADR, note de choix du modèle, coûts, sécurité).
 - **À présenter** (Benj, 4 déc. 2026, relecture d'E6) : comment on évalue le LLM, en appui de « limites des tests classiques » : jeu de test, mesures automatiques et jugement à la main, et les pièges d'injection indirecte (points fictifs glissés dans les résultats par un décorateur de la recherche, `evaluation/pieges.py`, sans toucher l'agent ni le corpus ; `pieges_vus` prouve qu'ils ont été montrés).
 - **Schémas** (demandés par Benj le 3 déc. 2026, après la V0) : cas d'utilisation et architecture du projet, pour la présentation et pour Benj.

@@ -9,7 +9,7 @@ Le dépôt contient la documentation (en français, dans `docs/`), le script de 
 - Évaluation : `uv run seance-publique evaluer [--cas …] [--modele …]` (payant, environ 0,11 $ pour les 30 cas avec Haiku ; `export HF_HUB_OFFLINE=1` avant) ; résultats locaux dans `eval/resultats/`, résumé versionné dans `eval/resumes/`, jugements à la main dans le terminal : `--juger <dossier> [--cas …]` (`--synthese <dossier>` refait les rapports).
 - Collecte : `uv run python scripts/collect_deliberations.py --commune <slug> [--commune <slug>…] [--persist]` (aide : `--help`). Délai de 120 s par requête, jamais deux exécutions en même temps. Corpus brut dans `data/raw/deliberations/<commune>/` (ignoré par git).
 - Collecte sur serveur (Docker, `compose.yaml`) : `docs/Guide_collecte_serveur.md`, lié depuis `README.md`.
-- Présentation au jury : squelette et décisions dans `docs/Presentation_jury.md` ; deck généré par `scripts/build_presentation.js` vers `dist/Presentation_jury.pptx` (commande et outils du poste en tête du script).
+- Présentation au jury : squelette et décisions dans `docs/Presentation_jury.md` ; deck généré par `scripts/build_presentation.js` vers `dist/Presentation_jury.pptx` (`make deck` ; outils du poste en tête du script). Le texte des diapositives fait foi dans le script : mots-clés à l'écran, explications dans les notes du présentateur.
 
 ## Le projet
 

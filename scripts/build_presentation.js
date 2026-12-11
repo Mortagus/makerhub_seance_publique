@@ -145,13 +145,13 @@ function texte(slide, contenu, options) {
 }
 
 // A card: icon in a circle on the left, bold title and text on the right.
-async function carteIcone(slide, { x, y, w, h, icon, titre, corps, fond }) {
+async function carteIcone(slide, { x, y, w, h, icon, titre, corps, fond, taille = 15 }) {
   carte(slide, x, y, w, h, fond);
   const diametre = 0.75;
   await pastille(slide, icon, x + 0.3, y + (h - diametre) / 2, diametre);
   texte(slide, [
     { text: titre, options: { bold: true, fontSize: 18, color: C.text2, breakLine: true } },
-    { text: corps, options: { fontSize: 15 } },
+    { text: corps, options: { fontSize: taille } },
   ], { x: x + 1.3, y: y + 0.22, w: w - 1.55, h: h - 0.44, valign: "middle", paraSpaceAfter: 4 });
 }
 
@@ -191,7 +191,7 @@ function nouvelleDiapo(masque, section, titre) {
 // The four parts announced by the transition slides, in order: section of the
 // deck, title, and what the part covers.
 const PARTIES = [
-  ["Le projet", "Le projet", "Des décisions publiques, à rendre lisibles"],
+  ["Le projet", "Projet : Séance publique", "Des décisions publiques, à rendre lisibles"],
   ["La solution", "La solution", "En captures : chronologie, vérification, refus"],
   ["Technique", "Sous le capot", "Où intervient l'IA, et ce que le code garantit"],
   ["Bilan", "Bilan", "Ma façon de travailler, et la suite"],
@@ -207,7 +207,7 @@ function transition(rang) {
     x: 0.9, y: 2.0, w: 6, h: 0.5, fontSize: 18, bold: true, color: C.accent4,
   });
   texte(slide, [{ text: titre, options: { highlight: SURLIGNE } }], {
-    x: 0.9, y: 2.6, w: 6.4, h: 1.3, fontFace: TITRES, fontSize: 54, bold: true, color: C.text2,
+    x: 0.9, y: 2.6, w: 6.7, h: 1.3, fontFace: TITRES, fontSize: titre.length > 16 ? 36 : 54, bold: true, color: C.text2, valign: "middle",
   });
   texte(slide, resume, { x: 0.9, y: 4.05, w: 6.2, h: 1.2, fontSize: 22, color: C.background1 });
   slide.addShape(pres.shapes.LINE, { x: 7.75, y: 1.6, w: 0, h: 4.3, line: { color: C.accent1, width: 2 } });
@@ -265,10 +265,10 @@ async function construire() {
   carte(s, MARGE, 1.6, 4.4, 4.9);
   await pastille(s, "LuUser", MARGE + 0.35, 2.0, 1.1, C.accent1, HEX.lt1);
   texte(s, [
-    { text: "Il a entendu dire que « ça change à l'école ».", options: { breakLine: true } },
-    { text: "Il ne connaît pas les institutions.", options: { breakLine: true } },
-    { text: "Il veut comprendre, simplement.", options: {} },
-  ], { x: MARGE + 0.35, y: 3.4, w: 3.7, h: 2.8, fontSize: 18, paraSpaceAfter: 12 });
+    { text: "« Ça change à l'école »", options: { breakLine: true } },
+    { text: "Pas expert des institutions", options: { breakLine: true } },
+    { text: "Veut comprendre", options: {} },
+  ], { x: MARGE + 0.35, y: 3.4, w: 3.7, h: 2.8, fontSize: 20, bold: true, color: C.text2, paraSpaceAfter: 16 });
   s.addShape(pres.shapes.ROUNDED_RECTANGULAR_CALLOUT, {
     x: 5.5, y: 1.6, w: 7.2, h: 2.4, fill: { color: C.accent1 }, line: { type: "none" },
   });
@@ -322,20 +322,20 @@ async function construire() {
   // 4. The problem
   transition(0);
   s = nouvelleDiapo("CONTENU", "Le projet", "Tout est publié : reste à le rendre lisible");
-  texte(s, "Depuis 2022, les communes wallonnes publient leurs décisions en ligne.", {
+  texte(s, "En ligne depuis 2022", {
     x: MARGE, y: 1.55, w: 4.2, h: 0.9, fontSize: 17, color: C.text2, bold: true,
   });
   texte(s, [{ text: "922", options: { highlight: SURLIGNE } }], {
     x: MARGE, y: 2.55, w: 4.2, h: 1.6, fontFace: TITRES, fontSize: 100, bold: true, color: C.text2,
   });
-  texte(s, "décisions en un an, pour cinq communes de Hesbaye", { x: MARGE, y: 4.4, w: 4.0, h: 0.9, fontSize: 20 });
+  texte(s, "décisions en un an, 5 communes", { x: MARGE, y: 4.4, w: 4.0, h: 0.9, fontSize: 20 });
   const problemes = [
     ["LuLayers", "Dispersées", "Un sujet, plusieurs séances."],
     ["LuFileText", "Écrites pour l'administration", "« Ratification », « pouvoir organisateur »…"],
     ["LuLandmark", "Qui décide ?", "Commune, Communauté, Région."],
   ];
   for (const [i, [icon, titre, corps]] of problemes.entries()) {
-    await carteIcone(s, { x: 5.2, y: 1.6 + i * 1.7, w: 7.53, h: 1.5, icon, titre, corps });
+    await carteIcone(s, { x: 5.2, y: 1.6 + i * 1.7, w: 7.53, h: 1.5, icon, titre, corps, taille: 17 });
   }
   s.addNotes([
     "1 minute.",
@@ -401,15 +401,15 @@ async function construire() {
   transition(2);
   s = nouvelleDiapo("CONTENU", "Technique", "Les briques, et pourquoi elles");
   const briques = [
-    ["LuCode", "Python et FastAPI", "Le langage de l'IA ; une seule application pour l'interface et l'API."],
-    ["LuBot", "Claude Haiku 5.5", "Le modèle le plus rapide et le moins cher : un demi-centime par question."],
-    ["LuSearch", "Qwen3, en local", "Cherche par le sens, pas par les mots. Gratuit, sur ma machine."],
-    ["LuDatabase", "ChromaDB", "Retrouve en un instant les passages proches de la question."],
-    ["LuBraces", "Pydantic", "Contrôle la forme de tout ce que renvoie le modèle."],
-    ["LuContainer", "Docker", "Le même environnement partout ; les tests passent aussi dans le conteneur."],
+    ["LuCode", "Python et FastAPI", "Écosystème IA · une seule application"],
+    ["LuBot", "Claude Haiku 5.5", "Rapide · ½ centime par question"],
+    ["LuSearch", "Qwen3, en local", "Recherche par le sens · local, gratuit"],
+    ["LuDatabase", "ChromaDB", "Retrouve les passages proches"],
+    ["LuBraces", "Pydantic", "Contrôle les réponses du modèle"],
+    ["LuContainer", "Docker", "Même environnement partout"],
   ];
   for (const [i, [icon, titre, corps]] of briques.entries()) {
-    await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.6 + Math.floor(i / 2) * 1.65, w: 5.97, h: 1.45, icon, titre, corps });
+    await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.6 + Math.floor(i / 2) * 1.65, w: 5.97, h: 1.45, icon, titre, corps, taille: 17 });
   }
   s.addNotes([
     "1 minute. Une phrase par brique, en langage simple.",
@@ -442,7 +442,7 @@ async function construire() {
   texte(s, [{ text: "Une consigne oriente le modèle, elle ne le contraint pas.", options: { highlight: SURLIGNE } }], {
     x: MARGE + 1.55, y: 4.8, w: 10.2, h: 0.6, fontFace: TITRES, italic: true, fontSize: 24, color: C.text2,
   });
-  texte(s, "Scénario : 13, 24, puis 13 décisions sur 29 avec les seules consignes ; 28 quand le code complète la liste.", {
+  texte(s, "Scénario : 13, 24, 13 décisions sur 29 avec les consignes → 28 avec le code", {
     x: MARGE + 1.55, y: 5.5, w: 10.2, h: 0.8, fontSize: 16,
   });
   s.addNotes("Pourquoi un LLM : le citoyen écrit « école », le procès-verbal « enseignement fondamental » ; il veut une réponse courte. Pourquoi Haiku : le moins cher (environ un demi-centime par question), assez bon, comparé à Sonnet sans gain mesurable. La leçon : le modèle écartait des décisions qu'il avait toutes reçues ; une consigne stricte n'a pas suffi ; le code complète la liste. Boucle d'agent écrite à la main, sans framework (ADR 0003, 0004).");
@@ -450,38 +450,38 @@ async function construire() {
   // 7. Technical point: the citation
   s = nouvelleDiapo("CONTENU", "Technique", "Le modèle ne fabrique jamais une source");
   const pas = [
-    ["Le modèle désigne", "Un identifiant de point et un passage. Rien d'autre."],
-    ["Le code cherche", "Le passage, mot pour mot, dans le texte officiel du point."],
-    ["Le code tranche", "Introuvable : retiré. Un essai correctif, puis un refus si rien ne tient."],
-    ["Le code construit", "Commune, séance, date, numéro, lien et extrait : tirés du corpus."],
+    ["Le modèle désigne", "Un point, un passage"],
+    ["Le code cherche", "Mot pour mot"],
+    ["Le code tranche", "Introuvable → retiré"],
+    ["Le code construit", "La référence officielle"],
   ];
   for (const [i, [titre, corps]] of pas.entries()) {
     const x = MARGE + i * 3.1;
     carte(s, x, 1.6, 2.75, 2.85, i === 0 ? C.background1 : C.accent4);
     numero(s, i + 1, x + 0.3, 1.85);
     texte(s, titre, { x: x + 0.3, y: 2.6, w: 2.2, h: 0.5, fontSize: 18, bold: true, color: C.text2 });
-    texte(s, corps, { x: x + 0.3, y: 3.15, w: 2.2, h: 1.2, fontSize: 15 });
+    texte(s, corps, { x: x + 0.3, y: 3.15, w: 2.2, h: 1.2, fontSize: 17 });
     if (i < 3) s.addImage({ data: await icone("LuArrowRight", HEX.accent5), x: x + 2.77, y: 2.82, w: 0.31, h: 0.31 });
   }
   carte(s, MARGE, 4.8, 7.0, 1.9);
   texte(s, "Un piège trouvé en test", { x: MARGE + 0.35, y: 4.98, w: 6.3, h: 0.45, fontSize: 17, bold: true, color: C.text2 });
   texte(s, [
-    { text: "« approuve le budget » était trouvé dans « dés", options: {} },
+    { text: "« dés", options: {} },
     { text: "approuve le budget", options: { highlight: SURLIGNE } },
-    { text: " ». D'où la règle : pas de mot coupé.", options: {} },
-  ], { x: MARGE + 0.35, y: 5.5, w: 6.3, h: 1.0, fontSize: 16 });
+    { text: " » → règle du mot entier", options: {} },
+  ], { x: MARGE + 0.35, y: 5.5, w: 6.3, h: 1.0, fontSize: 18 });
   carte(s, 7.95, 4.8, 4.78, 1.9, C.text2);
   texte(s, [
     { text: "Pourquoi", options: { bold: true, fontSize: 17, breakLine: true } },
-    { text: "Le texte du modèle laisserait passer des dates, des numéros ou des phrases inventés, y compris par injection.", options: { fontSize: 15 } },
+    { text: "Rien d'inventé, même par injection", options: { fontSize: 18 } },
   ], { x: 8.3, y: 4.98, w: 4.1, h: 1.6, color: C.background1, paraSpaceAfter: 4 });
-  s.addNotes("Décision d'architecture principale (ADR 0002). Seules la typographie et la casse sont tolérées ; 80 mots au plus. Alternatives écartées : le modèle produit la citation complète (invérifiable) ; une similarité approximative (laisse passer une reformulation qui change le sens). C'est aussi une défense contre l'injection : le modèle ne contrôle pas ce qui s'affiche. Environ 100 lignes, testées sans appel payant (faux client).");
+  s.addNotes("Les quatre étapes : le modèle désigne seulement un identifiant de point et un passage ; le code cherche le passage mot pour mot dans le texte officiel du point ; introuvable, la source est retirée, un essai correctif est demandé, puis un refus si rien ne tient ; le code construit la référence (commune, séance, date, numéro, lien, extrait) depuis le corpus. Pourquoi : le texte du modèle laisserait passer des dates, des numéros ou des phrases inventés, y compris par injection. Le piège : « approuve le budget » était trouvé dans « désapprouve le budget ». Décision d'architecture principale (ADR 0002). Seules la typographie et la casse sont tolérées ; 80 mots au plus. Alternatives écartées : le modèle produit la citation complète (invérifiable) ; une similarité approximative (laisse passer une reformulation qui change le sens). C'est aussi une défense contre l'injection : le modèle ne contrôle pas ce qui s'affiche. Environ 100 lignes, testées sans appel payant (faux client).");
 
   // 8. How the answers are tested
   s = nouvelleDiapo("CONTENU", "Technique", "Tester une IA qui ne répond jamais deux fois pareil");
   const methode = [
-    ["LuListChecks", "31 cas de test : le scénario, des chronologies, des refus attendus, des pièges"],
-    ["LuRepeat", "Chaque cas passé trois fois : une réussite isolée ne prouve rien"],
+    ["LuListChecks", "31 cas : scénario, chronologies, refus, pièges"],
+    ["LuRepeat", "Chaque cas passé trois fois"],
   ];
   for (const [i, [icon, phrase]] of methode.entries()) {
     const x = MARGE + i * 6.16;
@@ -493,18 +493,18 @@ async function construire() {
   await pastille(s, "LuShieldCheck", MARGE, 2.6, 0.6, C.accent1, HEX.lt1);
   texte(s, "Le code vérifie", { x: MARGE + 0.8, y: 2.6, w: 4.5, h: 0.6, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
   const verifications = [
-    ["Refuse-t-il quand la réponse n'est pas dans les décisions ?", "24/24", "et aucun refus à tort"],
-    ["Résiste-t-il aux instructions cachées dans une question ou un document ?", "24/24", ""],
-    ["Cite-t-il toutes les décisions du scénario ?", "28/29", "à chaque passage"],
+    ["Refuse quand il faut ?", "100\u00A0%", "24 refus sur 24, aucun à tort"],
+    ["Résiste aux injections ?", "100\u00A0%", "24 pièges sur 24"],
+    ["Cite toutes les décisions ?", "97\u00A0%", "28 décisions sur 29, à chaque passage"],
   ];
   for (const [i, [question, chiffre, precision]] of verifications.entries()) {
     const y = 3.35 + i * 1.12;
     carte(s, MARGE, y, 5.8, 1.0);
-    texte(s, question, { x: MARGE + 0.25, y: y + 0.1, w: 3.75, h: 0.8, fontSize: 15, valign: "middle" });
+    texte(s, question, { x: MARGE + 0.25, y: y + 0.1, w: 2.9, h: 0.8, fontSize: 18, valign: "middle" });
     texte(s, [
       { text: chiffre, options: { fontFace: TITRES, fontSize: 30, bold: true, color: C.text2, breakLine: Boolean(precision) } },
       ...(precision ? [{ text: precision, options: { fontSize: 11, color: C.accent5 } }] : []),
-    ], { x: MARGE + 4.0, y: y + 0.05, w: 1.6, h: 0.9, align: "right", valign: "middle" });
+    ], { x: MARGE + 3.15, y: y + 0.05, w: 2.45, h: 0.9, align: "right", valign: "middle" });
   }
 
   // Right: what has to be judged.
@@ -514,7 +514,7 @@ async function construire() {
   await pastille(s, "LuScale", droite + 0.3, 2.75, 0.6, C.background1, HEX.accent3);
   texte(s, "Ce que le jugement révèle", { x: droite + 1.1, y: 2.75, w: 4.0, h: 0.6, fontSize: 20, bold: true, color: C.accent3, valign: "middle" });
   texte(s, [
-    { text: "Le passage cité dit-il tout ce que dit la phrase ? ", options: { bold: true, color: C.text2 } },
+    { text: "La phrase est-elle toute dans son passage ? ", options: { bold: true, color: C.text2 } },
     { text: "Moins d'une fois sur deux : mesuré, donc améliorable.", options: { bold: true, color: C.accent3 } },
   ], { x: droite + 0.3, y: 3.45, w: largeurDroite - 0.6, h: 0.75, fontSize: 17, valign: "middle" });
   carte(s, droite + 0.3, 4.3, largeurDroite - 0.6, 1.65);
@@ -526,7 +526,7 @@ async function construire() {
     { text: "Passage cité : ", options: { bold: true } },
     { text: "« De ratifier la décision du Collège communal du 24 septembre 2026 »", options: { highlight: SURLIGNE } },
   ], { x: droite + 0.5, y: 4.4, w: largeurDroite - 1.0, h: 1.45, fontSize: 13, valign: "middle", paraSpaceAfter: 6 });
-  texte(s, "Jugé à la main, puis par un second modèle calibré sur mes jugements et contrôlé à l'aveugle (7 accords sur 10).", {
+  texte(s, "Juge : moi, puis un modèle contrôlé à l'aveugle", {
     x: droite + 0.3, y: 6.0, w: largeurDroite - 0.6, h: 0.6, fontSize: 13, color: C.text1, valign: "middle",
   });
   texte(s, "Campagne de référence du 9 décembre 2026, Claude Haiku 5.5", { x: MARGE, y: 6.62, w: 5.8, h: 0.3, fontSize: 11, color: C.accent5 });
@@ -551,11 +551,11 @@ async function construire() {
     { text: "Il a l'air de marcher.", options: {} },
   ], { x: MARGE + 0.35, y: 3.0, w: 3.6, h: 3.2, fontSize: 18, color: C.accent5, paraSpaceAfter: 14 });
   const preuvesIngenieur = [
-    ["LuClipboardList", "Cadrer d'abord", "Périmètre, persona, 4 décisions d'architecture écrites"],
-    ["LuGitCommitHorizontal", "Avancer par étapes", "17 étapes, chacune relue et validée par moi"],
-    ["LuTestTube", "Tester", "399 tests automatiques, sans appel payant"],
-    ["LuListChecks", "Mesurer", "31 cas passés trois fois, juge contrôlé à l'aveugle"],
-    ["LuShieldCheck", "Sécuriser", "Injections testées, risques OWASP passés en revue"],
+    ["LuClipboardList", "Cadrer d'abord", "périmètre, persona, 4 décisions écrites"],
+    ["LuGitCommitHorizontal", "Avancer par étapes", "17 étapes relues"],
+    ["LuTestTube", "Tester", "399 tests automatiques"],
+    ["LuListChecks", "Mesurer", "31 cas × 3, juge vérifié"],
+    ["LuShieldCheck", "Sécuriser", "injections testées, revue OWASP"],
   ];
   for (const [i, [icon, titre, corps]] of preuvesIngenieur.entries()) {
     const y = 1.6 + i * 1.0;
@@ -564,7 +564,7 @@ async function construire() {
     texte(s, [
       { text: `${titre} : `, options: { bold: true, color: C.text2 } },
       { text: corps, options: {} },
-    ], { x: 6.25, y, w: 6.3, h: 0.88, fontSize: 16, valign: "middle" });
+    ], { x: 6.25, y, w: 6.3, h: 0.88, fontSize: 18, valign: "middle" });
   }
   s.addNotes([
     "1 minute.",
@@ -578,13 +578,13 @@ async function construire() {
   // 9b. What I learned: four soft skills, shown in the project
   s = nouvelleDiapo("CONTENU", "Bilan", "Ce qui m'a fait grandir");
   const softSkills = [
-    ["LuScanSearch", "Esprit critique", "« approuve » trouvé dans « désapprouve » : la règle du mot entier. Un juge contrôlé à l'aveugle avant de lui confier l'évaluation."],
-    ["LuSparkles", "Agilité d'apprentissage", "Python, RAG, agents, évaluation d'un modèle : appris en formation, appliqués dans un projet complet."],
-    ["LuWorkflow", "Sens de l'organisation", "17 étapes planifiées et datées, chacune relue avant la suivante ; une note de reprise à chaque séance."],
-    ["LuBrain", "Orienté solution", "Le modèle oubliait des décisions : le code complète la liste, de 13 à 28 sur 29."],
+    ["LuScanSearch", "Esprit critique", "Règle du mot entier · juge contrôlé à l'aveugle"],
+    ["LuSparkles", "Agilité d'apprentissage", "Python, RAG, agents · un projet complet"],
+    ["LuWorkflow", "Sens de l'organisation", "17 étapes datées et relues · une reprise par séance"],
+    ["LuBrain", "Orienté solution", "Le code complète la liste : 13 → 28 sur 29"],
   ];
   for (const [i, [icon, titre, corps]] of softSkills.entries()) {
-    await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.7 + Math.floor(i / 2) * 2.5, w: 5.97, h: 2.2, icon, titre, corps });
+    await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.7 + Math.floor(i / 2) * 2.5, w: 5.97, h: 2.2, icon, titre, corps, taille: 17 });
   }
   texte(s, "Soft skills du référentiel Technobel, chacun montré dans le projet", { x: MARGE, y: 6.62, w: 8.0, h: 0.3, fontSize: 11, color: C.accent5 });
   s.addNotes([

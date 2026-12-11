@@ -227,7 +227,7 @@ function transition(rang) {
       color: C.background1, transparency: courante ? 0 : 55,
     });
   }
-  slide.addNotes(`Diapositive de transition, quelques secondes : annoncer « ${titre} », puis enchaîner.`);
+  slide.addNotes(`Annoncer « ${titre} » → enchaîner.`);
   return slide;
 }
 
@@ -258,7 +258,9 @@ async function construire() {
   texte(s, "Benjamin Lemin · Masterbadge Développeur IA · Technobel · décembre 2026", {
     x: 0.9, y: 6.3, w: 11, h: 0.4, fontSize: 15, color: C.accent4,
   });
-  s.addNotes("15 secondes : le titre, puis enchaîner sur la scène du parent d'élève.");
+  s.addNotes([
+    "Titre → enchaîner sur la scène du parent",
+  ].join("\n"));
 
   // 2. The scene: a parent in Hannut
   s = nouvelleDiapo("CONTENU", "Ouverture", "Un parent d'élève, à Hannut");
@@ -284,11 +286,12 @@ async function construire() {
     texte(s, libelle, { x: x + 0.1, y: 5.85, w: 2.05, h: 0.5, align: "center", fontSize: 16, bold: true, color: C.text2 });
   }
   s.addNotes([
-    "45 secondes. Raconter, ne pas lire.",
-    "• Un parent d'élève de Hannut entend que « ça change à l'école ». Il ne sait pas qui décide, ni où chercher.",
-    "• Sa question, en langage courant : « Qu'a décidé le conseil récemment sur les écoles communales ? »",
-    "• Ce qu'il attend : une réponse juste (jamais d'invention), neutre (pas d'avis politique), qu'il peut vérifier (le texte officiel). Ce sont les trois principes du projet.",
-    "• Transition : « C'est pour lui que j'ai construit Séance publique. Avant, deux mots sur moi. »",
+    "Raconter, ne pas lire",
+    "Parent d'élève, Hannut → « ça change à l'école »",
+    "Ne sait pas qui décide, ni où chercher",
+    "Sa question : « Qu'a décidé le conseil récemment sur les écoles communales ? »",
+    "Il attend : juste · neutre · vérifiable → les 3 principes",
+    "→ « C'est pour lui que j'ai construit Séance publique. Avant, deux mots sur moi. »",
   ].join("\n"));
 
   // 3. Who am I
@@ -311,12 +314,12 @@ async function construire() {
     texte(s, quoi, { x: centre - 1.45, y: 4.8, w: 2.9, h: 1.2, align: "center", fontSize: 17 });
   }
   s.addNotes([
-    "45 secondes. Repères, pas un texte à réciter.",
-    "• 2011 : développeur web, surtout backend : PHP, Symfony, Drupal, SQL, intégration d'API, systèmes existants à faire vivre.",
-    "• 2021 : coach ; transmettre fait partie de mon métier.",
-    "• 2026 : la formation, pour revenir sur le marché avec des compétences à jour et tirer vraiment parti de l'IA.",
-    "• Message : développer avec l'IA, et développer des applications qui intègrent l'IA. Séance publique, c'est le second.",
-    "• Transition : « Revenons à notre parent. Pourquoi est-ce si difficile pour lui ? »",
+    "Repères, pas un texte",
+    "2011 → dev web backend : PHP, Symfony, Drupal, SQL, API",
+    "2021 → coach : transmettre",
+    "2026 → formation : compétences à jour, tirer parti de l'IA",
+    "Développer avec l'IA · développer des applis qui l'intègrent → ici, le second",
+    "→ « Revenons à notre parent. Pourquoi est-ce si difficile pour lui ? »",
   ].join("\n"));
 
   // 4. The problem
@@ -338,11 +341,13 @@ async function construire() {
     await carteIcone(s, { x: 5.2, y: 1.6 + i * 1.7, w: 7.53, h: 1.5, icon, titre, corps, taille: 17 });
   }
   s.addNotes([
-    "1 minute.",
-    "• Le contexte, positif : décret wallon du 18 mai 2022, les communes publient leurs décisions sur Délibérations.be (iMio). C'est un vrai progrès de transparence.",
-    "• Mais pour notre parent : un sujet traverse plusieurs séances (4 à 44 points chacune) ; le texte est écrit pour l'administration ; et il faut savoir qui décide (l'école : la commune ; l'enseignement : la Communauté française ; le bus scolaire : la Région).",
-    "• Le projet : cinq communes, le conseil communal, une année. Au départ je voulais tout couvrir, de la commune au fédéral ; j'ai resserré pour pouvoir garantir chaque citation.",
-    "Source : dossier 1.1 à 1.3.",
+    "Décret wallon 18 mai 2022 → Délibérations.be (iMio) → vrai progrès",
+    "Sujet éclaté : plusieurs séances, 4 à 44 points",
+    "Texte écrit pour l'administration",
+    "Qui décide ? école : commune · enseignement : Communauté · bus : Région",
+    "Projet : 5 communes · conseil communal · 1 année",
+    "Départ : tout le pays → resserré pour garantir chaque citation",
+    "Si question : dossier 1.1 à 1.3",
   ].join("\n"));
 
   // 5a. The solution: a chronology
@@ -361,7 +366,12 @@ async function construire() {
   }
   capture(s, "choix_commune.png", MARGE, 5.15, 4.4, 4.4 * 490 / 1600);
   capture(s, "chronologie.png", 5.25, 1.6, 7.48, 7.48 * 1900 / 3000);
-  s.addNotes("La question ne nomme pas la commune : l'outil propose les communes couvertes, sans appeler le modèle, donc sans coût. Une chronologie prend environ une minute, la progression s'affiche en direct. Pour le scénario : 28 décisions citées sur 29 attendues, à chaque passage de l'évaluation. Source : dossier 5.1 ; campagne de référence du 9 déc.");
+  s.addNotes([
+    "Commune non nommée → l'outil propose les couvertes, sans modèle, sans coût",
+    "Chronologie ~1 min · progression en direct",
+    "Scénario : 28 décisions citées sur 29, à chaque passage",
+    "Si question : dossier 5.1 · campagne du 9 déc.",
+  ].join("\n"));
 
   // 5b. Vérifier
   s = nouvelleDiapo("CONTENU", "La solution", "Vérifier : le passage officiel, surligné");
@@ -375,7 +385,12 @@ async function construire() {
     await pastille(s, icon, 7.1, 2.0 + i * 1.55, 0.8);
     texte(s, phrase, { x: 8.15, y: 1.8 + i * 1.55, w: 4.55, h: 1.2, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
   }
-  s.addNotes("Le surlignage vient des positions trouvées par la vérification ; l'extrait vient du texte officiel, jamais du modèle. « Page officielle » ouvre le point sur Délibérations.be. Transition : « Comment garantir que cette citation existe vraiment ? On y revient dans deux minutes. »");
+  s.addNotes([
+    "Surlignage → positions trouvées par la vérification",
+    "Extrait → texte officiel, jamais le modèle",
+    "« Page officielle » → le point sur Délibérations.be",
+    "→ « Comment garantir que cette citation existe vraiment ? On y revient dans deux minutes. »",
+  ].join("\n"));
 
   // 5c. Orientation when the answer is elsewhere
   s = nouvelleDiapo("CONTENU", "La solution", "Pas du ressort de la commune ? L'outil oriente");
@@ -395,7 +410,14 @@ async function construire() {
     x: 6.53, y: 1.7, w: 6.0, h: 0.75, fontSize: 15, color: C.background1, valign: "middle",
   });
   capture(s, "refus.png", 5.33, 2.75, 7.4, 7.4 * 531 / 1600);
-  s.addNotes("Le transport scolaire relève de la Région wallonne : l'outil le dit, nomme l'organisme et donne sa page officielle. Ce texte est composé par le code, à partir d'une table de 17 sujets sourcés ; le modèle choisit seulement le motif. Aucune citation, puisqu'aucune décision du conseil ne répond. Source : dossier 5.1, 5.2.");
+  s.addNotes([
+    "Transport scolaire → Région wallonne",
+    "L'outil nomme l'organisme + sa page officielle",
+    "Texte composé par le code : table de 17 sujets sourcés",
+    "Le modèle choisit seulement le motif",
+    "Aucune citation : aucune décision du conseil ne répond",
+    "Si question : dossier 5.1, 5.2",
+  ].join("\n"));
 
   // 6a. The technologies, and why
   transition(2);
@@ -412,14 +434,14 @@ async function construire() {
     await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.6 + Math.floor(i / 2) * 1.65, w: 5.97, h: 1.45, icon, titre, corps, taille: 17 });
   }
   s.addNotes([
-    "1 minute. Une phrase par brique, en langage simple.",
-    "• Python 3.14 avec uv (environnement et dépendances verrouillées) ; FastAPI sert l'interface, l'API JSON, la progression en direct et le serveur MCP.",
-    "• Claude Haiku 5.5 : le compte Anthropic est fourni par la formation ; dans la gamme, Haiku est le plus rapide et le moins cher, et Sonnet n'a pas fait mieux sur le jeu de test.",
-    "• Embeddings Qwen3-Embedding-0.6B : un texte devient une liste de nombres qui représente son sens ; deux textes proches ont des nombres proches. Modèle multilingue, gratuit, exécuté en local : aucun texte ne sort pour l'indexation.",
-    "• ChromaDB : la base qui range ces vecteurs et retrouve les plus proches de la question, avec un filtre par commune.",
-    "• Pydantic : la réponse du modèle est une sortie structurée (un schéma JSON) ; Pydantic la valide avant tout affichage.",
-    "• Docker : une image reproductible ; les 399 tests passent dans le conteneur (make docker-test).",
-    "Source : dossier 4.2 et 4.3.",
+    "Une phrase par brique, en langage simple",
+    "Python + uv → dépendances verrouillées · FastAPI → interface, API, direct, MCP",
+    "Haiku 5.5 → rapide, moins cher · Sonnet pas mieux sur le jeu de test",
+    "Embeddings Qwen3 → le sens en nombres · local, gratuit, rien ne sort",
+    "ChromaDB → retrouve les passages proches · filtre par commune",
+    "Pydantic → valide la sortie structurée avant affichage",
+    "Docker → image reproductible · 399 tests dans le conteneur",
+    "Si question : dossier 4.2, 4.3",
   ].join("\n"));
 
   // 6b. Where AI steps in
@@ -445,7 +467,13 @@ async function construire() {
   texte(s, "Scénario : 13, 24, 13 décisions sur 29 avec les consignes → 28 avec le code", {
     x: MARGE + 1.55, y: 5.5, w: 10.2, h: 0.8, fontSize: 16,
   });
-  s.addNotes("Pourquoi un LLM : le citoyen écrit « école », le procès-verbal « enseignement fondamental » ; il veut une réponse courte. Pourquoi Haiku : le moins cher (environ un demi-centime par question), assez bon, comparé à Sonnet sans gain mesurable. La leçon : le modèle écartait des décisions qu'il avait toutes reçues ; une consigne stricte n'a pas suffi ; le code complète la liste. Boucle d'agent écrite à la main, sans framework (ADR 0003, 0004).");
+  s.addNotes([
+    "Pourquoi un LLM : « école » ≠ « enseignement fondamental » · réponse courte",
+    "Pourquoi Haiku : ~½ centime par question · Sonnet sans gain mesuré",
+    "Leçon : décisions reçues mais écartées → consigne stricte insuffisante",
+    "→ le code complète la liste",
+    "Si question : boucle d'agent à la main, sans framework · ADR 0003, 0004",
+  ].join("\n"));
 
   // 7. Technical point: the citation
   s = nouvelleDiapo("CONTENU", "Technique", "Le modèle ne fabrique jamais une source");
@@ -475,7 +503,17 @@ async function construire() {
     { text: "Pourquoi", options: { bold: true, fontSize: 17, breakLine: true } },
     { text: "Rien d'inventé, même par injection", options: { fontSize: 18 } },
   ], { x: 8.3, y: 4.98, w: 4.1, h: 1.6, color: C.background1, paraSpaceAfter: 4 });
-  s.addNotes("Les quatre étapes : le modèle désigne seulement un identifiant de point et un passage ; le code cherche le passage mot pour mot dans le texte officiel du point ; introuvable, la source est retirée, un essai correctif est demandé, puis un refus si rien ne tient ; le code construit la référence (commune, séance, date, numéro, lien, extrait) depuis le corpus. Pourquoi : le texte du modèle laisserait passer des dates, des numéros ou des phrases inventés, y compris par injection. Le piège : « approuve le budget » était trouvé dans « désapprouve le budget ». Décision d'architecture principale (ADR 0002). Seules la typographie et la casse sont tolérées ; 80 mots au plus. Alternatives écartées : le modèle produit la citation complète (invérifiable) ; une similarité approximative (laisse passer une reformulation qui change le sens). C'est aussi une défense contre l'injection : le modèle ne contrôle pas ce qui s'affiche. Environ 100 lignes, testées sans appel payant (faux client).");
+  s.addNotes([
+    "Modèle désigne → id du point + passage",
+    "Code cherche → mot pour mot, texte officiel",
+    "Introuvable → retiré · 1 essai · refus",
+    "Code construit → commune, séance, date, numéro, lien, extrait",
+    "Pourquoi → dates, numéros, phrases inventés · injection",
+    "Piège : « approuve » dans « désapprouve » → mot entier",
+    "Si question : ADR 0002 · casse et typographie seules tolérées · 80 mots max",
+    "Si question : écartés → citation complète par le modèle, similarité approximative",
+    "Si question : ~100 lignes · testé sans appel payant (faux client)",
+  ].join("\n"));
 
   // 8. How the answers are tested
   s = nouvelleDiapo("CONTENU", "Technique", "Tester une IA qui ne répond jamais deux fois pareil");
@@ -531,12 +569,12 @@ async function construire() {
   });
   texte(s, "Campagne de référence du 9 décembre 2026, Claude Haiku 5.5", { x: MARGE, y: 6.62, w: 5.8, h: 0.3, fontSize: 11, color: C.accent5 });
   s.addNotes([
-    "Environ 1 min 15.",
-    "• Pourquoi un test classique ne suffit pas : le modèle ne répond jamais deux fois pareil. D'où un jeu de 31 cas, chacun passé trois fois.",
-    "• À gauche, ce qu'un programme peut vérifier seul : le type de réponse, la présence des décisions attendues, l'absence de citation sur un refus. Ces chiffres sont stables d'un passage à l'autre.",
-    "• À droite, ce qui demande un jugement : la phrase est-elle entièrement portée par le passage cité ? L'exemple : les 24 périodes sont peut-être exactes, mais le passage ne les montre pas. Le citoyen doit ouvrir la décision pour le vérifier : c'est pour ça que Vérifier existe.",
-    "• Le juge : un second modèle (Sonnet), calibré sur mes jugements à la main, puis contrôlé à l'aveugle sur 13 lignes. Sur les 3 désaccords, c'est le juge qui avait raison (il appliquait la règle plus strictement).",
-    "• Chiffres : 48 % par le juge seul sur la campagne de référence, 40 % main et juge sur celle du 7 déc. ; pas comparables tels quels, d'où « moins d'une fois sur deux ».",
+    "Jamais deux fois pareil → 31 cas × 3 passages",
+    "Gauche, le code vérifie : type, décisions attendues, pas de citation sur refus → stable",
+    "Droite, il faut juger : la phrase tient-elle entière dans son passage ?",
+    "Exemple : 24 périodes peut-être exactes, pas dans le passage → d'où Vérifier",
+    "Juge : Sonnet calibré sur mes jugements · aveugle 7 sur 10 · désaccords : le juge avait raison",
+    "Si question : 48 % juge seul · 40 % main + juge (7 déc.) → « moins d'une sur deux »",
   ].join("\n"));
 
   // 9a. Building with AI, as an engineer
@@ -567,12 +605,14 @@ async function construire() {
     ], { x: 6.25, y, w: 6.3, h: 0.88, fontSize: 18, valign: "middle" });
   }
   s.addNotes([
-    "1 minute.",
-    "• À gauche, le « vibe coding » : on décrit, l'IA génère, on accepte. C'est rapide, ça a l'air de marcher, mais personne ne sait vraiment pourquoi, ni quand ça casse.",
-    "• À droite, ce que j'ai fait sur Séance publique, avec l'IA comme outil et pas comme pilote :",
-    "• cadrer d'abord (périmètre, persona, ADR 0001 à 0004) ; avancer en 17 étapes (E0 à E16), un commit par étape relu par moi ;",
-    "• tester (399 tests, avec un faux modèle, donc gratuits et reproductibles) ; mesurer (31 cas × 3, modèle juge calibré puis contrôlé à l'aveugle) ; sécuriser (pièges d'injection, revue OWASP LLM 2026).",
-    "• Idée à faire passer : l'IA écrit vite ; la valeur de l'ingénieur est dans ce qu'il lui demande, et dans ce qu'il vérifie.",
+    "Gauche, vibe coding : décrire, générer, accepter → personne ne sait pourquoi ni quand ça casse",
+    "Droite, l'IA outil, pas pilote :",
+    "Cadrer → périmètre, persona, ADR 0001 à 0004",
+    "Avancer → 17 étapes, un commit relu par moi",
+    "Tester → 399 tests, faux modèle, gratuits",
+    "Mesurer → 31 cas × 3 · juge contrôlé à l'aveugle",
+    "Sécuriser → pièges d'injection · OWASP LLM 2026",
+    "Idée : l'IA écrit vite ; ma valeur → ce que je demande, ce que je vérifie",
   ].join("\n"));
 
   // 9b. What I learned: four soft skills, shown in the project
@@ -588,12 +628,16 @@ async function construire() {
   }
   texte(s, "Soft skills du référentiel Technobel, chacun montré dans le projet", { x: MARGE, y: 6.62, w: 8.0, h: 0.3, fontSize: 11, color: C.accent5 });
   s.addNotes([
-    "1 min 45, environ 25 secondes par carte. Pour chacune : ce que c'est, où je l'ai montré, ce que j'en fais dans mon métier.",
-    "• Esprit critique (analyser, recouper, vérifier ses sources) : ma principale difficulté, rester alerte. Un texte vraisemblable n'est pas un texte exact, c'est tout le sujet de Séance publique. La vérification trouvait « approuve le budget » dans « désapprouve le budget » : d'où la règle du mot entier. Et le modèle juge n'a été utilisé qu'après un contrôle à l'aveugle ; sur les désaccords, c'est lui qui appliquait la règle le plus strictement. Questionner aussi ses propres jugements. Dans mon métier : relire le code généré, ne pas croire un résultat parce qu'il a l'air juste.",
-    "• Agilité d'apprentissage (savoir ce qui est pertinent d'apprendre) : ma plus grande surprise, la richesse de l'écosystème qu'on peut brancher sur l'IA ; et en même temps, elle est moins autonome que je l'imaginais. Python, RAG, agents, évaluation : appris en formation, appliqués de bout en bout. Dans mon métier : une veille ciblée, apprendre ce qui sert le projet.",
-    "• Sens de l'organisation (planifier dans un délai) : le plan E0 à E16, daté, un commit par étape relu et validé par moi, une note de reprise à chaque séance. Le travail avec les agents de code est structuré : analyse en amont, intentions écrites, délégation, relecture. Je reste responsable du code. Dans mon métier : découper, et rendre un projet transmissible.",
-    "• Orienté solution (mobiliser les ressources pour résoudre) : quand une consigne stricte n'a pas suffi (13, 24, puis 13 décisions sur 29), j'ai déplacé la responsabilité vers le code, qui complète la liste (28 sur 29). Connaître un langage reste utile, mais la valeur est de plus en plus dans l'analyse : comprendre le système, formuler le problème, concevoir la solution. Dans mon métier : résoudre par la conception, pas par l'insistance.",
-    "• Transition : « Et pour le projet, la suite. »",
+    "Par carte : où je l'ai montré · ce que j'en fais dans mon métier",
+    "Esprit critique → vraisemblable ≠ exact · mot entier · juge à l'aveugle",
+    "   métier : relire le code généré",
+    "Agilité → Python, RAG, agents · écosystème riche, IA moins autonome que prévu",
+    "   métier : veille ciblée, apprendre ce qui sert",
+    "Organisation → 17 étapes relues · reprise par séance · je reste responsable",
+    "   métier : découper, rendre transmissible",
+    "Orienté solution → 13, 24, 13 sur 29 · le code complète · 28 sur 29",
+    "   métier : concevoir plutôt qu'insister",
+    "→ « Et pour le projet, la suite. »",
   ].join("\n"));
 
   // 10. V2
@@ -607,10 +651,11 @@ async function construire() {
     await carteVerticale(s, { x: MARGE + i * 4.1, y: 1.9, w: 3.85, h: 4.0, icon, titre, corps, rang: i + 1 });
   }
   s.addNotes([
-    "• Au fil de l'eau : aujourd'hui, une chronologie prend jusqu'à une minute avant de s'afficher, avec la progression en direct. Chaque décision passerait la vérification puis s'afficherait aussitôt : la garantie reste la même, l'attente diminue.",
-    "• Chronologies complètes : aujourd'hui, le code complète la liste seulement pour les sujets dotés d'une famille (enseignement, académie, accueil temps libre). Une classification faite à l'ingestion donnerait une famille à tout sujet.",
-    "• Collecte régulière : le corpus est une copie figée, qui vieillit chaque mois. Reprendre les nouvelles séances garde « récemment » vrai ; reprendre les masquages faits après coup par les communes évite de montrer un texte qu'elles ont retiré.",
-    "• À plus long terme : une base relationnelle (élus, règlements, recherches par date) quand le corpus grandit, puis d'autres organes et d'autres communes : la vision d'origine reste l'horizon. Source : dossier 7.3.",
+    "Au fil de l'eau → chaque décision affichée dès vérifiée · même garantie, moins d'attente",
+    "Chronologies complètes → classer à l'ingestion → une famille pour tout sujet",
+    "Collecte régulière → « récemment » reste vrai · masquages des communes repris",
+    "Plus tard → base relationnelle, autres organes, autres communes",
+    "Si question : dossier 7.3",
   ].join("\n"));
 
   // 11. Closing

@@ -30,6 +30,7 @@ Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck
 - **Technologies et justification, points techniques vulgarisés** : nouvelle diapositive « Les briques, et pourquoi elles », en tête de Sous le capot.
 - **Vibe coder et ingénieur logiciel** : nouvelle diapositive « Avec l'IA, rester ingénieur logiciel », en tête du Bilan.
 - **« Ce qui m'a fait grandir » trop superficiel** : refaite autour de quatre soft skills du référentiel Technobel (`prive/Softskills.pdf`, 13 soft skills, choix de Benj) : esprit critique, agilité d'apprentissage, sens de l'organisation, orienté solution. À l'écran, une preuve tirée du projet ; dans les notes, la définition, la démonstration et la projection dans le métier (critères d'attribution du référentiel).
+- **Notes du présentateur illisibles en situation** (essai de Benj sur un second écran, console de présentation de LibreOffice, 11 déc.) : réécrites en aide-mémoire, mots-clés seulement, sans durée (le chronomètre global suffit ; les durées restent dans le tableau du déroulé) ; une ligne « Si question » pour ce qui sert quand le jury creuse ; la transition seule en phrase complète. Les explications complètes restent dans les sections ci-dessous. Dans LibreOffice, les notes s'affichent par le bouton « Notes » de la console.
 - **Pour l'oral, pas dans le deck** : mains dans les poches, trop de « on », débit trop rapide et trop de mots.
 
 ## Déroulé (19 diapositives, environ 14 min 50)

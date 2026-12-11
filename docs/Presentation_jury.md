@@ -38,7 +38,7 @@ Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck
 - **Transparence sur l'IA** (Benj, 11 déc.) : niveau « Assistance partagée » (niveau 3 sur 4) de l'UQAC, choisi par Benj (le niveau 4 suppose une intervention humaine minimale, ce qui n'est pas le cas : structure, choix et relecture sont de lui). Chaque diapositive porte en pied de page le pictogramme officiel, non modifié (`docs/presentation/picto_iag_assistance_partagee.png`, posé sur une pastille blanche sur les diapositives sombres, lien vers la source), et « Réalisé avec l'IA (Claude Code) · décisions et relecture : Benjamin Lemin » (les décisions sont de Benj, une large part de la réalisation est de Claude Code) ; la bande dessinée porte un badge « Image générée par IA ». La clôture cite la source du pictogramme et de sa définition (https://www.uqac.ca/ressourcespedago/iag/ ; utilisation libre, sans modification).
 - **Pour l'oral, pas dans le deck** : mains dans les poches, trop de « on », débit trop rapide et trop de mots.
 
-## Déroulé (18 diapositives, environ 13 min 50)
+## Déroulé (19 diapositives dont 3 de secours, environ 13 min 50)
 
 | Deck | Diapositive | Partie des consignes | Durée |
 |---|---|---|---|
@@ -48,16 +48,17 @@ Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck
 | 4 | Un parent d'élève, à Hannut | Présentation du projet, problématique | 0:45 |
 | 5 | Tout est publié : reste à le rendre lisible (922 décisions en un an, 5 communes, 1 source fiable) | Problématique | 1:00 |
 | 6 | *Transition : La solution* | | 0:05 |
-| 7 à 9 | La solution, en captures (chronologie, Vérifier, orientation) | Solution apportée | 2:30 |
-| 10 | *Transition : Sous le capot* | | 0:05 |
-| 11 | Le parcours d'une question (schéma en six étapes : le modèle en blanc, le code en bleu ; technologies dites à l'oral) | Utilisation de l'IA, technique | 1:15 |
-| 12 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:00 |
-| 13 | Avec l'IA, rester ingénieur logiciel | Point technique (dev, pas vibe coder) | 1:00 |
-| 14 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
-| 15 | *Transition : Bilan* | | 0:05 |
-| 16 | Ce qui m'a fait grandir | Soft skills, apprentissages | 1:45 |
-| 17 | Et ensuite : la V2 | V2 | 0:45 |
-| 18 | Clôture | | 0:15 |
+| 7 | La solution, en démo : emplacement de la vidéo (scénario, zooms sur les panneaux) | Solution apportée | 2:30 |
+| 8 à 10 | La solution, en captures (chronologie, Vérifier, orientation) : secours de la vidéo, en réserve une fois la vidéo prête | Solution apportée | (0:00) |
+| 11 | *Transition : Sous le capot* | | 0:05 |
+| 12 | Le parcours d'une question (schéma en six étapes : le modèle en blanc, le code en bleu ; technologies dites à l'oral) | Utilisation de l'IA, technique | 1:15 |
+| 13 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:00 |
+| 14 | Avec l'IA, rester ingénieur logiciel | Point technique (dev, pas vibe coder) | 1:00 |
+| 15 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
+| 16 | *Transition : Bilan* | | 0:05 |
+| 17 | Ce qui m'a fait grandir | Soft skills, apprentissages | 1:45 |
+| 18 | Et ensuite : la V2 | V2 | 0:45 |
+| 19 | Clôture | | 0:15 |
 
 Les sections ci-dessous gardent leur numérotation d'origine (contenu) ; la colonne « Deck » ci-dessus donne la position dans le fichier produit. Le texte exact de chaque diapositive fait foi dans `scripts/build_presentation.js`.
 

@@ -222,7 +222,7 @@ function nouvelleDiapo(masque, section, titre) {
 // deck, title, and what the part covers.
 const PARTIES = [
   ["Problématique", "Problématique", "Des décisions publiques, à rendre lisibles"],
-  ["La solution", "La solution", "En captures : chronologie, vérification, refus"],
+  ["La solution", "La solution", "En démo : chronologie, vérification, orientation"],
   ["Technique", "Sous le capot", "Où intervient l'IA, et ce que le code garantit"],
   ["Bilan", "Bilan", "Ce qui m'a fait grandir, et la suite"],
 ];
@@ -397,8 +397,31 @@ async function construire() {
     "Si question : dossier 1.1 à 1.3",
   ].join("\n"));
 
-  // 5a. The solution: a chronology
+  // 5. The solution: demo video (placeholder until the recording exists; the
+  // video will go in the 16:9 frame, the screenshots after it become reserve)
   transition(1);
+  s = nouvelleDiapo("CONTENU", "La solution", "La solution, en démo");
+  const video = { h: 5.1 };
+  video.w = video.h * 16 / 9;
+  video.x = (LARGEUR - video.w) / 2;
+  video.y = 1.55;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    x: video.x, y: video.y, w: video.w, h: video.h, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" },
+  });
+  await pastille(s, "LuPlay", LARGEUR / 2 - 0.6, video.y + video.h / 2 - 0.95, 1.2, C.accent2, HEX.dk2);
+  texte(s, "Vidéo de démo : emplacement réservé", {
+    x: video.x, y: video.y + video.h / 2 + 0.45, w: video.w, h: 0.5, align: "center", fontSize: 20, bold: true, color: C.background1,
+  });
+  texte(s, "Scénario de Hannut, avec zooms sur les panneaux", {
+    x: video.x, y: video.y + video.h / 2 + 0.95, w: video.w, h: 0.4, align: "center", fontSize: 15, color: C.accent4,
+  });
+  s.addNotes([
+    "Lancer la vidéo · commenter les panneaux pendant la lecture",
+    "Contenu à définir : scénario + zooms (chronologie, Vérifier, sources, coulisses, orientation)",
+    "Secours : les captures des diapos suivantes",
+  ].join("\n"));
+
+  // 5a. The solution: a chronology
   s = nouvelleDiapo("CONTENU", "La solution", "Une question, une chronologie citée");
   const motsCles = [
     ["LuMessageCircleQuestion", "Langage courant"],

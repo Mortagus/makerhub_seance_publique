@@ -5,7 +5,7 @@
 > **Consignes reçues le 7 déc. 2026** (coach, pour la simulation du ven. 11 déc., ordre libre) : présentation personnelle ; présentation du projet ; problématique ; utilisation de l'IA ; soft skills et ce qui a été formateur pendant la formation (côté professionnel) ; solution apportée ; un point technique ou une fonctionnalité ; V2 ; tout autre élément pertinent. **Durée : 15 minutes.**
 >
 > **Consignes complémentaires reçues le 11 déc. 2026** (Simon, Technobel) :
-> - présenter les soft skills de la liste fournie par Technobel avec la **méthode STAR** (Situation, Tâche, Action, Résultat) : des exemples concrets et récents, pas des promesses générales ;
+> - présenter les soft skills de la liste fournie par Technobel avec la **méthode STAR** (précisé ensuite : une aide pour structurer, pas un format imposé ; les quatre cartes restent) (Situation, Tâche, Action, Résultat) : des exemples concrets et récents, pas des promesses générales ;
 > - dans le point technique, présenter **ce qui fait de soi un développeur et non un « vibe coder »**, et pourquoi il est important d'être développeur ;
 > - le jury peut demander à **voir le code** : être prêt à le montrer.
 >
@@ -227,8 +227,8 @@ make deck
 
 ## Restent à faire
 
-- Benj : poser les questions au coach ; élaguer le deck (textes dans le script, puis `make deck`) ; relire les notes de « Ce qui m'a fait grandir » avec sa propre voix ; répétition chronométrée (cible : 15 minutes) ; seconde simulation le mer. 16 déc.
+- Benj : vérifier les conditions d'OpenAI pour la bande dessinée et la variante du pictogramme UQAC ; poser les questions au coach ; élaguer le deck (textes dans le script, puis `make deck`) ; relire les notes (désormais en mots-clés) avec sa propre voix ; répétition chronométrée (cible : 15 minutes) ; seconde simulation le mer. 16 déc.
 - Claude : reporter dans le script les retours de la seconde simulation ; le chiffre du soutien après le contrôle à l'aveugle.
-- **Démo en vidéo, pendant les 15 minutes** (décision de Benj, 11 déc.) : elle remplace les trois diapositives de captures (7 à 9, environ 2 min 30), qui passent en réserve au cas où la vidéo ne se lance pas. Benj commente les morceaux de l'interface pendant la lecture. Contenu : le scénario de test, plus des zooms sur les différents panneaux (chronologie, Vérifier, sources, coulisses, orientation) pour que le jury les voie bien. Détails à définir ensemble. **Enregistrement à rendre avant le mer. 16 déc. à midi.**
+- **Démo en vidéo, pendant les 15 minutes** (décision de Benj, 11 déc.) : elle va sur la diapositive 7 « La solution, en démo » (emplacement réservé, cadre 16:9) et remplace les trois diapositives de captures (8 à 10, environ 2 min 30), qui passent en réserve au cas où la vidéo ne se lance pas. Benj commente les morceaux de l'interface pendant la lecture. Contenu : le scénario de test, plus des zooms sur les différents panneaux (chronologie, Vérifier, sources, coulisses, orientation) pour que le jury les voie bien. Détails à définir ensemble. **Enregistrement à rendre avant le mer. 16 déc. à midi.**
 - **Montrer le code** (décision de Benj, 11 déc.) : IDE ouvert sur le dépôt et navigateur sur la carte du code (`/carte_du_code.html`), prêts avant le début.
 - Éventuellement les diapositives de réserve.

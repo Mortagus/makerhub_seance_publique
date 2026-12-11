@@ -344,13 +344,13 @@ async function construire() {
     numero(s, i + 1, MARGE, 1.7 + i * 1.15);
     texte(s, etape, { x: MARGE + 0.8, y: 1.7 + i * 1.15, w: 3.6, h: 1.05, fontSize: 15 });
   }
-  capture(s, "choix_commune.png", MARGE, 5.35, 4.4, 4.4 * 296 / 1440);
+  capture(s, "choix_commune.png", MARGE, 5.15, 4.4, 4.4 * 490 / 1600);
   capture(s, "chronologie.png", 5.25, 1.6, 7.48, 7.48 * 1900 / 3000);
   s.addNotes("La commune est détectée par le code ; sinon il la demande, sans appel au modèle, donc sans coût. Une chronologie prend environ une minute, la progression s'affiche en direct. Source : dossier 5.1 ; campagne de référence du 9 déc. (S01 : 28/29 aux trois passages).");
 
   // 5b. Vérifier
   s = nouvelleDiapo("CONTENU", "La solution", "Vérifier : le passage officiel, surligné");
-  capture(s, "verifier.png", MARGE, 1.6, 5.2 * 950 / 834, 5.2);
+  capture(s, "verifier.png", MARGE, 1.6, 5.2 * 950 / 878, 5.2);
   const preuves = [
     ["LuHighlighter", "L'extrait est surligné dans son paragraphe, tiré du texte officiel, jamais du modèle."],
     ["LuFileText", "« Page officielle » ouvre le point sur Délibérations.be."],
@@ -376,10 +376,10 @@ async function construire() {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
     x: 6.33, y: 1.7, w: 6.4, h: 0.75, rectRadius: 0.12, fill: { color: C.accent1 }, line: { type: "none" },
   });
-  texte(s, "Qui organise le transport scolaire des enfants vers les écoles de Hannut ?", {
+  texte(s, "Pourquoi le bus scolaire de mon enfant ne passe plus à Hannut ?", {
     x: 6.53, y: 1.7, w: 6.0, h: 0.75, fontSize: 15, color: C.background1, valign: "middle",
   });
-  capture(s, "refus.png", 5.33, 2.75, 7.4, 7.4 * 506 / 1440);
+  capture(s, "refus.png", 5.33, 2.75, 7.4, 7.4 * 531 / 1600);
   s.addNotes("Le modèle choisit seulement le motif du refus ; le texte est un gabarit du code. Mieux vaut un refus qu'une invention. Source : dossier 5.1, 5.2.");
 
   // 6. Where AI steps in

@@ -199,6 +199,7 @@ Statut : à faire
 - **Livrable** : corrections tirées du jeu de test, vidéo de secours du scénario.
 - **À corriger (noté le 7 déc. 2026, captures d'E16)** : coulisses, totaux : « Jetons en entrée : 10 (dont 50 883 lus en cache) » laisse croire que le cache est inclus ; écrire comme les lignes d'étapes (« 10 (+50 883 en cache) »), dans `app.js`. Refaire ensuite la capture `coulisses.png` du dossier (une chronologie, environ 0,015 $).
 - **À refaire (10 déc. 2026, interface des sources revue, `68eccff`)** : captures `verifier.png`, `chronologie.png` et `coulisses.png` du dossier, texte de 5.1 ; captures du deck (`docs/presentation/captures/`, provisoires) en même temps.
+- **Fait le 11 déc. 2026** : totaux des coulisses écrits « 6 (+10128 en cache) » (`app.js`) ; les 7 captures du dossier et les 4 du deck refaites dans une même session sur l'application réelle (environ 0,05 $ pour quatre passages), texte de 5.1 et de 6.6 mis à jour. Reste : la vidéo de secours.
 - **Dépend de** : E13.
 - **Vérification** : scénario rejoué de bout en bout sur la version finale ; vidéo enregistrée.
 

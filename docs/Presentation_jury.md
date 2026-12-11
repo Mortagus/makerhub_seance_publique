@@ -197,11 +197,11 @@ node scripts/build_presentation.js
 - Langue de tous les textes, notes comprises : français (Belgique), `fr-BE`, fixée sur le fichier produit (constante `LANGUE` du script).
 - Sortie : `dist/Presentation_jury.pptx` (ignoré par git : on versionne la source et le script, pas le fichier produit). Chaque couleur et chaque police est dans l'objet `THEME` du script.
 - Outils du poste, pas du projet : `pptxgenjs`, `react`, `react-dom`, `react-icons`, `sharp` dans `~/tools/slides/` ; `apply_theme.js` de la compétence pptx de Claude Code (dossier `~/.claude/skills/synced/…/pptx/`). Rendu de contrôle : LibreOffice Impress et les polices Carlito et Caladea (mêmes largeurs que Calibri et Cambria), installés le 10 déc. 2026.
-- Captures : `docs/presentation/captures/`, **provisoires** (réponses de la campagne de référence rejouées dans l'interface, sans appel au modèle).
+- Captures : `docs/presentation/captures/`, prises le 11 déc. 2026 sur l'application réelle (appels réels au modèle), dans la même session que celles du dossier (5.1). Le refus montre la question « Pourquoi le bus scolaire de mon enfant ne passe plus à Hannut ? », comme le dossier.
 - **Retouches à la main dans PowerPoint** : elles sont perdues à la régénération. Les reporter dans le script, ou ne retoucher à la main qu'à la toute fin.
 
 ## Restent à faire
 
 - Benj : poser les questions au coach ; relire le deck, dont les diapositives 2 et 9 (première simulation le 11 déc.).
-- Claude : reporter dans le script les retours de la simulation ; captures définitives (avec celles du dossier).
+- Claude : reporter dans le script les retours de la simulation. Captures définitives : faites le 11 déc. (dossier et deck).
 - Plus tard : la démo (direct ou vidéo, E14), le chiffre du soutien après le contrôle à l'aveugle, une répétition chronométrée, éventuellement les diapositives de réserve.

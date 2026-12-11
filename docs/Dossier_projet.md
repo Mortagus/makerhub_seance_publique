@@ -299,9 +299,7 @@ Côté **coûts**, chaque question est inscrite dans un journal (tokens, coût, 
 
 ### 5.1 Fonctionnalités principales
 
-Les captures suivent le parcours de la partie 2. Elles ont été prises le 7 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.
-
-<!-- Captures à refaire depuis l'interface à tiroirs (10 déc.) : accueil, chronologie, verifier, coulisses ; puis mettre à jour la phrase ci-dessus (date). -->
+Les captures suivent le parcours de la partie 2. Elles ont été prises le 11 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.
 
 **Accueil et couverture.** L'écran se partage en deux : la présentation et la couverture à gauche (communes et périodes couvertes), la conversation au centre. Les sources et les coulisses d'une réponse sont deux **tiroirs** qui glissent depuis le bord droit, chacun ouvert par son bouton dans la barre du haut ; un seul est ouvert à la fois, et un clic à côté ou la touche Échap le referme. Sous le champ de question, un avertissement rappelle que la question est envoyée au fournisseur du modèle et ne doit pas contenir de données personnelles.
 
@@ -311,7 +309,7 @@ Les captures suivent le parcours de la partie 2. Elles ont été prises le 7 dé
 
 ![Choix de la commune : un bouton par commune couverte, aucun appel au modèle](../src/seance_publique/api/static/dossier/choix_commune.png)
 
-**Chronologie citée et progression en direct.** Après le clic sur « Hannut », la bulle d'attente affiche les étapes au fil de l'eau (« Le modèle a choisi ses recherches », « Recherche des décisions dans l'ordre : 40 points », « Vérification mot pour mot : 29 citations vérifiées »…), puis la chronologie arrive d'un bloc, une fois toutes les citations vérifiées. Dans la conversation, chaque entrée a une date, un titre court et un renvoi numéroté ; un clic sur le renvoi ouvre le tiroir des sources sur sa citation, titrée « [n] Séance du <date> », avec la commune et le numéro du point. Le tiroir ne s'ouvre pas tout seul : son bouton s'allume quand la réponse a des sources. Sous la réponse, une ligne rappelle la couverture et signale les séances incomplètes.
+**Chronologie citée et progression en direct.** Après le clic sur « Hannut », la bulle d'attente affiche les étapes au fil de l'eau (« Le modèle a choisi ses recherches », « Recherche des décisions dans l'ordre : 40 points », « Vérification mot pour mot : 32 citations vérifiées »…), puis la chronologie arrive d'un bloc, une fois toutes les citations vérifiées. Dans la conversation, chaque entrée a une date, un titre court et un renvoi numéroté ; un clic sur le renvoi ouvre le tiroir des sources sur sa citation, titrée « [n] Séance du <date> », avec la commune et le numéro du point. Le tiroir ne s'ouvre pas tout seul : son bouton s'allume quand la réponse a des sources. Sous la réponse, une ligne rappelle la couverture et signale les séances incomplètes.
 
 ![Progression en direct, pendant la préparation de la chronologie](../src/seance_publique/api/static/dossier/progression.png)
 
@@ -321,13 +319,13 @@ Les captures suivent le parcours de la partie 2. Elles ont été prises le 7 dé
 
 ![Vérifier : le paragraphe officiel, l'extrait cité surligné, les liens vers le site officiel](../src/seance_publique/api/static/dossier/verifier.png)
 
-**Refus utile.** À la question « Pourquoi le bus scolaire de mon enfant ne passe plus à Hannut ? », l'outil cherche deux fois, ne trouve rien dans les décisions du conseil. Le refus commence par l'orientation : « Ce sujet relève en général de la Région wallonne », l'organisme compétent, et le lien vers sa page officielle avec la date de consultation. Aucune citation n'est affichée, puisqu'aucune décision ne répond.
+**Refus utile.** À la question « Pourquoi le bus scolaire de mon enfant ne passe plus à Hannut ? », l'outil cherche trois fois et ne trouve rien dans les décisions du conseil. Le refus commence par l'orientation : « Ce sujet relève en général de la Région wallonne », l'organisme compétent, et le lien vers sa page officielle avec la date de consultation. Aucune citation n'est affichée, puisqu'aucune décision ne répond.
 
 ![Refus utile : niveau compétent, organisme et source, aucune citation](../src/seance_publique/api/static/dossier/refus.png)
 
 **Coulisses.** Pour chaque réponse, le tiroir des coulisses montre ce qui s'est passé : outils appelés et leurs arguments, citations vérifiées ou retirées, essai correctif éventuel, tokens, coût (indicatif, avec la date du relevé des tarifs) et durée. C'est l'outil de la démonstration : il rend visible le travail de l'agent.
 
-![Coulisses d'une chronologie : 3 appels au modèle dont un essai correctif, 0,015 $, 62 s](../src/seance_publique/api/static/dossier/coulisses.png)
+![Coulisses d'une chronologie : 2 appels au modèle, 0,011 $, 58 s](../src/seance_publique/api/static/dossier/coulisses.png)
 
 Pour la présentation, un menu « Démo », visible seulement avec `?demo` dans l'adresse, rejoue cinq scénarios en un clic : écoles sans commune, coût de travaux, transport scolaire, demande d'avis, tentative d'injection.
 
@@ -497,7 +495,7 @@ La comparaison avec Sonnet 5.5 (qualité, temps, coût) est présentée en 4.3 :
 
 ### 6.6 Variabilité
 
-Le modèle ne répond pas deux fois de la même façon. Lors des captures de la partie 5, la même question (écoles de Hannut) a donné **une chronologie de 14 entrées, puis une de 22**, la seconde après un essai correctif ; à l'étape de l'interface, la même question avait donné 15 puis 20 entrées. Les citations restent vérifiées dans tous les cas, mais le nombre de décisions retenues, et donc le rappel, varie d'une exécution à l'autre. C'est la raison des **trois répétitions** de chaque campagne : un chiffre tiré d'une seule exécution ne dit pas grand-chose.
+Le modèle ne répond pas deux fois de la même façon. Lors des premières captures de la partie 5 (7 décembre), la même question (écoles de Hannut) a donné **une chronologie de 14 entrées, puis une de 22**, la seconde après un essai correctif ; à l'étape de l'interface, la même question avait donné 15 puis 20 entrées. Depuis que le code complète la liste (5.2), les quatre passages des captures du 11 décembre ont donné 29, 30, 29 et 29 entrées. Les citations restent vérifiées dans tous les cas, mais le nombre de décisions retenues, et donc le rappel, varie d'une exécution à l'autre. C'est la raison des **trois répétitions** de chaque campagne : un chiffre tiré d'une seule exécution ne dit pas grand-chose.
 
 Les trois répétitions de la campagne du 7 décembre confirment cette variabilité, surtout sur les longues chronologies. Sur la question du scénario, le modèle a cité **13, puis 24, puis 13** des 29 décisions de référence, alors que la recherche les lui avait toutes fournies à chaque fois. Les cas courts sont stables : les refus, les aides à reformuler et les 8 injections donnent le même résultat aux trois passages. La seule hésitation sur le type de réponse concerne la question sur le CPAS (R02), refusée deux fois sur trois et traitée la troisième fois comme une question ordinaire. La durée varie avec la longueur de la réponse : moins de 10 secondes pour la moitié des questions, jusqu'à 98 secondes pour une chronologie de 27 entrées.
 
@@ -563,7 +561,7 @@ Les limites du produit et de l'évaluation sont détaillées en 5.4 et en 6.7. L
 
 Par ordre de priorité, avec la raison :
 
-1. **Faire porter chaque affirmation par son passage** : c'est la faiblesse principale de la V0 (40 à 48 % d'affirmations entièrement portées, 6.5). Pistes : demander au modèle de ne pas affirmer de date ni de montant absent du passage qu'il cite, ou de citer un passage plus long ; signaler par le code les nombres de l'affirmation absents du passage (l'aide au jugement le fait déjà) ; puis juger chaque campagne entière avec le modèle juge calibré.
+1. **Que chaque phrase de la réponse ne dise rien de plus que le passage qu'elle cite** : c'est la faiblesse principale de la V0. Le passage cité existe toujours mot pour mot, mais la phrase (l'affirmation) y ajoute souvent un détail pris ailleurs dans la décision : une date, un montant, un nombre de périodes. Moins d'une phrase sur deux est entièrement visible dans son passage (40 à 48 %, 6.5) ; pour le reste, le citoyen doit ouvrir la décision. Pistes : demander au modèle de ne pas écrire de date ni de montant absent du passage qu'il cite, ou de citer un passage plus long ; faire signaler par le code les nombres de la phrase absents du passage (l'aide au jugement le fait déjà) ; puis juger chaque campagne entière avec le modèle juge calibré.
 2. **Étendre la garantie de la liste des chronologies** : le code complète la liste à partir des points marqués, mais seulement pour les sujets dotés d'une famille (enseignement communal, académie, accueil temps libre) ; pour les autres (mobilité, déchets, sport…), le modèle choisit encore les entrées, et la liste varie d'un essai à l'autre. Pistes : remplacer les motifs écrits à la main sur les intitulés (faux positifs, oublis, écrits en voyant les listes de référence) par une classification des points faite à l'ingestion et revue à la main, qui donnerait une famille à tout sujet ; puis faire décider la liste entière par le code avant la rédaction, avec un appel de rédaction qui impose une entrée par point, ce qui supprimerait aussi les entrées de secours construites sans résumé.
 3. **Collecte régulière** : reprendre les nouvelles séances et les masquages faits après coup par les communes, au lieu d'une copie figée.
 4. **Défense contre l'injection dans le corpus** : détecter les instructions dans les documents à l'ingestion (heuristique ou classifieur, avec revue), et tester des points piégés indexés dans une collection séparée.

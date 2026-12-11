@@ -29,6 +29,7 @@ const fs = require("fs");
 
 const RACINE = path.resolve(__dirname, "..");
 const CAPTURES = path.join(RACINE, "docs", "presentation", "captures");
+const PRESENTATION = path.join(RACINE, "docs", "presentation");
 const SORTIE = path.join(RACINE, "dist", "Presentation_jury.pptx");
 
 // "Registre officiel": the colors of the web interface, the highlight of
@@ -292,36 +293,38 @@ async function construire() {
 
   // 3. The problem: the scene, then the figures
   transition(0);
-  // 4. The scene: a parent in Hannut
+  // 4. The scene: a parent in Hannut, as a three-panel comic strip
   s = nouvelleDiapo("CONTENU", "Problématique", "Un parent d'élève, à Hannut");
-  carte(s, MARGE, 1.6, 4.4, 4.9);
-  await pastille(s, "LuUser", MARGE + 0.35, 2.0, 1.1, C.accent1, HEX.lt1);
-  texte(s, [
-    { text: "« Ça change à l'école »", options: { breakLine: true } },
-    { text: "Pas expert des institutions", options: { breakLine: true } },
-    { text: "Veut comprendre", options: {} },
-  ], { x: MARGE + 0.35, y: 3.4, w: 3.7, h: 2.8, fontSize: 20, bold: true, color: C.text2, paraSpaceAfter: 16 });
-  s.addShape(pres.shapes.ROUNDED_RECTANGULAR_CALLOUT, {
-    x: 5.5, y: 1.6, w: 7.2, h: 2.4, fill: { color: C.accent1 }, line: { type: "none" },
+  // The strip (2172 x 724 px) spans the usable width; bubble texts are placed
+  // in image pixels, converted to inches, so they follow the drawing.
+  const strip = { x: MARGE, y: 1.45, w: UTILE, largeurPx: 2172, hauteurPx: 724 };
+  const echelle = strip.w / strip.largeurPx;
+  s.addImage({
+    path: path.join(PRESENTATION, "persona_illustration.png"),
+    x: strip.x, y: strip.y, w: strip.w, h: strip.hauteurPx * echelle,
+    altText: "Bande dessinée en trois cases : une rumeur à la sortie de l'école, un parent perdu dans les documents, puis la réponse citée sur son téléphone",
   });
-  texte(s, "« Qu'a décidé le conseil récemment sur les écoles communales ? »", {
-    x: 5.9, y: 1.85, w: 6.4, h: 1.8, fontFace: TITRES, italic: true, fontSize: 28, color: C.background1, valign: "middle",
-  });
-  texte(s, "Ce qu'il attend", { x: 5.5, y: 4.45, w: 7.2, h: 0.4, fontSize: 16, bold: true, color: C.accent5 });
-  const attentes = [["LuBadgeCheck", "Une réponse juste"], ["LuScale", "Neutre"], ["LuEye", "Qu'il peut vérifier"]];
-  for (const [i, [icon, libelle]] of attentes.entries()) {
-    const x = 5.5 + i * 2.45;
-    carte(s, x, 5.0, 2.25, 1.5, C.accent4);
-    await pastille(s, icon, x + 0.8, 5.15, 0.65, C.background1);
-    texte(s, libelle, { x: x + 0.1, y: 5.85, w: 2.05, h: 0.5, align: "center", fontSize: 16, bold: true, color: C.text2 });
+  const bulles = [
+    ["Il paraît que ça change à l'école !", 320, 55, 310, 140],
+    ["Qui décide ?", 790, 80, 215, 120],
+    ["Où chercher ?", 1185, 100, 215, 120],
+  ];
+  for (const [contenu, gauche, haut, largeur, hauteur] of bulles) {
+    texte(s, contenu, {
+      x: strip.x + gauche * echelle, y: strip.y + haut * echelle, w: largeur * echelle, h: hauteur * echelle,
+      align: "center", valign: "middle", fontSize: 16, bold: true, color: C.text2,
+    });
   }
+  texte(s, [{ text: "« Qu'a décidé le conseil récemment sur les écoles communales ? »", options: { highlight: SURLIGNE } }], {
+    x: MARGE, y: 5.8, w: UTILE, h: 0.7, align: "center", valign: "middle", fontFace: TITRES, italic: true, fontSize: 24, color: C.text2,
+  });
   s.addNotes([
     "Raconter, ne pas lire",
-    "Parent d'élève, Hannut → « ça change à l'école »",
-    "Ne sait pas qui décide, ni où chercher",
-    "Sa question : « Qu'a décidé le conseil récemment sur les écoles communales ? »",
-    "Il attend : juste · neutre · vérifiable → les 3 principes",
-    "→ « Pourquoi est-ce si difficile pour lui ? »",
+    "Case 1 → la rumeur à la sortie de l'école",
+    "Case 2 → qui décide ? où chercher ? · documents éparpillés",
+    "Case 3 → elle pose sa question à Séance publique",
+    "Elle attend : juste · neutre · vérifiable → les 3 principes",
+    "→ « Pourquoi est-ce si difficile pour elle ? »",
   ].join("\n"));
 
   s = nouvelleDiapo("CONTENU", "Problématique", "Tout est publié : reste à le rendre lisible");

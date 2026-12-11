@@ -183,9 +183,23 @@ function capture(slide, fichier, x, y, w, h) {
   });
 }
 
+// Every slide states that the work was done with AI: the decisions are the
+// author's, a large part of the production is Claude Code's. The icons are
+// rendered once, at the start of construire(), since this function is sync.
+const MENTION_IA = "Réalisé avec l'IA (Claude Code) · décisions et relecture : Benjamin Lemin";
+const iconesIA = {};
+
+function mentionIA(slide, sombre) {
+  const largeur = 6.2;
+  const x = (LARGEUR - largeur) / 2;
+  slide.addImage({ data: sombre ? iconesIA.sombre : iconesIA.clair, x, y: 7.03, w: 0.22, h: 0.22 });
+  texte(slide, MENTION_IA, { x: x + 0.3, y: 7.0, w: largeur - 0.3, h: 0.3, fontSize: 10, color: sombre ? C.accent4 : C.accent5, valign: "middle" });
+}
+
 function nouvelleDiapo(masque, section, titre) {
   const slide = pres.addSlide({ masterName: masque, sectionTitle: section });
   if (titre) slide.addText(insecables(titre), { placeholder: "title" });
+  mentionIA(slide, masque === "SOMBRE");
   return slide;
 }
 
@@ -247,6 +261,9 @@ async function fixerLangue(fichier) {
 // --- Slides ---
 
 async function construire() {
+  iconesIA.clair = await icone("LuSparkles", HEX.accent5);
+  iconesIA.sombre = await icone("LuSparkles", HEX.accent4);
+
   // 1. Title
   pres.addSection({ title: "Ouverture" });
   let s = nouvelleDiapo("SOMBRE", "Ouverture");
@@ -303,6 +320,17 @@ async function construire() {
     path: path.join(PRESENTATION, "persona_illustration.png"),
     x: strip.x, y: strip.y, w: strip.w, h: strip.hauteurPx * echelle,
     altText: "Bande dessinée en trois cases : une rumeur à la sortie de l'école, un parent perdu dans les documents, puis la réponse citée sur son téléphone",
+  });
+  // AI-generated image: stated on the image itself, top right of the last panel.
+  const badge = { w: 2.3, h: 0.4 };
+  badge.x = strip.x + strip.w - badge.w - 0.15;
+  badge.y = strip.y + 0.15;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    x: badge.x, y: badge.y, w: badge.w, h: badge.h, rectRadius: 0.2, fill: { color: C.text2 }, line: { type: "none" },
+  });
+  s.addImage({ data: await icone("LuSparkles", HEX.accent2), x: badge.x + 0.14, y: badge.y + 0.09, w: 0.22, h: 0.22 });
+  texte(s, "Image générée par IA", {
+    x: badge.x + 0.45, y: badge.y, w: badge.w - 0.55, h: badge.h, fontSize: 12, bold: true, color: C.background1, valign: "middle",
   });
   const bulles = [
     ["Il paraît que ça change à l'école !", 320, 55, 310, 140],

@@ -788,7 +788,7 @@ function afficherCoulisses(trace) {
   const totaux = element("dl", "totaux");
   const ligne = (terme, valeur) => totaux.append(element("dt", null, terme), element("dd", null, valeur));
   ligne("Modèle", trace.modele);
-  ligne("Jetons en entrée", `${trace.tokens_entree} (dont ${trace.tokens_lecture_cache} lus en cache)`);
+  ligne("Jetons en entrée", `${trace.tokens_entree} (+${trace.tokens_lecture_cache} en cache)`);
   ligne("Jetons en sortie", String(trace.tokens_sortie));
   ligne("Coût", `${cout(trace.cout_usd)} (indicatif${tarifs})`);
   ligne("Durée", secondes(trace.duree_s));

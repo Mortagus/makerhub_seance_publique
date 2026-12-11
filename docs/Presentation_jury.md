@@ -4,6 +4,13 @@
 >
 > **Consignes reçues le 7 déc. 2026** (coach, pour la simulation du ven. 11 déc., ordre libre) : présentation personnelle ; présentation du projet ; problématique ; utilisation de l'IA ; soft skills et ce qui a été formateur pendant la formation (côté professionnel) ; solution apportée ; un point technique ou une fonctionnalité ; V2 ; tout autre élément pertinent. **Durée : 15 minutes.**
 >
+> **Consignes complémentaires reçues le 11 déc. 2026** (Simon, Technobel) :
+> - présenter les soft skills de la liste fournie par Technobel avec la **méthode STAR** (Situation, Tâche, Action, Résultat) : des exemples concrets et récents, pas des promesses générales ;
+> - dans le point technique, présenter **ce qui fait de soi un développeur et non un « vibe coder »**, et pourquoi il est important d'être développeur ;
+> - le jury peut demander à **voir le code** : être prêt à le montrer.
+>
+> **Rendu avancé** : dossier complet, CV et dépôt Git prêts le **mer. 16 déc. à midi** (et non plus en fin de journée).
+>
 > **Décisions de Benj (10 déc. 2026)** : point technique = les citations construites et vérifiées par le code (ADR 0002) ; démo en captures d'écran (le direct sera discuté plus tard) ; support PowerPoint, généré par script, avec un style graphique soigné (pas de fond blanc avec des puces partout).
 >
 > **À vérifier auprès du coach** : le jury du 18 suit-il le même format ? Y a-t-il des questions après les 15 minutes ? Les objectifs « Oral » de la grille sont-ils évalués pendant la présentation ou pendant les questions ?

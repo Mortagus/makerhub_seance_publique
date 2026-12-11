@@ -54,6 +54,22 @@ docker compose stop app
 
 Le service est dans le profil `app` : un simple `docker compose up` ne lance que la collecte, et `docker compose down` ne l'arrête pas (utiliser `docker compose stop app` ou `docker compose --profile app down`). Prévoir environ 3,5 Go de mémoire pour le conteneur.
 
+### Raccourcis (`make`)
+
+Le `Makefile` regroupe les commandes courantes ; `make` seul les liste. Les principales :
+
+```bash
+make check                 # format, lint, types, tests : avant chaque commit
+make serve                 # interface en local sur http://seance.localhost:8000
+make ask Q="Qu'a décidé le conseil sur les écoles ?" COMMUNE=hannut   # payant
+make eval ARGS="--cas S01 R03"                                       # payant
+make docker-test           # la suite de tests dans l'image de l'application
+make docker-up             # construit, démarre et attend que l'application réponde
+make docker-stop
+```
+
+Le `Makefile` fixe `HF_HUB_OFFLINE=1` : le modèle d'embeddings doit déjà être en cache (en local) ou dans le volume `hf-cache` (Docker). Sur une machine neuve : `make docker-up HF_HUB_OFFLINE=0` au premier démarrage.
+
 ## Documentation
 
 - Périmètre de la première version : [`docs/Cadrage_V0.md`](docs/Cadrage_V0.md)

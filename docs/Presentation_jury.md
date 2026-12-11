@@ -28,7 +28,9 @@
 | 10 | Et ensuite : la V2 | V2 | 1:00 |
 | 11 | Clôture | | 0:15 |
 
-Soit 13 diapositives (la 5 en compte trois), environ 1 min 10 par diapositive.
+Soit 13 diapositives de contenu (la 5 en compte trois), environ 1 min 10 par diapositive, plus 4 diapositives de transition (voir ci-dessous), 17 en tout.
+
+**Transitions (ajoutées le 11 déc. 2026, à la demande de Benj)** : une diapositive sombre ouvre chacune des quatre parties : **Le projet** (3 et 4), **La solution** (5a à 5c), **Sous le capot** (6 à 8), **Bilan** (9 et 10). À gauche la partie qui commence (« Partie n sur 4 », titre surligné, une ligne de résumé) ; à droite le plan des quatre parties, la partie en cours en jaune, les autres atténuées. Elles aident le jury et l'orateur à se repérer. Quelques secondes chacune, à prendre sur la marge (environ 20 s sur les 30 s) : annoncer la partie et enchaîner. Les numéros de diapositive ci-dessous sont ceux du contenu, pas ceux du deck.
 
 ## Diapositives
 

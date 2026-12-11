@@ -188,6 +188,49 @@ function nouvelleDiapo(masque, section, titre) {
   return slide;
 }
 
+// The four parts announced by the transition slides, in order: section of the
+// deck, title, and what the part covers.
+const PARTIES = [
+  ["Le projet", "Le projet", "Le problème, et pour qui"],
+  ["La solution", "La solution", "En captures : chronologie, vérification, refus"],
+  ["Technique", "Sous le capot", "Où intervient l'IA, et ce que le code garantit"],
+  ["Bilan", "Bilan", "Ce qui m'a fait grandir, et la suite"],
+];
+
+// A transition slide opens each part: the part in large on the left, the plan
+// on the right with the current part highlighted and the others dimmed.
+function transition(rang) {
+  const [section, titre, resume] = PARTIES[rang];
+  pres.addSection({ title: section });
+  const slide = nouvelleDiapo("SOMBRE", section);
+  texte(slide, `Partie ${rang + 1} sur ${PARTIES.length}`, {
+    x: 0.9, y: 2.0, w: 6, h: 0.5, fontSize: 18, bold: true, color: C.accent4,
+  });
+  texte(slide, [{ text: titre, options: { highlight: SURLIGNE } }], {
+    x: 0.9, y: 2.6, w: 6.4, h: 1.3, fontFace: TITRES, fontSize: 54, bold: true, color: C.text2,
+  });
+  texte(slide, resume, { x: 0.9, y: 4.05, w: 6.2, h: 1.2, fontSize: 22, color: C.background1 });
+  slide.addShape(pres.shapes.LINE, { x: 7.75, y: 1.6, w: 0, h: 4.3, line: { color: C.accent1, width: 2 } });
+  for (const [i, [, autreTitre]] of PARTIES.entries()) {
+    const courante = i === rang;
+    const y = 1.75 + i * 1.05;
+    slide.addShape(pres.shapes.OVAL, {
+      x: 8.3, y, w: 0.6, h: 0.6, fill: { color: courante ? C.accent2 : C.accent1 }, line: { type: "none" },
+    });
+    slide.addText(String(i + 1), {
+      x: 8.3, y, w: 0.6, h: 0.6, isTextBox: true, align: "center", valign: "middle", margin: 0,
+      fontFace: TITRES, fontSize: 20, bold: true, color: courante ? C.text2 : C.background1,
+      transparency: courante ? 0 : 40,
+    });
+    texte(slide, autreTitre, {
+      x: 9.15, y, w: 3.6, h: 0.6, valign: "middle", fontSize: 22, bold: courante,
+      color: C.background1, transparency: courante ? 0 : 55,
+    });
+  }
+  slide.addNotes(`Diapositive de transition, quelques secondes : annoncer « ${titre} », puis enchaîner.`);
+  return slide;
+}
+
 // pptxgenjs hardcodes en-US in many places (notes, placeholders, default
 // text style), so the language is set on the written file, in every part.
 async function fixerLangue(fichier) {
@@ -247,7 +290,7 @@ async function construire() {
   ].join("\n"));
 
   // 3. The problem
-  pres.addSection({ title: "Le projet" });
+  transition(0);
   s = nouvelleDiapo("CONTENU", "Le projet", "Tout est publié, mais personne ne s'y retrouve");
   texte(s, [{ text: "922", options: { highlight: SURLIGNE } }], {
     x: MARGE, y: 1.9, w: 4.2, h: 1.6, fontFace: TITRES, fontSize: 100, bold: true, color: C.text2,
@@ -290,7 +333,7 @@ async function construire() {
   s.addNotes("Origine (15 s) : « Au départ, je voulais couvrir toutes les décisions, de la commune au fédéral. J'ai resserré sur cinq communes, le conseil communal et une année, pour pouvoir garantir chaque citation plutôt que de tout couvrir à moitié. » Ne sont pas visés : journalistes, élus, chercheurs. Les trois principes non négociables. Le persona n'a pas été validé par des entretiens (le dire si on le demande). Source : dossier 1.2, 1.3.");
 
   // 5a. The solution: a chronology
-  pres.addSection({ title: "La solution" });
+  transition(1);
   s = nouvelleDiapo("CONTENU", "La solution", "Une question, une chronologie citée");
   const etapes = [
     "La question ne nomme pas la commune : l'outil propose les communes couvertes, sans appeler le modèle.",
@@ -340,7 +383,7 @@ async function construire() {
   s.addNotes("Le modèle choisit seulement le motif du refus ; le texte est un gabarit du code. Mieux vaut un refus qu'une invention. Source : dossier 5.1, 5.2.");
 
   // 6. Where AI steps in
-  pres.addSection({ title: "Technique" });
+  transition(2);
   s = nouvelleDiapo("CONTENU", "Technique", "L'IA cherche et rédige, le code décide de ce qui s'affiche");
   const blocs = [
     ["LuSearch", "Recherche sémantique", "Embeddings Qwen3, calculés en local : « école » retrouve aussi « enseignement fondamental » ou « accueil temps libre ».", false],
@@ -424,7 +467,7 @@ async function construire() {
   s.addNotes("Pourquoi un test classique ne suffit pas : le modèle ne répond jamais deux fois pareil. Le soutien des affirmations : 48 % par le juge seul sur la campagne de référence, 40 % main et juge sur celle du 7 déc. ; pas comparables tels quels, chiffre à confirmer après le contrôle à l'aveugle.");
 
   // 9. What I learned
-  pres.addSection({ title: "Bilan" });
+  transition(3);
   s = nouvelleDiapo("CONTENU", "Bilan", "Ce qui m'a fait grandir");
   const lecons = [
     ["LuSparkles", "Repenser mon rapport à l'IA", "Découvrir la richesse de son écosystème et comprendre les limites de son autonomie."],
@@ -437,7 +480,7 @@ async function construire() {
   }
   s.addNotes([
     "Deux minutes, environ 30 secondes par carte. Repères, pas un texte à réciter.",
-    "• Mon rapport à l'IA : ma plus grande surprise, c'est la quantité et la diversité des outils qu'on peut brancher sur l'IA. Et, en même temps, elle est moins autonome que je l'imaginais. Rappel de la diapo 6 : une consigne oriente le modèle, elle ne le contraint pas.",
+    "• Mon rapport à l'IA : ma plus grande surprise, c'est la quantité et la diversité des outils qu'on peut brancher sur l'IA. Et, en même temps, elle est moins autonome que je l'imaginais. Rappel de la diapo sur l'IA : une consigne oriente le modèle, elle ne le contraint pas.",
     "• L'analyse : connaître un langage reste important, mais ce qui pèse de plus en plus, ce sont les compétences transversales. Comprendre le système, bien formuler le problème, concevoir une solution adaptée. Quand l'agent écrit le code vite, la valeur est dans ce qu'on lui demande.",
     "• Mes méthodes : j'ai structuré ma collaboration avec les agents de code. Analyse en amont, intentions écrites, implémentation découpée en étapes, délégation, puis relecture et validation de chaque étape. Je reste responsable du code.",
     "• L'esprit critique : ma principale difficulté. Rester alerte, ne pas faire confiance aveuglément, vérifier autant que possible. Un texte vraisemblable n'est pas un texte exact : c'est d'ailleurs tout le sujet de Séance publique.",

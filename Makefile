@@ -7,7 +7,8 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install test typecheck format lint check serve ask eval deck \
-        docker-build docker-up docker-logs docker-stop docker-down docker-test docker-shell
+        docker-build docker-up docker-logs docker-stop docker-down docker-test docker-shell \
+        demo-tunnel
 
 # The embedding model is already in the local cache and in the hf-cache volume:
 # skip the Hugging Face Hub check (10 to 15 s per start). On a new machine or an
@@ -84,3 +85,6 @@ docker-test: docker-build ## Run the test suite inside the application image
 
 docker-shell: ## Open a shell in a new application container
 	$(COMPOSE) run --rm --no-deps --entrypoint bash app
+
+demo-tunnel: docker-up ## Share the app through a Cloudflare quick tunnel, show a QR code
+	scripts/demo_tunnel.sh

@@ -4,6 +4,12 @@
 
 ## Prochaine étape (à lire en premier)
 
+> **13 déc. 2026 (après-midi) : vidéo de démo, premières décisions de Benj (enregistrement pas encore fait).**
+>
+> - **Déroulé** : trois séquences. (1) Chronologie : « Qu'a décidé le conseil récemment sur les écoles communales ? », choix de Hannut, puis sources et Vérifier. (2) Réponse courte. (3) Refus avec réorientation vers le niveau compétent.
+> - **Son** : aucun, Benj commente en direct. **Zooms** : décidés après un premier enregistrement.
+> - **Reste à trancher** : la question de la réponse courte (proposition de Claude : C01 « Quel est le montant du budget 2026 de Hannut ? », un chiffre que le jury retient ; ou C03, le taux de l'IPP) ; la question du refus (proposition : celle du bus scolaire, déjà dans le dossier et le deck) ; l'outil (proposition : enregistrement à la main sous Windows, Outil Capture d'écran ou OBS Studio, puis montage dans Clipchamp ; repli : puppeteer, rejouable mais sans curseur) ; l'attente d'environ une minute de la chronologie (proposition : l'accélérer au montage avec la mention « accéléré » à l'écran, pour rester honnête).
+
 > **13 déc. 2026 : contrôle à l'aveugle de la campagne de référence abandonné (décision de Benj).** Raisons : il mesure le juge, déjà contrôlé à l'aveugle le 8 déc. sur la campagne du 7 déc. avec le même prompt ; 10 lignes de plus ne changeraient pas la conclusion (« appuie, ne prouve pas ») ; il ne garantit pas de juger une entrée de complément ; le temps manque avant le rendu. Dossier (`Dossier_projet.md`, `dossier.html` régénéré, non commités) : le résumé cite désormais la référence (« moins d'une affirmation sur deux (48 %) », juge seul) au lieu des 40 % du 7 déc. ; commentaires d'attente retirés du résumé et du tableau 6.5 (la ligne `soutenu` y était déjà remplie) ; 6.5 et 6.7 précisent que le contrôle à l'aveugle porte sur la campagne du 7 déc. Le deck (« moins d'une sur deux », note « 48 % juge seul ») reste juste. Reste au dossier : coupes de Benj, PDF.
 
 > **11 déc. 2026 (fin de soirée) : accès du jury depuis les tablettes.** Commité le 13 déc. (`732cb2c`) ; barre du haut **validée par Benj sur son téléphone le 13 déc.**

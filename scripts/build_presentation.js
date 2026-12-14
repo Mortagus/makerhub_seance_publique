@@ -32,25 +32,26 @@ const CAPTURES = path.join(RACINE, "docs", "presentation", "captures");
 const PRESENTATION = path.join(RACINE, "docs", "presentation");
 const SORTIE = path.join(RACINE, "dist", "Presentation_jury.pptx");
 
-// "Registre officiel": the colors of the web interface, the highlight of
-// Vérifier as the only accent.
+// "Civic Stone" (since 14 Dec. 2026): the colours of the web interface, petrol
+// teal and walnut, outside the palette of Belgian political parties; the
+// copper highlight of Vérifier is the only accent.
 const THEME = {
   name: "Seance publique",
   headFontFace: "Cambria",
   bodyFontFace: "Calibri",
   colors: {
-    dk1: "1F2328", // text
+    dk1: "181D1B", // text
     lt1: "FFFFFF",
-    dk2: "14233C", // ink navy: dark slides, titles
-    lt2: "E9EDF3", // background of content slides (cards stay white)
-    accent1: "1D4F91", // blue of the interface
-    accent2: "FFE45C", // highlight
-    accent3: "8A4B00", // amber: limits, refusals
-    accent4: "D6E4F7", // ice blue: icon circles, highlighted cards
-    accent5: "4A535E", // muted text
-    accent6: "FCEBCB", // amber background
-    hlink: "1D4F91",
-    folHlink: "5A3E8C",
+    dk2: "003B43", // petrol teal: dark slides, titles
+    lt2: "F0F5F2", // mist background of content slides (cards stay white)
+    accent1: "1A535C", // teal of the interface
+    accent2: "FDC39A", // copper highlight
+    accent3: "805533", // walnut: limits, refusals
+    accent4: "E3EEF0", // pale teal: icon circles, highlighted cards
+    accent5: "40484A", // muted text
+    accent6: "FBF1E9", // pale copper background
+    hlink: "003B43",
+    folHlink: "6A431F",
   },
 };
 const HEX = THEME.colors;
@@ -525,7 +526,7 @@ async function construire() {
     x: MARGE + 3.2, y: 5.05, w: 8.6, h: 1.35, fontFace: TITRES, italic: true, fontSize: 24, color: C.text2, valign: "middle",
   });
   s.addNotes([
-    "Une question, six étapes : blanc = le modèle, bleu = le code",
+    "Une question, six étapes : blanc = le modèle, teinté = le code",
     "Question → FastAPI · nettoyée, longueur contrôlée",
     "Commune → choix du citoyen ou détection · jamais le modèle",
     "Agent → Claude Haiku 5.5 · outils · recherche par le sens (Qwen3 + ChromaDB) · 4 tours max",

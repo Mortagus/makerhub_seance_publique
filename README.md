@@ -27,7 +27,7 @@ cp .env.example .env                  # clé API Anthropic, modèle, plafond de 
 uv run seance-publique ingerer        # HTML brut de data/raw/deliberations → corpus de points
 uv run seance-publique indexer        # fragments + index de recherche (GPU s'il est disponible)
 uv run seance-publique demander "Qu'a décidé le conseil récemment sur les écoles communales ?" --commune hannut
-uv run seance-publique servir         # interface sur http://127.0.0.1:8000 (?demo : scénarios en un clic)
+uv run seance-publique servir         # interface sur http://127.0.0.1:8000 (menu Démo : scénarios en un clic)
 ```
 
 Le corpus n'est pas dans le dépôt : il faut d'abord collecter les pages (section précédente). Une fois le modèle d'embeddings en cache, `export HF_HUB_OFFLINE=1` évite d'interroger Hugging Face à chaque démarrage.

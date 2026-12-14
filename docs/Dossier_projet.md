@@ -308,23 +308,23 @@ Côté **coûts**, chaque question est inscrite dans un journal (tokens, coût, 
 
 ### 5.1 Fonctionnalités principales
 
-Les captures suivent le parcours de la partie 2. Elles ont été prises le 11 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.
+Les captures suivent le parcours de la partie 2. Elles ont été prises le 14 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.
 
-**Accueil et couverture.** L'écran se partage en deux : la présentation et la couverture à gauche (communes et périodes couvertes), la conversation au centre. Les sources et les coulisses d'une réponse sont deux **tiroirs** qui glissent depuis le bord droit, chacun ouvert par son bouton dans la barre du haut ; un seul est ouvert à la fois, et un clic à côté ou la touche Échap le referme. Sous le champ de question, un avertissement rappelle que la question est envoyée au fournisseur du modèle et ne doit pas contenir de données personnelles.
+**Accueil et couverture.** L'écran se partage en trois : la présentation et la couverture à gauche (communes et nombre de séances ; la période de chaque commune s'affiche au survol, la plage couverte en dessous), la conversation au centre, et à droite un **tiroir** qui montre les sources et, en dessous, les coulisses de la réponse sélectionnée. Sur un grand écran, le tiroir reste ouvert dans la page ; sur un écran plus étroit, il s'ouvre par-dessus la conversation, et un clic à côté ou la touche Échap le referme. Sous le champ de question, un avertissement rappelle que la question est envoyée au fournisseur du modèle et ne doit pas contenir de données personnelles.
 
-![Accueil : présentation et couverture à gauche, conversation au centre](../src/seance_publique/api/static/dossier/accueil.png)
+![Accueil : présentation et couverture à gauche, conversation au centre, sources et coulisses à droite](../src/seance_publique/api/static/dossier/accueil.png)
 
 **Choix de la commune.** La question « Qu'a décidé le conseil récemment sur les écoles communales ? » ne nomme pas de commune. L'application le détecte avant tout appel au modèle et propose un bouton par commune couverte ; les coulisses indiquent « Aucun appel au modèle, donc aucun coût ».
 
 ![Choix de la commune : un bouton par commune couverte, aucun appel au modèle](../src/seance_publique/api/static/dossier/choix_commune.png)
 
-**Chronologie citée et progression en direct.** Après le clic sur « Hannut », la bulle d'attente affiche les étapes au fil de l'eau (« Le modèle a choisi ses recherches », « Recherche des décisions dans l'ordre : 40 points », « Vérification mot pour mot : 32 citations vérifiées »…), puis la chronologie arrive d'un bloc, une fois toutes les citations vérifiées. Dans la conversation, chaque entrée a une date, un titre court et un renvoi numéroté ; un clic sur le renvoi ouvre le tiroir des sources sur sa citation, titrée « [n] Séance du <date> », avec la commune et le numéro du point. Le tiroir ne s'ouvre pas tout seul : son bouton s'allume quand la réponse a des sources. Sous la réponse, une ligne rappelle la couverture et signale les séances incomplètes.
+**Chronologie citée et progression en direct.** Après le clic sur « Hannut », la bulle d'attente affiche les étapes au fil de l'eau (« Le modèle a choisi ses recherches », « Recherche des décisions dans l'ordre : 40 points », « Vérification mot pour mot : 32 citations vérifiées »…), puis la chronologie arrive d'un bloc, une fois toutes les citations vérifiées. Dans la conversation, chaque entrée a une date, un titre court et un renvoi numéroté ; un clic sur le renvoi ouvre le tiroir des sources sur sa citation, titrée « [n] Séance du <date> », avec la commune et le numéro du point. Fermé, le tiroir ne s'ouvre pas tout seul : son bouton affiche le nombre de sources et s'allume. Sous la réponse, une ligne rappelle la couverture et signale les séances incomplètes.
 
 ![Progression en direct, pendant la préparation de la chronologie](../src/seance_publique/api/static/dossier/progression.png)
 
 ![Chronologie citée pour Hannut : titres datés au centre, texte et citations à droite](../src/seance_publique/api/static/dossier/chronologie.png)
 
-**Vérifier.** Chaque citation a deux boutons. « Vérifier » affiche le paragraphe officiel avec ses voisins, l'extrait cité **surligné**, et le lien vers la page de la séance ; l'extrait n'apparaît qu'ici, pour ne pas être lu hors de son contexte. « Page officielle ↗ » ouvre la page du point sur Délibérations.be, directement sur le passage dans les navigateurs qui le permettent. Le surlignage est calculé à partir des positions trouvées par la vérification, pas par une nouvelle recherche dans le texte.
+**Vérifier.** Chaque citation a deux boutons. « Vérifier » affiche le paragraphe officiel avec ses voisins, l'extrait cité **surligné**, et le lien vers la page de la séance ; l'extrait n'apparaît qu'ici, pour ne pas être lu hors de son contexte. « Page officielle » ouvre la page du point sur Délibérations.be, directement sur le passage dans les navigateurs qui le permettent. Le surlignage est calculé à partir des positions trouvées par la vérification, pas par une nouvelle recherche dans le texte.
 
 ![Vérifier : le paragraphe officiel, l'extrait cité surligné, les liens vers le site officiel](../src/seance_publique/api/static/dossier/verifier.png)
 
@@ -332,11 +332,11 @@ Les captures suivent le parcours de la partie 2. Elles ont été prises le 11 d�
 
 ![Refus utile : niveau compétent, organisme et source, aucune citation](../src/seance_publique/api/static/dossier/refus.png)
 
-**Coulisses.** Pour chaque réponse, le tiroir des coulisses montre ce qui s'est passé : outils appelés et leurs arguments, citations vérifiées ou retirées, essai correctif éventuel, tokens, coût (indicatif, avec la date du relevé des tarifs) et durée. C'est l'outil de la démonstration : il rend visible le travail de l'agent.
+**Coulisses.** Pour chaque réponse, la partie basse du tiroir montre ce qui s'est passé : outils appelés et leurs arguments, citations vérifiées ou retirées, essai correctif éventuel, tokens, coût (indicatif, avec la date du relevé des tarifs) et durée. C'est l'outil de la démonstration : il rend visible le travail de l'agent.
 
-![Coulisses d'une chronologie : 2 appels au modèle, 0,011 $, 58 s](../src/seance_publique/api/static/dossier/coulisses.png)
+![Coulisses d'une chronologie : 2 appels au modèle, 0,0095 $, 38 s](../src/seance_publique/api/static/dossier/coulisses.png)
 
-Pour la présentation, un menu « Démo », visible seulement avec `?demo` dans l'adresse, rejoue cinq scénarios en un clic : écoles sans commune, coût de travaux, transport scolaire, demande d'avis, tentative d'injection.
+Pour la présentation, un menu « Démo », dans la barre du haut, rejoue cinq scénarios en un clic : écoles sans commune, coût de travaux, transport scolaire, demande d'avis, tentative d'injection.
 
 ### 5.2 Traitements importants
 

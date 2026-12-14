@@ -104,16 +104,24 @@ def test_interface_is_served_at_the_root_without_inline_script_or_style(api):
     assert scripts and all(contenu.strip() == "" for _, contenu in scripts)
     assert "<style" not in page.text and " style=" not in page.text
     assert not re.search(r"\son[a-z]+=", page.text)  # no inline event handler
-    sources = re.findall(r'(?:src|href)="([^"]+)"', page.text)
-    assert set(sources) == {
+    # Icons are symbols of one sprite: "/icons.svg#send" asks for "/icons.svg".
+    sources = {source.split("#")[0] for source in re.findall(r'(?:src|href)="([^"]+)"', page.text)}
+    assert sources == {
         "/favicon.svg",
         "/style.css",
         "/app.js",
+        "/icons.svg",
         "/dossier.html",
         "/carte_du_code.html",
     }
     for source in sources:
         assert client.get(source).status_code == 200
+    # The fonts are served by the application too, never fetched elsewhere.
+    feuille = client.get("/style.css").text
+    polices = re.findall(r'url\("([^"]+)"\)', feuille)
+    assert polices and all(police.startswith("/fonts/") for police in polices)
+    for police in polices:
+        assert client.get(police).status_code == 200
     # The API still wins over the interface mounted at /.
     assert client.get("/api/couverture").headers["content-type"] == "application/json"
 

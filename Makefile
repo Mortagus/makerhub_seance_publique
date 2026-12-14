@@ -6,7 +6,7 @@
 #   make eval ARGS="--cas S01 R03"
 
 .DEFAULT_GOAL := help
-.PHONY: help install test typecheck format lint check serve ask eval deck \
+.PHONY: help install test typecheck format lint check serve ask eval deck captures \
         docker-build docker-up docker-logs docker-stop docker-down docker-test docker-shell \
         demo-tunnel
 
@@ -42,7 +42,7 @@ lint: ## Lint the code with ruff
 check: format lint typecheck test ## The four checks to pass before each commit
 
 serve: ## Serve the interface, API and MCP server locally
-	@echo "$(URL)  (?demo : scénarios en un clic)"
+	@echo "$(URL)  (menu Démo : scénarios en un clic)"
 	uv run seance-publique servir
 
 ask: ## Ask a question: Q="..." [COMMUNE=hannut] (paid)
@@ -57,6 +57,11 @@ APPLY_THEME ?= $(firstword $(wildcard $(HOME)/.claude/skills/synced/*/pptx/scrip
 deck: ## Build the jury deck into dist/Presentation_jury.pptx
 	NODE_PATH=$(HOME)/tools/slides/node_modules PPTX_APPLY_THEME=$(APPLY_THEME) \
 		node scripts/build_presentation.js
+
+PUPPETEER_NODE_PATH ?= $(firstword $(wildcard $(HOME)/.nvm/versions/node/*/lib/node_modules/@mermaid-js/mermaid-cli/node_modules))
+
+captures: ## Retake the report and deck screenshots (needs `make serve`; paid, about 0.05 $)
+	NODE_PATH=$(PUPPETEER_NODE_PATH) node scripts/capture_screens.js $(URL)
 
 # --- Docker (service app, CPU only) ---
 

@@ -1,4 +1,17 @@
 {
-  "theme": "neutral",
-  "flowchart": { "htmlLabels": false }
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#f0f5f2",
+    "primaryBorderColor": "#1a535c",
+    "primaryTextColor": "#181d1b",
+    "secondaryColor": "#fbf1e9",
+    "tertiaryColor": "#ffffff",
+    "lineColor": "#40484a",
+    "clusterBkg": "#f6faf8",
+    "clusterBorder": "#c0c8ca",
+    "edgeLabelBackground": "#ffffff"
+  },
+  "flowchart": {
+    "htmlLabels": false
+  }
 }

@@ -4,10 +4,10 @@
 // Every text coming from the API or the LLM is inserted with textContent,
 // never parsed as HTML: it is displayed as plain text, so it cannot inject markup.
 //
-// Layout: presentation on the left, the conversation in the middle. The
-// sources and the coulisses of the selected answer are two drawers that slide
-// in from the right edge over the conversation, one at a time. The server
-// keeps no history: each question is sent alone.
+// Layout: presentation on the left, the conversation in the middle, and one
+// drawer on the right with the sources and the coulisses of the selected
+// answer, one above the other. The server keeps no history: each question is
+// sent alone.
 
 "use strict";
 
@@ -17,8 +17,12 @@ const MAX_CARACTERES_QUESTION = 500;
 // over the conversation.
 const LARGEUR_MIN_GAUCHE = "(min-width: 1000px)";
 
-// A click on these opens a drawer: it must not count as a click outside.
-const OUVRE_UN_TIROIR = ".bascule[data-tiroir], .renvoi, .lien-coulisses";
+// Below this width the details drawer is closed by default and opens over the
+// conversation; above it, it sits in the page, open.
+const LARGEUR_MIN_DETAILS = "(min-width: 1280px)";
+
+// A click on these opens the drawer: it must not count as a click outside.
+const OUVRE_LES_DETAILS = ".bascule[data-details], .renvoi, .lien-coulisses";
 
 const MOIS = [
   "janvier", "février", "mars", "avril", "mai", "juin",
@@ -69,8 +73,8 @@ const RAISONS_RETRAIT = {
   extrait_du_prompt: "extrait des consignes",
 };
 
-// One-click scenarios for presentations, shown only with ?demo in the URL:
-// a citizen never sees them. Questions taken from the test set when possible.
+// One-click scenarios, in the demo menu of the top bar (shown to everyone
+// since 14 Dec. 2026). Questions taken from the test set when possible.
 const SCENARIOS_DEMO = [
   {
     libelle: "Écoles, sans nommer la commune (choix, puis chronologie)",
@@ -109,6 +113,18 @@ function bouton(classe, texte, action) {
   noeud.type = "button";
   noeud.addEventListener("click", action);
   return noeud;
+}
+
+// An icon of icons.svg, decorative: the text beside it says what it means.
+function icone(nom) {
+  const espace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(espace, "svg");
+  svg.setAttribute("class", "icone");
+  svg.setAttribute("aria-hidden", "true");
+  const usage = document.createElementNS(espace, "use");
+  usage.setAttribute("href", `/icons.svg#${nom}`);
+  svg.append(usage);
+  return svg;
 }
 
 // Links come from the corpus and the orientation table: only http(s) is accepted.
@@ -164,9 +180,10 @@ function pluriel(n, mot) {
   return `${n} ${mot}${n > 1 ? "s" : ""}`;
 }
 
-// --- Left column and right drawers ---
+// --- Left column and details drawer ---
 
 const largeurGauche = window.matchMedia(LARGEUR_MIN_GAUCHE);
+const largeurDetails = window.matchMedia(LARGEUR_MIN_DETAILS);
 
 function basculerGauche(ouverte) {
   const etat = ouverte ?? document.body.dataset.gauche !== "ouverte";
@@ -181,27 +198,41 @@ function gaucheParDessus() {
   return !largeurGauche.matches && document.body.dataset.gauche === "ouverte";
 }
 
-// nom: "sources", "coulisses", or "" to close the open drawer.
-function ouvrirTiroir(nom) {
-  document.body.dataset.tiroirOuvert = nom;
-  for (const b of document.querySelectorAll(".bascule[data-tiroir]")) {
-    b.setAttribute("aria-expanded", String(b.dataset.tiroir === nom));
+function detailsOuverts() {
+  return document.body.dataset.details === "ouvert";
+}
+
+function basculerDetails(ouverts) {
+  const etat = ouverts ?? !detailsOuverts();
+  document.body.dataset.details = etat ? "ouvert" : "ferme";
+  for (const b of document.querySelectorAll(".bascule[data-details]")) {
+    b.setAttribute("aria-expanded", String(etat));
   }
+  if (etat) for (const b of document.querySelectorAll(".bascule.signale")) b.classList.remove("signale");
 }
 
-function basculerTiroir(nom) {
-  ouvrirTiroir(document.body.dataset.tiroirOuvert === nom ? "" : nom);
+// The drawer covers the conversation only below the threshold.
+function detailsParDessus() {
+  return !largeurDetails.matches && detailsOuverts();
 }
 
-// A click outside the open panel closes it, unless the click opens a drawer.
-// composedPath() is read at dispatch: it still holds the ancestors of a target
-// that the click handler has removed from the page since.
+function basculerCoulisses(depliees) {
+  const section = document.getElementById("section-coulisses");
+  const etat = depliees ?? section.classList.contains("repliee");
+  section.classList.toggle("repliee", !etat);
+  const bouton = document.getElementById("replier-coulisses");
+  bouton.setAttribute("aria-expanded", String(etat));
+  bouton.setAttribute("aria-label", etat ? "Replier les coulisses" : "Déplier les coulisses");
+}
+
+// A click outside a panel that covers the conversation closes it, unless the
+// click opens the drawer. composedPath() is read at dispatch: it still holds
+// the ancestors of a target that the click handler has removed from the page since.
 function fermerAuClicExterieur(evenement) {
   const chemin = evenement.composedPath().filter((noeud) => noeud instanceof Element);
-  if (chemin.some((noeud) => noeud.matches(OUVRE_UN_TIROIR))) return;
-  const tiroir = document.body.dataset.tiroirOuvert;
-  if (tiroir && !chemin.some((noeud) => noeud.id === `tiroir-${tiroir}`)) {
-    ouvrirTiroir("");
+  if (chemin.some((noeud) => noeud.matches(OUVRE_LES_DETAILS))) return;
+  if (detailsParDessus() && !chemin.some((noeud) => noeud.id === "details")) {
+    basculerDetails(false);
     return;
   }
   if (gaucheParDessus() && !chemin.some((noeud) => noeud.matches('#colonne-gauche, [data-colonne="gauche"]'))) {
@@ -211,42 +242,48 @@ function fermerAuClicExterieur(evenement) {
 
 function fermerAvecEchap(evenement) {
   if (evenement.key !== "Escape") return;
-  if (document.body.dataset.tiroirOuvert) ouvrirTiroir("");
+  if (detailsParDessus()) basculerDetails(false);
   else if (gaucheParDessus()) basculerGauche(false);
 }
 
-// --- Coverage table (left column) ---
-
-// Each date stays on one line; the period may wrap between the two dates.
-function periode(debut, fin) {
-  const cellule = element("td", "periode");
-  cellule.append(element("span", "date", dateCourte(debut)), " – ", element("span", "date", dateCourte(fin)));
-  return cellule;
-}
+// --- Covered communes (left column) ---
 
 // Slug → name of the covered communes, for the live progress.
 const nomsCommunes = new Map();
 
+function moisAnnee(iso) {
+  const [annee, mois] = partiesDate(iso);
+  return `${MOIS_COURTS[mois - 1]} ${annee}`;
+}
+
+// One line per commune: its name and its number of sessions. Its period is
+// in a tooltip (and read by screen readers); the whole range, in one line below.
 async function chargerCouverture() {
-  const corps = document.getElementById("communes-couvertes");
+  const liste = document.getElementById("communes-couvertes");
   try {
     const reponse = await fetch("/api/couverture");
     if (!reponse.ok) throw new Error(String(reponse.status));
     const couverture = await reponse.json();
     for (const c of couverture.communes) nomsCommunes.set(c.commune, c.nom);
-    corps.replaceChildren(...couverture.communes.map((c) => {
-      const ligne = element("tr");
-      const nom = element("th", null, c.nom);
-      nom.scope = "row";
-      ligne.append(nom, element("td", "nombre", String(c.nb_seances)), periode(c.premiere_seance, c.derniere_seance));
+    liste.replaceChildren(...couverture.communes.map((c) => {
+      const periode = `séances du ${dateCourte(c.premiere_seance)} au ${dateCourte(c.derniere_seance)}`;
+      const ligne = element("li");
+      ligne.title = periode[0].toUpperCase() + periode.slice(1);
+      ligne.append(
+        element("span", null, c.nom),
+        element("span", "nombre", pluriel(c.nb_seances, "séance")),
+        element("span", "visuellement-cache", `, ${periode}`),
+      );
       return ligne;
     }));
+    const debuts = couverture.communes.map((c) => c.premiere_seance).sort();
+    const fins = couverture.communes.map((c) => c.derniere_seance).sort();
+    if (debuts.length > 0) {
+      document.getElementById("periode-couverture").textContent =
+        `Séances de ${moisAnnee(debuts[0])} à ${moisAnnee(fins[fins.length - 1])}.`;
+    }
   } catch {
-    const cellule = element("td", "discret", "La liste des communes couvertes n'a pas pu être chargée.");
-    cellule.colSpan = 3;
-    const ligne = element("tr");
-    ligne.append(cellule);
-    corps.replaceChildren(ligne);
+    liste.replaceChildren(element("li", "discret", "La liste des communes couvertes n'a pas pu être chargée."));
   }
 }
 
@@ -550,19 +587,21 @@ function choixCommune(reponse, question) {
   return [element("p", null, reponse.message), boutons];
 }
 
-// --- Details of the selected answer (right drawers) ---
+// --- Details of the selected answer (right drawer) ---
 
 // The references [n] and the "Coulisses" button bring the details of their
-// answer back to the drawers; the rest of the bubble is plain text.
+// answer back to the drawer; the rest of the bubble is plain text.
 function lierDetails(bulle, reponse, coulisses) {
   const choisir = () => afficherDetails(bulle, reponse, coulisses);
   bulle.afficherDetails = choisir;
   if (coulisses) {
     const pied = element("p", "pied-message");
-    pied.append(bouton("lien-coulisses", "Coulisses", () => {
+    const lienCoulisses = bouton("lien-coulisses", null, () => {
       choisir();
       montrerCoulisses();
-    }));
+    });
+    lienCoulisses.append(icone("terminal"), "Coulisses");
+    pied.append(lienCoulisses);
     bulle.append(pied);
   }
   choisir();
@@ -592,15 +631,15 @@ function afficherDetails(bulle, reponse, coulisses) {
   annoncerDetails(liste && liste.length > 0 ? liste.length : 0, reponse && reponse.type);
 }
 
-// The drawer does not open by itself: its button says what it holds and
-// lights up briefly, so the sources are easy to find.
+// A closed drawer does not open by itself: its button shows the number of
+// sources and lights up briefly, so they are easy to find.
 function annoncerDetails(nombreSources, type) {
-  const libelle = nombreSources > 0
-    ? `${type === "chronologie" ? "Chronologie" : "Sources"} (${nombreSources}) ⟩`
-    : "Sources ⟩";
-  for (const b of document.querySelectorAll('.barre .bascule[data-tiroir="sources"]')) {
-    b.textContent = libelle;
-    if (nombreSources > 0 && document.body.dataset.tiroirOuvert !== "sources") {
+  const compte = document.getElementById("compte-sources");
+  compte.hidden = nombreSources === 0;
+  compte.textContent = String(nombreSources);
+  compte.title = pluriel(nombreSources, type === "chronologie" ? "entrée" : "source");
+  for (const b of document.querySelectorAll(".barre .bascule[data-details]")) {
+    if (nombreSources > 0 && !detailsOuverts()) {
       b.classList.remove("signale");
       void b.offsetWidth; // restart the animation
       b.classList.add("signale");
@@ -609,13 +648,14 @@ function annoncerDetails(nombreSources, type) {
 }
 
 function montrerCoulisses() {
-  ouvrirTiroir("coulisses");
-  document.getElementById("tiroir-coulisses").scrollTop = 0;
+  basculerDetails(true);
+  basculerCoulisses(true);
+  document.getElementById("contenu-coulisses").scrollTop = 0;
 }
 
 function montrerSource(bulle, numero) {
   if (bulle && bulle.afficherDetails) bulle.afficherDetails();
-  ouvrirTiroir("sources");
+  basculerDetails(true);
   const entree = document.getElementById(`source-${numero}`);
   if (!entree) return;
   entree.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -664,11 +704,13 @@ function citation(c, rang) {
   const bloc = element("div", "citation");
   const panneau = element("div", "panneau-verifier");
   panneau.hidden = true;
-  const verifier = bouton("verifier", rang ? `Vérifier le passage ${rang}` : "Vérifier", () => {
+  const verifier = bouton("verifier", null, () => {
     basculerVerifier(c, verifier, panneau);
   });
+  verifier.append(icone("verified"), rang ? `Vérifier le passage ${rang}` : "Vérifier");
   verifier.setAttribute("aria-expanded", "false");
-  const officiel = lien(lienAvecFragment(c.url, c.extrait), "Page officielle ↗");
+  const officiel = lien(lienAvecFragment(c.url, c.extrait), "Page officielle");
+  officiel.append(icone("open-in-new"));
   officiel.classList.add("lien-officiel");
   officiel.title = "Ouvre la page du point sur Délibérations.be, dans un nouvel onglet";
   const actions = element("p", "actions");
@@ -786,7 +828,11 @@ function afficherCoulisses(trace) {
   for (const etape of trace.etapes) etapes.append(etapeCoulisses(etape));
 
   const totaux = element("dl", "totaux");
-  const ligne = (terme, valeur) => totaux.append(element("dt", null, terme), element("dd", null, valeur));
+  const ligne = (terme, valeur) => {
+    const groupe = element("div");
+    groupe.append(element("dt", null, terme), element("dd", null, valeur));
+    totaux.append(groupe);
+  };
   ligne("Modèle", trace.modele);
   ligne("Jetons en entrée", `${trace.tokens_entree} (+${trace.tokens_lecture_cache} en cache)`);
   ligne("Jetons en sortie", String(trace.tokens_sortie));
@@ -801,7 +847,7 @@ function afficherCoulisses(trace) {
   if (drapeaux.length > 0) ligne("Remarques", drapeaux.join(" ; "));
 
   document.getElementById("coulisses-contenu").replaceChildren(
-    element("h3", null, "Étapes"), etapes, element("h3", null, "Totaux"), totaux,
+    element("h3", null, "Totaux"), totaux, element("h3", null, "Étapes"), etapes,
   );
 }
 
@@ -852,10 +898,9 @@ function argumentsOutil(args) {
   return Object.entries(args).map(([cle, valeur]) => `${cle}=${JSON.stringify(valeur)}`).join(", ");
 }
 
-// --- Demo menu (?demo) ---
+// --- Demo menu ---
 
 function preparerDemo() {
-  if (!new URLSearchParams(window.location.search).has("demo")) return;
   const conteneur = document.getElementById("demo");
   const declencheur = document.getElementById("bouton-demo");
   const menu = document.getElementById("menu-demo");
@@ -921,18 +966,21 @@ function demarrer() {
   for (const b of document.querySelectorAll("[data-colonne]")) {
     b.addEventListener("click", () => basculerGauche(b.classList.contains("fermer") ? false : undefined));
   }
-  for (const b of document.querySelectorAll(".bascule[data-tiroir]")) {
-    b.addEventListener("click", () => basculerTiroir(b.dataset.tiroir));
+  for (const b of document.querySelectorAll(".bascule[data-details]")) {
+    b.addEventListener("click", () => basculerDetails());
   }
-  for (const b of document.querySelectorAll("[data-fermer-tiroir]")) {
-    b.addEventListener("click", () => ouvrirTiroir(""));
+  for (const b of document.querySelectorAll("[data-fermer-details]")) {
+    b.addEventListener("click", () => basculerDetails(false));
   }
+  document.getElementById("replier-coulisses").addEventListener("click", () => basculerCoulisses());
   document.addEventListener("click", fermerAuClicExterieur);
   document.addEventListener("keydown", fermerAvecEchap);
-  // Crossing the threshold resets the left column; a click in between wins until then.
+  // Crossing a threshold resets its column; a click in between wins until then.
   basculerGauche(largeurGauche.matches);
   largeurGauche.addEventListener("change", (evenement) => basculerGauche(evenement.matches));
-  // The drawers slide only after the first paint: no animation on load.
+  basculerDetails(largeurDetails.matches);
+  largeurDetails.addEventListener("change", (evenement) => basculerDetails(evenement.matches));
+  // The columns slide only after the first paint: no animation on load.
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("animable")));
 
   preparerDemo();

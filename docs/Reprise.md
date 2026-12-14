@@ -4,6 +4,13 @@
 
 ## Prochaine étape (à lire en premier)
 
+> **14 déc. 2026 (fin de soirée) : refonte visuelle de l'interface faite, avancée avant le jury** (décision de Benj après le retour d'un coach, « trop moche » ; elle était prévue après le jury). Maquette et design system « Civic Stone » de Benj (Google Stitch) dans `.scratch/ui-stitch/`.
+>
+> - **Validé par Benj** : structure gardée ; palette pétrole et noyer (hors couleurs des partis), 14 px partout ; tiroir droit unique, Sources en haut et Coulisses en bas (repliables), dans la page au-dessus de 1280 px et ouvert par défaut, par-dessus en dessous, sans séparateur déplaçable ; renvois `[n]` et Vérifier gardés tels quels (pas le bouton dans la bulle de la maquette) ; surlignage cuivre `FDC39A` ; texte élagué (accueil en deux phrases, mentions passées dans la colonne « À propos », liens dossier et carte du code gardés) ; période de chaque commune en infobulle, plage globale en une ligne discrète ; avertissement Anthropic en une ligne ; **menu Démo visible par défaut** (plus besoin de `?demo`) ; deck, `dossier.html` (et PDF) et `carte_du_code.html` alignés sur la palette (deck : Cambria et Calibri gardés).
+> - **Fait** : polices (Bricolage Grotesque, Cabin, Source Code Pro, OFL) et icônes (Material Symbols, `icons.svg`) servies par l'application, CSP inchangée ; test de l'API étendu (polices locales) ; schémas Mermaid teintés (thème `base`) ; **script des captures versionné** (`scripts/capture_screens.js`, `make captures`, environ 0,05 $, `CAPTURES_DIR=` pour un aperçu hors dépôt) ; 11 captures reprises le 14 déc. ; légendes et 5.1 mis à jour dans les deux versions ; PDF régénéré : **26 pages** (30 avant, Cabin plus dense) ; deck régénéré. `make check` vert (399 tests).
+> - **Retouches après relecture de Benj** : espace sous les boutons des communes (marge du pied de bulle), barre de défilement du tiroir qui ne passe plus sur le texte (marges dans la zone qui défile, `scrollbar-gutter`) ; captures reprises une nouvelle fois, légende des coulisses : 0,0095 $, 38 s.
+> - **Validé par Benj « pour le moment » le 14 déc. au soir.** **À faire** : avis du coach le 15 au matin ; Benj vérifie le deck et la présentation ; **la vidéo de démo se tourne sur la nouvelle interface**. Mode sombre du design system non fait (après le jury).
+
 > **14 déc. 2026 (soir) : relecture de la version courte en cours (Benj) ; arrêt pour la journée.**
 >
 > - **Où en est la relecture** : Benj relit `Dossier_projet_court.md` section par section et envoie ses remarques une à une ; il en était à la partie « Architecture » (4.1). **Reprendre là où il s'est arrêté**, puis la fin du dossier ; ensuite 7.4 réécrite par Benj, à reporter dans les deux versions.

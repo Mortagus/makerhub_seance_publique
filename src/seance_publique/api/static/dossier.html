@@ -497,23 +497,23 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <p>Côté <strong>coûts</strong>, chaque question est inscrite dans un journal (tokens, coût, durée, sans aucun contenu). Un <strong>plafond de dépense</strong> (20 $) est vérifié avant chaque appel ; s’il est atteint, l’application refuse de nouvelles questions avec un message clair. Une limite de dépense mensuelle est aussi fixée dans la console d’Anthropic, comme second garde-fou.</p>
 <h2 id="réalisation">5. Réalisation</h2>
 <h3 id="fonctionnalités-principales">5.1 Fonctionnalités principales</h3>
-<p>Les captures suivent le parcours de la partie 2. Elles ont été prises le 11 décembre 2026 sur l’application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.</p>
-<p><strong>Accueil et couverture.</strong> L’écran se partage en deux : la présentation et la couverture à gauche (communes et périodes couvertes), la conversation au centre. Les sources et les coulisses d’une réponse sont deux <strong>tiroirs</strong> qui glissent depuis le bord droit, chacun ouvert par son bouton dans la barre du haut ; un seul est ouvert à la fois, et un clic à côté ou la touche Échap le referme. Sous le champ de question, un avertissement rappelle que la question est envoyée au fournisseur du modèle et ne doit pas contenir de données personnelles.</p>
+<p>Les captures suivent le parcours de la partie 2. Elles ont été prises le 14 décembre 2026 sur l’application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.</p>
+<p><strong>Accueil et couverture.</strong> L’écran se partage en trois : la présentation et la couverture à gauche (communes et nombre de séances ; la période de chaque commune s’affiche au survol, la plage couverte en dessous), la conversation au centre, et à droite un <strong>tiroir</strong> qui montre les sources et, en dessous, les coulisses de la réponse sélectionnée. Sur un grand écran, le tiroir reste ouvert dans la page ; sur un écran plus étroit, il s’ouvre par-dessus la conversation, et un clic à côté ou la touche Échap le referme. Sous le champ de question, un avertissement rappelle que la question est envoyée au fournisseur du modèle et ne doit pas contenir de données personnelles.</p>
 <figure>
-<img src="dossier/accueil.png" alt="" /><figcaption>Accueil : présentation et couverture à gauche, conversation au centre</figcaption>
+<img src="dossier/accueil.png" alt="" /><figcaption>Accueil : présentation et couverture à gauche, conversation au centre, sources et coulisses à droite</figcaption>
 </figure>
 <p><strong>Choix de la commune.</strong> La question « Qu’a décidé le conseil récemment sur les écoles communales ? » ne nomme pas de commune. L’application le détecte avant tout appel au modèle et propose un bouton par commune couverte ; les coulisses indiquent « Aucun appel au modèle, donc aucun coût ».</p>
 <figure>
 <img src="dossier/choix_commune.png" alt="" /><figcaption>Choix de la commune : un bouton par commune couverte, aucun appel au modèle</figcaption>
 </figure>
-<p><strong>Chronologie citée et progression en direct.</strong> Après le clic sur « Hannut », la bulle d’attente affiche les étapes au fil de l’eau (« Le modèle a choisi ses recherches », « Recherche des décisions dans l’ordre : 40 points », « Vérification mot pour mot : 32 citations vérifiées »…), puis la chronologie arrive d’un bloc, une fois toutes les citations vérifiées. Dans la conversation, chaque entrée a une date, un titre court et un renvoi numéroté ; un clic sur le renvoi ouvre le tiroir des sources sur sa citation, titrée « [n] Séance du <date> », avec la commune et le numéro du point. Le tiroir ne s’ouvre pas tout seul : son bouton s’allume quand la réponse a des sources. Sous la réponse, une ligne rappelle la couverture et signale les séances incomplètes.</p>
+<p><strong>Chronologie citée et progression en direct.</strong> Après le clic sur « Hannut », la bulle d’attente affiche les étapes au fil de l’eau (« Le modèle a choisi ses recherches », « Recherche des décisions dans l’ordre : 40 points », « Vérification mot pour mot : 32 citations vérifiées »…), puis la chronologie arrive d’un bloc, une fois toutes les citations vérifiées. Dans la conversation, chaque entrée a une date, un titre court et un renvoi numéroté ; un clic sur le renvoi ouvre le tiroir des sources sur sa citation, titrée « [n] Séance du <date> », avec la commune et le numéro du point. Fermé, le tiroir ne s’ouvre pas tout seul : son bouton affiche le nombre de sources et s’allume. Sous la réponse, une ligne rappelle la couverture et signale les séances incomplètes.</p>
 <figure>
 <img src="dossier/progression.png" alt="" /><figcaption>Progression en direct, pendant la préparation de la chronologie</figcaption>
 </figure>
 <figure>
 <img src="dossier/chronologie.png" alt="" /><figcaption>Chronologie citée pour Hannut : titres datés au centre, texte et citations à droite</figcaption>
 </figure>
-<p><strong>Vérifier.</strong> Chaque citation a deux boutons. « Vérifier » affiche le paragraphe officiel avec ses voisins, l’extrait cité <strong>surligné</strong>, et le lien vers la page de la séance ; l’extrait n’apparaît qu’ici, pour ne pas être lu hors de son contexte. « Page officielle ↗ » ouvre la page du point sur Délibérations.be, directement sur le passage dans les navigateurs qui le permettent. Le surlignage est calculé à partir des positions trouvées par la vérification, pas par une nouvelle recherche dans le texte.</p>
+<p><strong>Vérifier.</strong> Chaque citation a deux boutons. « Vérifier » affiche le paragraphe officiel avec ses voisins, l’extrait cité <strong>surligné</strong>, et le lien vers la page de la séance ; l’extrait n’apparaît qu’ici, pour ne pas être lu hors de son contexte. « Page officielle » ouvre la page du point sur Délibérations.be, directement sur le passage dans les navigateurs qui le permettent. Le surlignage est calculé à partir des positions trouvées par la vérification, pas par une nouvelle recherche dans le texte.</p>
 <figure>
 <img src="dossier/verifier.png" alt="" /><figcaption>Vérifier : le paragraphe officiel, l’extrait cité surligné, les liens vers le site officiel</figcaption>
 </figure>
@@ -521,11 +521,11 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <figure>
 <img src="dossier/refus.png" alt="" /><figcaption>Refus utile : niveau compétent, organisme et source, aucune citation</figcaption>
 </figure>
-<p><strong>Coulisses.</strong> Pour chaque réponse, le tiroir des coulisses montre ce qui s’est passé : outils appelés et leurs arguments, citations vérifiées ou retirées, essai correctif éventuel, tokens, coût (indicatif, avec la date du relevé des tarifs) et durée. C’est l’outil de la démonstration : il rend visible le travail de l’agent.</p>
+<p><strong>Coulisses.</strong> Pour chaque réponse, la partie basse du tiroir montre ce qui s’est passé : outils appelés et leurs arguments, citations vérifiées ou retirées, essai correctif éventuel, tokens, coût (indicatif, avec la date du relevé des tarifs) et durée. C’est l’outil de la démonstration : il rend visible le travail de l’agent.</p>
 <figure>
-<img src="dossier/coulisses.png" alt="" /><figcaption>Coulisses d’une chronologie : 2 appels au modèle, 0,011 $, 58 s</figcaption>
+<img src="dossier/coulisses.png" alt="" /><figcaption>Coulisses d’une chronologie : 2 appels au modèle, 0,0095 $, 38 s</figcaption>
 </figure>
-<p>Pour la présentation, un menu « Démo », visible seulement avec <code>?demo</code> dans l’adresse, rejoue cinq scénarios en un clic : écoles sans commune, coût de travaux, transport scolaire, demande d’avis, tentative d’injection.</p>
+<p>Pour la présentation, un menu « Démo », dans la barre du haut, rejoue cinq scénarios en un clic : écoles sans commune, coût de travaux, transport scolaire, demande d’avis, tentative d’injection.</p>
 <h3 id="traitements-importants">5.2 Traitements importants</h3>
 <p><strong>La vérification des citations</strong> (<code>verification.py</code>, environ 100 lignes). C’est le cœur du principe « jamais d’invention ». Pour chaque source, le modèle fournit un identifiant de point et un passage. Le code cherche ce passage <strong>comme sous-chaîne exacte</strong> du texte du point, sur une forme de comparaison qui ne tolère que des différences de typographie (espaces, apostrophes, guillemets, tirets) et de casse. Trois règles s’ajoutent :</p>
 <ul>

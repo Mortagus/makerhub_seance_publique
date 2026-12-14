@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séance publique — Desktop (1080p)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#003B43',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A535C',
+        'light-on-primary-container': '#90C5CF',
+        'light-secondary': '#805533',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDC39A',
+        'light-on-secondary-container': '#794E2E',
+        'light-tertiary': '#4F2D0A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#6A431F',
+        'light-on-tertiary-container': '#E8B184',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6FAF8',
+        'light-on-background': '#181D1B',
+        'light-surface': '#F6FAF8',
+        'light-surface-dim': '#D7DBD8',
+        'light-surface-bright': '#F6FAF8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F5F2',
+        'light-surface-container': '#EAEFEC',
+        'light-surface-container-high': '#E5E9E6',
+        'light-surface-container-highest': '#DFE3E1',
+        'light-on-surface': '#181D1B',
+        'light-surface-variant': '#DCE4E6',
+        'light-on-surface-variant': '#40484A',
+        'light-outline': '#70797A',
+        'light-outline-variant': '#C0C8CA',
+        'light-inverse-surface': '#2C3130',
+        'light-inverse-on-surface': '#EDF2EF',
+        'light-inverse-primary': '#9ACFDA',
+        'dark-primary': '#9ACFDA',
+        'dark-on-primary': '#00363D',
+        'dark-primary-container': '#1A535C',
+        'dark-on-primary-container': '#90C5CF',
+        'dark-secondary': '#F4BB92',
+        'dark-on-secondary': '#4A280A',
+        'dark-secondary-container': '#653D1E',
+        'dark-on-secondary-container': '#E1AA82',
+        'dark-tertiary': '#F3BB8D',
+        'dark-on-tertiary': '#4A2806',
+        'dark-tertiary-container': '#6A431F',
+        'dark-on-tertiary-container': '#E8B184',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1413',
+        'dark-on-background': '#DFE3E1',
+        'dark-surface': '#0F1413',
+        'dark-surface-dim': '#0F1413',
+        'dark-surface-bright': '#353A39',
+        'dark-surface-container-lowest': '#0A0F0E',
+        'dark-surface-container-low': '#181D1B',
+        'dark-surface-container': '#1C211F',
+        'dark-surface-container-high': '#262B29',
+        'dark-surface-container-highest': '#313634',
+        'dark-on-surface': '#DFE3E1',
+        'dark-surface-variant': '#40484A',
+        'dark-on-surface-variant': '#C0C8CA',
+        'dark-outline': '#8A9294',
+        'dark-outline-variant': '#40484A',
+        'dark-inverse-surface': '#DFE3E1',
+        'dark-inverse-on-surface': '#2C3130',
+        'dark-inverse-primary': '#30666F',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Cabin"', 'sans-serif'],
+        'body': ['"Cabin"', 'sans-serif'],
+        'label': ['"Cabin"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=Cabin:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col p-gutter-md gap-gutter-md bg-light-surface-container-low" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="px-gutter-md py-gutter-sm bg-light-surface-container-lowest border border-light-outline-variant rounded-lg flex items-center justify-between gap-gutter-md shrink-0">
+      <button id="toggle-left-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_open</span>
+        <span class="font-body text-label-lg" data-design-text-token="label-lg">Présentation</span>
+      </button>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">account_balance</span>
+        </span>
+        <h1 class="font-display text-title-lg text-light-primary" data-design-text-token="title-lg">Séance publique</h1>
+        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-md" data-design-text-token="label-md">
+          1080p · Neutre
+        </span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="toggle-right-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm text-light-secondary" aria-hidden="true">view_sidebar</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Sources &amp; Coulisses</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-Column Responsive Workspace (15.6" & 24" 1080p) -->
+    <div class="flex-1 flex gap-gutter-md min-h-0">
+
+      <!-- Left Drawer (Style Option 3: Clean list with session count, no dates) -->
+      <aside id="left-drawer" class="w-72 shrink-0 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">À propos</h2>
+            <button id="close-left-btn" data-component-id="button-icon-ghost" data-component-type="button" data-component-variant="tertiary" type="button" aria-label="Fermer la présentation" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+            Retrouvez les décisions de votre conseil communal avec citation exacte du procès-verbal officiel.
+          </p>
+
+          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-sm text-light-on-surface" data-design-text-token="title-sm">Communes couvertes</h3>
+            <ul class="divide-y divide-light-outline-variant">
+              <li class="flex items-center justify-between py-2">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Braives</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">11 séances</span>
+              </li>
+              <li class="flex items-center justify-between py-2">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Hannut</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">11 séances</span>
+              </li>
+              <li class="flex items-center justify-between py-2">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Hélécine</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">9 séances</span>
+              </li>
+              <li class="flex items-center justify-between py-2">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Lincent</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">11 séances</span>
+              </li>
+              <li class="flex items-center justify-between py-2">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Wasseiges</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">12 séances</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <a href="#dossier" class="inline-flex items-center justify-between px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant hover:bg-light-surface-container font-body text-label-md text-light-secondary transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Découvrir le dossier projet</span>
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">open_in_new</span>
+        </a>
+      </aside>
+
+      <!-- Center Conversation Column -->
+      <main class="flex-1 min-w-0 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg flex flex-col justify-between overflow-hidden">
+        <div class="flex-1 overflow-y-auto p-gutter-lg">
+          <div class="max-w-2xl mx-auto flex flex-col gap-gutter-md">
+
+            <!-- Citizen Question -->
+            <div class="flex justify-end">
+              <div class="bg-light-primary text-light-on-primary rounded-md px-gutter-md py-gutter-sm max-w-lg">
+                <p class="font-body text-body-md" data-design-text-token="body-md">
+                  Qu&#39;a décidé le conseil communal de Braives concernant la rénovation de l&#39;école communale ?
+                </p>
+              </div>
+            </div>
+
+            <!-- Assistant Reply -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-headline text-title-sm text-light-primary" data-design-text-token="title-sm">Assistant Séance publique</span>
+                <span class="font-body text-label-md text-light-secondary" data-design-text-token="label-md">Braives · 24 nov. 2025</span>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                Lors de la séance du 24 novembre 2025, le conseil communal de Braives a approuvé le cahier spécial des charges pour l&#39;isolation et le remplacement des châssis de l&#39;école communale du centre, pour un montant estimé à 142 500 € TVAC.
+              </p>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Point 07 de l&#39;ordre du jour</span>
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-light-secondary-container text-light-on-secondary-container font-body text-label-md hover:bg-light-tertiary-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">verified</span>
+                  <span data-design-text-token="label-md">Vérifier dans la source</span>
+                </button>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Composer -->
+        <footer class="border-t border-light-outline-variant p-gutter-md bg-light-surface-container-lowest">
+          <div class="max-w-2xl mx-auto flex flex-col gap-gutter-xs">
+            <div class="flex items-end gap-gutter-sm p-2 rounded-md border border-light-outline-variant bg-light-surface-container-low focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
+              <label for="question-input" class="sr-only">Votre question</label>
+              <textarea id="question-input" rows="2" maxlength="500" placeholder="Posez une question sur une commune et un sujet précis…" class="flex-1 resize-none border-0 bg-transparent p-1.5 text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:ring-0 focus:outline-none"></textarea>
+              <!-- COMPONENT: button-icon -->
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Envoyer la question" class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Sans données personnelles · Traité via Anthropic</span>
+              <span id="char-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0 / 500</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+
+      <!-- Right Column (Style Option 1 + Draggable Horizontal Splitter between Sources & Coulisses) -->
+      <div id="right-column" class="w-80 xl:w-96 shrink-0 flex flex-col min-h-0">
+
+        <!-- Top-Right Panel: Sources -->
+        <section id="sources-panel" aria-label="Sources officielles" style="flex: 58 1 0%;" class="min-h-0 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm overflow-y-auto">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">verified</span>
+                <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Sources</h2>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">24 nov. 2025</span>
+            </div>
+
+            <span class="font-body text-label-md text-light-primary" data-design-text-token="label-md">PV — Commune de Braives</span>
+
+            <blockquote class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface text-pretty" data-design-text-token="body-sm">
+              « Le Conseil communal, réuni en séance publique, approuve à l&#39;unanimité le cahier spécial des charges n° 2025-11 relatif à l&#39;isolation thermique et au remplacement des châssis de l&#39;école communale du centre, estimé à 142.500,00 EUR TVAC. »
+            </blockquote>
+          </div>
+
+          <a href="#deliberations" class="inline-flex items-center justify-between px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant hover:bg-light-surface-container font-body text-label-md text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Ouvrir sur Délibérations.be</span>
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">open_in_new</span>
+          </a>
+        </section>
+
+        <!-- Adjustable Horizontal Splitter -->
+        <div id="panel-splitter" role="separator" aria-orientation="horizontal" aria-label="Redimensionner Sources et Coulisses" tabindex="0" class="h-4 shrink-0 flex items-center justify-center cursor-row-resize group">
+          <div class="w-12 h-1 rounded-full bg-light-outline-variant group-hover:bg-light-primary transition-colors duration-state-change"></div>
+        </div>
+
+        <!-- Bottom-Right Panel: Coulisses (Backend) -->
+        <section id="backend-panel" aria-label="Coulisses du traitement" style="flex: 42 1 0%;" class="min-h-0 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm overflow-y-auto">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">terminal</span>
+                <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Coulisses</h2>
+              </div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-md" data-design-text-token="label-md">
+                RAG
+              </span>
+            </div>
+
+            <dl class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">1. Recherche vectorielle</dt>
+                <dd class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">4 passages · 0.89</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">2. Modèle IA</dt>
+                <dd class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">Claude Sonnet</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">3. Latence totale</dt>
+                <dd class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">1.38 s</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">4. Vérification citation</dt>
+                <dd class="font-mono text-mono-sm text-light-secondary tabular-nums" data-design-text-token="mono-sm">100%</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const leftDrawer = document.getElementById('left-drawer');
+      const rightColumn = document.getElementById('right-column');
+      const toggleLeftBtn = document.getElementById('toggle-left-btn');
+      const closeLeftBtn = document.getElementById('close-left-btn');
+      const toggleRightBtn = document.getElementById('toggle-right-btn');
+      const questionInput = document.getElementById('question-input');
+      const charCount = document.getElementById('char-count');
+
+      if (toggleLeftBtn && leftDrawer) toggleLeftBtn.addEventListener('click', function () { leftDrawer.classList.toggle('hidden'); });
+      if (closeLeftBtn && leftDrawer) closeLeftBtn.addEventListener('click', function () { leftDrawer.classList.add('hidden'); });
+      if (toggleRightBtn && rightColumn) toggleRightBtn.addEventListener('click', function () { rightColumn.classList.toggle('hidden'); });
+
+      if (questionInput && charCount) {
+        questionInput.addEventListener('input', function () {
+          charCount.textContent = questionInput.value.length + ' / 500';
+        });
+      }
+
+      // Draggable horizontal splitter between Sources and Coulisses
+      const splitter = document.getElementById('panel-splitter');
+      const sourcesPanel = document.getElementById('sources-panel');
+      const backendPanel = document.getElementById('backend-panel');
+      let isDragging = false;
+
+      if (splitter && rightColumn && sourcesPanel && backendPanel) {
+        splitter.addEventListener('mousedown', function (e) {
+          isDragging = true;
+          e.preventDefault();
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (!isDragging) return;
+          const rect = rightColumn.getBoundingClientRect();
+          const offsetY = e.clientY - rect.top;
+          const pct = Math.min(80, Math.max(20, (offsetY / rect.height) * 100));
+          sourcesPanel.style.flex = pct + ' 1 0%';
+          backendPanel.style.flex = (100 - pct) + ' 1 0%';
+        });
+        window.addEventListener('mouseup', function () {
+          isDragging = false;
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

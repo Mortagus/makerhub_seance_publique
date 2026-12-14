@@ -80,7 +80,7 @@ figcaption { margin-top: 0.4rem; font-size: 0.875rem; color: var(--discret); }
 .footnotes hr { display: none; }
 .footnotes ol { padding-left: 1.5rem; }
 
-@page { size: A4; margin: 18mm 16mm; }
+@page { size: A4; margin: 12mm 16mm; }
 
 @media print {
   /* Compact print for the short version handed in (about 20 pages, Benj,

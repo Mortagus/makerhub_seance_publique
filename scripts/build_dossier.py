@@ -1,13 +1,18 @@
-"""Build the project report (E16) from its single Markdown source.
+"""Build the project report (E16) from its two Markdown sources.
 
 An authoring tool, not part of the application: the application only
-serves the generated static files. It turns:
+serves the generated static files. There are two versions (Benj, 14 Dec.
+2026): the complete one, read in the application, and a short one, handed
+in as a PDF. It turns:
 - docs/schemas/*.mmd (Mermaid) into src/seance_publique/api/static/dossier/
-  <name>.svg, referenced by the report as images;
-- docs/Dossier_projet.md into src/seance_publique/api/static/dossier.html,
-  the page linked from the interface (served by the existing static mount);
-- on request (--pdf), that page into dist/Dossier_projet.pdf, printed by
-  headless Chrome (A4, print rules in dossier.css), for the jury's tablets.
+  <name>.svg, referenced by both versions as images;
+- docs/Dossier_projet.md (complete) into
+  src/seance_publique/api/static/dossier.html, the page linked from the
+  interface (served by the existing static mount);
+- on request (--pdf), docs/Dossier_projet_court.md (short) into
+  dist/Dossier_projet.pdf, printed by headless Chrome (A4, print rules in
+  dossier.css), for the jury's tablets. Its page is written next to
+  dossier.html (same stylesheet and images), then removed: it is not served.
 
 Uses tools of the workstation, not Python packages: pandoc, mermaid-cli
 (mmdc, npm) and Google Chrome or Chromium (also used by mmdc).
@@ -17,8 +22,8 @@ Pandoc adds `style` attributes to aligned table cells and column widths, so
 they are stripped here; the page then follows the same rule as index.html.
 
 Usage:
-    uv run python scripts/build_dossier.py        # diagrams and page
-    uv run python scripts/build_dossier.py --pdf  # and the PDF
+    uv run python scripts/build_dossier.py        # diagrams and complete page
+    uv run python scripts/build_dossier.py --pdf  # and the short PDF
 """
 
 from __future__ import annotations
@@ -34,9 +39,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "docs" / "Dossier_projet.md"
+SHORT_SOURCE = ROOT / "docs" / "Dossier_projet_court.md"
 TEMPLATE = ROOT / "scripts" / "dossier_template.html"
 STATIC = ROOT / "src" / "seance_publique" / "api" / "static"
 HTML_OUTPUT = STATIC / "dossier.html"
+SHORT_HTML = STATIC / "dossier_court.html"  # temporary, only to print the PDF
 PDF_OUTPUT = ROOT / "dist" / "Dossier_projet.pdf"
 DIAGRAM_SOURCES = ROOT / "docs" / "schemas"
 DIAGRAM_OUTPUT = STATIC / "dossier"
@@ -105,11 +112,11 @@ def french_spacing(html: str) -> str:
     return re.sub(r">([^<]+)<", lambda match: f">{fix(match.group(1))}<", html)
 
 
-def build_html() -> None:
+def build_html(source: Path, output: Path) -> None:
     result = subprocess.run(
         [
             "pandoc",
-            str(SOURCE),
+            str(source),
             "--from=markdown",
             "--to=html5",
             "--standalone",
@@ -126,37 +133,43 @@ def build_html() -> None:
     html = re.sub(r'\s+style="[^"]*"', "", html)
     html = re.sub(r"<!--.*?-->\n?", "", html, flags=re.DOTALL)  # notes for the authors
     html = french_spacing(html)
-    HTML_OUTPUT.write_text(html, encoding="utf-8")
-    print(f"Page : {HTML_OUTPUT.relative_to(ROOT)}")
+    output.write_text(html, encoding="utf-8")
+    print(f"Page : {output.relative_to(ROOT)}")
 
 
 def build_pdf() -> None:
     chrome = find_chrome()
     PDF_OUTPUT.parent.mkdir(exist_ok=True)
-    subprocess.run(
-        [
-            chrome,
-            "--headless",
-            "--disable-gpu",
-            "--no-pdf-header-footer",
-            "--print-to-pdf-no-header",
-            f"--print-to-pdf={PDF_OUTPUT}",
-            HTML_OUTPUT.as_uri(),
-        ],
-        check=True,
-        capture_output=True,
-    )
-    print(f"PDF : {PDF_OUTPUT.relative_to(ROOT)}")
+    build_html(SHORT_SOURCE, SHORT_HTML)
+    try:
+        subprocess.run(
+            [
+                chrome,
+                "--headless",
+                "--disable-gpu",
+                "--no-pdf-header-footer",
+                "--print-to-pdf-no-header",
+                f"--print-to-pdf={PDF_OUTPUT}",
+                SHORT_HTML.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
+        )
+    finally:
+        SHORT_HTML.unlink()
+    print(f"PDF : {PDF_OUTPUT.relative_to(ROOT)} (version courte)")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Générer les schémas et la page du dossier projet."
+        description="Générer les schémas, la page du dossier complet et le PDF du dossier court."
     )
-    parser.add_argument("--pdf", action="store_true", help="imprimer aussi le PDF (livraison)")
+    parser.add_argument(
+        "--pdf", action="store_true", help="imprimer aussi le PDF de la version courte (livraison)"
+    )
     arguments = parser.parse_args()
     build_diagrams()
-    build_html()
+    build_html(SOURCE, HTML_OUTPUT)
     if arguments.pdf:
         build_pdf()
 

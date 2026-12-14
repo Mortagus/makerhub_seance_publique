@@ -4,6 +4,14 @@
 
 ## Prochaine étape (à lire en premier)
 
+> **14 déc. 2026 : dossier en deux versions ; premier jet de la version courte, en relecture par Benj.**
+>
+> - **Échéances** : rendu (PDF du dossier, CV, lien Git) le **mer. 16 déc. à midi** ; seconde simulation le 16 (horaire inconnu, supposée le matin) ; jury le ven. 18 (15 min de présentation, 10 min de questions, 5 min de délibération). Vidéo de démo : prête pour vendredi suffit, pour le 16 si possible (Benj).
+> - **Décisions de Benj** : la version longue (`Dossier_projet.md`, page `/dossier.html`) garde sa structure et fait foi après le projet ; la version courte (`Dossier_projet_court.md`, source du PDF rendu, environ 20 pages hors annexes) va à l'essentiel et doit donner envie d'être lue ; le deck garde sa propre structure (l'ordre de 7.3 contre la V2 du deck n'est plus un point ouvert). Le jury mêle profils techniques et profanes : équilibrer les deux. Le coût total se donne en ordre de grandeur (« moins de 10 $ »).
+> - **Fait** : vérification de fond du dossier long contre le projet (`.scratch/dossier-court/verification.md`), 10 corrections et 2 ajouts approuvés et commités (`618752d`) ; proposition de coupes validée (`.scratch/dossier-court/proposition.md`) ; premier jet de la version courte : **21 pages de corps, 29 au total** ; `build_dossier.py --pdf` imprime la version courte ; impression compactée (`dossier.css`, règles d'impression seulement).
+> - **Prochaine action** : relecture de la version courte par Benj, puis corrections ; Benj réécrit 7.4 (à reporter dans les deux versions). Ensuite : PDF final, CV, vidéo, répétition chronométrée, préparation aux questions techniques.
+> - **Règle notée** : les scripts d'évaluation, de mesure ou de capture vont dans le dépôt, jamais seulement dans le bloc-notes de la session, et ne sont jamais supprimés sans ordre explicite (le script des captures du 11 déc. est perdu).
+
 > **13 déc. 2026 (après-midi) : vidéo de démo, contenu et outil décidés par Benj (enregistrement pas encore fait).**
 >
 > - **Déroulé** : trois séquences. (1) Chronologie : « Qu'a décidé le conseil récemment sur les écoles communales ? », choix de Hannut, puis sources et Vérifier. (2) Réponse courte. (3) Refus avec réorientation vers le niveau compétent.

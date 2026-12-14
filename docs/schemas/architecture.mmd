@@ -13,6 +13,7 @@ flowchart TB
         outils["4 outils minces<br/>search_passages · timeline<br/>orientation_table · coverage"]
         verif["Vérification mot pour mot<br/>citations construites<br/>par le code"]
         couts["Journal des coûts<br/>plafond 20 $"]
+        recherche["Recherche sémantique<br/>expansion de requête<br/>embeddings Qwen3"]
     end
 
     llm["Claude Haiku<br/>API Anthropic"]
@@ -27,7 +28,9 @@ flowchart TB
     agent --> outils
     agent --> verif
     agent --> couts
-    outils --> index
+    outils --> recherche
     outils --> corpus
-    serveurmcp --> index
+    serveurmcp --> recherche
+    serveurmcp --> corpus
+    recherche --> index
     verif --> corpus

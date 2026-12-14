@@ -1,8 +1,16 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 13 décembre 2026, après-midi (vidéo de démo : contenu et outil décidés ; séances de préparation aux questions techniques prévues après la vidéo ; prochaine étape : premier enregistrement). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 14 décembre 2026, soir (relecture de la version courte du dossier en cours). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **14 déc. 2026 (soir) : relecture de la version courte en cours (Benj) ; arrêt pour la journée.**
+>
+> - **Où en est la relecture** : Benj relit `Dossier_projet_court.md` section par section et envoie ses remarques une à une ; il en était à la partie « Architecture » (4.1). **Reprendre là où il s'est arrêté**, puis la fin du dossier ; ensuite 7.4 réécrite par Benj, à reporter dans les deux versions.
+> - **Remarques appliquées aujourd'hui (dans les deux versions sauf mention)** : résumé allégé (cinq paragraphes courts, quatre chiffres, sans parenthèses ni points-virgules ; la version courte renvoie à la version longue sur GitHub) ; première phrase : « des textes administratifs dont la forme ne donne pas envie de les lire » ; **note de bas de page** vers le décret du 18 mai 2022 (Wallex) et annexe « D. Références » ; 1.1 : puce « dispersée » réécrite (la version longue garde « de 4 à 44 points, 14 en médiane ») ; **schéma d'architecture corrigé** : nouvelle case « Recherche sémantique » par laquelle passent les outils de l'agent et le serveur MCP, flèche MCP → corpus (l'`url`) ; le MCP n'appelle pas ChromaDB directement. PDF régénéré : **30 pages** (29 avant ; schéma plus haut ou annexe D, à regarder à la passe de mise en page finale).
+> - **Préparation de l'oral (questions de Benj)** : `tools/list` du MCP est géré par le SDK officiel (`MCPServer`), testé dans `tests/test_mcp.py` ; le MCP expose la recherche, pas l'agent (décision E10) : pas de vérification mot pour mot ni de refus côté MCP, la citation fidèle revient au client. Réponse prête pour le jury dans la conversation du 14 déc. : « le MCP expose des données vérifiables, pas des réponses ».
+> - **Deck, à confirmer, pas encore appliqué** : soft skills de toute la formation (Playzone comprise), quatre cartes (deux Playzone : Leadership, Communication ; deux projet : recommandation Esprit critique et Orienté solution), diapositive en dernier avant la clôture (détail dans `Presentation_jury.md`, retours de simulation). Benj fournit ses exemples STAR et confirme l'information.
+> - **Non fait, signalé** : selon l'UVCW, le décret ajoute l'art. L3221-8 du CDLD qui impose la pseudonymisation de certaines données publiées, alors que 3.4/3.5 présentent le masquage comme une option de la plateforme ; article non lu, décision de Benj. `Presentation_jury.md` ligne du coût : encore « 7,68 $ ». Commits non poussés : push par Benj.
 
 > **14 déc. 2026 : dossier en deux versions ; premier jet de la version courte, en relecture par Benj.**
 >

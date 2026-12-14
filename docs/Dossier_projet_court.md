@@ -20,19 +20,25 @@ Statut : premier jet (Claude, 14 déc. 2026), en relecture par Benj.
 
 ## Résumé
 
-Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs que peu de citoyens savent lire. **Séance publique** est un assistant qui répond à leurs questions sur les décisions de cinq communes de Hesbaye (Hannut et quatre voisines, une année de séances), en citant le passage officiel exact, ou qui refuse explicitement de répondre et indique le niveau de pouvoir compétent. Un modèle de langage (Claude Haiku 5.5), utilisé comme agent avec quatre outils, cherche les décisions et rédige la réponse ; le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références, si bien que le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles : interface web, API, serveur MCP et conteneur Docker. Sur un jeu de 31 cas de test passé trois fois (campagne de référence du 9 décembre), les 24 tentatives d'injection et les 24 refus attendus sont tenus, sans aucun refus à tort ; une question coûte en moyenne un demi-centime de dollar ; un refus prend environ 3 secondes, une réponse courte 9, une chronologie de 10 à 70. Sur la question du scénario, le modèle citait 13, puis 24, puis 13 des 29 décisions de référence, qu'il avait pourtant toutes reçues : pour les sujets qu'il sait reconnaître, le code complète désormais la liste lui-même, et la campagne de référence en cite 28 sur 29 à chaque passage. Sa principale limite : le code garantit que le passage cité existe, pas qu'il soutient toute l'affirmation. Sur un échantillon jugé par un modèle juge calibré et contrôlé à la main, **moins d'une affirmation sur deux (48 %) est entièrement portée par son passage** ; le plus souvent, l'affirmation ajoute une date, une période ou un montant absent du passage cité.
+Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs dont la forme ne donne pas envie de les lire.
 
-Ce dossier est la version courte. La version complète (détail de chaque campagne, des choix et des limites) est dans le dépôt : [`docs/Dossier_projet.md`](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/Dossier_projet.md).
+**Séance publique** est un assistant qui répond aux questions des citoyens sur ces décisions. Chaque réponse cite le passage officiel exact. Quand l'information n'est pas dans les documents, l'outil refuse de répondre et indique le niveau de pouvoir compétent. La première version couvre une année de séances dans cinq communes de Hesbaye, autour de Hannut.
+
+Un modèle de langage, Claude Haiku 5.5, cherche les décisions et rédige la réponse. Le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références : le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles, avec une interface web, une API, un serveur MCP et un conteneur Docker.
+
+La principale limite est mesurée. Le code garantit que le passage cité existe, pas qu'il porte toute l'affirmation. **Moins d'une affirmation sur deux est entièrement contenue dans son passage.** Le plus souvent, elle y ajoute une date ou un montant pris ailleurs dans la décision.
+
+Ce dossier en est la version courte. La version complète est dans le dépôt : [`docs/Dossier_projet.md`](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/Dossier_projet.md).
 
 ## 1. Présentation du projet
 
 ### 1.1 Le problème
 
-Les décisions des conseils communaux sont publiques. En Wallonie, un décret du 18 mai 2022 impose aux communes de publier les projets de décision avant chaque conseil et les décisions après ; le portail [Délibérations.be](https://www.deliberations.be), géré par l'intercommunale iMio, les rassemble pour les communes qui y participent. L'information existe, mais un citoyen ordinaire n'y accède pas vraiment :
+Les décisions des conseils communaux sont publiques. En Wallonie, un décret du 18 mai 2022[^decret] impose aux communes de publier les projets de décision avant chaque conseil et les décisions après ; le portail [Délibérations.be](https://www.deliberations.be), géré par l'intercommunale iMio, les rassemble pour les communes qui y participent. L'information existe, mais un citoyen ordinaire n'y accède pas vraiment :
 
-- elle est **éclatée** : une question simple (« qu'a-t-on décidé pour les écoles ? ») traverse plusieurs séances, et dans une séance (de 4 à 44 points, 14 en médiane) plusieurs points : travaux, personnel, budget, règlement. Rien ne les rassemble ;
-- elle est **rédigée pour l'administration** : visas en cascade, « ratification », « pouvoir organisateur », sans aucune vulgarisation ;
-- elle suppose de **savoir qui décide** : l'enseignement relève de la Communauté française, le transport scolaire de la Région wallonne, l'organisation des écoles communales de la commune. Qui cherche au mauvais niveau ne trouve rien, sans savoir pourquoi.
+- elle est **dispersée** : les décisions sur un même sujet sont réparties entre plusieurs séances et, dans chaque séance, entre plusieurs points. Pour les écoles par exemple, il faut aller chercher des travaux, du personnel, un budget, un règlement. Rien ne les rassemble ;
+- elle est **rédigée pour l'administration** : le vocabulaire employé et la forme des documents s'adresse à un publique habitué au contexte administratif ;
+- elle suppose de **savoir qui décide** : toutes les questions ne sont pas tranchées au niveau du conseil communal. L'enseignement relève de la Communauté française, le transport scolaire de la Région wallonne, l'organisation des écoles communales de la commune. Qui cherche au mauvais niveau ne trouve rien, sans savoir pourquoi.
 
 ### 1.2 Pour qui
 
@@ -100,7 +106,7 @@ S'y ajoutent les critères mesurés sur tout le jeu de test (partie 6) : affirma
 
 ### 3.1 Source, nature et format
 
-Les données sont les **décisions des conseils communaux** des cinq communes, telles que publiées sur Délibérations.be, en application du décret du 18 mai 2022 : **54 séances et 922 points** sur une année. Limiter la période évite de concilier deux sources (les sites communaux publient aussi des procès-verbaux en PDF, sur d'autres périodes). Le portail a été retenu comme **source unique** : un seul format pour toutes les communes ; **une page par point**, à l'adresse stable, qui sert de lien dans chaque citation ; **le même texte** que le procès-verbal (18 points sur 19 identiques sur une séance comparée) ; et un **masquage des données personnelles** prévu par la plateforme (3.4).
+Les données sont les **décisions des conseils communaux** des cinq communes, telles que publiées sur Délibérations.be : **54 séances et 922 points** sur une année. Limiter la période évite de concilier deux sources (les sites communaux publient aussi des procès-verbaux en PDF, sur d'autres périodes). Le portail a été retenu comme **source unique** : un seul format pour toutes les communes ; **une page par point**, à l'adresse stable, qui sert de lien dans chaque citation ; **le même texte** que le procès-verbal (18 points sur 19 identiques sur une séance comparée) ; et un **masquage des données personnelles** prévu par la plateforme (3.4).
 
 Chaque **séance** a une date, un statut (« Projet de décision » avant le conseil, « Décision » après) et une liste de points. Chaque **point** est une page HTML : un **intitulé** souvent long, une **matière** attribuée par la commune (un indice, jamais un filtre : à Hannut, les subventions aux écoles sont en « Administration générale »), un court **exposé**, puis le **texte de la décision** dans sa forme juridique (« Vu », « Considérant », vote, articles), parfois avec des tableaux.
 
@@ -131,7 +137,8 @@ Dans le corpus, ce point devient un enregistrement JSON (identifiant, séance, n
 
 ### 3.4 Précautions
 
-**Données personnelles.** Délibérations.be permet aux communes de **masquer des passages** au titre du RGPD (mention « TEXTE MASQUÉ | RGPD », 7 points dans trois communes). Ce masquage n'est pas systématique : les décisions nomment les élus dans leur fonction, et parfois des particuliers. Le projet ne masque rien de plus, puisque la citation doit être identique au texte publié, mais il limite ce qu'on peut en faire :
+#### Données personnelles
+Délibérations.be permet aux communes de **masquer des passages** au titre du RGPD (mention « TEXTE MASQUÉ | RGPD », 7 points dans trois communes). Ce masquage n'est pas systématique : les décisions nomment les élus dans leur fonction, et parfois des particuliers. Le projet ne masque rien de plus, puisque la citation doit être identique au texte publié, mais il limite ce qu'on peut en faire :
 
 - une question centrée sur un **particulier** est refusée, sans recherche : regrouper ce qui est dispersé dans des dizaines de procès-verbaux pourrait servir à dresser le profil d'une personne (effet d'agrégation) ;
 - le modèle a pour consigne de ne pas reprendre une adresse ou une date de naissance présentes dans un passage ;
@@ -140,11 +147,14 @@ Dans le corpus, ce point devient un enregistrement JSON (identifiant, séance, n
 
 Limite : la copie locale est figée à la date de la collecte ; un passage masqué après coup resterait visible.
 
-**Réutilisation.** Le portail ne publie aucune condition de réutilisation ; un courrier à iMio (18 novembre 2026) est resté sans réponse. Règle appliquée : **copie locale, jamais redistribuée**. Le corpus n'est pas dans le dépôt public, et chaque citation renvoie à la page officielle.
+#### Réutilisation
+Le portail ne publie aucune condition de réutilisation des contenus (vérifié le 14 décembre 2026). La mention « sous licence libre » en pied de page ne nomme aucune licence et vise vraisemblablement le logiciel (CMS Plone). Les mentions légales d'iMio n'abordent pas la question[^imio]. Un courrier à iMio (18 novembre 2026) est resté sans réponse. Règle appliquée : **copie locale, jamais redistribuée**. Le corpus n'est pas dans le dépôt public, et chaque citation renvoie à la page officielle.
 
-**Cadre légal.** Côté **RGPD**, le projet traite des données publiées par les communes et envoie questions et passages à un fournisseur établi hors de l'Union européenne. La base légale invoquée serait l'**intérêt légitime**, pour une finalité compatible avec celle de la publication (la transparence de l'action communale) ; cette analyse n'a pas été validée par un juriste. Côté **AI Act**, l'application n'est pas à haut risque : elle informe et ne décide rien pour personne. Son obligation est la **transparence** (article 50) : l'interface dit qu'une IA prépare la réponse, et les coulisses montrent ce qu'elle a fait.
+#### Cadre légal
+Côté **RGPD**, le projet traite des données publiées par les communes et envoie questions et passages à un fournisseur établi hors de l'Union européenne. La base légale invoquée serait l'**intérêt légitime**, pour une finalité compatible avec celle de la publication (la transparence de l'action communale) ; cette analyse n'a pas été validée par un juriste. Côté **AI Act**, l'application n'est pas à haut risque : elle informe et ne décide rien pour personne. Son obligation est la **transparence** (article 50) : l'interface dit qu'une IA prépare la réponse, et les coulisses montrent ce qu'elle a fait.
 
-**Biais.** L'outil ne donne pas d'avis, mais il **choisit** : une chronologie incomplète peut déformer l'image de l'action d'un conseil sans qu'aucune phrase soit fausse. Le jeu de test mesure ces omissions (rappel, partie 6). La couverture elle-même est un biais : cinq petites communes voisines ne représentent pas la Wallonie ; l'application dit ce qu'elle couvre et refuse le reste.
+#### Biais 
+L'outil ne donne pas d'avis, mais il **choisit** : une chronologie incomplète peut déformer l'image de l'action d'un conseil sans qu'aucune phrase soit fausse. Le jeu de test mesure ces omissions (rappel, partie 6). La couverture elle-même est un biais : cinq petites communes voisines ne représentent pas la Wallonie ; l'application dit ce qu'elle couvre et refuse le reste.
 
 ## 4. Solution technique et IA
 
@@ -532,3 +542,11 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 | SSE | *Server-Sent Events* : envoi d'événements du serveur vers le navigateur, utilisé pour afficher la progression en direct. |
 | Injection de prompt | Texte, dans la question ou dans un document, qui essaie de donner des consignes au modèle pour le détourner. |
 | Rappel | Part des décisions attendues que la réponse cite effectivement. |
+
+### D. Références
+
+Les numéros en exposant dans le texte renvoient aux références ci-dessous.
+
+[^decret]: Décret du 18 mai 2022 relatif à l'extension de la publicité active dans les pouvoirs locaux, *Moniteur belge* du 15 juillet 2022, en vigueur depuis le 1er septembre 2022 (Région wallonne). Texte consolidé sur Wallex : <https://wallex.wallonie.be/eli/loi-decret/2022/05/18/2022204099/2022/09/01>.
+
+[^imio]: Voir les [mentions légales](https://www.imio.be/mentions-legales), la [charte RGPD](https://www.imio.be/mentions-legales/charte-rgpd) et l'[avertissement sur l'IA](https://www.imio.be/mentions-legales/omnia-disclaimer) d'iMio. Ce dernier vise l'assistant de Délibérations.be : ses réponses n'ont pas de valeur officielle, et seul le pouvoir local peut garantir la valeur juridique des actes.

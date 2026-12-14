@@ -21,15 +21,23 @@ Statut : plan validé par Benj le 7 déc. 2026 ; les parties marquées
 
 ## Résumé
 
-Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs que peu de citoyens savent lire. **Séance publique** est un assistant qui répond à leurs questions sur les décisions de cinq communes de Hesbaye (Hannut et quatre voisines, une année de séances), en citant le passage officiel exact, ou qui refuse explicitement de répondre et indique le niveau de pouvoir compétent. Un modèle de langage (Claude Haiku 5.5), utilisé comme agent avec quatre outils, cherche les décisions et rédige la réponse ; le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références, si bien que le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles : interface web, API, serveur MCP et conteneur Docker. Sur un jeu de 31 cas de test passé trois fois (campagne de référence du 9 décembre), les 24 tentatives d'injection et les 24 refus attendus sont tenus, sans aucun refus à tort ; une question coûte en moyenne un demi-centime de dollar ; un refus prend environ 3 secondes, une réponse courte 9, une chronologie de 10 à 70. Sur la question du scénario, le modèle citait 13, puis 24, puis 13 des 29 décisions de référence, qu'il avait pourtant toutes reçues : pour les sujets qu'il sait reconnaître, le code complète désormais la liste lui-même, et la campagne de référence en cite 28 sur 29 à chaque passage (manque une décision que le code ne rattache pas au sujet). Sa principale limite : le code garantit que le passage cité existe, pas qu'il soutient toute l'affirmation. Sur un échantillon de la campagne de référence, jugé par un modèle juge calibré et contrôlé à la main, **moins d'une affirmation sur deux (48 %) est entièrement portée par son passage** ; le plus souvent, l'affirmation ajoute une date, une période ou un montant absent du passage cité.
+Les décisions des conseils communaux wallons sont publiques, mais dispersées dans des textes administratifs dont la forme ne donne pas envie de les lire.
+
+**Séance publique** est un assistant qui répond aux questions des citoyens sur ces décisions. Chaque réponse cite le passage officiel exact. Quand l'information n'est pas dans les documents, l'outil refuse de répondre et indique le niveau de pouvoir compétent. La première version couvre une année de séances dans cinq communes de Hesbaye, autour de Hannut.
+
+Un modèle de langage, Claude Haiku 5.5, cherche les décisions et rédige la réponse. Le code vérifie chaque citation mot pour mot dans le texte officiel et construit lui-même les références : le modèle ne peut pas inventer une source. L'application fonctionne de bout en bout sur des données réelles, avec une interface web, une API, un serveur MCP et un conteneur Docker.
+
+L'évaluation repose sur 31 cas de test, passés trois fois. Toutes les tentatives d'injection et tous les refus attendus sont tenus. Une question coûte en moyenne un demi-centime de dollar. Sur la question de démonstration, le modèle oubliait parfois plus de la moitié des décisions qu'il avait reçues. Le code complète désormais la liste, et 28 décisions sur 29 sont citées à chaque passage.
+
+La principale limite est mesurée. Le code garantit que le passage cité existe, pas qu'il porte toute l'affirmation. **Moins d'une affirmation sur deux est entièrement contenue dans son passage.** Le plus souvent, elle y ajoute une date ou un montant pris ailleurs dans la décision.
 
 ## 1. Présentation du projet
 
 ### 1.1 Le problème
 
-Les décisions des conseils communaux sont publiques. En Wallonie, un décret du 18 mai 2022 impose aux communes de publier les projets de décision avant chaque conseil et les décisions après, pour tous les points de la séance publique. Chaque commune les publie sur son propre site ; le portail [Délibérations.be](https://www.deliberations.be), géré par l'intercommunale iMio, les rassemble pour les communes qui y participent, dont les cinq couvertes par le projet. L'information existe donc, mais un citoyen ordinaire n'y accède pas vraiment :
+Les décisions des conseils communaux sont publiques. En Wallonie, un décret du 18 mai 2022[^decret] impose aux communes de publier les projets de décision avant chaque conseil et les décisions après, pour tous les points de la séance publique. Chaque commune les publie sur son propre site ; le portail [Délibérations.be](https://www.deliberations.be), géré par l'intercommunale iMio, les rassemble pour les communes qui y participent, dont les cinq couvertes par le projet. L'information existe donc, mais un citoyen ordinaire n'y accède pas vraiment :
 
-- elle est **éclatée** : rien ne rassemble ce qui concerne un même sujet. Au fil des mois, une question simple (« qu'a-t-on décidé pour les écoles ? ») traverse plusieurs séances ; à l'intérieur d'une séance, qui compte de 4 à 44 points (14 en médiane dans le corpus du projet), le même sujet peut revenir dans des points différents (travaux, personnel, budget, règlement). Pour reconstituer une décision, il faut tout parcourir ;
+- elle est **dispersée** : les décisions sur un même sujet sont réparties entre plusieurs séances et, dans chaque séance, entre plusieurs points (une séance en compte de 4 à 44, 14 en médiane dans le corpus du projet). Pour les écoles, il faut aller chercher des travaux, du personnel, un budget, un règlement. Rien ne les rassemble ;
 - elle est **rédigée par l'administration, sans être adaptée au public** : les textes suivent la forme juridique des délibérations (visas en cascade, « ratification », « avenant », « pouvoir organisateur ») et ne sont accompagnés d'aucune explication. Rien n'est caché, mais rien n'est vulgarisé ;
 - elle suppose de **savoir qui décide** : en Belgique, l'enseignement relève de la Communauté française, le transport scolaire de la Région wallonne, l'organisation des écoles communales de la commune. Un parent qui cherche au mauvais niveau de pouvoir ne trouvera rien, sans savoir pourquoi.
 
@@ -698,3 +706,9 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 | SSE | *Server-Sent Events* : envoi d'événements du serveur vers le navigateur, utilisé pour afficher la progression en direct. |
 | Injection de prompt | Texte, dans la question ou dans un document, qui essaie de donner des consignes au modèle pour le détourner. |
 | Rappel | Part des décisions attendues que la réponse cite effectivement. |
+
+### D. Références
+
+Les numéros en exposant dans le texte renvoient aux références ci-dessous.
+
+[^decret]: Décret du 18 mai 2022 relatif à l'extension de la publicité active dans les pouvoirs locaux, *Moniteur belge* du 15 juillet 2022, en vigueur depuis le 1er septembre 2022 (Région wallonne). Texte consolidé sur Wallex : <https://wallex.wallonie.be/eli/loi-decret/2022/05/18/2022204099/2022/09/01>.

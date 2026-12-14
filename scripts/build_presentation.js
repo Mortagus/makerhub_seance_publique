@@ -177,9 +177,18 @@ const DESCRIPTIONS = {
   "refus.png": "Refus : le transport scolaire relève de la Région wallonne, avec l'organisme et sa source",
 };
 
-function capture(slide, fichier, x, y, w, h) {
+// taille: { w } or { h } in inches; the other side follows the ratio of the
+// PNG itself (read from its header), so a retaken screenshot is never stretched.
+// taille.zone: a width in inches from x, the image is centred in it.
+function capture(slide, fichier, x, y, taille) {
+  const fichierComplet = path.join(CAPTURES, fichier);
+  const entete = fs.readFileSync(fichierComplet).subarray(16, 24);
+  const ratio = entete.readUInt32BE(4) / entete.readUInt32BE(0); // height / width
+  const w = taille.w ?? taille.h / ratio;
+  const h = taille.h ?? taille.w * ratio;
+  if (taille.zone) x += (taille.zone - w) / 2;
   slide.addImage({
-    path: path.join(CAPTURES, fichier), x, y, w, h, altText: DESCRIPTIONS[fichier],
+    path: fichierComplet, x, y, w, h, altText: DESCRIPTIONS[fichier],
     shadow: { type: "outer", color: "000000", opacity: 0.25, blur: 8, offset: 2, angle: 90 },
   });
 }
@@ -435,8 +444,8 @@ async function construire() {
     await pastille(s, icon, MARGE, y, 0.65);
     texte(s, libelle, { x: MARGE + 0.85, y, w: 3.5, h: 0.65, fontSize: 19, bold: true, color: C.text2, valign: "middle" });
   }
-  capture(s, "choix_commune.png", MARGE, 5.15, 4.4, 4.4 * 490 / 1600);
-  capture(s, "chronologie.png", 5.25, 1.6, 7.48, 7.48 * 1900 / 3000);
+  capture(s, "choix_commune.png", MARGE, 5.15, { w: 4.4 });
+  capture(s, "chronologie.png", 5.25, 1.6, { w: 7.48 });
   s.addNotes([
     "Commune non nommée → l'outil propose les couvertes, sans modèle, sans coût",
     "Chronologie ~1 min · progression en direct",
@@ -446,7 +455,7 @@ async function construire() {
 
   // 5b. Vérifier
   s = nouvelleDiapo("CONTENU", "La solution", "Vérifier : le passage officiel, surligné");
-  capture(s, "verifier.png", MARGE, 1.6, 5.2 * 950 / 878, 5.2);
+  capture(s, "verifier.png", MARGE, 1.6, { h: 5.2, zone: 7.1 - 0.3 - MARGE });
   const preuves = [
     ["LuHighlighter", "Le texte officiel, surligné"],
     ["LuFileText", "Un clic vers Délibérations.be"],
@@ -480,7 +489,7 @@ async function construire() {
   texte(s, "Pourquoi le bus scolaire de mon enfant ne passe plus à Hannut ?", {
     x: 6.53, y: 1.7, w: 6.0, h: 0.75, fontSize: 15, color: C.background1, valign: "middle",
   });
-  capture(s, "refus.png", 5.33, 2.75, 7.4, 7.4 * 531 / 1600);
+  capture(s, "refus.png", 5.33, 2.75, { w: 7.4 });
   s.addNotes([
     "Transport scolaire → Région wallonne",
     "L'outil nomme l'organisme + sa page officielle",

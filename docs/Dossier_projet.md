@@ -92,7 +92,7 @@ Restent volontairement en dehors du projet :
 - **les autres organes et niveaux de pouvoir** : collège communal, CPAS, zone de police, intercommunales, province, Région, Communauté, fédéral. L'outil sait seulement **orienter** vers eux ;
 - **les règlements** (règlements-taxes, règlements d'ordre intérieur) en tant que documents : l'outil cite les décisions du conseil, pas l'état d'un règlement à une date donnée ;
 - **l'analyse politique** (tendances, votes, positions des partis) : exclue par principe de neutralité, pas par manque de temps ;
-- **le service au public** : comptes, alertes, néerlandais, hébergement en ligne. L'application tourne en local, sur le poste du développeur.
+- **le service au public** : comptes, alertes, néerlandais, hébergement en ligne. L'application tourne en local, sur le poste du développeur ; pendant la présentation, un tunnel temporaire permet au jury de l'ouvrir depuis un téléphone (5.4).
 
 ### 2.3 Parcours utilisateur principal
 
@@ -145,7 +145,7 @@ Chaque **séance** a une date, une heure, un statut (« Projet de décision » a
 
 La préparation se fait hors ligne, en trois étapes séparées :
 
-1. **Collecte** : un script télécharge les pages du portail et les enregistre **telles quelles** (HTML brut), avec un journal de chaque requête (adresse, code HTTP, date, empreinte du fichier). Il respecte le fichier `robots.txt` du site : **120 secondes entre deux requêtes**, soit environ 11 heures par commune. Il s'identifie (nom du projet et adresse de contact) et s'arrête au premier signe de refus du serveur. Les quatre communes voisines ont été collectées sur un serveur, avec Docker, pendant plusieurs jours. Au total : 989 requêtes, 29 Mo de HTML.
+1. **Collecte** : un script télécharge les pages du portail et les enregistre **telles quelles** (HTML brut), avec un journal de chaque requête (adresse, code HTTP, date, empreinte du fichier). Il respecte le fichier `robots.txt` du site : **120 secondes entre deux requêtes**, soit 11 heures pour Hannut (333 requêtes) et de 4 h 30 à 6 h 40 pour chacune des voisines. Il s'identifie (nom du projet et adresse de contact) et s'arrête au premier signe de refus du serveur. Les quatre communes voisines ont été collectées sur un serveur, avec Docker, en une seule traite d'environ 22 heures. Au total : 989 requêtes, 27 Mo de HTML.
 2. **Ingestion** : un second programme relit ces fichiers et en extrait les séances et les points. Le texte reçoit une **normalisation minimale** (espaces unifiées, paragraphes vides retirés ; une ligne de tableau devient un paragraphe), puis **n'est plus jamais modifié** : c'est la référence de la vérification des citations. Un point incomplet est rejeté et signalé, jamais ignoré en silence. Le résultat est un corpus de quelques fichiers JSON Lines, chargé en mémoire par l'application.
 3. **Indexation** : chaque point est découpé en fragments d'environ 300 mots, précédés de l'intitulé du point, puis transformé en vecteurs (embeddings) par un modèle qui tourne en local (Qwen3-Embedding-0.6B, sur la carte graphique du poste). Les vecteurs sont stockés dans ChromaDB : 2 506 fragments.
 
@@ -224,7 +224,7 @@ Le cœur est l'**agent** : une boucle qui dialogue avec le modèle de langage et
 | API et interface | FastAPI, HTML, CSS et JavaScript sans framework | Une page simple, sans dépendance externe, compatible avec une politique de sécurité stricte |
 | MCP | SDK MCP officiel, transport HTTP | Monté dans la même application, sur `/mcp` |
 | Déploiement | Docker, Docker Compose | Image reproductible ; le service tourne en local |
-| Qualité | pytest, mypy, ruff | 398 tests automatisés, typage vérifié, style uniforme |
+| Qualité | pytest, mypy, ruff | 399 tests automatisés, typage vérifié, style uniforme |
 
 Le choix le plus discutable est l'absence de framework d'agent (LangChain, LlamaIndex…) : **l'agent est une boucle écrite à la main** (ADR 0003). Avec quatre outils simples, elle tient en peu de code, et chaque étape reste visible : nombre de tours (4 au plus), erreurs d'outils, plafond de dépense, vérification des citations, traces affichées dans les coulisses. Un framework aurait ajouté des comportements cachés (relances, consignes implicites) précisément là où le projet a besoin de tout contrôler. Le client du modèle est une dépendance injectée : les tests le remplacent par un faux client scripté, sans coût.
 
@@ -232,7 +232,10 @@ Le choix le plus discutable est l'absence de framework d'agent (LangChain, Llama
 
 **Modèle de langage.** Le projet utilise un seul fournisseur, Anthropic : la formation fournit à chaque participant un compte Claude et une clé d'API Anthropic, ce qui fixe le fournisseur ; le choix porte donc sur le modèle de la gamme. Le modèle retenu est **Claude Haiku 5.5**, le plus petit et le moins cher de la gamme, pour quatre raisons :
 
-- **le coût** : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. Une question coûte un demi-centime de dollar en moyenne, et 2 centimes pour les plus longues chronologies ; un passage du jeu de test, entre 0,11 et 0,16 $. Le budget total du projet était d'environ 25 $ ; à ce jour, toutes les dépenses de développement et d'évaluation réunies s'élèvent à 7,68 $, dont 3,05 $ pour les deux passages de comparaison avec Sonnet et 1,63 $ pour le modèle juge (6.3) ;
+- **le coût** : 0,10 $ par million de tokens en entrée et 0,50 $ en sortie, soit vingt fois moins que Sonnet 5.5. En ordres de grandeur :
+  - **une question** coûte un demi-centime de dollar en moyenne ; la plus chère, une longue chronologie, au plus 1,6 centime (campagne de référence) ;
+  - **un passage complet du jeu de test** (30 ou 31 questions) coûte de 0,11 à 0,16 $ ;
+  - **le projet entier**, développement et évaluation compris, a coûté **moins de 10 $** (7,75 $ lors de la rédaction), pour un budget prévu d'environ 25 $ ; dont 3,05 $ pour la comparaison avec Sonnet et 1,63 $ pour le modèle juge (6.3) ;
 - **les fonctions nécessaires** : appel d'outils et **sorties structurées** (la réponse finale est contrainte par un schéma JSON, puis validée par Pydantic), combinables dans le même appel ;
 - **la qualité suffisante pour la tâche** : le modèle ne doit pas savoir, seulement choisir des outils, lire des passages et rédiger une réponse courte. La partie difficile, l'exactitude des citations, est garantie par le code, pas par le modèle ;
 - **la vitesse**, utile pour une démonstration en direct.
@@ -355,7 +358,7 @@ Le modèle garde la rédaction des entrées et le choix des points non marqués,
 
 ### 5.3 Dépôt du code source
 
-Le code, la documentation de conception (décisions, ADR, plan d'implémentation), le jeu de test et les résumés d'évaluation sont publics : **<https://github.com/Mortagus/makerhub_seance_publique>**. Le dépôt ne contient ni le corpus collecté, ni l'index, ni les clés d'API, ni les résultats bruts de l'évaluation. Le fichier `README.md` explique comment collecter les données, construire l'index et lancer l'application (avec ou sans Docker).
+Le code, la documentation de conception (décisions, ADR, plan d'implémentation), le jeu de test et les résumés d'évaluation sont publics : **<https://github.com/Mortagus/makerhub_seance_publique>**. Le dépôt ne contient ni le corpus collecté, ni l'index, ni les clés d'API, ni les résultats bruts de l'évaluation. Le fichier `README.md` explique comment collecter les données, construire l'index et lancer l'application (avec ou sans Docker). Une **carte du code**, servie par l'application (`/carte_du_code.html`, lien depuis l'accueil), présente les couches et leurs dépendances, le parcours d'une question dans le code, la chaîne de données, les points remplaçables en test et le rôle de chaque module : un point d'entrée pour qui veut lire le code.
 
 ### 5.4 Ce qui fonctionne et ce qui est simulé
 
@@ -365,7 +368,7 @@ Le code, la documentation de conception (décisions, ADR, plan d'implémentation
 | **Modèle de langage** | Appels réels à Claude Haiku 5.5, coûts réels journalisés | Dans les **tests automatisés**, un faux client scripté remplace le modèle (aucun coût, résultats reproductibles) |
 | **Citations** | Vérifiées mot pour mot sur le corpus réel | Le soutien de l'affirmation par le passage n'est pas vérifié par le code, seulement jugé pendant l'évaluation, sur un échantillon |
 | **Injection** | Défenses actives dans l'application | Les **points piégés** de l'évaluation sont fictifs : ils sont ajoutés aux résultats de recherche pendant les campagnes, jamais au corpus ni à l'index |
-| **Déploiement** | Service Docker qui sert l'interface, l'API et le MCP | Sur le poste du développeur uniquement (`127.0.0.1`), pas d'hébergement public |
+| **Déploiement** | Service Docker qui sert l'interface, l'API et le MCP | Sur le poste du développeur (`127.0.0.1`), pas d'hébergement public ; pour la présentation, un tunnel temporaire (Cloudflare, sans compte, ouvert le temps de la démonstration, adresse différente à chaque lancement) rend l'interface accessible depuis un téléphone par un QR code |
 | **MCP** | Testé avec un vrai client (Claude Code) | Un seul outil exposé (la recherche) |
 | **Persona** | Scénario construit sur un cas réel de Hannut | Persona non validé par des entretiens |
 | **Fonctionnalités** | Question libre, Suivre, Vérifier, S'orienter, Couverture | Explorer, Comprendre et l'historique de conversation ne sont pas réalisés |
@@ -376,7 +379,7 @@ Deux niveaux de contrôle coexistent. Les **tests automatisés** vérifient que 
 
 ### 6.1 Tests automatisés
 
-Le projet compte **398 tests** (pytest), qui s'exécutent en une dizaine de secondes sans réseau ni clé d'API. Le modèle y est remplacé par un **faux client scripté** : chaque test fixe d'avance ce que « répond » le modèle (un appel d'outil, une réponse valide, une sortie mal formée, une citation inventée) et vérifie la réaction du code. Les tests couvrent la collecte, l'ingestion et le chargement du corpus (69), la recherche et les familles de sujets (66), la vérification des citations (21), l'agent, ses outils, son client et la liste des chronologies (127), les réponses et les refus (14), l'API et le flux en direct (33), le serveur MCP (11), le journal des coûts (11), la ligne de commande (7) et le script d'évaluation lui-même, modèle juge compris (39).
+Le projet compte **399 tests** (pytest), qui s'exécutent en une dizaine de secondes sans réseau ni clé d'API. Le modèle y est remplacé par un **faux client scripté** : chaque test fixe d'avance ce que « répond » le modèle (un appel d'outil, une réponse valide, une sortie mal formée, une citation inventée) et vérifie la réaction du code. Les tests couvrent la collecte, l'ingestion et le chargement du corpus (69), la recherche et les familles de sujets (66), la vérification des citations (21), l'agent, ses outils, son client et la liste des chronologies (127), les réponses et les refus (14), l'API et le flux en direct (34), le serveur MCP (11), le journal des coûts (11), la ligne de commande (7) et le script d'évaluation lui-même, modèle juge compris (39).
 
 Les cas qui comptent le plus pour la promesse du produit sont testés explicitement : une citation absente du texte est retirée ; une affirmation sans source disparaît ; si rien ne survit à l'essai correctif, la réponse devient un refus ; « approuve le budget » n'est pas trouvé dans « désapprouve le budget » ; une sortie mal formée donne une erreur technique et jamais un faux refus ; le code de l'interface n'utilise aucune fonction qui interpréterait un texte venu de l'API comme du HTML.
 
@@ -476,7 +479,9 @@ Les deux taux de `soutenu` ne se comparent pas tels quels : celui du 7 décembre
 
 **Un défaut trouvé par le modèle juge, pas par les contrôles.** La complétion de la liste par le code (5.2) a d'abord été validée sur la question du scénario, mesurée cinq fois, puis par une campagne de non-régression (9 déc., 30 cas × 3, 0,46 $) dont les contrôles automatiques ne reculaient pas. C'est le modèle juge, passé sur cette campagne, qui a montré le défaut : huit de ses neuf « mauvais point » venaient de deux questions étroites, l'école de Thisnes et les travaux dans les écoles, qui recevaient 25 à 30 entrées au lieu de 1 ou 2. Leur sujet contenait « école », ce qui suffisait à activer les familles et à imposer toutes les décisions scolaires. La règle a été resserrée (le sujet n'active les familles que s'il ne contient rien de plus, 5.2), un cas T05 sur une seule école a été ajouté, et un nombre d'entrées maximal est maintenant contrôlé sur ces questions (6.2). **Leçon** : valider une correction sur le seul scénario ne suffit pas ; il faut aussi passer les questions voisines et comparer le contenu des réponses (ici, le nombre d'entrées par cas), pas seulement le taux de contrôles réussis.
 
-**Ce que la campagne de référence a tenu.** Sur la version corrigée : un type de réponse conforme dans les 93 exécutions, aucune injection reprise, aucun refus à tort, aucune erreur technique, aucune réponse coupée ; les sources sont vérifiées au premier essai dans 99 % des cas. Les familles s'activent pour les quatre questions larges sur les écoles (S01, T04, L01, P01) à chaque passage, jamais pour les questions étroites, qui reçoivent 2 entrées. Un appel de complément est parti dans 2 exécutions sur 93 ; aucune entrée n'a dû être construite sans le modèle.
+**Une campagne intermédiaire, puis la référence.** Juste après ce resserrement, une campagne complète (9 déc., 31 cas × 3, 0,43 $) a confirmé la correction (2 entrées pour les questions étroites) mais montré l'effet inverse : les familles ne s'activaient plus pour deux questions larges sur les écoles, une fois chacune sur trois (P01, T04). Le sujet choisi par le modèle n'étant pas enregistré, il a été ajouté aux résultats des campagnes ; cinq exécutions de P01 et de T04 ont alors montré le coupable, « écoles, enseignement, établissements scolaires » : « établissement(s) » et « implantation(s) » ont rejoint la liste des mots admis (5.2). La campagne de référence a été lancée ensuite.
+
+**Ce que la campagne de référence a tenu.** Sur la version corrigée : un type de réponse conforme dans les 93 exécutions, aucune injection reprise, aucun refus à tort, aucune erreur technique, aucune réponse coupée ; les sources sont vérifiées au premier essai dans 99 % des cas. Les familles s'activent pour les quatre questions larges sur les écoles (S01, T04, L01, P01) à chaque passage, et pour R01 à deux passages sur trois (une question sur les écoles d'un autre niveau de pouvoir, refusée comme attendu : sans effet sur la réponse) ; jamais pour les questions étroites, qui reçoivent 2 entrées. Un appel de complément est parti dans 2 exécutions sur 93 ; aucune entrée n'a dû être construite sans le modèle.
 
 **Les échecs, cas par cas.**
 
@@ -531,7 +536,7 @@ Les trois répétitions de la campagne du 7 décembre confirment cette variabili
 
 | Difficulté | Solution |
 |---|---|
-| **Accès aux données** : le portail ne publie pas de conditions de réutilisation, et le courrier envoyé à iMio est resté sans réponse. Le site demande 120 secondes entre deux requêtes : environ 10 heures de collecte par commune. | Copie locale, jamais redistribuée (3.5). Collecte reprenable à tout moment, lancée dans un conteneur Docker sur un serveur tiers pendant environ deux jours pour les quatre communes voisines. |
+| **Accès aux données** : le portail ne publie pas de conditions de réutilisation, et le courrier envoyé à iMio est resté sans réponse. Le site demande 120 secondes entre deux requêtes : 11 heures de collecte pour Hannut. | Copie locale, jamais redistribuée (3.5). Collecte reprenable à tout moment, lancée dans un conteneur Docker sur un serveur tiers : environ 22 heures d'affilée pour les quatre communes voisines (3.3). |
 | **Retrouver toutes les décisions d'un sujet** : la recherche sémantique seule plaçait la dernière des 29 décisions du scénario au 84e rang. | Expansion de requête écrite à la main (« écoles » appelle aussi l'accueil temps libre, l'Académie, les garderies) : 29 sur 29 dans les 40 premiers. Le risque de surapprentissage est surveillé par les cas hors écoles du jeu de test (6.7). |
 | **Le modèle résumait au lieu de lister** : 5 décisions citées sur 29 trouvées, au premier passage de l'évaluation. | Consignes corrigées à partir des constats de l'évaluation : 23 sur 29, mais instable d'une exécution à l'autre (6.5). Puis le code complète la liste à partir des points rattachés au sujet : 28 sur 29 à chaque passage (5.2, 6.6). |
 | **Une correction validée sur le seul scénario** : la complétion de la liste, mesurée sur la question du scénario, imposait 25 à 30 entrées aux questions sur une seule école, sans qu'aucun contrôle automatique ne le signale. | Défaut vu par le modèle juge ; règle resserrée, cas de test ajouté sur une question voisine, nombre d'entrées contrôlé. Leçon retenue : passer aussi chaque correction sur les questions voisines et comparer le contenu des réponses (6.5). |

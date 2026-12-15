@@ -15,7 +15,8 @@ in as a PDF. It turns:
   dossier.html (same stylesheet and images), then removed: it is not served.
 
 Uses tools of the workstation, not Python packages: pandoc, mermaid-cli
-(mmdc, npm) and Google Chrome or Chromium (also used by mmdc).
+(mmdc, npm), Google Chrome or Chromium (also used by mmdc) and, for the
+page numbers of the PDF's table of contents, pdftotext (poppler-utils).
 
 The interface's CSP is `default-src 'self'`: no inline style, no data: URI.
 Pandoc adds `style` attributes to aligned table cells and column widths, so
@@ -137,24 +138,84 @@ def build_html(source: Path, output: Path) -> None:
     print(f"Page : {output.relative_to(ROOT)}")
 
 
+def print_pdf(chrome: str, page: Path) -> None:
+    subprocess.run(
+        [
+            chrome,
+            "--headless",
+            "--disable-gpu",
+            "--no-pdf-header-footer",
+            "--print-to-pdf-no-header",
+            f"--print-to-pdf={PDF_OUTPUT}",
+            page.as_uri(),
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
+def normalize(text: str) -> str:
+    return " ".join(text.replace("\u00a0", " ").replace("\u202f", " ").split())
+
+
+def find_heading_pages(titles: list[str]) -> list[int]:
+    """Find the page of each table of contents entry in the printed PDF.
+
+    Chrome cannot print the page a link points to (no target-counter), so
+    the PDF is read back: each title is looked for, in order, as a whole
+    line of a page after the table of contents (page 2).
+    """
+    pages = subprocess.run(
+        ["pdftotext", "-layout", str(PDF_OUTPUT), "-"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.split("\f")
+    numbers = []
+    current = 2  # index of page 3: after the cover and the table of contents
+    for title in titles:
+        wanted = normalize(title)
+        while current < len(pages) and wanted not in (
+            normalize(line) for line in pages[current].splitlines()
+        ):
+            current += 1
+        if current == len(pages):
+            sys.exit(f"Titre du sommaire introuvable dans le PDF : {title}")
+        numbers.append(current + 1)
+    return numbers
+
+
+def add_toc_page_numbers(page: Path) -> None:
+    """Write the page number after each entry of the table of contents.
+
+    The table of contents fills its own page, so adding the numbers does
+    not move anything else: a second print gives the final PDF.
+    """
+    html = page.read_text(encoding="utf-8")
+    start = html.index('<nav class="sommaire"')
+    end = html.index("</nav>", start)
+    toc = html[start:end]
+    entries = re.findall(r'(<a href="#[^"]*">)(.*?)(</a>)', toc)
+    titles = [re.sub(r"<[^>]+>", "", title) for _, title, _ in entries]
+    for (opening, title, closing), number in zip(entries, find_heading_pages(titles), strict=True):
+        toc = toc.replace(
+            f"{opening}{title}{closing}",
+            f'{opening}<span>{title}</span><span class="page">{number}</span>{closing}',
+            1,
+        )
+    page.write_text(html[:start] + toc + html[end:], encoding="utf-8")
+
+
 def build_pdf() -> None:
     chrome = find_chrome()
     PDF_OUTPUT.parent.mkdir(exist_ok=True)
+    if shutil.which("pdftotext") is None:
+        sys.exit("pdftotext introuvable (poppler-utils), utilisé pour le sommaire.")
     build_html(SHORT_SOURCE, SHORT_HTML)
     try:
-        subprocess.run(
-            [
-                chrome,
-                "--headless",
-                "--disable-gpu",
-                "--no-pdf-header-footer",
-                "--print-to-pdf-no-header",
-                f"--print-to-pdf={PDF_OUTPUT}",
-                SHORT_HTML.as_uri(),
-            ],
-            check=True,
-            capture_output=True,
-        )
+        print_pdf(chrome, SHORT_HTML)
+        add_toc_page_numbers(SHORT_HTML)
+        print_pdf(chrome, SHORT_HTML)
     finally:
         SHORT_HTML.unlink()
     print(f"PDF : {PDF_OUTPUT.relative_to(ROOT)} (version courte)")

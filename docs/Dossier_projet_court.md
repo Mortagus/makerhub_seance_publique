@@ -15,7 +15,7 @@ l'application). Ordre : le projet fait foi, puis la version complète, puis
 celle-ci. Une correction de fond se fait d'abord dans la version complète.
 Génération du PDF : `uv run python scripts/build_dossier.py --pdf`.
 Coupes : .scratch/dossier-court/proposition.md.
-Statut : premier jet (Claude, 14 déc. 2026), en relecture par Benj.
+Statut : relu en entier par Benj le 15 déc. 2026 ; reste la passe de mise en page du PDF.
 -->
 
 ## Résumé

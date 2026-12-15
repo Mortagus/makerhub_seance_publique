@@ -1,8 +1,15 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 15 décembre 2026, soir (passe de mise en page du PDF rendu). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 15 décembre 2026, fin d'après-midi (diapositive des soft skills). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **15 déc. 2026 (fin d'après-midi) : rendu fait par Benj (dossier PDF, CV PDF, fichier texte avec le lien GitHub, lien aussi en page 1 du dossier) ; diapositive des soft skills refaite.**
+>
+> - **Soft skills (deck 18)** : toute la formation, Playzone comprise (confirmé par Benj) ; après la V2, juste avant la clôture ; transition du Bilan « La suite, et ce qui m'a fait grandir ». Cartes : Leadership et Communication (Playzone, exemples de Benj), Esprit critique et Orienté solution (projet) ; Agilité et Organisation passent dans les notes. Détail dans `Presentation_jury.md`, section 9.
+> - **Diapo 12 « Le parcours d'une question »** : sept étapes, la recherche et la rédaction séparées (demande de Benj : la rédaction est l'étape la plus longue des chronologies). À l'oral : les deux phases d'une même boucle (`Agent._boucle`).
+> - **Prochaine action (mer. 16 au matin) : refonte de la diapo 13** (point technique). Constat de Benj : elle redit les étapes 4 à 7 de la 12 ; il pense pouvoir défendre sa plus-value avec la 12 seule, mais la diapo est gardée pour que le point technique demandé garde sa preuve à l'écran. Piste : remplacer la frise des quatre cartes par l'exemple réel prévu dans `Presentation_jury.md` (section 7), jamais mis à l'écran : ce que le modèle propose (identifiant et passage), le texte officiel avec le passage surligné, la citation construite par le code ; garder le piège « désapprouve » et le « Pourquoi ». Choisir l'exemple dans le corpus (`hannut-2026-10-15-28` cité dans la section 7). Option écartée pour l'instant : supprimer la 13 et passer le piège et le pourquoi dans les notes de la 12.
+> - **Reste avant le jury du ven. 18** : vidéo de démo (vérifier d'abord les arguments de `timeline` pour « récemment ») ; une ou deux séances de questions sur le code (modules du bloc du 13 déc.) ; répétition chronométrée. Seconde simulation le mer. 16 (horaire inconnu).
 
 > **15 déc. 2026 (soir) : passe de mise en page du PDF faite et validée par Benj (`07e4d5c`), pas poussé.**
 >

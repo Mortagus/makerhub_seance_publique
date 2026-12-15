@@ -234,7 +234,7 @@ const PARTIES = [
   ["Problématique", "Problématique", "Des décisions publiques, à rendre lisibles"],
   ["La solution", "La solution", "En démo : chronologie, vérification, orientation"],
   ["Technique", "Sous le capot", "Où intervient l'IA, et ce que le code garantit"],
-  ["Bilan", "Bilan", "Ce qui m'a fait grandir, et la suite"],
+  ["Bilan", "Bilan", "La suite, et ce qui m'a fait grandir"],
 ];
 
 // A transition slide opens each part: the part in large on the left, the plan
@@ -505,19 +505,20 @@ async function construire() {
   const etapes = [
     ["Question", "Nettoyée, contrôlée", false],
     ["Commune", "Jamais choisie par le modèle", false],
-    ["Agent", "Cherche et rédige · 4 tours max", true],
+    ["Recherche", "Outils · 4 tours max", true],
+    ["Rédaction", "Réponse et sources proposées", true],
     ["Lecture", "Format contrôlé", false],
     ["Vérification", "Mot pour mot", false],
     ["Citation", "Construite depuis le corpus", false],
   ];
   const pasEtape = UTILE / etapes.length;
-  const largeurEtape = pasEtape - 0.35;
+  const largeurEtape = pasEtape - 0.3;
   for (const [i, [titre, corps, modele]] of etapes.entries()) {
     const x = MARGE + i * pasEtape;
     carte(s, x, 1.6, largeurEtape, 2.9, modele ? C.background1 : C.accent4);
-    numero(s, i + 1, x + 0.25, 1.85);
-    texte(s, titre, { x: x + 0.25, y: 2.65, w: largeurEtape - 0.4, h: 0.5, fontSize: 17, bold: true, color: C.text2 });
-    texte(s, corps, { x: x + 0.25, y: 3.2, w: largeurEtape - 0.4, h: 1.2, fontSize: 15 });
+    numero(s, i + 1, x + 0.15, 1.85);
+    texte(s, titre, { x: x + 0.1, y: 2.65, w: largeurEtape - 0.2, h: 0.5, fontSize: 15, bold: true, color: C.text2 });
+    texte(s, corps, { x: x + 0.1, y: 3.2, w: largeurEtape - 0.2, h: 1.2, fontSize: 14 });
     if (i < etapes.length - 1) {
       s.addImage({ data: await icone("LuArrowRight", HEX.accent5), x: x + largeurEtape + 0.04, y: 2.9, w: 0.27, h: 0.27 });
     }
@@ -535,17 +536,18 @@ async function construire() {
     x: MARGE + 3.2, y: 5.05, w: 8.6, h: 1.35, fontFace: TITRES, italic: true, fontSize: 24, color: C.text2, valign: "middle",
   });
   s.addNotes([
-    "Une question, six étapes : blanc = le modèle, teinté = le code",
+    "Une question, sept étapes : blanc = le modèle, teinté = le code",
     "Question → FastAPI · nettoyée, longueur contrôlée",
     "Commune → choix du citoyen ou détection · jamais le modèle",
-    "Agent → Claude Haiku 5.5 · outils · recherche par le sens (Qwen3 + ChromaDB) · 4 tours max",
+    "Recherche → Claude Haiku 5.5 · outils · recherche par le sens (Qwen3 + ChromaDB) · 4 tours max",
+    "Rédaction → réponse en JSON · le plus long : chronologie ~1 min, presque tout en génération (ChromaDB 0,3 s)",
     "Lecture → Pydantic · sortie invalide : une reformulation",
     "Vérification → mot pour mot · zoom sur la diapo suivante",
     "Citation → construite depuis le corpus · chronologie complétée par le code",
     "Leçon : une consigne oriente, ne contraint pas · 13, 24, 13 sur 29 → 28 avec le code",
     "Si question : Haiku ~½ centime, Sonnet sans gain mesuré · boucle d'agent à la main, sans framework",
     "Si question : uv · Docker, 399 tests dans l'image · ADR 0001, 0003, 0004 · carte du code",
-    "→ zoom sur l'étape 5",
+    "→ zoom sur l'étape 6",
   ].join("\n"));
 
   // 7. Technical point: the citation
@@ -688,33 +690,8 @@ async function construire() {
     "Si question : 48 % juge seul · 40 % main + juge (7 déc.) → « moins d'une sur deux »",
   ].join("\n"));
 
-  // 9. What I learned: four soft skills, shown in the project
+  // 9. V2
   transition(3);
-  s = nouvelleDiapo("CONTENU", "Bilan", "Ce qui m'a fait grandir");
-  const softSkills = [
-    ["LuScanSearch", "Esprit critique", "Règle du mot entier · juge contrôlé à l'aveugle"],
-    ["LuSparkles", "Agilité d'apprentissage", "Python, RAG, agents · un projet complet"],
-    ["LuWorkflow", "Sens de l'organisation", "17 étapes datées et relues · une reprise par séance"],
-    ["LuBrain", "Orienté solution", "Le code complète la liste : 13 → 28 sur 29"],
-  ];
-  for (const [i, [icon, titre, corps]] of softSkills.entries()) {
-    await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.7 + Math.floor(i / 2) * 2.5, w: 5.97, h: 2.2, icon, titre, corps, taille: 17 });
-  }
-  texte(s, "Soft skills du référentiel Technobel, chacun montré dans le projet", { x: MARGE, y: 6.62, w: 8.0, h: 0.3, fontSize: 11, color: C.accent5 });
-  s.addNotes([
-    "Par carte : où je l'ai montré · ce que j'en fais dans mon métier",
-    "Esprit critique → vraisemblable ≠ exact · mot entier · juge à l'aveugle",
-    "   métier : relire le code généré",
-    "Agilité → Python, RAG, agents · écosystème riche, IA moins autonome que prévu",
-    "   métier : veille ciblée, apprendre ce qui sert",
-    "Organisation → 17 étapes relues · reprise par séance · je reste responsable",
-    "   métier : découper, rendre transmissible",
-    "Orienté solution → 13, 24, 13 sur 29 · le code complète · 28 sur 29",
-    "   métier : concevoir plutôt qu'insister",
-    "→ « Et pour le projet, la suite. »",
-  ].join("\n"));
-
-  // 10. V2
   s = nouvelleDiapo("CONTENU", "Bilan", "Et ensuite : la V2");
   const chantiers = [
     ["LuTimer", "Une réponse qui s'affiche au fil de l'eau", "Chaque décision s'affiche dès qu'elle est vérifiée."],
@@ -730,6 +707,36 @@ async function construire() {
     "Collecte régulière → « récemment » reste vrai · masquages des communes repris",
     "Plus tard → base relationnelle, autres organes, autres communes",
     "Si question : dossier 7.3",
+    "→ « Et ce que la formation m'a fait grandir. »",
+  ].join("\n"));
+
+  // 10. What I learned: four soft skills of the whole training, Playzone included
+  s = nouvelleDiapo("CONTENU", "Bilan", "Ce qui m'a fait grandir");
+  const softSkills = [
+    ["LuUsers", "Leadership", "Playzone · architecture proposée et justifiée · un équipier embarqué"],
+    ["LuMessagesSquare", "Communication", "Playzone · besoins clarifiés avec le BA · client indécis"],
+    ["LuScanSearch", "Esprit critique", "Projet · règle du mot entier · juge contrôlé à l'aveugle"],
+    ["LuBrain", "Orienté solution", "Projet · le code complète la liste : 13 → 28 sur 29"],
+  ];
+  for (const [i, [icon, titre, corps]] of softSkills.entries()) {
+    await carteIcone(s, { x: MARGE + (i % 2) * 6.16, y: 1.7 + Math.floor(i / 2) * 2.5, w: 5.97, h: 2.2, icon, titre, corps, taille: 17 });
+  }
+  texte(s, "Soft skills du référentiel Technobel, montrés pendant la formation", { x: MARGE, y: 6.62, w: 8.0, h: 0.3, fontSize: 11, color: C.accent5 });
+  s.addNotes([
+    "Par carte : la situation · ce que j'ai fait · le résultat · mon métier",
+    "Leadership → Playzone, en équipe, vrai client · proposé, jamais imposé",
+    "   architecture et répartition technique proposées, justifiées",
+    "   équipier en difficulté embarqué : concepts expliqués, questions",
+    "   partie technique présentée au client · métier : coach depuis 2021",
+    "Communication → client indécis, réservé sur son métier",
+    "   besoins clarifiés en duo avec le BA",
+    "   client content, surpris de la vitesse de la démo · métier : comprendre avant de coder",
+    "Esprit critique → vraisemblable ≠ exact · mot entier · juge à l'aveugle",
+    "   métier : relire le code généré",
+    "Orienté solution → 13, 24, 13 sur 29 · le code complète · 28 sur 29",
+    "   métier : concevoir plutôt qu'insister",
+    "Si question : agilité (Python, RAG, agents) · organisation (17 étapes relues, reprise par séance)",
+    "→ « Pour conclure, en une phrase. »",
   ].join("\n"));
 
   // 11. Closing

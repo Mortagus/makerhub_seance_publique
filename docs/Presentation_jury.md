@@ -33,10 +33,10 @@ Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck
 - **Notes du présentateur illisibles en situation** (essai de Benj sur un second écran, console de présentation de LibreOffice, 11 déc.) : réécrites en aide-mémoire, mots-clés seulement, sans durée (le chronomètre global suffit ; les durées restent dans le tableau du déroulé) ; une ligne « Si question » pour ce qui sert quand le jury creuse ; la transition seule en phrase complète. Les explications complètes restent dans les sections ci-dessous. Dans LibreOffice, les notes s'affichent par le bouton « Notes » de la console.
 - **Ordre de l'ouverture revu** (Benj, 11 déc., après la simulation) : l'ouverture ne garde que « Qui suis-je » ; la scène du parent d'élève ouvre la partie « Problématique » (la 1re transition s'appelle désormais ainsi), suivie des chiffres, avec « 1 source fiable » ajouté.
 - **« Avec l'IA, rester ingénieur logiciel » juste après le point technique** (Benj, 11 déc., consigne de Simon : le point technique montre ce qui fait de soi un développeur et non un vibe coder) : la citation vérifiée montre le comment, cette diapositive la méthode ; le Bilan ne garde que les soft skills et la V2.
-- **« Je ne parle jamais de technique »** (retour de la simulation, noté le 11 déc. : le jury compte aussi des profils techniques) : « Les briques » et « L'IA cherche et rédige, le code décide » fusionnées en un schéma « Le parcours d'une question », tiré de la section 2 de la carte du code (six étapes, le modèle en blanc, le code en couleur). Les technologies sont dites à l'oral (notes) ; Benj verra s'il les met à l'écran. Le point technique devient le zoom sur l'étape 5. Gain : une diapositive, environ 1 minute.
+- **« Je ne parle jamais de technique »** (retour de la simulation, noté le 11 déc. : le jury compte aussi des profils techniques) : « Les briques » et « L'IA cherche et rédige, le code décide » fusionnées en un schéma « Le parcours d'une question », tiré de la section 2 de la carte du code (six étapes, le modèle en blanc, le code en couleur ; sept depuis le 15 déc. : Benj a fait séparer la recherche de la rédaction, l'étape la plus longue des chronologies). Les technologies sont dites à l'oral (notes) ; Benj verra s'il les met à l'écran. Le point technique devient le zoom sur l'étape de vérification (6). Gain : une diapositive, environ 1 minute.
 - **Persona en bande dessinée** (Benj, 11 déc.) : la diapositive « Un parent d'élève, à Hannut » montre une bande en trois cases (la rumeur, le doute, la réponse sur le téléphone), générée par Benj avec ChatGPT à partir d'un prompt sans texte ni style d'artiste (`docs/presentation/persona_illustration.png`). Le texte des bulles est posé par le deck ; la question du scénario est surlignée sous la bande. Les trois attentes (juste, neutre, vérifiable) passent dans les notes. Le personnage est une mère : les notes disent « elle ». **À vérifier par Benj** : les conditions d'utilisation d'OpenAI pour un usage public de l'image ; sinon, illustrations libres (Open Peeps, CC0).
 - **Transparence sur l'IA** (Benj, 11 déc.) : niveau « Assistance partagée » (niveau 3 sur 4) de l'UQAC, choisi par Benj (le niveau 4 suppose une intervention humaine minimale, ce qui n'est pas le cas : structure, choix et relecture sont de lui). Chaque diapositive porte en pied de page le pictogramme officiel, non modifié (`docs/presentation/picto_iag_assistance_partagee.png`, posé sur une pastille blanche sur les diapositives sombres, lien vers la source), et « Réalisé avec l'IA (Claude Code) · décisions et relecture : Benjamin Lemin » (les décisions sont de Benj, une large part de la réalisation est de Claude Code) ; la bande dessinée porte un badge « Image générée par IA ». La clôture cite la source du pictogramme et de sa définition (https://www.uqac.ca/ressourcespedago/iag/ ; utilisation libre, sans modification).
-- **Soft skills de toute la formation, en dernier** (Benj, 14 déc., information à confirmer : la diapositive des soft skills couvre toute la formation, Playzone comprise ; **pas encore appliqué au deck**) : quatre cartes gardées, deux tirées de la Playzone et deux du projet final. Noms du référentiel : Leadership (leadership technique, pédagogie) et Communication (relation client, patience, compréhension des besoins) pour la Playzone ; côté projet, recommandation de Claude : Esprit critique et Orienté solution (Agilité d'apprentissage et Sens de l'organisation passent dans les notes). Exemples STAR de la Playzone à fournir par Benj. La diapositive passe en dernier, après la V2 et juste avant la clôture ; les transitions V2 → soft skills → clôture sont à réécrire.
+- **Soft skills de toute la formation, en dernier** (Benj, 14 déc., confirmé et appliqué au deck le 15 déc. : la diapositive des soft skills couvre toute la formation, Playzone comprise) : quatre cartes gardées, deux tirées de la Playzone et deux du projet final. Noms du référentiel : Leadership (leadership technique, pédagogie) et Communication (relation client, patience, compréhension des besoins) pour la Playzone ; côté projet, recommandation de Claude : Esprit critique et Orienté solution (Agilité d'apprentissage et Sens de l'organisation passent dans les notes). Exemples de la Playzone fournis par Benj le 15 déc. (section 9 ci-dessous). La diapositive passe en dernier, après la V2 et juste avant la clôture ; transitions V2 → soft skills → clôture réécrites.
 - **Pour l'oral, pas dans le deck** : mains dans les poches, trop de « on », débit trop rapide et trop de mots.
 
 ## Déroulé (19 diapositives dont 3 de secours, environ 13 min 50)
@@ -52,13 +52,13 @@ Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck
 | 7 | La solution, en démo : emplacement de la vidéo (scénario, zooms sur les panneaux) | Solution apportée | 2:30 |
 | 8 à 10 | La solution, en captures (chronologie, Vérifier, orientation) : secours de la vidéo, en réserve une fois la vidéo prête | Solution apportée | (0:00) |
 | 11 | *Transition : Sous le capot* | | 0:05 |
-| 12 | Le parcours d'une question (schéma en six étapes : le modèle en blanc, le code en bleu ; technologies dites à l'oral) | Utilisation de l'IA, technique | 1:15 |
+| 12 | Le parcours d'une question (schéma en sept étapes : le modèle en blanc pour la recherche et la rédaction, le code en bleu ; technologies dites à l'oral) | Utilisation de l'IA, technique | 1:15 |
 | 13 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:00 |
 | 14 | Avec l'IA, rester ingénieur logiciel | Point technique (dev, pas vibe coder) | 1:00 |
 | 15 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
 | 16 | *Transition : Bilan* | | 0:05 |
-| 17 | Ce qui m'a fait grandir | Soft skills, apprentissages | 1:45 |
-| 18 | Et ensuite : la V2 | V2 | 0:45 |
+| 17 | Et ensuite : la V2 | V2 | 0:45 |
+| 18 | Ce qui m'a fait grandir (toute la formation : deux cartes Playzone, deux cartes projet) | Soft skills, apprentissages | 1:45 |
 | 19 | Clôture | | 0:15 |
 
 Les sections ci-dessous gardent leur numérotation d'origine (contenu) ; la colonne « Deck » ci-dessus donne la position dans le fichier produit. Le texte exact de chaque diapositive fait foi dans `scripts/build_presentation.js`.
@@ -165,13 +165,16 @@ Pour chaque diapositive : le **message** (une phrase, ce que le jury doit reteni
 
 > Refaite le 11 déc. 2026 après la première simulation (« trop superficiel, plus de concret, faire le lien avec les soft skills »). Le texte exact est dans le script ; ci-dessous, le choix et les preuves.
 
-- **Message** : quatre soft skills du référentiel Technobel, chacun démontré dans le projet.
+> Revue le 15 déc. 2026 : elle couvre toute la formation (Playzone comprise) et passe après la V2, juste avant la clôture (position 18 du deck).
+
+- **Message** : quatre soft skills du référentiel Technobel, chacun démontré pendant la formation : deux à la Playzone, deux dans le projet final.
 - **Critères d'attribution du référentiel** (`prive/Softskills.pdf`) : savoir le définir, l'avoir démontré, congruence entre le dire et le montrer, projection dans le métier.
-- **Les quatre cartes** (choix de Benj, 11 déc.) :
+- **Les quatre cartes** (choix de Benj, 11 déc., revu le 14 et le 15 déc.) :
+  - **Leadership** (Playzone, en équipe, avec un vrai client ; proposé, jamais imposé) : architecture et répartition technique proposées et justifiées ; un équipier en position difficile embarqué dans le projet (concepts expliqués, réponses à ses questions) ; une partie technique présentée au client, avec d'autres. Résultat : pas de mesure ; projection : coach et mentor depuis 2021 ;
+  - **Communication** (Playzone) : client indécis et réservé sur son métier ; besoins clarifiés en duo avec le BA. Résultat : client content et agréablement surpris de la vitesse à laquelle l'équipe a livré l'outil de démonstration ; projection : comprendre avant de coder ;
   - **Esprit critique** : la règle du mot entier (« approuve » dans « désapprouve ») ; le juge contrôlé à l'aveugle avant de lui confier l'évaluation ;
-  - **Agilité d'apprentissage** : Python, RAG, agents, évaluation d'un modèle, appris en formation et appliqués de bout en bout ;
-  - **Sens de l'organisation** : 17 étapes planifiées et datées, chacune relue ; une note de reprise à chaque séance ;
   - **Orienté solution** : le modèle oubliait des décisions ; le code complète la liste (13 → 28 sur 29).
+- **Passés dans les notes** (« Si question ») : **Agilité d'apprentissage** (Python, RAG, agents, évaluation d'un modèle, appris en formation et appliqués de bout en bout) ; **Sens de l'organisation** (17 étapes planifiées et datées, chacune relue ; une note de reprise à chaque séance).
 - **Notes** : les réflexions de Benj du 10 déc. (rapport à l'IA, analyse, méthodes, esprit critique) réparties dans ces quatre cartes, plus la projection de chacune dans le métier.
 
 ### 10. Et ensuite : la V2

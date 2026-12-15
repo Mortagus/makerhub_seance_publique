@@ -591,7 +591,7 @@ Une piste reste à étudier : un **graphe** des liens entre décisions, règleme
 
 ### 7.4 Bilan des apprentissages
 
-J'avais déjà développé un projet avec l'aide de l'IA plus tôt dans l'année. Celui-ci m'a pourtant appris beaucoup, d'abord techniquement : je sais aujourd'hui mettre en place et utiliser un RAG, intégrer un modèle de langage dans une application avec une sortie structurée, lui donner des outils à appeler, exposer une recherche par un serveur MCP, et surtout **évaluer ce que produit un modèle** et travailler à le rendre plus fiable.
+J'avais déjà développé un projet avec l'aide de l'IA plus tôt dans l'année. Celui-ci m'a pourtant appris beaucoup, d'abord techniquement : je sais aujourd'hui mettre en place et utiliser un RAG, intégrer un modèle de langage dans une application avec une sortie structurée, lui donner des outils à appeler, exposer une recherche par un serveur MCP, me protéger des injections de prompt, et surtout **évaluer ce que produit un modèle** et travailler à le rendre plus fiable.
 
 **Trois idées que le projet a contredites.**
 

@@ -308,7 +308,7 @@ Côté **coûts**, chaque question est inscrite dans un journal (tokens, coût, 
 
 ### 5.1 Fonctionnalités principales
 
-Les captures suivent le parcours de la partie 2. Elles ont été prises le 14 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.
+Les captures suivent le parcours de la partie 2. Elles ont été prises le 15 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle de langage), dans une fenêtre de 1500 × 950 pixels.
 
 **Accueil et couverture.** L'écran se partage en trois : la présentation et la couverture à gauche (communes et nombre de séances ; la période de chaque commune s'affiche au survol, la plage couverte en dessous), la conversation au centre, et à droite un **tiroir** qui montre les sources et, en dessous, les coulisses de la réponse sélectionnée. Sur un grand écran, le tiroir reste ouvert dans la page ; sur un écran plus étroit, il s'ouvre par-dessus la conversation, et un clic à côté ou la touche Échap le referme. Sous le champ de question, un avertissement rappelle que la question est envoyée au fournisseur du modèle et ne doit pas contenir de données personnelles.
 
@@ -334,7 +334,7 @@ Les captures suivent le parcours de la partie 2. Elles ont été prises le 14 d�
 
 **Coulisses.** Pour chaque réponse, la partie basse du tiroir montre ce qui s'est passé : outils appelés et leurs arguments, citations vérifiées ou retirées, essai correctif éventuel, tokens, coût (indicatif, avec la date du relevé des tarifs) et durée. C'est l'outil de la démonstration : il rend visible le travail de l'agent.
 
-![Coulisses d'une chronologie : 2 appels au modèle, 0,0095 $, 38 s](../src/seance_publique/api/static/dossier/coulisses.png)
+![Coulisses d'une chronologie : 4 appels au modèle, 0,0129 $, 46 s](../src/seance_publique/api/static/dossier/coulisses.png)
 
 Pour la présentation, un menu « Démo », dans la barre du haut, rejoue cinq scénarios en un clic : écoles sans commune, coût de travaux, transport scolaire, demande d'avis, tentative d'injection.
 

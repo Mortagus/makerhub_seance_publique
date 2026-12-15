@@ -247,7 +247,7 @@ Côté **coûts**, chaque question est inscrite dans un journal (tokens, coût, 
 
 ### 5.1 Fonctionnalités principales
 
-Les captures suivent le parcours de la partie 2. Elles ont été prises le 14 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle). L'écran montre la présentation et la couverture à gauche, la conversation au centre, et à droite un tiroir avec les sources et les coulisses de la réponse sélectionnée.
+Les captures suivent le parcours de la partie 2. Elles ont été prises le 15 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle). L'écran montre la présentation et la couverture à gauche, la conversation au centre, et à droite un tiroir avec les sources et les coulisses de la réponse sélectionnée.
 
 **Choix de la commune.** La question ne nomme pas de commune : l'application le détecte avant tout appel au modèle et propose un bouton par commune couverte.
 
@@ -267,7 +267,7 @@ Les captures suivent le parcours de la partie 2. Elles ont été prises le 14 d�
 
 **Coulisses.** Pour chaque réponse : outils appelés et leurs arguments, citations vérifiées ou retirées, tokens, coût et durée. C'est l'outil de la démonstration : il rend visible le travail de l'agent.
 
-![Coulisses d'une chronologie : 2 appels au modèle, 0,0095 $, 38 s](../src/seance_publique/api/static/dossier/coulisses.png)
+![Coulisses d'une chronologie : 4 appels au modèle, 0,0129 $, 46 s](../src/seance_publique/api/static/dossier/coulisses.png)
 
 ### 5.2 Traitements importants
 

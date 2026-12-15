@@ -289,7 +289,7 @@ Une source introuvable est retirée, une affirmation sans source aussi ; un seul
 
 ### 5.3 Dépôt du code source
 
-Code, documentation de conception (décisions, ADR, plan d'implémentation), jeu de test et résumés d'évaluation sont publics : **<https://github.com/Mortagus/makerhub_seance_publique>**. Le dépôt ne contient ni corpus, ni index, ni clés d'API, ni résultats bruts d'évaluation ; le `README.md` explique comment collecter, indexer et lancer l'application. Une **carte du code**, servie par l'application (`/carte_du_code.html`), présente les couches et leurs dépendances, le parcours d'une question dans le code, la chaîne de données, les points remplaçables en test et le rôle de chaque module.
+Code, documentation de conception (décisions, ADR, plan d'implémentation), instructions données à l'agent de code (`CLAUDE.md`, règles de travail en tête du plan d'implémentation), jeu de test et résumés d'évaluation sont publics : **<https://github.com/Mortagus/makerhub_seance_publique>**. Le dépôt ne contient ni corpus, ni index, ni clés d'API, ni résultats bruts d'évaluation ; le `README.md` explique comment collecter, indexer et lancer l'application. Une **carte du code**, servie par l'application (`/carte_du_code.html`), présente les couches et leurs dépendances, le parcours d'une question dans le code, la chaîne de données, les points remplaçables en test et le rôle de chaque module.
 
 ### 5.4 Ce qui fonctionne et ce qui est simulé
 
@@ -526,6 +526,7 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 | Point | Élément de l'ordre du jour d'une séance, avec un numéro, un intitulé, une matière et un texte. C'est l'unité que l'application cite. |
 | Décision, projet de décision | Texte d'un point d'une séance au statut « Décision », ou « En projet ». Un projet de décision n'est jamais présenté comme une décision. |
 | Matière | Libellé de classement d'un point sur Délibérations.be (« Enseignement », « Finances »…). |
+| Pseudonymisation | Remplacement d'une donnée personnelle par un pseudonyme, pour qu'elle ne désigne plus directement la personne. La loi l'impose aux communes pour les personnes autres que les élus (3.4). |
 | Niveau de pouvoir | Commune, province, Région, Communauté ou État fédéral. Chacun a ses compétences ; l'application oriente vers le niveau compétent quand une question n'est pas du ressort de la commune. |
 | Accueil temps libre (ATL) | Accueil des enfants avant et après l'école et le mercredi après-midi, organisé ou soutenu par la commune. |
 
@@ -541,6 +542,7 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 | Couverture | Communes et périodes dont les documents sont disponibles dans l'application. |
 | Coulisses | Panneau qui montre, pour chaque réponse, les outils appelés, les citations vérifiées ou retirées, les tokens, le coût et la durée. |
 | Essai correctif | Second appel au modèle, unique, quand des citations n'ont pas passé la vérification. |
+| Famille (d'un sujet) | Groupe de décisions proches (enseignement communal, Académie, accueil temps libre), reconnu par des motifs écrits à la main sur les intitulés. Pour un sujet de la famille, le code complète la liste de la chronologie (5.2). |
 
 **Termes techniques**
 
@@ -552,6 +554,7 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 | Recherche sémantique | Recherche des fragments dont l'embedding est le plus proche de celui de la question, même si les mots diffèrent. |
 | Fragment | Morceau d'un point (environ 300 mots) encodé dans l'index. Une notion technique : l'application cite des passages, pas des fragments. |
 | Index vectoriel | Base (ici ChromaDB) qui stocke les embeddings des fragments et permet la recherche sémantique. |
+| Métadonnées | Informations stockées avec chaque fragment (commune, séance, date, numéro, matière, statut) : elles servent à filtrer la recherche et à construire les citations. |
 | Expansion de requête | Ajout à la question de termes du corpus (« école » appelle « enseignement fondamental », « accueil temps libre »…), à partir d'une table écrite à la main. |
 | RAG | *Retrieval-Augmented Generation* : le modèle répond à partir de passages retrouvés dans un corpus, et non de sa seule mémoire. |
 | Agent | Programme dans lequel le modèle de langage choisit lui-même les outils à appeler, et dans quel ordre, avant de répondre. |
@@ -561,6 +564,7 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 | SSE | *Server-Sent Events* : envoi d'événements du serveur vers le navigateur, utilisé pour afficher la progression en direct. |
 | Injection de prompt | Texte, dans la question ou dans un document, qui essaie de donner des consignes au modèle pour le détourner. |
 | Rappel | Part des décisions attendues que la réponse cite effectivement. |
+| Modèle juge | Second modèle (Claude Sonnet 5.5) qui juge les réponses pendant l'évaluation, avec le même guide que le juge humain, après une mise à l'épreuve sur ses jugements (6.3). |
 
 ### D. Références
 

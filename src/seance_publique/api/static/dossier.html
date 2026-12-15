@@ -546,7 +546,7 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <p><strong>Des identifiants courts pour le modèle.</strong> L’identifiant d’un point est le chemin de sa page sur le portail (jusqu’à 200 caractères, environ 79 tokens). Le modèle le recopie dans chaque source, en entrée comme en sortie ; dans les campagnes, il l’a tronqué 16 fois, et la citation était alors rejetée. Il reçoit maintenant un alias court et stable, <code>&lt;commune&gt;-&lt;date&gt;-&lt;numéro&gt;</code> (par exemple <code>hannut-2026-10-15-28</code>), que le code retraduit avant la vérification ; l’identifiant complet reste utilisé partout ailleurs (index, API, lien « Vérifier », serveur MCP). Si deux points partageaient un alias, le chargement du corpus échouerait. Sur le scénario, la chronologie arrive environ 12 secondes plus tôt en moyenne (6.6).</p>
 <p><strong>Les refus et l’orientation.</strong> Le modèle choisit le motif du refus (personne privée, demande d’avis, sujet non couvert, rien de pertinent), dans un ordre de priorité fixé par ses consignes ; il ne peut conclure à « rien de pertinent » qu’après une recherche. Le texte du refus, lui, est composé par le code à partir de gabarits fixes et de la table d’orientation : 17 sujets qui relèvent d’un autre niveau de pouvoir, chacun avec son organisme, sa source officielle et sa date de consultation.</p>
 <h3 id="dépôt-du-code-source">5.3 Dépôt du code source</h3>
-<p>Le code, la documentation de conception (décisions, ADR, plan d’implémentation), le jeu de test et les résumés d’évaluation sont publics : <strong><a href="https://github.com/Mortagus/makerhub_seance_publique" class="uri">https://github.com/Mortagus/makerhub_seance_publique</a></strong>. Le dépôt ne contient ni le corpus collecté, ni l’index, ni les clés d’API, ni les résultats bruts de l’évaluation. Le fichier <code>README.md</code> explique comment collecter les données, construire l’index et lancer l’application (avec ou sans Docker). Une <strong>carte du code</strong>, servie par l’application (<code>/carte_du_code.html</code>, lien depuis l’accueil), présente les couches et leurs dépendances, le parcours d’une question dans le code, la chaîne de données, les points remplaçables en test et le rôle de chaque module : un point d’entrée pour qui veut lire le code.</p>
+<p>Le code, la documentation de conception (décisions, ADR, plan d’implémentation), les instructions données à l’agent de code (<code>CLAUDE.md</code>, règles de travail en tête du plan d’implémentation), le jeu de test et les résumés d’évaluation sont publics : <strong><a href="https://github.com/Mortagus/makerhub_seance_publique" class="uri">https://github.com/Mortagus/makerhub_seance_publique</a></strong>. Le dépôt ne contient ni le corpus collecté, ni l’index, ni les clés d’API, ni les résultats bruts de l’évaluation. Le fichier <code>README.md</code> explique comment collecter les données, construire l’index et lancer l’application (avec ou sans Docker). Une <strong>carte du code</strong>, servie par l’application (<code>/carte_du_code.html</code>, lien depuis l’accueil), présente les couches et leurs dépendances, le parcours d’une question dans le code, la chaîne de données, les points remplaçables en test et le rôle de chaque module : un point d’entrée pour qui veut lire le code.</p>
 <h3 id="ce-qui-fonctionne-et-ce-qui-est-simulé">5.4 Ce qui fonctionne et ce qui est simulé</h3>
 <table>
 <colgroup>
@@ -1237,10 +1237,14 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <td>Libellé de classement d’un point sur Délibérations.be (« Enseignement », « Finances »…).</td>
 </tr>
 <tr class="odd">
+<td>Pseudonymisation</td>
+<td>Remplacement d’une donnée personnelle par un pseudonyme, pour qu’elle ne désigne plus directement la personne. La loi l’impose aux communes pour les personnes autres que les élus (3.4).</td>
+</tr>
+<tr class="even">
 <td>Niveau de pouvoir</td>
 <td>Commune, province, Région, Communauté ou État fédéral. Chacun a ses compétences ; l’application oriente vers le niveau compétent quand une question n’est pas du ressort de la commune.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Accueil temps libre (ATL)</td>
 <td>Accueil des enfants avant et après l’école et le mercredi après-midi, organisé ou soutenu par la commune.</td>
 </tr>
@@ -1291,6 +1295,10 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <td>Essai correctif</td>
 <td>Second appel au modèle, unique, quand des citations n’ont pas passé la vérification.</td>
 </tr>
+<tr class="odd">
+<td>Famille (d’un sujet)</td>
+<td>Groupe de décisions proches (enseignement communal, Académie, accueil temps libre), reconnu par des motifs écrits à la main sur les intitulés. Pour un sujet de la famille, le code complète la liste de la chronologie (5.2).</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Termes techniques</strong></p>
@@ -1331,40 +1339,48 @@ Article unique – Décide de ratifier la décision du Collège communal du 20 n
 <td>Base (ici ChromaDB) qui stocke les embeddings des fragments et permet la recherche sémantique.</td>
 </tr>
 <tr class="odd">
+<td>Métadonnées</td>
+<td>Informations stockées avec chaque fragment (commune, séance, date, numéro, matière, statut) : elles servent à filtrer la recherche et à construire les citations.</td>
+</tr>
+<tr class="even">
 <td>Expansion de requête</td>
 <td>Ajout à la question de termes du corpus (« école » appelle « enseignement fondamental », « accueil temps libre »…), à partir d’une table écrite à la main.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>RAG</td>
 <td><em>Retrieval-Augmented Generation</em> : le modèle répond à partir de passages retrouvés dans un corpus, et non de sa seule mémoire.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Agent</td>
 <td>Programme dans lequel le modèle de langage choisit lui-même les outils à appeler, et dans quel ordre, avant de répondre.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Outil</td>
 <td>Fonction de l’application que le modèle peut demander d’exécuter (recherche, chronologie, orientation, couverture).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Sortie structurée</td>
 <td>Réponse du modèle contrainte par un schéma JSON, puis validée par le code.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MCP</td>
 <td><em>Model Context Protocol</em> : protocole standard qui permet à un assistant d’IA d’utiliser les outils d’une autre application.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>SSE</td>
 <td><em>Server-Sent Events</em> : envoi d’événements du serveur vers le navigateur, utilisé pour afficher la progression en direct.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Injection de prompt</td>
 <td>Texte, dans la question ou dans un document, qui essaie de donner des consignes au modèle pour le détourner.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Rappel</td>
 <td>Part des décisions attendues que la réponse cite effectivement.</td>
+</tr>
+<tr class="odd">
+<td>Modèle juge</td>
+<td>Second modèle (Claude Sonnet 5.5) qui juge les réponses pendant l’évaluation, avec le même guide que le juge humain, après une mise à l’épreuve sur ses jugements (6.3).</td>
 </tr>
 </tbody>
 </table>

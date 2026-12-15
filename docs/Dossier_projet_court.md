@@ -446,17 +446,17 @@ Outre les limites de l'évaluation (6.7) et ce qui est simulé (5.4) :
 
 ### 7.4 Bilan des apprentissages
 
-<!-- Premier jet rédigé à partir des notes de Benj (7 déc. 2026), à réécrire par lui. Recopié tel quel depuis la version complète. -->
+J'avais déjà développé un projet avec l'aide de l'IA plus tôt dans l'année. Celui-ci m'a pourtant appris beaucoup, d'abord techniquement : je sais aujourd'hui mettre en place et utiliser un RAG, intégrer un modèle de langage dans une application avec une sortie structurée, lui donner des outils à appeler, exposer une recherche par un serveur MCP, et surtout **évaluer ce que produit un modèle** et travailler à le rendre plus fiable.
 
-J'avais déjà expérimenté le développement assisté par l'IA plus tôt dans l'année. La formation, et ce projet en particulier, m'ont pourtant beaucoup appris, sur trois plans.
+**Trois idées que le projet a contredites.**
 
-**Intégrer un modèle de langage dans une application web.** Appeler un modèle est simple ; construire autour de lui une application fiable l'est beaucoup moins. J'ai appris à séparer ce que le code garantit (la citation existe mot pour mot, le refus est composé par le code) de ce que le modèle décide, et à mesurer ce second volet plutôt qu'à le supposer.
+- *Les données publiques sont accessibles par une API propre et documentée.* Pas toujours : il a fallu collecter des pages HTML, lentement, et les analyser à l'ancienne.
+- *Un RAG suffit à rendre les réponses d'un modèle robustes.* Clairement pas. Retrouver les bons passages ne garantit ni que le modèle les cite tous, ni que sa phrase reste fidèle à ce qu'il cite. Il a fallu que le code vérifie, complète et mesure.
+- *Avec l'IA, un projet complexe devient facile.* C'est l'inverse : l'IA accélère, mais chaque étape ouvre de nouvelles améliorations possibles, et le vrai travail est de choisir lesquelles comptent.
 
-**Le RAG : son utilité, sa mise en place, son fonctionnement.** Découper les documents, les encoder, retrouver les bons passages, puis les donner au modèle comme seule source : chaque étape a sa propre façon d'échouer. Le rappel de la recherche s'est joué sur une expansion de requête écrite à la main, pas sur le choix du modèle d'embeddings.
+**Un autre rôle.** Je n'ai pas utilisé l'agent de code très différemment de mon projet précédent, mais j'ai pris plus de temps avant de coder : quelques jours pour définir ce que je voulais, rechercher et analyser les sources, et figer un périmètre tenable dans le délai. Des *skills* d'analyse, de planification et de découpage en étapes m'y ont aidé. Pendant l'implémentation, j'ai davantage tenu un rôle d'**architecte et de tech lead** que de développeur : décider, découper, relire, arbitrer. C'était enrichissant, et c'est peut-être une voie d'évolution pour ma carrière. La collecte des données et l'analyse des sources ont été la partie la plus amusante ; l'évaluation du modèle et la mise en place d'un juge automatique, la plus incertaine et la plus difficile, mais aussi la plus prometteuse.
 
-**La sécurité avec un modèle de langage.** Les choses à faire et à ne pas faire, et les points d'attention : l'injection de prompt, directe ou cachée dans les documents, et la manipulation de données personnelles, présentes dans des documents publics et envoyées à un fournisseur externe.
-
-**Une nouvelle expérience de l'implémentation avec un agent de code.** Le travail d'analyse et de recherche avant de coder ; des fichiers JSON comme sources temporaires ; des scripts intermédiaires pour vérifier une hypothèse avant de l'intégrer ; une implémentation en étapes successives, chacune relue avant la suivante ; la mise en place de Docker ; l'audit du code. Et deux aspects propres au travail avec l'agent : l'usage des *skills* et la gestion du contexte.
+**Ce que j'emporte.** Tout problème ne demande pas un modèle de langage, et un RAG n'est pas une solution miracle. Mais beaucoup de problèmes réels relèvent de la recherche sémantique, et un modèle devient vraiment puissant quand il peut utiliser des outils. Bien maîtrisée, l'IA est un levier considérable. Je compte continuer à travailler avec un agent de code, à améliorer ma façon d'analyser et de développer, et à apprendre ce qui fait la différence avec ces outils : l'architecture logicielle, la gestion de projet et l'art d'écrire de bonnes spécifications.
 
 ## Annexes
 

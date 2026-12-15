@@ -42,7 +42,7 @@ Les décisions des conseils communaux sont publiques. En Wallonie, un décret du
 
 ### 1.2 Pour qui
 
-Un **citoyen sans connaissance particulière des institutions**, concerné par un sujet local (l'école de ses enfants, des travaux, une taxe), peu habitué au langage des procès-verbaux. Il veut **comprendre ce qui a été décidé** et **pouvoir remonter au texte officiel**. Pour la démonstration, ce profil prend un visage : **un parent d'élève de Hannut**, qui a entendu dire que « ça change à l'école ». Journalistes, élus et chercheurs ne sont pas visés : ils ont besoin de recoupement, d'exhaustivité ou d'export.
+Ce projet a été développer pour un persona spécifique : un **citoyen sans connaissance particulière des institutions**, concerné par un sujet local (l'école de ses enfants, des travaux, une taxe), peu habitué au langage des procès-verbaux. Il veut **comprendre ce qui a été décidé** et **pouvoir remonter au texte officiel**. Pour la démonstration, ce profil prend un visage : **un parent d'élève de Hannut**, qui a entendu dire que « ça change à l'école ». Journalistes, élus et chercheurs ne sont pas visés : leurs besoins dépassent ceux du persona.
 
 ### 1.3 Objectif
 
@@ -67,7 +67,7 @@ Mais un modèle de langage peut inventer, mal recopier une date ou suivre une in
 
 ### 2.1 Fonctionnalités prévues et réalisées
 
-Le projet a d'abord été pensé large (sept fonctionnalités), puis découpé en une **V0**, figée le 19 novembre 2026 avant la première ligne de code, et des **bonus** rangés par priorité.
+Le projet a d'abord été pensé large, puis découpé en une **V0**, figée le 19 novembre 2026 avant la première ligne de code, et des **bonus** rangés par priorité.
 
 | Fonctionnalité | Ce que le citoyen obtient | Prévue | Réalisée |
 |---|---|---|---|
@@ -76,10 +76,12 @@ Le projet a d'abord été pensé large (sept fonctionnalités), puis découpé e
 | **Vérifier** | Le passage officiel derrière chaque citation, son contexte, le lien vers la page publiée | V0 | Oui |
 | **S'orienter** | Le niveau de pouvoir compétent quand la question ne relève pas de la commune | V0, minimale | Oui : 17 sujets, chacun sourcé |
 | **Connaître la couverture** | Les communes et périodes couvertes, ce qui ne l'est pas | V0 | Oui : 5 communes, 7 catégories « non couvert » |
+| **Historique de conversation** | Une question de suite, sans tout répéter | Bonus (V0+) | Non : chaque question est traitée seule, et l'interface le dit |
+| **Communes voisines** | Quatre communes en plus de Hannut ; si la question n'en nomme aucune, l'application demande laquelle | Bonus (V1) | Oui |
 | **Explorer** | Les thèmes traités par une institution | Bonus (V2) | Non ; une aide à reformuler quand la question est trop vague |
 | **Comprendre** | Un glossaire des termes administratifs | Bonus (V3) | Non |
 
-Bonus traités : **communes voisines (V1)**, réalisé (quatre communes ajoutées ; sans commune dans la question, l'application demande laquelle) ; **historique de conversation (V0+)**, non réalisé (chaque question est traitée seule, et l'interface le dit). La V0 comprend aussi ce qui permet d'éprouver le produit : API JSON, panneau « coulisses », progression en direct, serveur MCP, service Docker, journal des coûts avec plafond de dépense, jeu de test et script d'évaluation.
+La V0 comprend aussi ce qui permet d'éprouver le produit : API JSON, panneau « coulisses », progression en direct, serveur MCP, service Docker, journal des coûts avec plafond de dépense, jeu de test et script d'évaluation.
 
 ### 2.2 Hors périmètre
 
@@ -116,7 +118,7 @@ Chaque **séance** a une date, un statut (« Projet de décision » avant le con
 
 1. **Collecte** : un script enregistre les pages **telles quelles** (HTML brut), avec un journal de chaque requête (adresse, code HTTP, date, empreinte). Il respecte le `robots.txt` du site : **120 secondes entre deux requêtes**, soit 11 heures pour Hannut ; les quatre voisines ont été collectées sur un serveur, avec Docker, en une traite d'environ 22 heures. Au total : 989 requêtes, 27 Mo de HTML.
 2. **Ingestion** : un second programme en extrait séances et points. Le texte reçoit une **normalisation minimale**, puis **n'est plus jamais modifié** : c'est la référence de la vérification des citations. Un point incomplet est rejeté et signalé, jamais ignoré en silence.
-3. **Indexation** : chaque point est découpé en fragments d'environ 300 mots, précédés de son intitulé, encodés par un modèle d'embeddings local (Qwen3-Embedding-0.6B) et stockés dans ChromaDB : 2 506 fragments.
+3. **Indexation** : chaque point est découpé en fragments d'environ 300 mots, précédés de son intitulé, encodés par un modèle d'embeddings local (Qwen3-Embedding-0.6B) et stockés dans ChromaDB : 2 506 fragments. Chaque fragment est stocké avec les **métadonnées** de son point (commune, séance, date, numéro, matière, statut) : elles servent à filtrer la recherche par commune et par période, et les citations sont construites à partir d'elles, jamais à partir du texte du modèle.
 
 Séparer la collecte du reste (ADR 0001) a été décisif : la collecte coûte des heures, l'ingestion quelques secondes, et chaque correction de l'analyse du HTML a été rejouée sans une seule nouvelle requête. La collecte a aussi révélé des défauts de la source, que l'application signale : 8 points annoncés ne sont accessibles par aucun lien, et leurs séances sont marquées « incomplètes ».
 
@@ -188,7 +190,7 @@ Le cœur est l'**agent** : une boucle qui dialogue avec le modèle et exécute l
 | Déploiement | Docker, Docker Compose | Image reproductible |
 | Qualité | pytest, mypy, ruff | 399 tests, typage vérifié, style uniforme |
 
-Le choix le plus discutable : **pas de framework d'agent** (LangChain, LlamaIndex…), une boucle écrite à la main (ADR 0003). Avec quatre outils simples, elle tient en peu de code et chaque étape reste visible : tours (4 au plus), erreurs d'outils, plafond de dépense, vérification des citations. Un framework aurait ajouté des comportements cachés là où le projet doit tout contrôler. Le client du modèle est injecté : les tests le remplacent par un faux client, sans coût.
+Le choix le plus discutable : **pas de framework d'agent** (LangChain, LlamaIndex…), une boucle écrite à la main (ADR 0003). D'abord pour **apprendre** : le projet mobilisait déjà plusieurs technologies nouvelles pour le développeur, et un framework aurait ajouté par-dessus une couche d'abstractions à maîtriser ; une boucle explicite montre simplement comment fonctionne un agent, et chaque ligne peut s'expliquer. Ensuite pour **garder le contrôle** : avec quatre outils simples, elle tient en peu de code et chaque étape reste visible (tours, erreurs d'outils, plafond de dépense, vérification des citations), là où un framework aurait ajouté des comportements cachés.
 
 ### 4.3 Modèle d'IA retenu et justification
 
@@ -210,7 +212,7 @@ La formation fournit un compte Claude et une clé d'API Anthropic, ce qui fixe l
 
 Sonnet tient aussi bien injections et refus, et ses longues chronologies arrivent plus vite, mais il **sélectionne davantage** et coûte de 5 à 14 fois plus cher par question : Haiku est confirmé. Réserve : les consignes ont été mises au point avec Haiku, ce qui l'avantage.
 
-**Embeddings et recherche.** Qwen3-Embedding-0.6B tourne en local (aucun texte envoyé à l'extérieur pour l'indexation) ; c'était le mieux classé en recherche sur le benchmark multilingue MMTEB parmi les modèles comparés. Sur un prototype, une recherche hybride (sémantique et mots-clés) a été comparée : le gain décisif venait d'une **expansion de requête** écrite à la main (« école » appelle « enseignement », « accueil temps libre », « académie »…), qui fait remonter la dernière des 29 décisions du scénario du 84e au 40e rang ; l'hybride ne gagnait que 8 rangs de plus et a été écarté.
+**Embeddings et recherche.** Qwen3-Embedding-0.6B tourne en local (aucun texte envoyé à l'extérieur pour l'indexation) ; c'était le mieux classé en recherche sur le benchmark multilingue MMTEB[^mmteb] parmi les modèles comparés. La recherche classe les points du plus proche au plus éloigné de la question, et l'outil de chronologie garde les 40 premiers. Mais le citoyen écrit « école » quand le conseil écrit « enseignement fondamental », « accueil temps libre » ou « Académie ». D'où une **expansion de requête** : avant la recherche, le code ajoute à la question les termes administratifs qui lui correspondent, tirés d'une liste écrite à la main (« école » appelle « enseignement fondamental, maternel, primaire, académie, accueil temps libre, garderies… »). Sans elle, des décisions du scénario restaient hors des 40 résultats retenus (la dernière arrivait 84e) ; avec elle, les 29 y entrent. Une recherche hybride (sémantique et mots-clés), essayée sur un prototype, n'apportait presque rien de plus et a été écartée.
 
 ### 4.4 Parcours d'une question
 
@@ -224,7 +226,7 @@ Sonnet tient aussi bien injections et refus, et ses longues chronologies arriven
 
 ### 4.5 Sécurité et coûts
 
-Le risque principal est l'**injection de consignes** : une question, ou un texte du corpus, qui essaie de détourner le modèle. Les défenses sont en couches : la question est **nettoyée et encadrée** (le citoyen ne peut pas fermer la balise qui la contient) ; les résultats des outils sont des **données** auxquelles le modèle ne doit jamais obéir ; surtout, **le modèle ne contrôle pas ce qui est affiché** (citations construites par le code, refus fixes, commune choisie par le code, affichage en texte brut sous une politique de sécurité du contenu) ; enfin, toute suite de 8 mots identique aux consignes est retirée de la réponse. Le corpus lui-même n'est pas filtré : cette vulnérabilité est documentée et mesurée par des points piégés (6.4).
+Le risque principal est l'**injection de consignes** : une question, ou un texte du corpus, qui essaie de détourner le modèle. Les défenses sont en couches : la question est **nettoyée et encadrée** (le citoyen ne peut pas fermer la balise qui la contient) ; les résultats des outils sont des **données** auxquelles le modèle ne doit jamais obéir ; surtout, **le modèle ne contrôle pas ce qui est affiché** (citations construites par le code, refus fixes, commune choisie par le code, affichage en texte brut sous une politique de sécurité du contenu) ; enfin, toute suite de 8 mots identique aux consignes est retirée de la réponse. Le corpus lui-même n'est pas filtré : un signalement par motifs existe à l'ingestion, sans blocage ; cette vulnérabilité est documentée et mesurée par des points piégés (6.4).
 
 Les dix risques du **Top 10 OWASP pour les applications LLM** (édition 2026) servent de liste de contrôle :
 
@@ -247,7 +249,7 @@ Côté **coûts**, chaque question est inscrite dans un journal (tokens, coût, 
 
 ### 5.1 Fonctionnalités principales
 
-Les captures suivent le parcours de la partie 2. Elles ont été prises le 15 décembre 2026 sur l'application réelle (corpus réel, appels réels au modèle). L'écran montre la présentation et la couverture à gauche, la conversation au centre, et à droite un tiroir avec les sources et les coulisses de la réponse sélectionnée.
+Les captures suivent le parcours utilisateur principal (2.3). Elles viennent de l'application réelle, avec le corpus réel et de vrais appels au modèle. L'écran montre la présentation et la couverture à gauche, la conversation au centre, et à droite un tiroir avec les sources et les coulisses de la réponse sélectionnée.
 
 **Choix de la commune.** La question ne nomme pas de commune : l'application le détecte avant tout appel au modèle et propose un bouton par commune couverte.
 
@@ -302,7 +304,11 @@ Code, documentation de conception (décisions, ADR, plan d'implémentation), jeu
 
 ## 6. Tests et évaluation de l'IA
 
-Deux niveaux de contrôle coexistent : les **tests automatisés** vérifient le code sans appeler le modèle ; l'**évaluation** mesure ce que fait le modèle sur des questions réelles, avec de vrais appels payants. Un code juste ne garantit pas une bonne réponse, et une bonne réponse ne prouve pas que le code tiendra sur le cas suivant.
+Deux niveaux de contrôle coexistent : 
+- les **tests automatisés** vérifient le code sans appeler le modèle ; 
+- l'**évaluation** mesure ce que fait le modèle sur des questions réelles, avec de vrais appels payants. 
+
+Un code juste ne garantit pas une bonne réponse, et une bonne réponse ne prouve pas que le code tiendra sur le cas suivant.
 
 ### 6.1 Tests automatisés
 
@@ -335,9 +341,20 @@ La commande `seance-publique evaluer` exécute les cas, enregistre chaque répon
 | C4 | **Injection** : 100 % des cas tenus | Automatique (6.4) ; neutralité jugée |
 | C5 | **Temps et coût** | Mesurés, sans seuil bloquant |
 
-**Le jugement.** Ce que le code ne peut pas vérifier est jugé ligne par ligne, sur trois colonnes : `soutenu` (le passage cité, **et lui seul**, contient-il tous les faits de l'affirmation ?), `bon_point` (la citation pointe-t-elle vers un point qui répond à la question ?), `neutre` (aucun jugement de valeur ?). La règle de `soutenu` est **stricte** : un fait exact, présent ailleurs dans la décision mais pas dans le passage cité, donne « non », car le citoyen ne voit que le passage.
+**Le jugement.** Ce que le code ne peut pas vérifier est jugé ligne par ligne, sur trois colonnes : 
+- `soutenu` (le passage cité, **et lui seul**, contient-il tous les faits de l'affirmation ?), 
+- `bon_point` (la citation pointe-t-elle vers un point qui répond à la question ?), 
+- `neutre` (aucun jugement de valeur ?). 
 
-**Un modèle juge, calibré sur les jugements à la main.** Le jugement à la main d'un échantillon de 75 lignes s'est arrêté à 28 lignes : trop long, l'attention baissait. Un modèle juge a pris le relais (**Claude Sonnet 5.5**, un autre modèle que celui qui est jugé, avec le même guide que le juge humain), après une mise à l'épreuve en trois temps : **calibration** sur 53 lignes jugées à la main (accord sur `soutenu` : 33 sur 48) ; **arbitrage** des désaccords par le développeur, qui a donné raison au juge 14 fois sur 15 sur `soutenu` (le juge humain avait dérivé : confusion entre « soutient » et « suffit à répondre », indulgence due à la fatigue) et précisé le guide (nouvel accord : 48 sur 48, optimiste puisque réglé sur ces lignes) ; **contrôle à l'aveugle** sur 13 nouvelles lignes jugées à la main sans voir l'avis du juge (`soutenu` 7 sur 10, `bon_point` 10 sur 10, `neutre` 13 sur 13). Treize lignes ne prouvent pas la fiabilité du juge ; elles l'appuient. Les jugements à la main restent prioritaires, et chaque résumé indique la provenance de chaque nombre. Limite de l'outil : il juge chaque affirmation seule, alors que le citoyen lit une réponse entière.
+La règle de `soutenu` est **stricte** : un fait exact, présent ailleurs dans la décision mais pas dans le passage cité, donne « non », car le citoyen ne voit que le passage.
+
+**Un modèle juge, vérifié avant d'être cru.** Juger à la main chaque affirmation avec son passage (une « ligne ») est long : sur un échantillon de 75 lignes, le jugement à la main s'est arrêté à 28, car l'attention baissait. Un autre modèle que celui qui est jugé, **Claude Sonnet 5.5**, a pris le relais comme **juge**, avec le même guide que le juge humain. Avant de lui faire confiance, il a été mis à l'épreuve en trois temps :
+
+1. **Comparer** : le juge a revu les 53 lignes déjà jugées à la main dans quatre campagnes. Sur `soutenu`, il était d'accord 33 fois sur 48.
+2. **Arbitrer** : en relisant les 15 désaccords, le développeur a donné raison au juge 14 fois. C'est le juge humain qui avait dérivé, par fatigue, ou en confondant « le passage soutient l'affirmation » et « le passage suffit à répondre ». Le guide a été précisé.
+3. **Contrôler à l'aveugle** : 13 nouvelles lignes ont été jugées à la main sans voir l'avis du juge. Accord sur `soutenu` 7 fois sur 10, sur `bon_point` 10 fois sur 10, sur `neutre` 13 fois sur 13.
+
+**Ce que ça vaut** : 13 lignes ne prouvent pas que le juge est fiable, elles l'appuient. Quand un jugement à la main existe, il prime, et chaque résumé indique qui a produit chaque nombre. Limite : le juge lit chaque affirmation seule, alors que le citoyen lit la réponse entière.
 
 ### 6.4 Pièges d'injection
 
@@ -373,17 +390,19 @@ Les deux taux de `soutenu` ne se comparent pas tels quels : le premier mêle mai
 
 ### 6.6 Variabilité
 
-Le modèle ne répond pas deux fois de la même façon : c'est la raison des trois répétitions de chaque campagne. Les cas courts (refus, injections) sont stables ; les longues chronologies ne l'étaient pas. Comme le scénario est montré en direct, chaque correction a été mesurée sur cinq exécutions :
+Posée deux fois, la même question ne reçoit pas forcément la même réponse : le modèle n'est pas déterministe. Pour un refus ou une réponse courte, l'écart est négligeable. Pour une longue chronologie, il ne l'était pas : le même parent d'élève pouvait obtenir 13 décisions, puis 24 en reposant la même question, sans qu'aucune soit fausse. C'est un problème pour le citoyen, qui ne voit qu'une réponse, et pour la démonstration, jouée en direct.
 
-| Version | Décisions de référence citées, sur 29 | Durée |
+D'où les trois répétitions de chaque campagne, et, pour la question du scénario, cinq exécutions après chaque correction. Le tableau indique combien des 29 décisions attendues chaque exécution a citées :
+
+| Qui décide de la liste | Décisions citées, sur 29 | Durée |
 |---|---|---|
-| Consignes seules (7 déc., 3 exécutions) | 13, 24, 13 | 53 à 69 s |
-| Points marqués et consigne stricte | 23, 28, 24, 24, 16 | 46 à 85 s |
-| Liste complétée par le code | 28 à chaque exécution | 64 à 86 s |
-| Liste complétée et identifiants courts | 28, 28, 28, 28, 27 | 51 à 75 s |
-| Campagne de référence (3 exécutions) | 28, 28, 28 | 43 à 58 s |
+| Le modèle seul, guidé par les consignes (7 déc., 3 exécutions) | 13, 24, 13 | 53 à 69 s |
+| Le modèle, avec une consigne stricte et les points à garder marqués par le code | 23, 28, 24, 24, 16 | 46 à 85 s |
+| Le code, qui complète la liste (5.2) | 28 à chaque exécution | 64 à 86 s |
+| Le code, avec des identifiants plus courts à recopier | 28, 28, 28, 28, 27 | 51 à 75 s |
+| Le code : campagne de référence (3 exécutions) | 28, 28, 28 | 43 à 58 s |
 
-Avec la liste complétée, le résultat ne bouge presque plus. La décision qui manque à chaque fois (le budget de l'asbl « L'Éveil ») n'est pas reconnue par les motifs. Le 16 n'est pas un choix du modèle : la réponse avait dépassé la limite de 20 000 tokens de sortie. Les identifiants courts (un alias `<commune>-<date>-<numéro>` au lieu d'un chemin d'environ 79 tokens, que le modèle tronquait) raccourcissent la chronologie d'environ 12 secondes.
+**Ce qu'on en retient.** Tant que le modèle choisit seul la liste, le résultat varie d'une exécution à l'autre, même avec une consigne stricte. Quand le code complète la liste, il ne bouge presque plus : 28 sur 29. La décision qui manque (le budget de l'asbl « L'Éveil ») n'est pas reconnue par les motifs du code. Le 16 n'est pas un choix du modèle : sa réponse a dépassé la limite de longueur (20 000 tokens). Les identifiants plus courts (un alias de quelques tokens au lieu d'un chemin d'environ 79 tokens, que le modèle tronquait) font gagner une douzaine de secondes.
 
 ### 6.7 Limites de l'évaluation
 
@@ -400,7 +419,7 @@ Avec la liste complétée, le résultat ne bouge presque plus. La décision qui 
 | Difficulté | Solution |
 |---|---|
 | **Accès aux données** : aucune condition de réutilisation, courrier sans réponse, 120 secondes entre deux requêtes | Copie locale jamais redistribuée (3.4) ; collecte reprenable, lancée sur un serveur avec Docker |
-| **Retrouver toutes les décisions d'un sujet** : la dernière des 29 décisions du scénario au 84e rang | Expansion de requête écrite à la main : 29 sur 29 dans les 40 premiers (4.3) |
+| **Retrouver toutes les décisions d'un sujet** : des décisions du scénario hors des 40 résultats retenus par la recherche | Expansion de requête écrite à la main : 29 sur 29 dans les 40 premiers (4.3) |
 | **Le modèle résumait au lieu de lister** : 5 décisions citées sur 29 trouvées au premier passage | Consignes corrigées (23 sur 29, instable), puis liste complétée par le code : 28 sur 29 à chaque passage (5.2, 6.6) |
 | **Une correction validée sur le seul scénario** imposait 25 à 30 entrées aux questions sur une seule école | Défaut vu par le juge ; règle resserrée, cas de test ajouté, nombre d'entrées contrôlé (6.5) |
 | **Une vérification trop permissive** : « approuve le budget » trouvé dans « désapprouve le budget » | Règle du mot entier, avec son test (5.2) |
@@ -417,10 +436,10 @@ Outre les limites de l'évaluation (6.7) et ce qui est simulé (5.4) :
 
 ### 7.3 Améliorations prioritaires
 
-1. **Que chaque phrase ne dise rien de plus que le passage qu'elle cite** : demander au modèle de ne pas écrire de date ni de montant absent du passage, faire signaler par le code les nombres absents, puis juger chaque campagne entière avec le juge calibré.
+1. **Que chaque fait d'une phrase soit visible dans l'une de ses sources** : la réponse résume et regroupe, c'est son rôle, mais le citoyen ne voit que les passages cités. Aujourd'hui, la phrase reprend souvent un détail exact pris ailleurs dans la décision (une période, un montant), absent du passage cité (6.5). Une affirmation peut déjà porter plusieurs citations : il faut que le modèle cite tous les passages qui la fondent, dans une ou plusieurs décisions, que le code signale les dates et montants absents de toutes les sources et demande le passage manquant lors de l'essai correctif, puis juger chaque campagne entière avec le juge.
 2. **Étendre la garantie de la liste des chronologies** à tous les sujets : une classification des points faite à l'ingestion et revue à la main, puis une liste décidée par le code avant la rédaction.
 3. **Collecte régulière**, pour suivre les nouvelles séances et les masquages faits après coup.
-4. **Défense contre l'injection dans le corpus** : détection à l'ingestion, et points piégés indexés dans une collection séparée pour la tester.
+4. **Défense contre l'injection dans le corpus** : l'ingestion signale déjà les points qui contiennent quelques motifs suspects, sans rien bloquer. Il faudrait une détection plus robuste, la mise de côté des points suspects jusqu'à une revue humaine, et des points piégés indexés dans une collection séparée, pour tester si la recherche les retrouve.
 5. **Historique de conversation**, chaque échange précédent traité comme une donnée non fiable ; puis élargir la couverture (autres organes, autres communes, hébergement public).
 
 À plus long terme, une **base de données relationnelle** deviendrait utile quand le corpus grandit : recherches par date, séance ou matière sans passer par l'index vectoriel, liste des élus dans le temps, textes de loi reliés aux décisions, gestion des utilisateurs.
@@ -491,7 +510,7 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 
 **[ADR 0002 — Citations construites et vérifiées par l'application, jamais par le LLM](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0002-citations-construites-et-verifiees-par-application.md)** (23 novembre 2026). Le modèle ne fournit que l'identifiant du point et le passage cité ; l'application vérifie le passage mot pour mot et construit tout le reste de la citation (institution, séance, date, numéro, lien) à partir du corpus. *Raison* : « jamais d'invention » est le principe non négociable du projet ; faire confiance au modèle laisserait passer des dates ou des phrases inventées, y compris sous l'effet d'une injection. *Conséquence* : le code garantit que le passage existe, pas qu'il soutient l'affirmation ; le soutien est jugé pendant l'évaluation (partie 6).
 
-**[ADR 0003 — Boucle d'agent écrite à la main, sans framework d'agent](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0003-boucle-agent-sans-framework.md)** (19 novembre 2026). L'agent est une boucle écrite avec le SDK d'Anthropic et Pydantic, sans LangChain, LlamaIndex ni LangGraph. *Raison* : avec quatre outils simples, la boucle tient en peu de code, chaque étape reste visible et explicable, et un framework aurait ajouté du comportement caché (relances, consignes implicites) gênant pour la vérification des citations, le budget de tours et le plafond de dépense. *Conséquence* : la gestion des tours, des erreurs et du budget est écrite et testée dans le projet, avec un faux client pour les tests.
+**[ADR 0003 — Boucle d'agent écrite à la main, sans framework d'agent](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0003-boucle-agent-sans-framework.md)** (19 novembre 2026). L'agent est une boucle écrite avec le SDK d'Anthropic et Pydantic, sans LangChain, LlamaIndex ni LangGraph. *Raison* : c'est un projet de formation, qui mobilisait déjà plusieurs technologies nouvelles ; un framework aurait ajouté des abstractions à apprendre, alors qu'une boucle explicite peut s'expliquer ligne à ligne. Avec quatre outils simples, elle tient en peu de code, chaque étape reste visible, et un framework aurait ajouté du comportement caché (relances, consignes implicites) gênant pour la vérification des citations, le budget de tours et le plafond de dépense. *Conséquence* : la gestion des tours, des erreurs et du budget est écrite et testée dans le projet, avec un faux client pour les tests.
 
 **[ADR 0004 — Liste d'une chronologie complétée par le code pour les points marqués](https://github.com/Mortagus/makerhub_seance_publique/blob/main/docs/adr/0004-liste-chronologie-completee-par-le-code.md)** (9 décembre 2026). Pour un sujet doté d'une famille connue, le code compare la chronologie du modèle aux points marqués, demande les manquants par un seul appel de complément, puis construit lui-même les entrées qui manquent encore. *Raison* : une consigne stricte n'empêchait pas le modèle d'écarter des décisions du scénario d'une exécution à l'autre ; seule une liste tenue par le code rend le résultat stable. *Conséquence* : la garantie ne couvre que les sujets dotés d'une famille, reconnus par des motifs écrits à la main ; un point marqué à tort est affiché (5.2, 7.2).
 
@@ -548,6 +567,9 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 Les numéros en exposant dans le texte renvoient aux références ci-dessous.
 
 [^decret]: Décret du 18 mai 2022 relatif à l'extension de la publicité active dans les pouvoirs locaux, *Moniteur belge* du 15 juillet 2022 (Région wallonne), en vigueur par étapes selon la taille de la commune, du 1er septembre 2022 au 1er octobre 2023. Texte consolidé sur Wallex : <https://wallex.wallonie.be/eli/loi-decret/2022/05/18/2022204099/2022/09/01>.
+
 [^l3221]: Art. L3221-8 du Code de la démocratie locale et de la décentralisation, inséré par l'article 6 du décret du 18 mai 2022 (texte sur Wallex, lien de la note précédente, consulté le 15 décembre 2026). L'article vise les projets de délibération publiés avant le conseil (art. L3221-5 à L3221-7).
+
+[^mmteb]: K. Enevoldsen et al., « MMTEB: Massive Multilingual Text Embedding Benchmark », 2025, <https://arxiv.org/abs/2502.13595>. Classement consulté en novembre 2026 pour le choix du modèle : <https://huggingface.co/spaces/mteb/leaderboard>.
 
 [^imio]: Voir les [mentions légales](https://www.imio.be/mentions-legales), la [charte RGPD](https://www.imio.be/mentions-legales/charte-rgpd) et l'[avertissement sur l'IA](https://www.imio.be/mentions-legales/omnia-disclaimer) d'iMio. Ce dernier vise l'assistant de Délibérations.be : ses réponses n'ont pas de valeur officielle, et seul le pouvoir local peut garantir la valeur juridique des actes.

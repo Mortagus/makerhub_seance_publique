@@ -1,8 +1,15 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 14 décembre 2026, fin de soirée (refonte visuelle de l'interface, captures, deck et PDF repris). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 15 décembre 2026, soir (passe de mise en page du PDF rendu). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **15 déc. 2026 (soir) : passe de mise en page du PDF faite et validée par Benj (`07e4d5c`), pas poussé.**
+>
+> - **Prochaine action** : `git push` par Benj, puis rendre `dist/Dossier_projet.pdf` (version courte, 28 pages ; `dist/` est ignoré par git, le PDF n'est pas commité), le CV en PDF et le lien Git avant le **mer. 16 déc. à midi**. Ensuite : vidéo de démo, carte soft skills du deck (exemples STAR de Benj), répétition chronométrée.
+> - **Validé par Benj** (règles d'impression de `dossier.css` et `scripts/build_dossier.py` seulement, le Markdown n'est plus touché) : sommaire seul sur sa page, centré, encadré, numéros de page à droite (relus dans une première impression avec `pdftotext`, Chrome n'ayant pas `target-counter`) ; numéros de page en pied, sauf la couverture ; schémas d'architecture et de parcours pleine largeur ; capture de la chronologie (5.1) tournée d'un quart de tour sur une page portrait (une page paysage entière refusée : rupture à l'impression) ; phrase d'introduction gardée avec son tableau, sa figure ou sa liste ; tableaux de 10 lignes ou moins entiers ; annexe A coupée après « Outils, agents, MCP » ; « Termes techniques » du glossaire en début de page. Pages 4 et 8 à moitié vides acceptées.
+> - **À surveiller** : les coupures des annexes A (21e ligne du tableau) et C (ordre des trois groupes) dépendent du contenu actuel ; à revoir si le Markdown change.
+> - **Suggestion faite, non tranchée** : copier le PDF sous un nom plus parlant pour le rendu (ex. `Lemin_Benjamin_Dossier_projet.pdf`).
 
 > **15 déc. 2026 : relecture de fond de la version courte terminée (Benj), tout est commité, pas poussé.**
 >

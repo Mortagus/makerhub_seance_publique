@@ -1,0 +1,39 @@
+# Pistes d'amélioration et faiblesses observées
+
+> Carnet des faiblesses de l'outil et des idées pour y répondre, ouvert le 15 décembre 2026. **Rien n'est décidé ni codé ici** : chaque piste devient une décision (avec Benj) avant d'être implémentée, après le jury. Une ligne par constat, avec sa date, ce qui est vérifié et ce qui reste une hypothèse. Les limites déjà présentées au jury sont dans le dossier (`Dossier_projet.md`, 7.2 et 7.3) ; ce carnet les complète sans les répéter.
+
+## 1. « Récemment » : le modèle peut filtrer les dates de lui-même
+
+**Constat (15 déc. 2026).** Pendant les captures (`make captures`), la question du scénario a donné une chronologie de **25 points, à partir du 22 janvier 2026**, avec 4 appels au modèle, au lieu de 29 points depuis le 16 décembre 2025. Relancée juste après en ligne de commande (`demander --json`), la même question a donné 29 points, en un seul appel d'outil `timeline` **sans filtre de dates**.
+
+**Cause : hypothèse, non confirmée.** Le code n'a aucune fenêtre de dates pour « récemment ». Les consignes disent déjà que « récemment » vaut « toute la période couverte » (`agent/prompt.py`), et la date du jour est déjà injectée dans le message (`agent/agent.py`). Mais les outils acceptent `date_from` et `date_to`, remplis par le modèle s'il le décide : il a probablement lu « récemment » comme « cette année ». La trace de l'exécution des captures n'a pas été gardée ; on ne peut pas trancher. **Pour la vidéo** : regarder dans les coulisses les arguments de l'étape `timeline` ; refaire la prise s'ils contiennent une date.
+
+**Piste.** Ajouter une consigne ou les dates de la période couverte au prompt n'oriente que le modèle (leçon de l'ADR 0004 : une consigne ne contraint pas). Proposition : **le code décide**, comme pour la commune. Avant l'appel au modèle, il cherche dans la question une période explicite (une année, un mois, « cette année », « depuis », « le mois dernier », « avant », « après »…) ; s'il n'en trouve pas, il ignore les filtres de dates passés aux outils et le note dans la trace (visible dans les coulisses). L'erreur va dans le bon sens : une période non reconnue (« ce trimestre ») donne toute la période, une réponse plus large mais toujours citée. Taille estimée : une fonction, un filtre dans l'exécution des outils, des tests ; puis une mesure sur le scénario et des questions voisines avec et sans période (0,10 à 0,20 $).
+
+## 2. Durée d'une chronologie : environ 40 à 60 secondes
+
+**Constat (15 déc. 2026, mesuré sur la trace de `demander --json`, question du scénario).** Durée totale 58,6 s :
+
+| Étape | Durée |
+|---|---|
+| 1er appel au modèle (choix de l'outil, 194 tokens écrits) | 2,2 s |
+| Outil `timeline` (embedding de la requête, ChromaDB, 40 points) | 0,3 s |
+| 2e appel au modèle (rédaction de la chronologie) | **56,0 s** |
+| Vérification des citations, construction de la réponse | négligeable |
+
+**Explication.** Ce n'est ni ChromaDB ni la machine : la recherche prend 0,3 s. Le temps est celui de la **génération** : le second appel écrit **16 904 tokens** de sortie, à environ 300 tokens par seconde. Un modèle écrit token par token ; le temps de réponse croît avec la longueur de ce qu'il écrit, pas avec la taille de ce qu'il lit (33 000 tokens lus, mis en cache, presque gratuits en temps). Pour 29 entrées, le modèle écrit, entrée par entrée, un titre, une phrase, l'identifiant du point et **le passage cité recopié mot pour mot** (jusqu'à 80 mots), le tout en JSON, plus sa réflexion (effort `low`). Le nombre d'appels varie aussi (2 à 4 : appel de complément quand il manque des points, essai correctif), d'où les écarts entre 38 et 60 s.
+
+**Pistes**, de la plus simple à la plus lourde :
+- **Afficher les entrées au fil de l'eau** : la durée ne change pas, l'attente perçue oui. Mais la vérification se fait sur la réponse entière ; il faudrait vérifier entrée par entrée.
+- **Ne plus faire recopier le passage** : le modèle donnerait seulement l'identifiant du point et les premiers et derniers mots du passage ; le code retrouverait l'extrait dans le texte. Moins de tokens écrits, mais la vérification mot pour mot (ADR 0002) change de nature : à décider avec soin.
+- **Pour les sujets à famille, le code construit les entrées** (intitulé et passage officiels, ce qu'il fait déjà en dernier recours) et le modèle n'écrit que la phrase de résumé de chacune.
+- **Modèle plus rapide** : Sonnet 5.5 rédigeait les longues chronologies en 27 s au plus, mais coûte de 5 à 14 fois plus (dossier, 4.3).
+
+## 3. Défauts déjà relevés, non corrigés
+
+Repris des notes de séance (`Reprise.md`), pour les avoir au même endroit :
+
+- **Coulisses** : les jetons **écrits** en cache (5 064 puis 33 405 pour la chronologie du 15 déc., facturés) n'apparaissent ni dans les totaux ni dans les étapes.
+- **Interface** : la colonne Présentation s'est rouverte pendant un parcours scripté le 11 déc. (cause non cherchée).
+- **Mobile** : ouverte depuis l'aperçu d'un lecteur de QR code, la page n'a pas chargé `app.js` (pistes : une ligne « ouvrez dans le navigateur » sous le QR code, un `<noscript>`) ; à 360 px, le compteur « 0 / 500 » passe sur deux lignes ; panneau Présentation, tiroir, Vérifier et refus pas encore testés sur mobile.
+- **Interface** : mode sombre du design system non fait.

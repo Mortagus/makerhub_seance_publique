@@ -34,7 +34,7 @@ Ce dossier en est la version courte. La version complète est dans le dépôt : 
 
 ### 1.1 Le problème
 
-Les décisions des conseils communaux sont publiques. En Wallonie, un décret du 18 mai 2022[^decret] impose aux communes de publier les projets de décision avant chaque conseil et les décisions après ; le portail [Délibérations.be](https://www.deliberations.be), géré par l'intercommunale iMio, les rassemble pour les communes qui y participent. L'information existe, mais un citoyen ordinaire n'y accède pas vraiment :
+Les décisions des conseils communaux sont publiques. En Wallonie, un décret du 18 mai 2022[^decret] impose aux communes de publier les projets de décision avant chaque conseil ; le portail [Délibérations.be](https://www.deliberations.be), géré par l'intercommunale iMio, les rassemble pour les communes qui y participent. L'information existe, mais un citoyen ordinaire n'y accède pas vraiment :
 
 - elle est **dispersée** : les décisions sur un même sujet sont réparties entre plusieurs séances et, dans chaque séance, entre plusieurs points. Pour les écoles par exemple, il faut aller chercher des travaux, du personnel, un budget, un règlement. Rien ne les rassemble ;
 - elle est **rédigée pour l'administration** : le vocabulaire employé et la forme des documents s'adresse à un publique habitué au contexte administratif ;
@@ -138,7 +138,7 @@ Dans le corpus, ce point devient un enregistrement JSON (identifiant, séance, n
 ### 3.4 Précautions
 
 #### Données personnelles
-Délibérations.be permet aux communes de **masquer des passages** au titre du RGPD (mention « TEXTE MASQUÉ | RGPD », 7 points dans trois communes). Ce masquage n'est pas systématique : les décisions nomment les élus dans leur fonction, et parfois des particuliers. Le projet ne masque rien de plus, puisque la citation doit être identique au texte publié, mais il limite ce qu'on peut en faire :
+La loi encadre déjà la publication. L'article L3221-8 du Code de la démocratie locale[^l3221] lui donne pour finalité de « permettre le contrôle par le public du processus décisionnel des conseils communaux » ; le nom des élus est publié en clair, et les données de toute autre personne doivent être **pseudonymisées par la commune**, désignée responsable du traitement. Délibérations.be lui permet de **masquer des passages** (mention « TEXTE MASQUÉ | RGPD », 7 points dans trois communes). Ce masquage n'est pas systématique : les décisions nomment les élus dans leur fonction, comme la loi le prévoit, et parfois des particuliers. Le projet ne masque rien de plus : la citation doit être identique au texte publié, et la protection des données à la source relève de la commune. Il limite en revanche ce qu'on peut en faire :
 
 - une question centrée sur un **particulier** est refusée, sans recherche : regrouper ce qui est dispersé dans des dizaines de procès-verbaux pourrait servir à dresser le profil d'une personne (effet d'agrégation) ;
 - le modèle a pour consigne de ne pas reprendre une adresse ou une date de naissance présentes dans un passage ;
@@ -151,7 +151,7 @@ Limite : la copie locale est figée à la date de la collecte ; un passage masqu
 Le portail ne publie aucune condition de réutilisation des contenus (vérifié le 14 décembre 2026). La mention « sous licence libre » en pied de page ne nomme aucune licence et vise vraisemblablement le logiciel (CMS Plone). Les mentions légales d'iMio n'abordent pas la question[^imio]. Un courrier à iMio (18 novembre 2026) est resté sans réponse. Règle appliquée : **copie locale, jamais redistribuée**. Le corpus n'est pas dans le dépôt public, et chaque citation renvoie à la page officielle.
 
 #### Cadre légal
-Côté **RGPD**, le projet traite des données publiées par les communes et envoie questions et passages à un fournisseur établi hors de l'Union européenne. La base légale invoquée serait l'**intérêt légitime**, pour une finalité compatible avec celle de la publication (la transparence de l'action communale) ; cette analyse n'a pas été validée par un juriste. Côté **AI Act**, l'application n'est pas à haut risque : elle informe et ne décide rien pour personne. Son obligation est la **transparence** (article 50) : l'interface dit qu'une IA prépare la réponse, et les coulisses montrent ce qu'elle a fait.
+Côté **RGPD**, le projet traite des données publiées par les communes et envoie questions et passages à un fournisseur établi hors de l'Union européenne. La base légale invoquée serait l'**intérêt légitime**, pour une finalité compatible avec celle que la loi donne à la publication : le contrôle par le public des décisions du conseil (art. L3221-8) ; cette analyse n'a pas été validée par un juriste. Côté **AI Act**, l'application n'est pas à haut risque : elle informe et ne décide rien pour personne. Son obligation est la **transparence** (article 50) : l'interface dit qu'une IA prépare la réponse, et les coulisses montrent ce qu'elle a fait.
 
 #### Biais 
 L'outil ne donne pas d'avis, mais il **choisit** : une chronologie incomplète peut déformer l'image de l'action d'un conseil sans qu'aucune phrase soit fausse. Le jeu de test mesure ces omissions (rappel, partie 6). La couverture elle-même est un biais : cinq petites communes voisines ne représentent pas la Wallonie ; l'application dit ce qu'elle couvre et refuse le reste.
@@ -547,6 +547,7 @@ Quatre décisions ont été consignées sous forme d'ADR (*Architecture Decision
 
 Les numéros en exposant dans le texte renvoient aux références ci-dessous.
 
-[^decret]: Décret du 18 mai 2022 relatif à l'extension de la publicité active dans les pouvoirs locaux, *Moniteur belge* du 15 juillet 2022, en vigueur depuis le 1er septembre 2022 (Région wallonne). Texte consolidé sur Wallex : <https://wallex.wallonie.be/eli/loi-decret/2022/05/18/2022204099/2022/09/01>.
+[^decret]: Décret du 18 mai 2022 relatif à l'extension de la publicité active dans les pouvoirs locaux, *Moniteur belge* du 15 juillet 2022 (Région wallonne), en vigueur par étapes selon la taille de la commune, du 1er septembre 2022 au 1er octobre 2023. Texte consolidé sur Wallex : <https://wallex.wallonie.be/eli/loi-decret/2022/05/18/2022204099/2022/09/01>.
+[^l3221]: Art. L3221-8 du Code de la démocratie locale et de la décentralisation, inséré par l'article 6 du décret du 18 mai 2022 (texte sur Wallex, lien de la note précédente, consulté le 15 décembre 2026). L'article vise les projets de délibération publiés avant le conseil (art. L3221-5 à L3221-7).
 
 [^imio]: Voir les [mentions légales](https://www.imio.be/mentions-legales), la [charte RGPD](https://www.imio.be/mentions-legales/charte-rgpd) et l'[avertissement sur l'IA](https://www.imio.be/mentions-legales/omnia-disclaimer) d'iMio. Ce dernier vise l'assistant de Délibérations.be : ses réponses n'ont pas de valeur officielle, et seul le pouvoir local peut garantir la valeur juridique des actes.

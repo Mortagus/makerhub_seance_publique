@@ -42,6 +42,7 @@ Un parent d'élève de Hannut demande « Qu'a décidé le conseil récemment sur
 - Périmètre, priorités et versions : `docs/Cadrage_V0.md`. Vision complète : `docs/OnePager_projet.md`.
 - Stack, contraintes techniques, règle de scope, conventions de documentation, reprise de séance : `docs/Contexte_technique_et_conventions.md`.
 - Décisions techniques de la V0 : `docs/Conception_technique.md` (ADR dans `docs/adr/`). **Plan d'implémentation approuvé, étapes E0 à E16 avec statut** : `docs/Plan_implementation.md` (règles de travail en tête : une seule session à la fois, un commit par étape relu par Benj, seules les décisions Validé sont codées).
+- Faiblesses observées et pistes d'amélioration (rien de décidé, après le jury) : `docs/Pistes_amelioration.md` ; y noter tout nouveau constat.
 - Où on en est et prochaine étape : `docs/Reprise.md` (à lire en début de séance, à mettre à jour en fin de séance).
 
 ## Agent skills

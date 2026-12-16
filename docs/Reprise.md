@@ -1,8 +1,17 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 15 décembre 2026, fin d'après-midi (diapositive des soft skills). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 16 décembre 2026, fin d'après-midi (seconde simulation, deck terminé, vidéo intégrée). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **16 déc. 2026 : seconde simulation faite (Simon : « je suis confiant pour le jury ») ; deck terminé, vidéo de démo intégrée.**
+>
+> - **Simulation** : 11 min 15 sans la vidéo, débit trop rapide ; partie « développeur, pas vibe coder » bien passée. Retours complets dans `Presentation_jury.md` (section « Retours de la seconde simulation ») : débit, regard, trop négatif (décrire sans juger), enchaîner « Séance publique fait cette étape » après la diapo 5, encore du « on », raconter l'exemple du point technique ; questions à réviser : polymorphisme, encapsulation, héritage, les 10 risques OWASP LLM.
+> - **Deck, 20 diapositives dont 3 masquées** (tableau « Déroulé » à jour) : diapo 4, bande refaite par Benj (case 3 : Nicole devant Délibérations.be, « et maintenant ? ») ; diapo 5 sans le 922 (gardé dans les notes), Délibérations.be depuis 2022 puis trois constats formulés comme des faits ; diapo 7, image d'attente, et diapo 8, la vidéo (LibreOffice lance une vidéo dès l'arrivée sur sa diapo : le clic vers la 8 la lance ; testé par Benj) ; captures 9 à 11 masquées, en secours (taper 9 puis Entrée) ; diapo 13, parcours d'une question aligné sur le schéma 4.4 du dossier (six étapes, recherche faite par le code, boucle de 4 tours, fin résumée) ; la refonte de la diapo 14 (point technique) n'est plus nécessaire ; cartes avec bordure et ombre.
+> - **Vidéo** : `docs/presentation/Démo Séance Publique.mp4` (2 min 23, Clipchamp), **non versionnée** (`docs/presentation/*.mp4*` ignoré) ; Benj mettra peut-être une autre version sur le dépôt. Pas-à-pas d'enregistrement dans `prive/Video_demo_pas_a_pas.md`.
+> - **Vérifié par Benj** : conditions d'OpenAI pour l'image ; variante du pictogramme UQAC (niveau 3).
+> - **Révision OWASP** : carte mentale privée (tableau blanc Claude, colonnes input, traitement, limitation du modèle, output), https://claude.ai/artifact/54e5KZ5CKBcPKnmZSLTLJi.
+> - **Reste avant le jury du ven. 18** : répétitions chronométrées (Benj, jeu. 17) ; test du deck sur la machine de la présentation ; séance de questions de jury (POO avec le code du projet, OWASP, modules critiques), Claude sans souffler. Liste dans `Presentation_jury.md`, « Restent à faire ».
 
 > **15 déc. 2026 (fin d'après-midi) : rendu fait par Benj (dossier PDF, CV PDF, fichier texte avec le lien GitHub, lien aussi en page 1 du dossier) ; diapositive des soft skills refaite.**
 >

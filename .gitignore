@@ -11,3 +11,6 @@ __pycache__/
 .env
 eval/resultats/
 dist/
+
+# Demo video of the jury deck: stays on the laptop
+docs/presentation/*.mp4*

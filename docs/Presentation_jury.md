@@ -34,7 +34,7 @@ Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck
 - **Ordre de l'ouverture revu** (Benj, 11 déc., après la simulation) : l'ouverture ne garde que « Qui suis-je » ; la scène du parent d'élève ouvre la partie « Problématique » (la 1re transition s'appelle désormais ainsi), suivie des chiffres, avec « 1 source fiable » ajouté.
 - **« Avec l'IA, rester ingénieur logiciel » juste après le point technique** (Benj, 11 déc., consigne de Simon : le point technique montre ce qui fait de soi un développeur et non un vibe coder) : la citation vérifiée montre le comment, cette diapositive la méthode ; le Bilan ne garde que les soft skills et la V2.
 - **« Je ne parle jamais de technique »** (retour de la simulation, noté le 11 déc. : le jury compte aussi des profils techniques) : « Les briques » et « L'IA cherche et rédige, le code décide » fusionnées en un schéma « Le parcours d'une question », tiré de la section 2 de la carte du code (six étapes, le modèle en blanc, le code en couleur ; sept le 15 déc. : Benj a fait séparer la recherche de la rédaction, l'étape la plus longue des chronologies ; six depuis le 16 déc., voir ci-dessous). Les technologies sont dites à l'oral (notes) ; Benj verra s'il les met à l'écran. Le point technique devient le zoom sur l'étape de vérification (5 depuis le 16 déc.). Gain : une diapositive, environ 1 minute.
-- **Persona en bande dessinée** (Benj, 11 déc.) : la diapositive « Un parent d'élève, à Hannut » montre une bande en trois cases (la rumeur, le doute, la réponse sur le téléphone), générée par Benj avec ChatGPT à partir d'un prompt sans texte ni style d'artiste (`docs/presentation/persona_illustration.png`). Le texte des bulles est posé par le deck ; la question du scénario est surlignée sous la bande. Les trois attentes (juste, neutre, vérifiable) passent dans les notes. Le personnage est une mère : les notes disent « elle ». **À vérifier par Benj** : les conditions d'utilisation d'OpenAI pour un usage public de l'image ; sinon, illustrations libres (Open Peeps, CC0).
+- **Persona en bande dessinée** (Benj, 11 déc.) : la diapositive « Un parent d'élève, à Hannut » montre une bande en trois cases (la rumeur, le doute, la réponse sur le téléphone), générée par Benj avec ChatGPT à partir d'un prompt sans texte ni style d'artiste (`docs/presentation/persona_illustration.png`). Le texte des bulles est posé par le deck ; la question du scénario est surlignée sous la bande. Les trois attentes (juste, neutre, vérifiable) passent dans les notes. Le personnage est une mère : les notes disent « elle ». Conditions d'utilisation d'OpenAI pour un usage public de l'image : **vérifiées par Benj le 16 déc.** Bande refaite le 16 déc. (case 3 : Délibérations.be, voir les retours de la seconde simulation).
 - **Transparence sur l'IA** (Benj, 11 déc.) : niveau « Assistance partagée » (niveau 3 sur 4) de l'UQAC, choisi par Benj (le niveau 4 suppose une intervention humaine minimale, ce qui n'est pas le cas : structure, choix et relecture sont de lui). Chaque diapositive porte en pied de page le pictogramme officiel, non modifié (`docs/presentation/picto_iag_assistance_partagee.png`, posé sur une pastille blanche sur les diapositives sombres, lien vers la source), et « Réalisé avec l'IA (Claude Code) · décisions et relecture : Benjamin Lemin » (les décisions sont de Benj, une large part de la réalisation est de Claude Code) ; la bande dessinée porte un badge « Image générée par IA ». La clôture cite la source du pictogramme et de sa définition (https://www.uqac.ca/ressourcespedago/iag/ ; utilisation libre, sans modification).
 - **Soft skills de toute la formation, en dernier** (Benj, 14 déc., confirmé et appliqué au deck le 15 déc. : la diapositive des soft skills couvre toute la formation, Playzone comprise) : quatre cartes gardées, deux tirées de la Playzone et deux du projet final. Noms du référentiel : Leadership (leadership technique, pédagogie) et Communication (relation client, patience, compréhension des besoins) pour la Playzone ; côté projet, recommandation de Claude : Esprit critique et Orienté solution (Agilité d'apprentissage et Sens de l'organisation passent dans les notes). Exemples de la Playzone fournis par Benj le 15 déc. (section 9 ci-dessous). La diapositive passe en dernier, après la V2 et juste avant la clôture ; transitions V2 → soft skills → clôture réécrites.
 - **Schéma du parcours aligné sur le dossier** (Benj, 16 déc. : la diapositive 12 et le schéma 4.4 du dossier ne racontaient pas la même chose) : la recherche était colorée comme une étape du modèle, alors que le modèle choisit seulement un outil et que le code exécute la recherche ; la boucle d'agent n'apparaissait pas ; la vérification et la citation redisaient la diapositive 13. Désormais six étapes : Question (code : nettoyage, commune, plafond), Choix d'outil (modèle), Recherche (code), flèche de retour « 4 tours max », Rédaction (modèle), Vérification (code : format, mot pour mot, citation, renvoi à la diapositive suivante), Réponse (code : citée, avec les coulisses). Phrase du bas : « Le modèle choisit et rédige, le code cherche, vérifie et décide. » Effet : la diapositive 13 n'a plus besoin d'être refaite pour éviter la redite ; l'exemple réel reste une option.
@@ -59,10 +59,11 @@ Appliqué le 16 déc. (demandes de Benj) :
 
 - **Cartes** : bordure fine (`C5D3D6`) et ombre des captures sur toutes les cartes (fonction `carte()`), pour les détacher du fond.
 - **Diapositive 5** : le 922 sort de l'écran (juste, mais propre au corpus du projet ; gardé dans les notes « Si question », il parle surtout d'une chronologie sur plusieurs communes). À gauche, la source qui existe : « Délibérations.be », « 2022 », les décisions du conseil en ligne, une source officielle. À droite, trois cartes formulées comme des faits : des dizaines de points par séance (jusqu'à 44, un sujet sur plusieurs séances) ; un langage administratif ; selon le sujet, une autre institution (commune, Communauté, Région : chacune sa source). Transition : « Séance publique fait cette étape ».
-- **Diapositive 4, à venir** : la 3e case de la bande dessinée devient « Nicole trouve Délibérations.be » (un début de réponse, dont la diapositive 5 dit les limites) au lieu de la réponse de Séance publique. Nouvelle image à générer par Benj ; bulles et notes de la case 3 à reprendre ensuite.
+- **Diapositive 4** : bande refaite par Benj (ChatGPT, mêmes dimensions) ; la 3e case montre Nicole devant une liste de documents de Délibérations.be (un début de réponse, dont la diapositive 5 dit les limites) au lieu de la réponse de Séance publique. Bulle de la case 3 : « Délibérations.be / et maintenant ? » ; bulles replacées sur la nouvelle image ; badge « Image générée par IA » passé en bas à droite (la bulle occupe le haut). Notes de la case 3 réécrites par Benj ; question sous la bande : « …sur les écoles de la commune ? » (choix de Benj).
+- **Vidéo de démo** : enregistrée et montée par Benj (Clipchamp, 2 min 23, attente accélérée signalée), intégrée à la diapositive 8, précédée d'une diapositive 7 qui ne montre que l'image d'attente au même endroit (LibreOffice lance une vidéo dès l'arrivée sur sa diapositive : le clic vers la 8 est le clic qui la lance) (`docs/presentation/Démo Séance Publique.mp4`, non versionnée : `*.mp4` ignoré dans `docs/presentation/`) ; image d'attente = capture de la chronologie et bouton de lecture ; diapositives 9 à 11 masquées, gardées en secours. **À tester par Benj** : lecture de la vidéo dans le logiciel et sur la machine de la présentation.
 - **Révision OWASP** : carte mentale des 10 risques en 4 étapes (ce qui entre, ce que l'application sait, ce que le modèle fait, ce qui sort), tableau blanc Claude (privé), lien dans la conversation du 16 déc.
 
-## Déroulé (19 diapositives dont 3 de secours, environ 13 min 50)
+## Déroulé (20 diapositives dont 3 de secours masquées, environ 13 min 50)
 
 | Deck | Diapositive | Partie des consignes | Durée |
 |---|---|---|---|
@@ -70,19 +71,20 @@ Appliqué le 16 déc. (demandes de Benj) :
 | 2 | Qui suis-je | Présentation personnelle | 0:45 |
 | 3 | *Transition : Problématique* | | 0:05 |
 | 4 | Un parent d'élève, à Hannut | Présentation du projet, problématique | 0:45 |
-| 5 | Tout est publié : reste à le rendre lisible (922 décisions en un an, 5 communes, 1 source fiable) | Problématique | 1:00 |
+| 5 | Tout est publié : reste à le rendre lisible (Délibérations.be depuis 2022, puis trois constats : dizaines de points par séance, langage administratif, autre institution selon le sujet) | Problématique | 1:00 |
 | 6 | *Transition : La solution* | | 0:05 |
-| 7 | La solution, en démo : emplacement de la vidéo (scénario, zooms sur les panneaux) | Solution apportée | 2:30 |
-| 8 à 10 | La solution, en captures (chronologie, Vérifier, orientation) : secours de la vidéo, en réserve une fois la vidéo prête | Solution apportée | (0:00) |
-| 11 | *Transition : Sous le capot* | | 0:05 |
-| 12 | Le parcours d'une question (schéma en six étapes aligné sur le dossier 4.4 : le modèle en blanc pour le choix d'outil et la rédaction, le code en bleu, boucle de 4 tours au plus ; vérification résumée, détaillée en 13 ; technologies dites à l'oral) | Utilisation de l'IA, technique | 1:15 |
-| 13 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:00 |
-| 14 | Avec l'IA, rester ingénieur logiciel | Point technique (dev, pas vibe coder) | 1:00 |
-| 15 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
-| 16 | *Transition : Bilan* | | 0:05 |
-| 17 | Et ensuite : la V2 | V2 | 0:45 |
-| 18 | Ce qui m'a fait grandir (toute la formation : deux cartes Playzone, deux cartes projet) | Soft skills, apprentissages | 1:45 |
-| 19 | Clôture | | 0:15 |
+| 7 | La solution, en démo : image d'attente de la vidéo, le temps de l'annoncer | Solution apportée | 0:10 |
+| 8 | La solution, en démo : la vidéo (2 min 23 : chronologie, réponse courte, refus), muette, commentée en direct ; elle démarre à l'arrivée sur la diapositive | Solution apportée | 2:25 |
+| 9 à 11 | La solution, en captures (chronologie, Vérifier, orientation) : diapositives masquées, secours de la vidéo (taper 9 puis Entrée) | Solution apportée | (0:00) |
+| 12 | *Transition : Sous le capot* | | 0:05 |
+| 13 | Le parcours d'une question (schéma en six étapes aligné sur le dossier 4.4 : le modèle en blanc pour le choix d'outil et la rédaction, le code en bleu, boucle de 4 tours au plus ; vérification résumée, détaillée en 14 ; technologies dites à l'oral) | Utilisation de l'IA, technique | 1:15 |
+| 14 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:00 |
+| 15 | Avec l'IA, rester ingénieur logiciel | Point technique (dev, pas vibe coder) | 1:00 |
+| 16 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
+| 17 | *Transition : Bilan* | | 0:05 |
+| 18 | Et ensuite : la V2 | V2 | 0:45 |
+| 19 | Ce qui m'a fait grandir (toute la formation : deux cartes Playzone, deux cartes projet) | Soft skills, apprentissages | 1:45 |
+| 20 | Clôture | | 0:15 |
 
 Les sections ci-dessous gardent leur numérotation d'origine (contenu) ; la colonne « Deck » ci-dessus donne la position dans le fichier produit. Le texte exact de chaque diapositive fait foi dans `scripts/build_presentation.js`.
 
@@ -254,8 +256,9 @@ make deck
 
 ## Restent à faire
 
-- Benj : vérifier les conditions d'OpenAI pour la bande dessinée et la variante du pictogramme UQAC ; poser les questions au coach ; élaguer le deck (textes dans le script, puis `make deck`) ; relire les notes (désormais en mots-clés) avec sa propre voix ; répétition chronométrée (cible : 15 minutes) ; seconde simulation le mer. 16 déc.
-- Claude : reporter dans le script les retours de la seconde simulation. (Le chiffre du soutien après un nouveau contrôle à l'aveugle n'est plus attendu : contrôle abandonné le 13 déc., on garde « moins d'une fois sur deux ».)
-- **Démo en vidéo, pendant les 15 minutes** (décision de Benj, 11 déc.) : elle va sur la diapositive 7 « La solution, en démo » (emplacement réservé, cadre 16:9) et remplace les trois diapositives de captures (8 à 10, environ 2 min 30), qui passent en réserve au cas où la vidéo ne se lance pas. Benj commente les morceaux de l'interface pendant la lecture. Contenu : le scénario de test, plus des zooms sur les différents panneaux (chronologie, Vérifier, sources, coulisses, orientation) pour que le jury les voie bien. Détails à définir ensemble. **Enregistrement à rendre avant le mer. 16 déc. à midi.**
-- **Montrer le code** (décision de Benj, 11 déc.) : IDE ouvert sur le dépôt et navigateur sur la carte du code (`/carte_du_code.html`), prêts avant le début.
-- Éventuellement les diapositives de réserve.
+> Mis à jour le 16 déc. 2026 au soir : deck terminé (vidéo intégrée, bande dessinée refaite, retours de la seconde simulation appliqués). Conditions d'OpenAI et variante du pictogramme UQAC vérifiées par Benj le 16 déc.
+
+- **Benj, jeu. 17** : répétitions chronométrées (cible : 13 à 14 min en parlant lentement ; points de la simulation : débit, regard, « on », décrire sans juger, enchaînement « Séance publique fait cette étape », exemple de la diapositive 14) ; tester le deck sur la machine et le logiciel de la présentation (vidéo, saut vers les diapositives masquées).
+- **Préparation aux questions** (Claude joue le jury, sans souffler) : polymorphisme, encapsulation, héritage, illustrés par le code du projet ; les 10 risques OWASP LLM (carte mentale) ; les modules critiques (vérification mot pour mot, boucle de l'agent, détection de la commune, chronologie complétée par le code).
+- **Le jour J** : IDE ouvert sur le dépôt, navigateur sur `/carte_du_code.html`, `make docker-up` lancé avant ; `make demo-tunnel` seulement si le jury doit essayer sur ses tablettes.
+- **Facultatif** : une version de la vidéo pour le dépôt (Benj ; pas celle du deck) ; les diapositives de réserve.

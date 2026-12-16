@@ -199,6 +199,25 @@ function capture(slide, fichier, x, y, taille) {
   });
 }
 
+// The demo video and its cover: the chronology screenshot on the petrol
+// background, with a play button, shown until the video starts.
+const VIDEO_DEMO = path.join(PRESENTATION, "Démo Séance Publique.mp4");
+
+async function couvertureVideo() {
+  const largeur = 1920;
+  const hauteur = 1080;
+  const page = await sharp(path.join(CAPTURES, "chronologie.png"))
+    .resize(largeur - 160, hauteur - 160, { fit: "inside" }).toBuffer();
+  const bouton = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><circle cx="120" cy="120" r="120" fill="#${HEX.accent2}"/>`
+    + `<path d="M95 70 L175 120 L95 170 Z" fill="#${HEX.dk2}"/></svg>`,
+  );
+  const png = await sharp({ create: { width: largeur, height: hauteur, channels: 3, background: `#${HEX.dk2}` } })
+    .composite([{ input: page, gravity: "center" }, { input: bouton, gravity: "center" }])
+    .png().toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
 // Every slide states that the work was done with AI: the decisions are the
 // author's, a large part of the production is Claude Code's. The pictogram is
 // UQAC's level 3, "Assistance partagée" (free to use, unmodified; source on the
@@ -347,12 +366,13 @@ async function construire() {
   s.addImage({
     path: path.join(PRESENTATION, "persona_illustration.png"),
     x: strip.x, y: strip.y, w: strip.w, h: strip.hauteurPx * echelle,
-    altText: "Bande dessinée en trois cases : une rumeur à la sortie de l'école, un parent perdu dans les documents, puis la réponse citée sur son téléphone",
+    altText: "Bande dessinée en trois cases : une rumeur à la sortie de l'école, un parent perdu dans les documents, puis le portail Délibérations.be sur son téléphone, une longue liste de documents",
   });
-  // AI-generated image: stated on the image itself, top right of the last panel.
+  // AI-generated image: stated on the image itself, bottom right of the last
+  // panel (its thought bubble takes the top).
   const badge = { w: 2.3, h: 0.4 };
   badge.x = strip.x + strip.w - badge.w - 0.15;
-  badge.y = strip.y + 0.15;
+  badge.y = strip.y + strip.hauteurPx * echelle - badge.h - 0.2;
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
     x: badge.x, y: badge.y, w: badge.w, h: badge.h, rectRadius: 0.2, fill: { color: C.text2 }, line: { type: "none" },
   });
@@ -360,15 +380,18 @@ async function construire() {
   texte(s, "Image générée par IA", {
     x: badge.x + 0.45, y: badge.y, w: badge.w - 0.55, h: badge.h, fontSize: 12, bold: true, color: C.background1, valign: "middle",
   });
+  // Strip of 16 Dec. 2026: the third panel shows Délibérations.be, a first
+  // answer whose limits the next slide states.
   const bulles = [
-    ["Il paraît que ça change à l'école !", 320, 55, 310, 140],
-    ["Qui décide ?", 790, 80, 215, 120],
-    ["Où chercher ?", 1185, 100, 215, 120],
+    ["Il paraît que ça change à l'école !", 361, 50, 290, 140, 16],
+    ["Qui décide ?", 785, 45, 200, 105, 16],
+    ["Où chercher ?", 1110, 55, 205, 100, 16],
+    ["Délibérations.be\net maintenant ?", 1490, 45, 272, 135, 13],
   ];
-  for (const [contenu, gauche, haut, largeur, hauteur] of bulles) {
+  for (const [contenu, gauche, haut, largeur, hauteur, taille] of bulles) {
     texte(s, contenu, {
       x: strip.x + gauche * echelle, y: strip.y + haut * echelle, w: largeur * echelle, h: hauteur * echelle,
-      align: "center", valign: "middle", fontSize: 16, bold: true, color: C.text2,
+      align: "center", valign: "middle", fontSize: taille, bold: true, color: C.text2,
     });
   }
   texte(s, [{ text: "« Qu'a décidé le conseil communal récemment sur les écoles de la commune ? »", options: { highlight: SURLIGNE } }], {
@@ -416,32 +439,44 @@ async function construire() {
     "Si question : dossier 1.1 à 1.3",
   ].join("\n"));
 
-  // 5. The solution: demo video (placeholder until the recording exists; the
-  // video will go in the 16:9 frame, the screenshots after it become reserve)
+  // 5. The solution: demo video (recorded by Benj, 16 Dec. 2026, 2 min 23,
+  // silent: commented live). Not versioned: it stays on the laptop.
   transition(1);
-  s = nouvelleDiapo("CONTENU", "La solution", "La solution, en démo");
+  // LibreOffice starts a video as soon as its slide shows. So the first slide
+  // shows only the cover, at the same place: the click to the next slide is the
+  // click that starts the video.
   const video = { h: 5.1 };
   video.w = video.h * 16 / 9;
   video.x = (LARGEUR - video.w) / 2;
   video.y = 1.55;
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-    x: video.x, y: video.y, w: video.w, h: video.h, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" },
-  });
-  await pastille(s, "LuPlay", LARGEUR / 2 - 0.6, video.y + video.h / 2 - 0.95, 1.2, C.accent2, HEX.dk2);
-  texte(s, "Vidéo de démo : emplacement réservé", {
-    x: video.x, y: video.y + video.h / 2 + 0.45, w: video.w, h: 0.5, align: "center", fontSize: 20, bold: true, color: C.background1,
-  });
-  texte(s, "Scénario de Hannut, avec zooms sur les panneaux", {
-    x: video.x, y: video.y + video.h / 2 + 0.95, w: video.w, h: 0.4, align: "center", fontSize: 15, color: C.accent4,
+  const couverture = await couvertureVideo();
+  s = nouvelleDiapo("CONTENU", "La solution", "La solution, en démo");
+  s.addImage({
+    data: couverture, x: video.x, y: video.y, w: video.w, h: video.h,
+    altText: "Image d'attente de la vidéo de démo : la page de la chronologie et un bouton de lecture",
   });
   s.addNotes([
-    "Lancer la vidéo · commenter les panneaux pendant la lecture",
-    "Contenu à définir : scénario + zooms (chronologie, Vérifier, sources, coulisses, orientation)",
-    "Secours : les captures des diapos suivantes",
+    "Annoncer : le parcours de Nicole, en vrai · 3 moments : chronologie, réponse courte, refus",
+    "Je commente pendant la lecture, la vidéo est muette",
+    "Clic → la vidéo démarre (diapo suivante)",
+  ].join("\n"));
+
+  s = nouvelleDiapo("CONTENU", "La solution", "La solution, en démo");
+  s.addMedia({
+    type: "video", path: VIDEO_DEMO, x: video.x, y: video.y, w: video.w, h: video.h,
+    cover: couverture, objectName: "Vidéo de démo",
+  });
+  s.addNotes([
+    "Commenter pendant la lecture · 2 min 23",
+    "Chronologie : langage courant · choix de Hannut · attente accélérée · Sources · Vérifier",
+    "Réponse courte : budget 2026 · Refus : bus scolaire → Région",
+    "PowerPoint : si la vidéo ne part pas, cliquer dessus",
+    "Secours : diapos 9 à 11 masquées · taper 9 puis Entrée",
   ].join("\n"));
 
   // 5a. The solution: a chronology
   s = nouvelleDiapo("CONTENU", "La solution", "Une question, une chronologie citée");
+  s.hidden = true; // backup of the demo video
   // The page alone, as large as the slide allows: the choice of the commune
   // and the key words are left to the demo and the speech.
   capture(s, "chronologie.png", MARGE, 1.55, { h: 5.25, zone: UTILE });
@@ -455,6 +490,7 @@ async function construire() {
 
   // 5b. Vérifier
   s = nouvelleDiapo("CONTENU", "La solution", "Vérifier : le passage officiel, surligné");
+  s.hidden = true; // backup of the demo video
   capture(s, "verifier.png", MARGE, 1.6, { h: 5.2, zone: 7.1 - 0.3 - MARGE });
   const preuves = [
     ["LuHighlighter", "Le texte officiel, surligné"],
@@ -474,6 +510,7 @@ async function construire() {
 
   // 5c. Orientation when the answer is elsewhere
   s = nouvelleDiapo("CONTENU", "La solution", "Pas du ressort de la commune ? L'outil oriente");
+  s.hidden = true; // backup of the demo video
   const raisons = [
     ["LuCompass", "Le bon niveau de pouvoir"],
     ["LuLandmark", "L'organisme et sa source"],

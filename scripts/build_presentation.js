@@ -128,9 +128,15 @@ function numero(slide, n, x, y, diametre = 0.6) {
   });
 }
 
+// Cards get a thin border and the same shadow as the screenshots, so they
+// stand out from the pale background of content slides.
+const BORDURE_CARTE = "C5D3D6";
+
 function carte(slide, x, y, w, h, fond = C.background1) {
   slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-    x, y, w, h, rectRadius: 0.12, fill: { color: fond }, line: { type: "none" },
+    x, y, w, h, rectRadius: 0.12, fill: { color: fond }, line: { color: BORDURE_CARTE, width: 0.75 },
+    // A new object on each call: pptxgenjs converts option objects in place.
+    shadow: { type: "outer", color: "000000", opacity: 0.25, blur: 8, offset: 2, angle: 90 },
   });
 }
 
@@ -310,7 +316,7 @@ async function construire() {
   ], { x: MARGE, y: 1.45, w: UTILE, h: 0.6, fontFace: TITRES, italic: true, fontSize: 22, color: C.text2 });
   const jalons = [
     ["LuCode", "Depuis 2011", "Développeur web backend, 15 ans d'expérience"],
-    ["LuPresentation", "Depuis 2021", "Coach et formateur"],
+    ["LuPresentation", "Depuis 2021", "Coach en programmation"],
     ["LuGraduationCap", "2026", "L'IA, en formation"],
     ["LuCombine", "Et demain", "Mon expérience et l'IA, ensemble"],
   ];
@@ -322,9 +328,9 @@ async function construire() {
     texte(s, quoi, { x: centre - 1.45, y: 4.8, w: 2.9, h: 1.2, align: "center", fontSize: 17 });
   }
   s.addNotes([
-    "Repères, pas un texte",
-    "2011 → dev web backend : PHP, Symfony, Drupal, SQL, API",
-    "2021 → coach : transmettre",
+    "Benjamin Lemin, 37 ans, Développeur Spécialisé Backend",
+    "2011 → 15 années d'expérience dans le développement web",
+    "2021 → coach en programmation : transmettre",
     "2026 → formation : compétences à jour, tirer parti de l'IA",
     "Développer avec l'IA · développer des applis qui l'intègrent → ici, le second",
     "→ annoncer la problématique",
@@ -365,45 +371,48 @@ async function construire() {
       align: "center", valign: "middle", fontSize: 16, bold: true, color: C.text2,
     });
   }
-  texte(s, [{ text: "« Qu'a décidé le conseil récemment sur les écoles communales ? »", options: { highlight: SURLIGNE } }], {
+  texte(s, [{ text: "« Qu'a décidé le conseil communal récemment sur les écoles de la commune ? »", options: { highlight: SURLIGNE } }], {
     x: MARGE, y: 5.8, w: UTILE, h: 0.7, align: "center", valign: "middle", fontFace: TITRES, italic: true, fontSize: 24, color: C.text2,
   });
   s.addNotes([
-    "Raconter, ne pas lire",
-    "Case 1 → la rumeur à la sortie de l'école",
-    "Case 2 → qui décide ? où chercher ? · documents éparpillés",
-    "Case 3 → elle pose sa question à Séance publique",
-    "Elle attend : juste · neutre · vérifiable → les 3 principes",
-    "→ « Pourquoi est-ce si difficile pour elle ? »",
+    "Présentation du Persona : Nicole va chercher ses enfants à l'école",
+    "Case 1 → la rumeur au près des autres parents 'il paraît que ça va changer à l'école'",
+    "Case 2 → recherche sur internet",
+    "Case 3 → information existe",
+    "→ « Est-ce que Nicole trouvera facilement la réponse à sa question ? »",
   ].join("\n"));
 
   s = nouvelleDiapo("CONTENU", "Problématique", "Tout est publié : reste à le rendre lisible");
-  texte(s, "En ligne depuis 2022", {
-    x: MARGE, y: 1.55, w: 4.2, h: 0.9, fontSize: 17, color: C.text2, bold: true,
+  // Left: the official source that already exists; right: what it leaves to
+  // the citizen, stated as facts (feedback of the second rehearsal).
+  texte(s, "Délibérations.be", {
+    x: MARGE, y: 1.55, w: 4.2, h: 0.9, fontSize: 20, color: C.text2, bold: true,
   });
-  texte(s, [{ text: "922", options: { highlight: SURLIGNE } }], {
+  texte(s, [{ text: "2022", options: { highlight: SURLIGNE } }], {
     x: MARGE, y: 2.55, w: 4.2, h: 1.6, fontFace: TITRES, fontSize: 100, bold: true, color: C.text2,
   });
   texte(s, [
-    { text: "décisions en un an", options: { breakLine: true } },
-    { text: "5 communes, 1 source fiable", options: {} },
+    { text: "les décisions du conseil en ligne", options: { breakLine: true } },
+    { text: "une source officielle", options: {} },
   ], { x: MARGE, y: 4.4, w: 4.2, h: 0.9, fontSize: 20 });
   const problemes = [
-    ["LuLayers", "Dispersées", "Un sujet, plusieurs séances."],
-    ["LuFileText", "Écrites pour l'administration", "« Ratification », « pouvoir organisateur »…"],
-    ["LuLandmark", "Qui décide ?", "Commune, Communauté, Région."],
+    ["LuLayers", "Des dizaines de points par séance", "Jusqu'à 44 · un sujet sur plusieurs séances"],
+    ["LuFileText", "Un langage administratif", "« Ratification », « pouvoir organisateur »…"],
+    ["LuLandmark", "Selon le sujet, une autre institution", "Commune, Communauté, Région : chacune sa source"],
   ];
   for (const [i, [icon, titre, corps]] of problemes.entries()) {
     await carteIcone(s, { x: 5.2, y: 1.6 + i * 1.7, w: 7.53, h: 1.5, icon, titre, corps, taille: 17 });
   }
   s.addNotes([
-    "Décret wallon 18 mai 2022 → Délibérations.be (iMio) → vrai progrès",
-    "1 source fiable → Délibérations.be, texte officiel des décisions",
-    "Sujet éclaté : plusieurs séances, 4 à 44 points",
-    "Texte écrit pour l'administration",
-    "Qui décide ? école : commune · enseignement : Communauté · bus : Région",
-    "Projet : 5 communes · conseil communal · 1 année",
-    "Départ : tout le pays → resserré pour garantir chaque citation",
+    "Fin de la BD : Nicole trouve Délibérations.be → un début de réponse",
+    "Décret wallon 18 mai 2022 → Délibérations.be (iMio) → toutes les décisions en ligne, texte officiel",
+    "Décrire, pas juger : un fait, un chiffre",
+    "Une séance : 4 à 44 points · un sujet revient sur plusieurs séances",
+    "Textes écrits pour l'administration : visas, ratification",
+    "Qui décide ? école : commune · enseignement : Communauté · bus : Région → une autre source",
+    "→ « Séance publique fait cette étape : rendre ces textes lisibles »",
+    "Si question : 922 décisions en un an dans les 5 communes du projet · conseil communal · 1 année",
+    "Si question : départ = tout le pays → resserré pour garantir chaque citation",
     "Si question : dossier 1.1 à 1.3",
   ].join("\n"));
 
@@ -433,20 +442,11 @@ async function construire() {
 
   // 5a. The solution: a chronology
   s = nouvelleDiapo("CONTENU", "La solution", "Une question, une chronologie citée");
-  const motsCles = [
-    ["LuMessageCircleQuestion", "Langage courant"],
-    ["LuMapPin", "Commune au choix"],
-    ["LuCalendar", "Décisions datées"],
-    ["LuQuote", "Chacune citée"],
-  ];
-  for (const [i, [icon, libelle]] of motsCles.entries()) {
-    const y = 1.7 + i * 0.85;
-    await pastille(s, icon, MARGE, y, 0.65);
-    texte(s, libelle, { x: MARGE + 0.85, y, w: 3.5, h: 0.65, fontSize: 19, bold: true, color: C.text2, valign: "middle" });
-  }
-  capture(s, "choix_commune.png", MARGE, 5.15, { w: 4.4 });
-  capture(s, "chronologie.png", 5.25, 1.6, { w: 7.48 });
+  // The page alone, as large as the slide allows: the choice of the commune
+  // and the key words are left to the demo and the speech.
+  capture(s, "chronologie.png", MARGE, 1.55, { h: 5.25, zone: UTILE });
   s.addNotes([
+    "Langage courant · commune au choix · décisions datées · chacune citée",
     "Commune non nommée → l'outil propose les couvertes, sans modèle, sans coût",
     "Chronologie ~1 min · progression en direct",
     "Scénario : 28 décisions citées sur 29, à chaque passage",

@@ -40,6 +40,28 @@ Notes de Benj juste après la simulation, et ce qui en a été fait dans le deck
 - **Schéma du parcours aligné sur le dossier** (Benj, 16 déc. : la diapositive 12 et le schéma 4.4 du dossier ne racontaient pas la même chose) : la recherche était colorée comme une étape du modèle, alors que le modèle choisit seulement un outil et que le code exécute la recherche ; la boucle d'agent n'apparaissait pas ; la vérification et la citation redisaient la diapositive 13. Désormais six étapes : Question (code : nettoyage, commune, plafond), Choix d'outil (modèle), Recherche (code), flèche de retour « 4 tours max », Rédaction (modèle), Vérification (code : format, mot pour mot, citation, renvoi à la diapositive suivante), Réponse (code : citée, avec les coulisses). Phrase du bas : « Le modèle choisit et rédige, le code cherche, vérifie et décide. » Effet : la diapositive 13 n'a plus besoin d'être refaite pour éviter la redite ; l'exemple réel reste une option.
 - **Pour l'oral, pas dans le deck** : mains dans les poches, trop de « on », débit trop rapide et trop de mots.
 
+## Retours de la seconde simulation (16 déc. 2026)
+
+Simon : « je suis confiant pour le jury ». **Positif** : la partie « développeur, pas vibe coder » est bien passée ; diapositives jugées bonnes, improvisation correcte. **Durée** : 11 min 15 sans la vidéo (démo par les captures du deck), avec un débit trop rapide.
+
+- **Débit trop rapide** : il dessert le discours ; ralentir (la marge existe : 11 min 15 pour 15 min).
+- **Regarder le public.**
+- **Trop négatif** : décrire la situation telle qu'elle est, sans jugement de valeur (Benj : ça ne lui vient pas naturellement, à travailler).
+- **Enchaînement** : après la situation actuelle, enchaîner sur « Séance publique est la solution ». Benj : la diapositive 5 reste telle quelle, c'est la façon de la présenter qui change.
+- **Encore du « on ».**
+- **Diapositive 13** : raconter l'exemple, pour dire pourquoi la vérification a été ajoutée.
+- **Questions à réviser** : polymorphisme, encapsulation, héritage ; citer les 10 risques de l'OWASP LLM Top 10 (liste complète, pas forcément dans l'ordre).
+- **Visuel (Benj)** : contraste insuffisant entre certaines cartes et le fond des diapositives.
+
+Benj revoit lui-même des textes des diapositives dans `scripts/build_presentation.js` (16 déc.).
+
+Appliqué le 16 déc. (demandes de Benj) :
+
+- **Cartes** : bordure fine (`C5D3D6`) et ombre des captures sur toutes les cartes (fonction `carte()`), pour les détacher du fond.
+- **Diapositive 5** : le 922 sort de l'écran (juste, mais propre au corpus du projet ; gardé dans les notes « Si question », il parle surtout d'une chronologie sur plusieurs communes). À gauche, la source qui existe : « Délibérations.be », « 2022 », les décisions du conseil en ligne, une source officielle. À droite, trois cartes formulées comme des faits : des dizaines de points par séance (jusqu'à 44, un sujet sur plusieurs séances) ; un langage administratif ; selon le sujet, une autre institution (commune, Communauté, Région : chacune sa source). Transition : « Séance publique fait cette étape ».
+- **Diapositive 4, à venir** : la 3e case de la bande dessinée devient « Nicole trouve Délibérations.be » (un début de réponse, dont la diapositive 5 dit les limites) au lieu de la réponse de Séance publique. Nouvelle image à générer par Benj ; bulles et notes de la case 3 à reprendre ensuite.
+- **Révision OWASP** : carte mentale des 10 risques en 4 étapes (ce qui entre, ce que l'application sait, ce que le modèle fait, ce qui sort), tableau blanc Claude (privé), lien dans la conversation du 16 déc.
+
 ## Déroulé (19 diapositives dont 3 de secours, environ 13 min 50)
 
 | Deck | Diapositive | Partie des consignes | Durée |

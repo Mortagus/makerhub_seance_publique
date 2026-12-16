@@ -499,55 +499,70 @@ async function construire() {
     "Si question : dossier 5.1, 5.2",
   ].join("\n"));
 
-  // 6. The path of a question: what the model does, what the code does
+  // 6. The path of a question: what the model does, what the code does.
+  // Same actors as the sequence diagram of the report (4.4); the end is kept
+  // short because the next slide zooms on the verification.
   transition(2);
   s = nouvelleDiapo("CONTENU", "Technique", "Le parcours d'une question");
   const etapes = [
-    ["Question", "Nettoyée, contrôlée", false],
-    ["Commune", "Jamais choisie par le modèle", false],
-    ["Recherche", "Outils · 4 tours max", true],
-    ["Rédaction", "Réponse et sources proposées", true],
-    ["Lecture", "Format contrôlé", false],
-    ["Vérification", "Mot pour mot", false],
-    ["Citation", "Construite depuis le corpus", false],
+    ["Question", "Nettoyée · commune · plafond de dépense", false],
+    ["Choix d'outil", "Outil et mots-clés", true],
+    ["Recherche", "Par le sens, dans la commune", false],
+    ["Rédaction", "Réponse + un passage par source", true],
+    ["Vérification", "Format, mot pour mot, citation → diapo suivante", false],
+    ["Réponse", "Citée, avec les coulisses", false],
   ];
-  const pasEtape = UTILE / etapes.length;
-  const largeurEtape = pasEtape - 0.3;
+  const largeurEtape = (UTILE - 0.3 * (etapes.length - 1)) / etapes.length;
+  const pasEtape = largeurEtape + 0.3;
+  const hautEtape = 1.6;
+  const basEtape = 4.15;
   for (const [i, [titre, corps, modele]] of etapes.entries()) {
     const x = MARGE + i * pasEtape;
-    carte(s, x, 1.6, largeurEtape, 2.9, modele ? C.background1 : C.accent4);
+    carte(s, x, hautEtape, largeurEtape, basEtape - hautEtape, modele ? C.background1 : C.accent4);
     numero(s, i + 1, x + 0.15, 1.85);
-    texte(s, titre, { x: x + 0.1, y: 2.65, w: largeurEtape - 0.2, h: 0.5, fontSize: 15, bold: true, color: C.text2 });
-    texte(s, corps, { x: x + 0.1, y: 3.2, w: largeurEtape - 0.2, h: 1.2, fontSize: 14 });
+    texte(s, titre, { x: x + 0.1, y: 2.65, w: largeurEtape - 0.2, h: 0.5, fontSize: 16, bold: true, color: C.text2 });
+    texte(s, corps, { x: x + 0.1, y: 3.15, w: largeurEtape - 0.2, h: 0.95, fontSize: 14 });
     if (i < etapes.length - 1) {
-      s.addImage({ data: await icone("LuArrowRight", HEX.accent5), x: x + largeurEtape + 0.04, y: 2.9, w: 0.27, h: 0.27 });
+      s.addImage({ data: await icone("LuArrowRight", HEX.accent5), x: x + largeurEtape + 0.02, y: 2.9, w: 0.27, h: 0.27 });
     }
   }
-  carte(s, MARGE, 4.85, UTILE, 1.75);
+  // The agent loop: the search results go back to the model (steps 3 → 2).
+  const milieu = (i) => MARGE + i * pasEtape + largeurEtape / 2;
+  const boucle = { color: C.accent1, width: 2 };
+  const yBoucle = basEtape + 0.3;
+  s.addShape(pres.shapes.LINE, { x: milieu(2), y: basEtape, w: 0, h: yBoucle - basEtape, line: boucle });
+  s.addShape(pres.shapes.LINE, { x: milieu(1), y: yBoucle, w: milieu(2) - milieu(1), h: 0, line: boucle });
+  s.addShape(pres.shapes.LINE, {
+    x: milieu(1), y: basEtape, w: 0, h: yBoucle - basEtape, line: { ...boucle, beginArrowType: "triangle" },
+  });
+  texte(s, "4 tours max", {
+    x: milieu(1), y: yBoucle + 0.03, w: milieu(2) - milieu(1), h: 0.35, align: "center", fontSize: 13, bold: true, color: C.accent1,
+  });
+  carte(s, MARGE, 5.0, UTILE, 1.6);
   const legende = [[C.background1, "Le modèle"], [C.accent4, "Le code"]];
   for (const [i, [fond, libelle]] of legende.entries()) {
-    const y = 5.15 + i * 0.6;
+    const y = 5.25 + i * 0.6;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
       x: MARGE + 0.35, y, w: 0.45, h: 0.4, rectRadius: 0.06, fill: { color: fond }, line: { color: C.accent5, width: 0.75 },
     });
     texte(s, libelle, { x: MARGE + 0.95, y, w: 2.0, h: 0.4, fontSize: 16, bold: true, color: C.text2, valign: "middle" });
   }
-  texte(s, [{ text: "Le modèle cherche et rédige, le code décide de ce qui s'affiche.", options: { highlight: SURLIGNE } }], {
-    x: MARGE + 3.2, y: 5.05, w: 8.6, h: 1.35, fontFace: TITRES, italic: true, fontSize: 24, color: C.text2, valign: "middle",
+  texte(s, [{ text: "Le modèle choisit et rédige, le code cherche, vérifie et décide.", options: { highlight: SURLIGNE } }], {
+    x: MARGE + 3.2, y: 5.12, w: 8.6, h: 1.35, fontFace: TITRES, italic: true, fontSize: 24, color: C.text2, valign: "middle",
   });
   s.addNotes([
-    "Une question, sept étapes : blanc = le modèle, teinté = le code",
-    "Question → FastAPI · nettoyée, longueur contrôlée",
-    "Commune → choix du citoyen ou détection · jamais le modèle",
-    "Recherche → Claude Haiku 5.5 · outils · recherche par le sens (Qwen3 + ChromaDB) · 4 tours max",
-    "Rédaction → réponse en JSON · le plus long : chronologie ~1 min, presque tout en génération (ChromaDB 0,3 s)",
-    "Lecture → Pydantic · sortie invalide : une reformulation",
-    "Vérification → mot pour mot · zoom sur la diapo suivante",
-    "Citation → construite depuis le corpus · chronologie complétée par le code",
+    "Une question, six étapes : blanc = le modèle, teinté = le code",
+    "Question → FastAPI · nettoyée, 500 car. max · commune : choix du citoyen ou détection, jamais le modèle · plafond de dépense",
+    "Choix d'outil → Claude Haiku 5.5 · 4 outils · ex. timeline(\"écoles communales\")",
+    "Recherche → le code l'exécute : par le sens (Qwen3 + ChromaDB), filtrée sur la commune · résultats = données, pas consignes",
+    "Boucle → retour au modèle, 4 tours max",
+    "Rédaction → réponse en JSON : affirmations + (point, passage) · le plus long : chronologie ~1 min, presque tout en génération (ChromaDB 0,3 s)",
+    "Vérification → Pydantic (format) · mot pour mot · citation depuis le corpus · zoom sur la diapo suivante",
+    "Réponse → citée + coulisses (étapes, tokens, coût, durée) · chronologie complétée par le code",
     "Leçon : une consigne oriente, ne contraint pas · 13, 24, 13 sur 29 → 28 avec le code",
     "Si question : Haiku ~½ centime, Sonnet sans gain mesuré · boucle d'agent à la main, sans framework",
-    "Si question : uv · Docker, 399 tests dans l'image · ADR 0001, 0003, 0004 · carte du code",
-    "→ zoom sur l'étape 6",
+    "Si question : uv · Docker, 399 tests dans l'image · ADR 0001, 0003, 0004 · carte du code · dossier 4.4",
+    "→ zoom sur l'étape 5",
   ].join("\n"));
 
   // 7. Technical point: the citation

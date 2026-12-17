@@ -537,7 +537,7 @@ async function construire() {
   s = nouvelleDiapo("CONTENU", "Technique", "Le parcours d'une question");
   const etapes = [
     ["Question", "Nettoyée · commune · plafond de dépense", false],
-    ["Choix d'outil", "Outil et mots-clés", true],
+    ["Choix d'outil", "Outil et requête", true],
     ["Recherche", "Par le sens (Qwen3, local), dans la commune", false],
     ["Rédaction", "Réponse + un passage par source", true],
     ["Vérification", "Format, mot pour mot, citation depuis le corpus", false],

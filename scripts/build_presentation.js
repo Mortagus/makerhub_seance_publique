@@ -752,7 +752,7 @@ async function construire() {
   s = nouvelleDiapo("CONTENU", "Bilan", "Ce qui m'a fait grandir");
   const softSkills = [
     ["LuUsers", "Leadership", "Playzone · architecture proposée et justifiée · un équipier embarqué"],
-    ["LuMessagesSquare", "Communication", "Playzone · besoins clarifiés avec le BA · client indécis"],
+    ["LuMessagesSquare", "Communication", "Playzone · client indécis · maquettes, bonnes questions · fini 1,5 semaine avant"],
     ["LuScanSearch", "Esprit critique", "Projet · règle du mot entier · juge contrôlé à l'aveugle"],
     ["LuBrain", "Orienté solution", "Projet · le code complète la liste : 13 → 28 sur 29"],
   ];
@@ -761,9 +761,10 @@ async function construire() {
   }
   texte(s, "Soft skills du référentiel Technobel, montrés pendant la formation", { x: MARGE, y: 6.62, w: 8.0, h: 0.3, fontSize: 11, color: C.accent5 });
   s.addNotes([
-    "Toute la formation : deux en équipe (Playzone), deux dans le projet",
+    "Toute la formation : deux en équipe (Playzone, vrai client), deux dans le projet",
     "Leadership → proposer sans imposer · équipier embarqué · déjà mon rôle de coach",
-    "Communication → client indécis · besoins clarifiés avec le BA · client surpris de la vitesse",
+    "Communication → client indécis · équipe : compris ≠ hypothèse · maquettes → ses réactions · bonnes questions",
+    "   besoins clairs tôt → fini 1,5 semaine avant la fin, pas les autres groupes",
     "Côté projet, face à l'IA :",
     "Esprit critique → vraisemblable ≠ exact · vérifier avant de faire confiance",
     "Orienté solution → le modèle oubliait des décisions, malgré la consigne",

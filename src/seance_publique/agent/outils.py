@@ -199,7 +199,7 @@ class Outils:
     ):
         """
         Args:
-            recherche: the hybrid search (`recherche.Recherche`), or a fake one.
+            recherche: the semantic search (`recherche.Recherche`), or a fake one.
             couverture: covered communes and periods, and what is not covered.
             matieres: subjects of each commune (slug), most frequent first.
             orientation: rows of the orientation table.

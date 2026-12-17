@@ -231,7 +231,7 @@ class Agent:
             client: the LLM client (Anthropic adapter, or `FauxClientLLM` in tests).
             corpus: sessions and points; citations are built from it.
             couverture: covered communes and periods.
-            recherche: the hybrid search used by the tools.
+            recherche: the semantic search used by the tools.
             orientation: rows of the orientation table.
             journal: the cost log, which also holds the spending cap.
             tarifs: prices, to compute the cost of each call.

@@ -1,8 +1,17 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026, après-midi (fiches du code, diapo 13, aparté FastAPI non commité ; prochaine action : relire l'aparté FastAPI après `make docker-up`). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026, soir (révision du code par explication, aparté FastAPI commité ; prochaine action : révision théorique, puis jury). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **17 déc. 2026 (soir) : révision du code par explication, veille du jury (ven. 18 déc.).**
+>
+> - **Aparté FastAPI** validé par Benj et commité (`6e5ce94`).
+> - **Fiches du code** : « Si le jury creuse » de l'expansion de requête complété (`d0fc031`) : une table écrite à la main n'est pas le contraire d'un LLM, elle compense le rappel du modèle d'embeddings, et un LLM ne garantit pas qu'une liste est complète. Nouveau champ facultatif `e`, bloc dépliable « En détail », rempli pour `_chronologie_imposee` (`903bc5d`).
+> - **Méthode de révision** : Benj explique une fiche sans la déplier, Claude corrige et relance. Faites : parcours d'une question, boucle de l'agent, chronologie imposée, vérification des citations.
+> - **Confusions corrigées** (à revoir en priorité) : un tour = un appel au modèle ; la reformulation s'adresse à Claude, pas au citoyen (≠ `AideReformuler`) ; au plus **7 appels** par question (4 tours + dernier tour + reformulation + correction **ou** complément, dans `_citee`) ; le refus est décidé par Claude, le code y ajoute le niveau compétent (depuis la table, via `orientation_id`), le message et la couverture ; la vérification compare au texte du corpus en mémoire, pas à ChromaDB, et tolère la typographie seulement ; le citoyen voit l'extrait découpé dans le texte officiel ; 300 caractères = affirmation, 80 mots = passage (rejeté), moins de 5 mots = passage signalé.
+> - **Constat de Benj** : connaissance pratique du code bien plus faible qu'en coaching, où il explique et débogue lui-même ; cause : rôle de validation, volume, Python récent. Remède retenu : l'expliquer à voix haute. Piste pour après le jury, non décidée : sur les modules centraux, Benj écrit ou explique avant de valider. `_citee` est le passage le plus enchevêtré (drapeau `correction_faite`, deux chemins exclusifs, récursion) : candidat de refactorisation, à noter dans `Pistes_amelioration.md` après le jury.
+> - **Reste avant le jury** : révision théorique (`revision_jury.html`) ce soir jusqu'à 20 h 45 ; chrono complet (cible : sous 15 min) ; recopier le deck régénéré sur le support de présentation ; `git push` par Benj.
 
 > **17 déc. 2026 (après-midi) : fiches de révision du code créées et relues par Benj ; Benj quitte le centre plus tôt, veille du jury (ven. 18 déc.).**
 >

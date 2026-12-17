@@ -1,8 +1,17 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026 (vidéo vérifiée, notes du présentateur refaites). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026 au soir (deck raccourci après les répétitions). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **17 déc. 2026 (soir) : répétitions chronométrées faites par Benj, deck raccourci ; veille du jury (ven. 18 déc.).**
+>
+> - **Minutage** : 13 min en partant de la diapo 12, donc trop long ; après la coupe ci-dessous, très légèrement au-dessus de 15 min sur le déroulé complet, avec un blocage sur la carte Communication. Nouveau chrono après la réécriture de cette carte : pas encore mesuré.
+> - **Diapo 13** (`df71072`) : les deux modèles nommés, Claude (légende « Le modèle (Claude) ») et Qwen3 (recherche « Par le sens (Qwen3, local) »). Question de Benj : la recherche utilise aussi un modèle. Réponse retenue : Qwen3 est un modèle d'embeddings, déterministe, qui ne rédige rien (au pire il classe mal, il n'invente pas) ; le seul modèle qui écrit est Claude, vérifié par le code. La vérification est dite à l'oral (notes de l'étape 5), et la transition « Ce processus est le résultat d'une bonne méthode de travail » mène directement à la 15.
+> - **Diapo 14 masquée, pas supprimée** (décision de Benj : la retirer ; la masquer plutôt que la supprimer est le choix de Claude, que Benj n'a pas contesté) : secours si le jury creuse la vérification (taper 14 puis Entrée). L'exemple « approuve » trouvé dans « désapprouve » se raconte en une ligne sur la 15. Déroulé estimé à environ 12 min 05 (`Presentation_jury.md`, « Répétition du 17 déc. »). Point d'attention : le point technique demandé est porté par la 13 (étape 5) et la 15.
+> - **Diapo 19, Communication** (`c29714c`) : racontée comme une histoire à partir des précisions de Benj : client indécis ; dans l'équipe, séparer le compris de l'hypothèse ; maquettes pour recueillir ses réactions ; les bonnes questions ; résultat : implémentation terminée 1,5 semaine avant la fin des 5 semaines, contrairement aux autres groupes. « Client surpris de la vitesse » est retiré. L'expérience technique, autre cause de l'avance, est gardée pour les questions.
+> - **Reste avant le jury** : un nouveau chrono complet (cible : sous 15 min) ; révision des questions théoriques.
+> - **Prochaine action** : créer un artefact de révision des questions théoriques du jury à partir de la liste des compétences du Masterbadge (`docs/Grille_competences_Masterbadge.md`, 37 objectifs obligatoires, niveaux de Bloom, colonne « Oral »).
 
 > **17 déc. 2026 : vidéo vérifiée, notes du présentateur refaites et validées par Benj (« pour le moment ») ; Benj teste le deck dans une salle.**
 >

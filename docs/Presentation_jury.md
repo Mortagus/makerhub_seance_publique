@@ -74,7 +74,15 @@ Constat de Benj en relisant les notes dans le mode Notes de LibreOffice : illisi
 - **Diapositive 19** : sans chiffres ; « Orienté solution » racontée comme un changement d'approche (le code complète la liste) plutôt qu'une insistance sur la consigne.
 - **Vidéo (diapositive 8)** : notes calées sur les temps des quatre séquences réelles.
 
-## Déroulé (20 diapositives dont 3 de secours masquées, environ 13 min 50)
+## Répétition du 17 déc. 2026 : minutage
+
+Constat de Benj : 13 minutes en partant de la diapositive 12, trop long. Décidé par Benj :
+
+- **Diapositive 13** : les deux modèles nommés (légende « Le modèle (Claude) », recherche « Par le sens (Qwen3, local) ») ; Qwen3 est un modèle d'embeddings, déterministe, qui ne rédige rien (notes). La vérification n'est plus détaillée à l'écran : la carte 5 dit « Format, mot pour mot, citation depuis le corpus », les notes en donnent l'essentiel, la transition mène directement à la diapositive 15.
+- **Diapositive 14 masquée** (pas supprimée, choix de Claude, à confirmer par Benj) : secours si le jury creuse la vérification. L'exemple « approuve » dans « désapprouve » se raconte en une ligne sur la diapositive 15.
+- **Point d'attention** : la consigne demande « un point technique » ; il est désormais porté par la diapositive 13 (le parcours et la vérification) et la 15 (la méthode).
+
+## Déroulé (20 diapositives dont 4 de secours masquées, environ 12 min 05)
 
 | Deck | Diapositive | Partie des consignes | Durée |
 |---|---|---|---|
@@ -88,8 +96,8 @@ Constat de Benj en relisant les notes dans le mode Notes de LibreOffice : illisi
 | 8 | La solution, en démo : la vidéo (2 min 21 : chronologie, réponse courte sur le coût des travaux, tentative d'injection, refus sur le transport scolaire ; questions du menu Démo), muette, commentée en direct ; elle démarre à l'arrivée sur la diapositive ; le refus ne reste qu'environ 5 s à l'écran, le commenter dès « recherches… » | Solution apportée | 2:25 |
 | 9 à 11 | La solution, en captures (chronologie, Vérifier, orientation) : diapositives masquées, secours de la vidéo (taper 9 puis Entrée) | Solution apportée | (0:00) |
 | 12 | *Transition : Sous le capot* | | 0:05 |
-| 13 | Le parcours d'une question (schéma en six étapes aligné sur le dossier 4.4 : le modèle en blanc pour le choix d'outil et la rédaction, le code en bleu, boucle de 4 tours au plus ; vérification résumée, détaillée en 14 ; technologies dites à l'oral) | Utilisation de l'IA, technique | 1:15 |
-| 14 | Point technique : la citation construite et vérifiée par le code | Point technique | 2:00 |
+| 13 | Le parcours d'une question (schéma en six étapes aligné sur le dossier 4.4 : le modèle en blanc pour le choix d'outil et la rédaction, le code en bleu, boucle de 4 tours au plus ; vérification dite à l'oral, sans zoom depuis le 17 déc. : passage introuvable retiré, citation construite par le code ; technologies dites à l'oral) | Utilisation de l'IA, point technique | 1:30 |
+| 14 | Point technique : la citation construite et vérifiée par le code : diapositive masquée depuis le 17 déc. (minutage), secours pour les questions sur la vérification (taper 14 puis Entrée) | Point technique | (0:00) |
 | 15 | Avec l'IA, rester ingénieur logiciel | Point technique (dev, pas vibe coder) | 1:00 |
 | 16 | Tester une IA qui ne répond jamais deux fois pareil | Autre élément pertinent (évaluation) | 1:15 |
 | 17 | *Transition : Bilan* | | 0:05 |
@@ -269,7 +277,7 @@ make deck
 
 > Mis à jour le 16 déc. 2026 au soir : deck terminé (vidéo intégrée, bande dessinée refaite, retours de la seconde simulation appliqués). Conditions d'OpenAI et variante du pictogramme UQAC vérifiées par Benj le 16 déc.
 
-- **Benj, jeu. 17** : test du deck en salle (notes refaites, fin de la vidéo à regarder) ; répétitions chronométrées (cible : 13 à 14 min en parlant lentement ; points de la simulation : débit, regard, « on », décrire sans juger, enchaînement « Séance publique fait cette étape », exemple de la diapositive 14) ; tester le deck sur la machine et le logiciel de la présentation (vidéo, saut vers les diapositives masquées).
+- **Benj, jeu. 17** : test du deck en salle (notes refaites, fin de la vidéo à regarder) ; répétitions chronométrées (cible : 13 à 14 min en parlant lentement ; points de la simulation : débit, regard, « on », décrire sans juger, enchaînement « Séance publique fait cette étape », exemple « désapprouve », raconté sur la diapositive 15 depuis le 17 déc.) ; tester le deck sur la machine et le logiciel de la présentation (vidéo, saut vers les diapositives masquées).
 - **Préparation aux questions** (Claude joue le jury, sans souffler) : polymorphisme, encapsulation, héritage, illustrés par le code du projet ; les 10 risques OWASP LLM (carte mentale) ; les modules critiques (vérification mot pour mot, boucle de l'agent, détection de la commune, chronologie complétée par le code).
 - **Le jour J** : IDE ouvert sur le dépôt (à la main) ; `make demo-tunnel` lancé avant, une seule fois (application, tunnel, page du QR code et `/carte_du_code.html` ouverts dans le navigateur Windows depuis le 17 déc.) ; terminal ouvert, portable sans mise en veille, réseau de la salle testé.
 - **Facultatif** : une version de la vidéo pour le dépôt (Benj ; pas celle du deck) ; les diapositives de réserve.

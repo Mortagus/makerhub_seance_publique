@@ -538,9 +538,9 @@ async function construire() {
   const etapes = [
     ["Question", "Nettoyée · commune · plafond de dépense", false],
     ["Choix d'outil", "Outil et mots-clés", true],
-    ["Recherche", "Par le sens, dans la commune", false],
+    ["Recherche", "Par le sens (Qwen3, local), dans la commune", false],
     ["Rédaction", "Réponse + un passage par source", true],
-    ["Vérification", "Format, mot pour mot, citation → diapo suivante", false],
+    ["Vérification", "Format, mot pour mot, citation depuis le corpus", false],
     ["Réponse", "Citée, avec les coulisses", false],
   ];
   const largeurEtape = (UTILE - 0.3 * (etapes.length - 1)) / etapes.length;
@@ -570,13 +570,13 @@ async function construire() {
     x: milieu(1), y: yBoucle + 0.03, w: milieu(2) - milieu(1), h: 0.35, align: "center", fontSize: 13, bold: true, color: C.accent1,
   });
   carte(s, MARGE, 5.0, UTILE, 1.6);
-  const legende = [[C.background1, "Le modèle"], [C.accent4, "Le code"]];
+  const legende = [[C.background1, "Le modèle (Claude)"], [C.accent4, "Le code"]];
   for (const [i, [fond, libelle]] of legende.entries()) {
     const y = 5.25 + i * 0.6;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
       x: MARGE + 0.35, y, w: 0.45, h: 0.4, rectRadius: 0.06, fill: { color: fond }, line: { color: C.accent5, width: 0.75 },
     });
-    texte(s, libelle, { x: MARGE + 0.95, y, w: 2.0, h: 0.4, fontSize: 16, bold: true, color: C.text2, valign: "middle" });
+    texte(s, libelle, { x: MARGE + 0.95, y, w: 2.2, h: 0.4, fontSize: 16, bold: true, color: C.text2, valign: "middle" });
   }
   texte(s, [{ text: "Le modèle choisit et rédige, le code cherche, vérifie et décide.", options: { highlight: SURLIGNE } }], {
     x: MARGE + 3.2, y: 5.12, w: 8.6, h: 1.35, fontFace: TITRES, italic: true, fontSize: 24, color: C.text2, valign: "middle",
@@ -585,14 +585,18 @@ async function construire() {
     "1 Question → FastAPI · commune : le citoyen ou le code, jamais le modèle",
     "2 Choix d'outil → Claude Haiku 5.5 · 4 outils · ex. timeline(« écoles »)",
     "3 Recherche → le code : Qwen3 + ChromaDB, en local · retour au modèle, 4 tours max",
+    "Qwen3 = modèle d'embeddings : transforme en vecteurs, ne rédige rien, déterministe → pire cas : mal classer, pas inventer",
     "4 Rédaction → affirmations + (point, passage) · le plus long : ~1 min",
-    "5 Vérification → format, mot pour mot, citation depuis le corpus",
+    "5 Vérification → passage introuvable mot pour mot → retiré · citation construite par le code · rien d'inventé, même par injection",
     "6 Réponse → citée + coulisses · chronologie complétée par le code : 28 sur 29",
-    "→ « Zoom sur l'étape de vérification. »",
+    "→ « Ce processus est le résultat d'une bonne méthode de travail. »",
   ].join("\n"));
 
-  // 7. Technical point: the citation
+  // 7. Technical point: the citation. Hidden since the rehearsal of 17 Dec.
+  // 2026 (timing): the verification is told on the question path slide, this
+  // slide stays as a backup for the questions.
   s = nouvelleDiapo("CONTENU", "Technique", "Le modèle ne fabrique jamais une source");
+  s.hidden = true; // backup for the questions on the verification
   const pas = [
     ["Le modèle désigne", "Un point, un passage"],
     ["Le code cherche", "Mot pour mot"],
@@ -658,7 +662,7 @@ async function construire() {
     "Droite : passer à « je sais pourquoi il marche »",
     "Avant → cadrer : Nicole, décisions écrites",
     "Avant → sécuriser dès la conception : le code fait la source",
-    "Pendant → étapes relues · un test a trouvé « désapprouve »",
+    "Pendant → étapes relues · un test : « approuve » trouvé dans « désapprouve » → mot entier",
     "Après → mesurer : la diapo suivante",
     "→ « Mesurer, justement : comment tester une IA qui ne répond jamais deux fois pareil ? »",
   ].join("\n"));

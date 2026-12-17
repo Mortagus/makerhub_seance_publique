@@ -1,8 +1,17 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026 au soir (deck raccourci après les répétitions). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026 (fiches de révision théorique ; prochaine action : fiches de révision du code). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **17 déc. 2026 (journée) : fiches de révision théorique créées ; Benj révise avec, veille du jury (ven. 18 déc.).**
+>
+> - **Fiches de révision** (`5032652`) : `docs/presentation/revision_jury.html`, page autonome (ouvrir dans le navigateur), 39 fiches question → réponse en mots-clés → « Dans Séance publique » → « Si le jury creuse » ; thèmes de la grille du Masterbadge plus POO (encapsulation, héritage, polymorphisme) ; marques « su / à revoir » en localStorage. Benj : « cet outil est top », à garder dans le dépôt pour montrer cet usage des LLM. Artefact claude.ai supprimé à sa demande (seule la copie du dépôt existe, pour ne pas l'oublier).
+> - **Ajout validé** sur la fiche « appel d'outils » : qui arrête la boucle (`Agent._boucle`) : le modèle quand il répond sans outil ; le code borne (4 tours d'outils, puis un appel outils interdits, au plus 5 appels + 1 reformulation ; plafond de dépense). Phrase : « Le modèle décide quand il a assez cherché ; le code décide jusqu'où il a le droit de chercher. »
+> - **À relire par Benj** : la théorie générale (LLM, MCP, AI Act, RGPD, marché) est écrite de mémoire par Claude ; la liste OWASP suit la numérotation 2026 du dossier 4.5, non recoupée avec la source officielle ; aucun « choix de température documenté » trouvé (la grille en annonce un) : le code ne fixe pas la température, seulement `EFFORT = "low"` (`agent/client_anthropic.py`).
+> - **Non fait, proposé** : une ligne dans `README.md` pointant vers la page.
+> - **Reste avant le jury** : un chrono complet (cible : sous 15 min) ; révision théorique (fiches) et du code.
+> - **Prochaine action** : créer un outil de révision du code, sur le même modèle que `revision_jury.html` (fiches, page autonome dans `docs/presentation/`) : principales fonctionnalités du code, et surtout les parties déjà citées dans les fiches théoriques (`Agent._boucle` et `_appeler`, `ClientLLM`/`ClientAnthropic`/`FauxClientLLM`, `_ModeleLLM` et l'union `ReponseLLM`, `verification.py`, recherche et expansion, chronologie complétée par le code, choix de la commune, `mcp_server.py`, journal des coûts et plafond) ; demande de Benj du 17 déc.
 
 > **17 déc. 2026 (soir) : répétitions chronométrées faites par Benj, deck raccourci ; veille du jury (ven. 18 déc.).**
 >

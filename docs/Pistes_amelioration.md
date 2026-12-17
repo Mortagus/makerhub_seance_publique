@@ -37,3 +37,18 @@ Repris des notes de séance (`Reprise.md`), pour les avoir au même endroit :
 - **Interface** : la colonne Présentation s'est rouverte pendant un parcours scripté le 11 déc. (cause non cherchée).
 - **Mobile** : ouverte depuis l'aperçu d'un lecteur de QR code, la page n'a pas chargé `app.js` (pistes : une ligne « ouvrez dans le navigateur » sous le QR code, un `<noscript>`) ; à 360 px, le compteur « 0 / 500 » passe sur deux lignes ; panneau Présentation, tiroir, Vérifier et refus pas encore testés sur mobile.
 - **Interface** : mode sombre du design system non fait.
+
+## 4. RGPD : obligations non traitées en V0
+
+**Constat (17 déc. 2026, en révisant la fiche AI Act et RGPD de `docs/presentation/revision_jury.html`).** Le dossier (3.5) traite la base légale (intérêt légitime), la finalité compatible (art. L3221-8), la minimisation, l'information avant envoi et la sécurité. Il ne dit rien des points suivants (vérifié par recherche dans `Dossier_projet.md` et `Presentation_jury.md`) :
+
+- **les rôles** : le développeur est responsable du traitement, Anthropic est son sous-traitant ; aucun contrat de sous-traitance n'est cité ;
+- **le transfert hors UE** : il est mentionné (questions et passages envoyés à un fournisseur américain), mais pas son mécanisme juridique (cadre de protection des données UE–États-Unis ou clauses contractuelles types : **non vérifié**) ;
+- **les droits des personnes**, en particulier le droit d'opposition, que l'intérêt légitime ouvre : rien ne permet à une personne nommée dans un PV de le faire valoir ;
+- **l'information des personnes nommées dans les PV** : les données ne sont pas collectées auprès d'elles ; l'exception pour effort disproportionné pourrait s'appliquer (**hypothèse**, à faire confirmer) ;
+- **la durée de conservation** du corpus local et de l'index ;
+- **l'analyse d'impact** : l'effet d'agrégation est le genre de risque qui la justifierait avant une vraie mise en ligne.
+
+Ces points viennent de la connaissance de Claude, pas d'une source consultée ; ils restent à valider par un juriste, comme le reste de l'analyse.
+
+**Pistes.** Avant toute mise en ligne publique : faire relire l'analyse par un juriste ; documenter les rôles et le mécanisme de transfert à partir des conditions d'Anthropic ; fixer une durée de conservation et une resynchronisation du corpus (qui reprendrait aussi les masquages faits après coup par les communes, `Cadrage_V0.md` §6) ; prévoir une adresse de contact pour l'opposition et l'effacement ; mener l'analyse d'impact.

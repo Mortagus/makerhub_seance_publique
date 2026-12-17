@@ -1,16 +1,19 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026 (fiches de révision du code ; prochaine action : révision par Benj). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026, après-midi (fiches du code, diapo 13, aparté FastAPI non commité ; prochaine action : relire l'aparté FastAPI après `make docker-up`). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
 
-> **17 déc. 2026 (après-midi) : fiches de révision du code créées et relues par Benj ; veille du jury (ven. 18 déc.).**
+> **17 déc. 2026 (après-midi) : fiches de révision du code créées et relues par Benj ; Benj quitte le centre plus tôt, veille du jury (ven. 18 déc.).**
 >
-> - **Fiches du code** : `docs/presentation/revision_code.html`, même modèle que `revision_jury.html` (page autonome, marques en localStorage séparées) ; 31 fiches, 10 thèmes : vue d'ensemble, boucle de l'agent (`_boucle`, `_appeler`, `_Echange`, erreurs, `_lire`), client LLM (`ClientLLM`, `ClientAnthropic`, `format_api`, `FauxClientLLM`), modèles de réponse (`_ModeleLLM`, `ReponseLLM`, héritage, `match`), vérification (`trouver_extrait`, `_verifier`, correction, fuite du prompt), recherche (index, `rechercher`, expansion, outils, `timeline`), chronologie complétée et commune, nettoyage de la question, MCP et API, coûts, idiomes Python. Chaque fiche : « Où » (fichier et fonction), ce que fait le code, détails à citer, « Si le jury creuse ».
-> - **Docstrings corrigées** : `agent/agent.py` et `agent/outils.py` disaient « hybrid search » ; la recherche est sémantique seule. Constat retiré de `carte_du_code.html`.
+> - **Fiches du code** (`5c05b71`) : `docs/presentation/revision_code.html`, même modèle que `revision_jury.html` (page autonome, marques en localStorage séparées) ; 31 fiches, 10 thèmes : vue d'ensemble, boucle de l'agent (`_boucle`, `_appeler`, `_Echange`, erreurs, `_lire`), client LLM (`ClientLLM`, `ClientAnthropic`, `format_api`, `FauxClientLLM`), modèles de réponse (`_ModeleLLM`, `ReponseLLM`, héritage, `match`), vérification (`trouver_extrait`, `_verifier`, correction, fuite du prompt), recherche (index, `rechercher`, expansion, outils, `timeline`), chronologie complétée et commune, nettoyage de la question, MCP et API, coûts, idiomes Python. Chaque fiche : « Où » (fichier et fonction), ce que fait le code, détails à citer, « Si le jury creuse ».
+> - **Docstrings corrigées** (`1ee8151`) : `agent/agent.py` et `agent/outils.py` disaient « hybrid search » ; la recherche est sémantique seule. Constat retiré de `carte_du_code.html`.
 > - **Chiffre vérifié** : 399 tests (280 fonctions, certaines paramétrées), 15 s, `make check` vert.
-> - **Reste avant le jury** : un chrono complet (cible : sous 15 min) ; révision avec les deux pages de fiches.
-> - **Prochaine action** : révision par Benj ; retour du jury après le ven. 18 déc.
+> - **Diapo 13** (`3d5e9d3`, validé par Benj) : étape 2 « Outil et mots-clés » devenue « Outil et requête » (pouvait se lire comme une recherche par mots-clés) ; deck régénéré, **à recopier** sur la machine ou la clé de la présentation s'il y était déjà. Aucune autre mention d'hybride dans le deck ; celles du dossier et des fiches sont justes (hybride comparé puis écarté).
+> - **Non commité, à relire par Benj** : `src/seance_publique/api/static/carte_du_code.html`, nouvelle section « En aparté : FastAPI, de la requête à l'agent » (`#fastapi`, entre les schémas 2 et 3) : démarrage (`servir` → `creer_app` → `lifespan` → `construire_services`), puis à chaque question (middleware, validation Pydantic, `Depends(requete_controlee)`, route en thread, thread `travailler`, file, générateur SSE) ; en orange, ce que FastAPI fait sans appel visible. Demandée par Benj, qui ne parvenait pas à suivre le chemin d'exécution dans `api/app.py`. Invisible dans le conteneur actuel : `src/` est copié dans l'image, il faut `make docker-up` (reconstruit l'image).
+> - **Repères donnés à l'oral (non écrits ailleurs)** : la difficulté à suivre FastAPI ou Laravel vient de l'inversion de contrôle et du manque de modèle mental du framework (Symfony : 10 ans de pratique et commandes `debug:*`), pas des décorateurs en soi ; méthode : points d'arrêt dans `requete_controlee` et `Agent.repondre`, `app.routes` comme `debug:router`.
+> - **Reste avant le jury** : un chrono complet (cible : sous 15 min) ; révision avec les deux pages de fiches ; `git push` par Benj.
+> - **Prochaine action** : à la maison, `make docker-up`, relire la section FastAPI de la carte du code (menu « FastAPI en aparté »), la commiter si elle convient, puis pousser ; ensuite chrono et révision.
 
 > **17 déc. 2026 (journée) : fiches de révision théorique créées ; Benj révise avec, veille du jury (ven. 18 déc.).**
 >

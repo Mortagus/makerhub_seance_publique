@@ -38,7 +38,7 @@ Repris des notes de séance (`Reprise.md`), pour les avoir au même endroit :
 - **Mobile** : ouverte depuis l'aperçu d'un lecteur de QR code, la page n'a pas chargé `app.js` (pistes : une ligne « ouvrez dans le navigateur » sous le QR code, un `<noscript>`) ; à 360 px, le compteur « 0 / 500 » passe sur deux lignes ; panneau Présentation, tiroir, Vérifier et refus pas encore testés sur mobile.
 - **Interface** : mode sombre du design system non fait.
 
-## 4. RGPD : obligations non traitées en V0
+## 4. RGPD et AI Act : obligations non traitées en V0
 
 **Constat (17 déc. 2026, en révisant la fiche AI Act et RGPD de `docs/presentation/revision_jury.html`).** Le dossier (3.5) traite la base légale (intérêt légitime), la finalité compatible (art. L3221-8), la minimisation, l'information avant envoi et la sécurité. Il ne dit rien des points suivants (vérifié par recherche dans `Dossier_projet.md` et `Presentation_jury.md`) :
 
@@ -49,6 +49,8 @@ Repris des notes de séance (`Reprise.md`), pour les avoir au même endroit :
 - **la durée de conservation** du corpus local et de l'index ;
 - **l'analyse d'impact** : l'effet d'agrégation est le genre de risque qui la justifierait avant une vraie mise en ligne.
 
-Ces points viennent de la connaissance de Claude, pas d'une source consultée ; ils restent à valider par un juriste, comme le reste de l'analyse.
+Côté **AI Act** (recherche du 17 déc. 2026 dans les pages de la Commission : FAQ sur l'article 50, calendrier et annexe III de l'AI Act Service Desk) : l'article 50 s'applique depuis le 2 août 2026, non reporté par l'omnibus, et l'obligation d'informer (50.1) revient bien au fournisseur du système ; la mention sous le champ de question y répond. **Question ouverte** : l'article 50.2 impose aux fournisseurs de systèmes qui génèrent du texte de le marquer dans un format lisible par une machine. Aucune source consultée ne dit si un chatbot construit sur l'API d'un modèle tiers porte lui-même cette obligation ou si le marquage du fournisseur du modèle suffit ; les lignes directrices et le code de bonnes pratiques de la Commission sur la transparence restent à lire.
 
-**Pistes.** Avant toute mise en ligne publique : faire relire l'analyse par un juriste ; documenter les rôles et le mécanisme de transfert à partir des conditions d'Anthropic ; fixer une durée de conservation et une resynchronisation du corpus (qui reprendrait aussi les masquages faits après coup par les communes, `Cadrage_V0.md` §6) ; prévoir une adresse de contact pour l'opposition et l'effacement ; mener l'analyse d'impact.
+Les points RGPD viennent de la connaissance de Claude, pas d'une source consultée ; ils restent à valider par un juriste, comme le reste de l'analyse.
+
+**Pistes.** Avant toute mise en ligne publique : faire relire l'analyse par un juriste ; documenter les rôles et le mécanisme de transfert à partir des conditions d'Anthropic ; fixer une durée de conservation et une resynchronisation du corpus (qui reprendrait aussi les masquages faits après coup par les communes, `Cadrage_V0.md` §6) ; prévoir une adresse de contact pour l'opposition et l'effacement ; mener l'analyse d'impact ; trancher l'article 50.2 à la lecture des lignes directrices.

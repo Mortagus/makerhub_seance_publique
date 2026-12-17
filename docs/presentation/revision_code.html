@@ -46,6 +46,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:
 .answer ul{margin:0;padding-left:1.2em}
 .answer li{margin:3px 0}
 .answer .proj li::marker{color:var(--walnut)}
+.detail{margin-top:14px}.detail summary{cursor:pointer;font-weight:700;color:var(--soft)}.detail p,.detail ol{margin:8px 0}.detail li{margin:4px 0}
 .trap{background:light-dark(#fdf0e6,#2b2620);border-left:4px solid var(--copper);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:14px}
 mark{background:var(--copper);color:var(--petrol);padding:0 3px;border-radius:3px}
 code{font-size:.92em;background:light-dark(#efe9e0,#1f3a3e);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
@@ -213,6 +214,16 @@ p:["Les points marqués remontent dans <code>points_marques</code> → <code>ech
 q:"Comment le code complète-t-il une chronologie ?",
 a:["Les entrées du modèle sont vérifiées comme d’habitude ; une seule entrée par point","Point marqué sans entrée vérifiée → <b>un</b> appel de complément qui les liste (avec les problèmes des entrées retirées)","Entrée de complément pour un point non demandé → retirée","Encore manquant → entrée construite par le code : intitulé officiel + passage officiel, sans résumé (<code>redigee=False</code>)"],
 p:["ADR 0004 : liste de la chronologie complétée par le code","Le modèle oubliait des points sur « récemment » : la complétude ne dépend plus de lui","Panne ou plafond pendant le complément : pas d’erreur, le filet de secours construit les entrées","<code>extrait_de_secours</code> : le fragment trouvé, coupé à 80 mots et revérifié, sinon le début du point"],
+e:"<p><b>Le problème (ADR 0004).</b> La recherche ramenait les 29 décisions « écoles », mais la chronologie rédigée par Claude n’en citait que 13 à 24, différent à chaque exécution. Une consigne stricte (« garde tout point marqué ») : 16 à 28. Un prompt oriente, il ne contraint pas : la liste doit être tenue par le code.</p>\
+<p><b>D’où vient la liste.</b> Sujet qui active une famille → <code>timeline</code> marque <code>on_topic</code> les points dont l’intitulé relève de la famille ; l’agent les garde dans <code>ech.marques</code> (<code>point_id</code> → meilleur fragment).</p>\
+<p><b>Quand.</b> Appelée par <code>_citee</code> si : réponse = chronologie, points marqués, pas déjà dans une correction. Sinon : chemin habituel (vérification, appel correctif).</p>\
+<p><b>Le filet à trois étages</b> (chaque point marqué finit avec une entrée) :</p><ol>\
+<li><b>Entrées de Claude</b> : <code>_verifier</code> ; <code>_ajouter_entrees</code> range celles qui passent, une par point. <code>manquants</code> = points marqués sans entrée vérifiée.</li>\
+<li><b>Un seul appel de complément</b> (<code>_complement</code>) : les points manquants (alias courts) + les problèmes relevés. Seuls les points demandés sont gardés, revérifiés (<code>essai=2</code>). Remplace l’appel correctif : jamais plus d’un appel en plus.</li>\
+<li><b>Secours sans LLM</b> (<code>_entree_secours</code>) : intitulé officiel + passage officiel revérifié, <code>redigee=False</code>, « sans résumé » à l’écran ; <code>EtapeSecours</code> dans les coulisses.</li></ol>\
+<p>Puis <code>_chronologie</code> trie du plus récent au plus ancien.</p>\
+<p><b>Subtilités.</b> <code>demandes</code> = manquants + points choisis par Claude mais retirés à la vérification (seconde chance). Entrées hors liste conservées : la liste est un minimum, pas un maximum. Panne ou plafond pendant le complément → <code>None</code>, on passe au secours. Point marqué à tort (« École des Jeunes ») imposé comme les autres : prix de la garantie.</p>\
+<p><b>En une phrase.</b> « Pour un sujet connu, la liste est tenue par le code : Claude rédige les résumés, un appel de complément rattrape ses oublis, ce qui manque encore est affiché tel quel depuis le texte officiel. 27 à 28 sur 29 à chaque exécution, au lieu de 13 à 24. »</p>",
 x:"Le modèle rédige ; la liste, c’est le code. La vidéo montre 15 points pour « récemment »."},
 {t:"Chronologie et commune",o:"agent/commune.py, agent/agent.py — _repondre",
 q:"Comment la commune de la question est-elle choisie ?",
@@ -279,7 +290,7 @@ function drawCard() {
   const c = C[v[state.pos]], m = marks[id(c)];
   $("card").innerHTML = `<div class="meta"><span class="tag">${c.t}</span><span class="tag">${state.pos + 1} / ${v.length}</span>${m ? `<span class="tag">${m === "k" ? "Su" : "À revoir"}</span>` : ""}</div>
 <h2>${c.q}</h2><p class="obj">Où : <code>${c.o}</code></p>
-${state.open ? `<div class="answer"><h3>Ce que fait le code</h3><ul>${c.a.map(l => `<li>${l}</li>`).join("")}</ul>${c.p ? `<h3>Détails à citer</h3><ul class="proj">${c.p.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}${c.x ? `<div class="trap"><b>Si le jury creuse</b> : ${c.x}</div>` : ""}</div>
+${state.open ? `<div class="answer"><h3>Ce que fait le code</h3><ul>${c.a.map(l => `<li>${l}</li>`).join("")}</ul>${c.p ? `<h3>Détails à citer</h3><ul class="proj">${c.p.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}${c.e ? `<details class="detail"><summary>En détail</summary>${c.e}</details>` : ""}${c.x ? `<div class="trap"><b>Si le jury creuse</b> : ${c.x}</div>` : ""}</div>
 <div class="nav"><button class="know" type="button" data-m="k">Je savais (1)</button><button class="again" type="button" data-m="r">À revoir (2)</button><span class="sp"></span><button type="button" data-go="-1">Précédente</button><button type="button" data-go="1">Suivante</button></div>`
   : `<button id="reveal" type="button">Voir la réponse (Espace)</button><div class="nav"><span class="sp"></span><button type="button" data-go="-1">Précédente</button><button type="button" data-go="1">Suivante</button></div>`}
 <p class="keys">Réponds d’abord à voix haute, en mots-clés, puis dévoile.</p>`;

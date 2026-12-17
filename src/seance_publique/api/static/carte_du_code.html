@@ -12,7 +12,7 @@
 <a class="retour" href="/">← Retour à Séance publique</a>
 <h1>Carte du code de Séance publique</h1>
 <p>Le paquet <code>src/seance_publique/</code> : 36 fichiers, environ 7 200 lignes. Les dépendances descendent : des adaptateurs minces (CLI, API, MCP, évaluation) vers un agent profond, puis vers des modules de domaine purs et le corpus en mémoire. Relevé sur le commit <code>9dc8812</code> (10 déc. 2026), à partir des imports réels.</p>
-<nav class="links scroll"><a href="#couches">Couches</a><a href="#question">Parcours d'une question</a><a href="#donnees">Chaîne de données</a><a href="#coutures">Coutures de test</a><a href="#modules">Tous les modules</a><a href="#revue">Repères de revue</a></nav>
+<nav class="links scroll"><a href="#couches">Couches</a><a href="#question">Parcours d'une question</a><a href="#fastapi">FastAPI en aparté</a><a href="#donnees">Chaîne de données</a><a href="#coutures">Coutures de test</a><a href="#modules">Tous les modules</a><a href="#revue">Repères de revue</a></nav>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -133,6 +133,50 @@
 <p><strong>Deux formes de réponse.</strong> <code>reponses.py</code> sépare la couche LLM (<code>ReponseLLM</code> : sources = <code>{point_id, passage}</code>, ce que le modèle propose) et la couche API (<code>ReponseAPI</code> : <code>Citation</code> construites par le code à partir du corpus). Le LLM ne fabrique jamais une citation affichée : c'est le cœur de l'ADR 0002.</p>
 <p><strong>Où regarder dans <code>agent.py</code>.</strong> Étapes 1 à 3 : <code>repondre</code>, <code>_repondre</code>, <code>_controler</code>. Étape 4 : <code>_boucle</code>, <code>_appeler</code>, <code>_executer</code>. Étapes 5 à 7 : <code>_traiter</code>, <code>_verifier</code>, <code>_citee</code>, <code>_chronologie_imposee</code>, <code>_complement</code>, <code>_entree_secours</code>. Étape 8 : <code>_journaliser</code>.</p>
 <p><strong>Erreurs.</strong> En interne, une <code>_Interruption(code)</code> arrête le travail ; <code>repondre</code> la transforme en <code>ErreurAgent(code, trace)</code>, que l'API traduit en code HTTP via <code>CODES_HTTP</code> et en message de <code>MESSAGES_ERREUR</code>.</p>
+</div>
+</section>
+
+<section class="panel" id="fastapi">
+<h2>En aparté : FastAPI, de la requête à l'agent</h2>
+<p class="lead">Ce qui se passe avant le schéma 2, et que <code>api/app.py</code> ne montre pas quand on le lit de haut en bas. Deux moments : au démarrage, une seule fois ; puis à chaque question. En couleur, ce que FastAPI fait seul, sans aucun appel visible dans notre code. Ajouté le 17 déc. 2026.</p>
+<figure>
+<svg viewBox="0 0 1110 600" role="img" aria-label="Au démarrage : servir, creer_app qui enregistre, FastAPI qui appelle lifespan, construire_services. À chaque question : validation Pydantic, dépendance requete_controlee, route lancée dans un thread, thread travailler qui appelle l'agent, file d'événements, générateur qui renvoie le flux SSE au navigateur.">
+<defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text class="k" x="20" y="24">Au démarrage, une seule fois</text>
+<rect class="b" x="20" y="40" width="240" height="96" rx="6"/><text class="k" x="36" y="64">cli.py : servir</text><text class="s" x="36" y="86">uvicorn.run(creer_app(charger))</text><text class="s" x="36" y="104">le point d'entrée,</text><text class="s" x="36" y="122">≈ public/index.php</text>
+<rect class="b" x="300" y="40" width="240" height="96" rx="6"/><text class="k" x="316" y="64">creer_app : construit</text><text class="s" x="316" y="86">les décorateurs enregistrent,</text><text class="s" x="316" y="104">rien ne s'exécute : routes,</text><text class="s" x="316" y="122">middleware, gestionnaires d'erreurs</text>
+<rect class="ba" x="580" y="40" width="240" height="96" rx="6"/><text class="k" x="596" y="64">FastAPI démarre l'app</text><text class="s" x="596" y="86">appelle lifespan avant</text><text class="s" x="596" y="104">la première requête :</text><text class="s" x="596" y="122">notre code reprend la main</text>
+<rect class="b" x="860" y="40" width="230" height="96" rx="6"/><text class="k" x="876" y="64">lifespan → charger()</text><text class="s" x="876" y="86">construire_services : corpus,</text><text class="s" x="876" y="104">index, agent ; outil MCP</text><text class="s" x="876" y="122">→ app.state.services</text>
+<path class="ln" d="M260 88H298" marker-end="url(#a5)"/><path class="ln" d="M540 88H578" marker-end="url(#a5)"/><path class="ln" d="M820 88H858" marker-end="url(#a5)"/>
+<path class="ld" d="M20 164H1090"/>
+<text class="k" x="20" y="194">À chaque question : POST /api/questions/flux</text>
+<rect class="bd" x="190" y="210" width="890" height="330" rx="8"/><text class="l" x="206" y="230">middleware en_tetes_securite : enveloppe toute la requête (CSP, nosniff sur chaque réponse)</text>
+<rect class="b" x="20" y="250" width="150" height="250" rx="6"/><text class="k" x="36" y="274">Navigateur</text><text class="s" x="36" y="296">static/app.js</text><text class="s" x="36" y="314">fetch, corps JSON :</text><text class="s" x="36" y="332">question, commune</text><text class="s" x="36" y="370">affiche chaque étape</text><text class="s" x="36" y="388">des coulisses,</text><text class="s" x="36" y="406">puis la réponse</text>
+<path class="ln" d="M170 295H208" marker-end="url(#a5)"/>
+<rect class="ba" x="210" y="250" width="195" height="96" rx="6"/><text class="k" x="226" y="274">1 · Validation</text><text class="s" x="226" y="296">FastAPI lit l'annotation</text><text class="s" x="226" y="314">RequeteQuestion et valide</text><text class="s" x="226" y="332">avec Pydantic</text>
+<rect class="b" x="427" y="250" width="195" height="96" rx="6"/><text class="k" x="443" y="274">2 · Dépendance</text><text class="s" x="443" y="296">Depends(requete_controlee)</text><text class="s" x="443" y="314">agent.controler() : vide,</text><text class="s" x="443" y="332">longueur, commune</text>
+<rect class="ba" x="644" y="250" width="195" height="96" rx="6"/><text class="k" x="660" y="274">3 · Route en thread</text><text class="s" x="660" y="296">def simple : FastAPI</text><text class="s" x="660" y="314">la lance dans un thread</text><text class="s" x="660" y="332">poser_question_flux</text>
+<rect class="b" x="861" y="250" width="195" height="96" rx="6"/><text class="k" x="877" y="274">4 · Thread travailler</text><text class="s" x="877" y="296">with verrou :</text><text class="s" x="877" y="314">agent.repondre(on_etape)</text><text class="s" x="877" y="332">→ schéma 2</text>
+<path class="ln" d="M405 298H425" marker-end="url(#a5)"/><path class="ln" d="M622 298H642" marker-end="url(#a5)"/><path class="ln" d="M839 298H859" marker-end="url(#a5)"/>
+<path class="ld" d="M307 346V378" marker-end="url(#a5)"/><rect class="bd" x="215" y="380" width="185" height="50" rx="6"/><text class="s" x="307" y="401" text-anchor="middle">requete_invalide</text><text class="t" x="307" y="419" text-anchor="middle">422</text>
+<path class="ld" d="M524 346V378" marker-end="url(#a5)"/><rect class="bd" x="432" y="380" width="185" height="50" rx="6"/><text class="s" x="524" y="401" text-anchor="middle">ErreurAgent → gestionnaire</text><text class="t" x="524" y="419" text-anchor="middle">422</text>
+<text class="l" x="215" y="452">Avant l'ouverture du flux : un vrai statut HTTP.</text>
+<path class="ln" d="M958 346V378" marker-end="url(#a5)"/>
+<rect class="b" x="861" y="380" width="195" height="96" rx="6"/><text class="k" x="877" y="404">5 · File d'événements</text><text class="s" x="877" y="426">on_etape → etape</text><text class="s" x="877" y="444">fin : reponse ou erreur,</text><text class="s" x="877" y="462">puis None</text>
+<path class="ln" d="M861 428H841" marker-end="url(#a5)"/>
+<rect class="b" x="644" y="380" width="195" height="96" rx="6"/><text class="k" x="660" y="404">6 · Générateur</text><text class="s" x="660" y="426">while (e := file.get()) :</text><text class="s" x="660" y="444">yield e</text><text class="s" x="660" y="462">→ un événement SSE</text>
+<path class="ln" d="M741 476V515H95V502" marker-end="url(#a5)"/><text class="l" x="420" y="508">flux SSE : etape, etape…, puis reponse ou erreur</text>
+<rect class="ba" x="20" y="562" width="22" height="16" rx="3"/><text class="s" x="50" y="575">fait par FastAPI, sans appel visible dans notre code</text>
+<rect class="b" x="400" y="562" width="22" height="16" rx="3"/><text class="s" x="430" y="575">notre code</text>
+<rect class="bd" x="540" y="562" width="22" height="16" rx="3"/><text class="s" x="570" y="575">erreur, ou cadre qui enveloppe</text>
+</svg>
+<figcaption>Les numéros des étapes 4 à 6 reprennent le fil : l'agent pousse ses étapes dans la file pendant qu'il travaille ; le générateur de la route les tire et les envoie au navigateur. <code>POST /api/questions</code> (sans flux, pour Swagger et les tests) suit les étapes 1 et 3, puis appelle l'agent directement sous le verrou.</figcaption>
+</figure>
+<div class="notes">
+<p><strong>Pourquoi le fichier ne se lit pas de haut en bas.</strong> <code>creer_app</code> ne traite aucune requête : elle remplit des tables (routes, middleware, gestionnaires d'erreurs), et FastAPI appelle ensuite les fonctions enregistrées. Comme les attributs <code>#[Route]</code> de Symfony, sauf qu'ici les « contrôleurs » sont définis dans la fonction qui construit l'application. Les montages <code>/docs</code> et <code>/</code> viennent en dernier : la première route qui correspond gagne.</p>
+<p><strong>Ce que FastAPI fait seul.</strong> Valider le corps d'après l'annotation (≈ <code>#[MapRequestPayload]</code>), exécuter <code>Depends(...)</code> avant la route (≈ un argument resolver), lancer une route <code>def</code> dans un thread pour ne pas bloquer la boucle d'événements, choisir le gestionnaire d'erreurs d'après le type de l'exception (≈ <code>kernel.exception</code>).</p>
+<p><strong>Les erreurs dans le flux.</strong> Une fois le flux ouvert, le statut 200 est déjà parti : une exception du thread ne passe plus par les gestionnaires globaux. C'est le <code>try/except</code> de <code>travailler</code> qui la transforme en événement <code>erreur</code>. D'où la dépendance de l'étape 2 : refuser une question avant l'ouverture du flux, avec un vrai 422.</p>
+<p><strong>Voir le chemin réel.</strong> Un point d'arrêt dans <code>requete_controlee</code> et un dans <code>Agent.repondre</code>, puis une question posée dans l'interface : la pile d'appels du débogueur montre les frames de Starlette et de FastAPI entre les deux. <code>app.routes</code> liste ce que <code>creer_app</code> a enregistré (≈ <code>debug:router</code>).</p>
 </div>
 </section>
 

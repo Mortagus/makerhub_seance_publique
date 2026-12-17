@@ -91,5 +91,5 @@ docker-test: docker-build ## Run the test suite inside the application image
 docker-shell: ## Open a shell in a new application container
 	$(COMPOSE) run --rm --no-deps --entrypoint bash app
 
-demo-tunnel: docker-up ## Share the app through a Cloudflare quick tunnel, show a QR code
+demo-tunnel: docker-up ## Share the app through a Cloudflare quick tunnel, show a QR code and the code map
 	scripts/demo_tunnel.sh

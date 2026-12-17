@@ -271,5 +271,5 @@ make deck
 
 - **Benj, jeu. 17** : test du deck en salle (notes refaites, fin de la vidéo à regarder) ; répétitions chronométrées (cible : 13 à 14 min en parlant lentement ; points de la simulation : débit, regard, « on », décrire sans juger, enchaînement « Séance publique fait cette étape », exemple de la diapositive 14) ; tester le deck sur la machine et le logiciel de la présentation (vidéo, saut vers les diapositives masquées).
 - **Préparation aux questions** (Claude joue le jury, sans souffler) : polymorphisme, encapsulation, héritage, illustrés par le code du projet ; les 10 risques OWASP LLM (carte mentale) ; les modules critiques (vérification mot pour mot, boucle de l'agent, détection de la commune, chronologie complétée par le code).
-- **Le jour J** : IDE ouvert sur le dépôt, navigateur sur `/carte_du_code.html`, `make docker-up` lancé avant ; `make demo-tunnel` seulement si le jury doit essayer sur ses tablettes.
+- **Le jour J** : IDE ouvert sur le dépôt (à la main) ; `make demo-tunnel` lancé avant, une seule fois (application, tunnel, page du QR code et `/carte_du_code.html` ouverts dans le navigateur Windows depuis le 17 déc.) ; terminal ouvert, portable sans mise en veille, réseau de la salle testé.
 - **Facultatif** : une version de la vidéo pour le dépôt (Benj ; pas celle du deck) ; les diapositives de réserve.

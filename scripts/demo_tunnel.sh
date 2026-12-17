@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Share the running application through a Cloudflare quick tunnel (no account)
-# and open a page with a QR code of the public URL, for screen sharing.
+# and open a page with a QR code of the public URL, for screen sharing, and the
+# code map.
 #
 # Expects the application on 127.0.0.1:8000 (`make docker-up`; `make demo-tunnel`
 # does both). The tunnel lives as long as this script: Ctrl+C closes it, the
@@ -15,6 +16,8 @@
 set -euo pipefail
 
 LOCAL_URL="http://127.0.0.1:8000"
+# The code map, opened next to the QR code for the jury's questions.
+CODE_MAP_URL="http://seance.localhost:8000/carte_du_code.html"
 OUTPUT_DIR="dist/demo"
 LOG_FILE="$OUTPUT_DIR/cloudflared.log"
 QR_FILE="$OUTPUT_DIR/qr.svg"
@@ -95,13 +98,16 @@ $(sed '/^<?xml/d' "$QR_FILE")
 HTML
 
 if command -v wslview >/dev/null; then
+    wslview "$CODE_MAP_URL"
     wslview "$(wslpath -w "$PAGE_FILE")"
 elif command -v xdg-open >/dev/null; then
+    xdg-open "$CODE_MAP_URL"
     xdg-open "$PAGE_FILE"
 fi
 
 echo
 echo "Lien public : $share_url"
 echo "QR code     : $PAGE_FILE"
+echo "Carte du code : $CODE_MAP_URL"
 echo "Ctrl+C pour fermer le tunnel (le conteneur continue : make docker-stop)."
 wait "$tunnel_pid"

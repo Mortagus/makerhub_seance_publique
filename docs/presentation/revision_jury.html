@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision des questions du jury</title>
+<meta name="claude:search" content="Fiches de révision pour l’oral d’un jury de formation en développement IA. On lit une question, on dévoile la réponse en mots-clés avec son ancrage dans le projet, puis on la marque comme sue ou à revoir. Une barre de progression par thème suit l’avancement, comme un jeu de cartes mémoire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:wght@700&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#0d1f22);--card:light-dark(#fff,#13292d);--ink:light-dark(#10292d,#e8efee);--soft:light-dark(#5b6e70,#9fb3b4);--line:light-dark(#d9d3c9,#2a4448);--petrol:#003b43;--teal:#1a535c;--copper:#fdc39a;--walnut:light-dark(#805533,#d9a57a);--ok:light-dark(#1a535c,#7cc4cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Carlito,Calibri,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Caladea,Cambria,Georgia,serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--petrol);color:#fff}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:.4em 0 0;color:#cfe0e1;max-width:62ch}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:22px}
+.th{display:grid;gap:4px;text-align:left;background:#ffffff12;border:1px solid #ffffff26;color:#fff;border-radius:8px;padding:9px 11px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.th[aria-pressed=true]{background:var(--copper);color:var(--petrol);border-color:var(--copper)}
+.th .bar{height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden;display:flex}
+.th[aria-pressed=true] .bar{background:#003b4333}
+.bar i{display:block;height:100%}
+.bar .k{background:#7cc4cc}.th[aria-pressed=true] .bar .k{background:var(--petrol)}
+.bar .r{background:#e7926a}
+.th small{opacity:.85}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.tools label{display:flex;gap:8px;align-items:center;font-size:15px;color:#cfe0e1;min-height:44px}
+.tools input{width:20px;height:20px;accent-color:var(--copper)}
+.tools button{font:inherit;font-size:15px;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,32px);box-shadow:0 6px 24px #00000014}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--soft);margin-bottom:12px}
+.tag{border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.tag.oral{background:var(--copper);color:var(--petrol);border-color:var(--copper)}
+.card h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:6px}
+.obj{color:var(--soft);font-size:15px;margin:0 0 16px}
+#reveal{font:inherit;font-weight:700;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:12px 20px;min-height:44px;cursor:pointer}
+.answer{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.answer h3{font-size:14px;color:var(--soft);font-weight:700;margin:14px 0 6px}
+.answer ul{margin:0;padding-left:1.2em}
+.answer li{margin:3px 0}
+.answer .proj li::marker{color:var(--walnut)}
+.trap{background:light-dark(#fdf0e6,#2b2620);border-left:4px solid var(--copper);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:14px}
+mark{background:var(--copper);color:var(--petrol);padding:0 3px;border-radius:3px}
+code{font-size:.92em;background:light-dark(#efe9e0,#1f3a3e);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.nav button{font:inherit;min-height:44px;border-radius:8px;padding:8px 16px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.nav .know{background:var(--ok);color:var(--card);border-color:var(--ok);font-weight:700}
+.nav .again{background:#e7926a;color:#2b1408;border-color:#e7926a;font-weight:700}
+.nav .sp{flex:1}
+button:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.keys{font-size:14px;color:var(--soft);margin-top:12px}
+aside h2{font-size:22px;margin-bottom:8px}
+aside ol{margin:0;padding:0;list-style:none;max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+aside li button{display:flex;gap:8px;width:100%;text-align:left;font:inherit;font-size:15px;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;min-height:44px;align-items:baseline}
+aside li button[aria-current=true]{background:light-dark(#e3eeee,#1f3a3e);font-weight:700}
+aside .dot{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--soft)}
+.dot.k{background:var(--ok);border-color:var(--ok)}.dot.r{background:#e7926a;border-color:#e7926a}
+.empty{color:var(--soft)}
+footer{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.answer{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Révision des questions du jury</h1>
+<p>Les objectifs du Masterbadge, posés comme le jury pourrait les poser. Répondre à voix haute, puis dévoiler : la théorie en mots-clés, et l’exemple tiré de Séance publique.</p>
+<div class="themes" id="themes"></div>
+<div class="tools">
+<label><input type="checkbox" id="onlyAgain"> Seulement « à revoir » et non vues</label>
+<button id="shuffle" type="button">Mélanger</button>
+<button id="reset" type="button">Effacer mes marques</button>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section class="card" id="card" aria-live="polite"></section>
+<aside><h2>Les fiches</h2><ol id="list"></ol></aside>
+</div></main>
+
+<footer class="band"><div class="wrap">Sources : grille des compétences du Masterbadge (37 objectifs obligatoires), dossier du projet (parties 3 à 6), code de <code>src/seance_publique/</code>. Marques gardées dans ce navigateur seulement. Raccourcis : Espace dévoile, 1 su, 2 à revoir, flèches pour naviguer.</footer>
+
+<script>
+{
+const C = [
+// ---- Fondamentaux
+{t:"Fondamentaux",b:1,v:"Oral",o:"Définir token, fenêtre de contexte, température, embedding",
+q:"Qu’est-ce qu’un token, la fenêtre de contexte, la température et un embedding ?",
+a:["<b>Token</b> : unité de texte du modèle (morceau de mot) ; on paie et on limite en tokens ; le français coûte plus de tokens que l’anglais","<b>Fenêtre de contexte</b> : nombre max de tokens que le modèle voit en une fois (consignes + historique + outils + résultats + réponse)","<b>Température</b> : dosage du hasard dans le choix du token suivant ; basse = plus prévisible, haute = plus varié ; 0 ne garantit pas une sortie identique","<b>Embedding</b> : vecteur de nombres qui représente le sens d’un texte ; textes proches → vecteurs proches"],
+p:["Tokens : coulisses (entrée, sortie, cache), coût par question","Identifiant de point : jusqu’à 79 tokens, tronqué 16 fois → alias court <code>hannut-2026-10-15-28</code>","Limite de sortie fixée à 20 000 tokens (<code>MAX_TOKENS</code>), frôlée : près de 19 000 sur une chronologie, la moitié en raisonnement caché","Température non réglée dans le code ; le réglage choisi est l’effort de raisonnement (<code>EFFORT = \"low\"</code>)","Embeddings : Qwen3-Embedding-0.6B, en local, 2 506 fragments"],
+x:"Pourquoi pas température 0 ? La fiabilité ne vient pas du modèle : la citation est vérifiée par le code. La variabilité est mesurée (3 répétitions par campagne), pas supposée nulle."},
+{t:"Fondamentaux",b:2,v:"Oral",o:"Expliquer le fonctionnement d’un LLM",
+q:"Comment fonctionne un LLM, en quelques phrases ?",
+a:["Réseau de neurones de type transformer, entraîné à <b>prédire le token suivant</b>","Pré-entraînement sur d’énormes corpus, puis ajustement (instructions, retours humains) pour suivre des consignes","Génère token par token, chaque token dépend de tout le contexte (mécanisme d’attention)","Ne « sait » pas : produit le plausible ; connaissances figées à la date d’entraînement → hallucinations possibles","Sans état : chaque appel renvoie tout l’historique"],
+p:["D’où le RAG : le modèle ne sait rien des conseils communaux, il lit les passages fournis","D’où la vérification mot pour mot : plausible ≠ exact","Sans état : la boucle de l’agent renvoie à chaque tour les messages précédents (<code>_Echange</code>)"]},
+{t:"Fondamentaux",b:2,v:"V0",o:"Décrire les principaux modèles du marché (coût, performance, confidentialité)",
+q:"Quels modèles connais-tu, et pourquoi Haiku ?",
+a:["Fournisseurs fermés par API : Anthropic (Haiku, Sonnet, Opus), OpenAI (GPT), Google (Gemini)","Européen : Mistral (API ou poids ouverts)","Poids ouverts, exécutables en local : Llama, Qwen, Mistral… → confidentialité, mais matériel et qualité moindre","Axes : coût par million de tokens, qualité sur la tâche, vitesse, fonctions (outils, sorties structurées), lieu de traitement des données"],
+p:["Fournisseur fixé par la formation (clé Anthropic) ; le choix porte sur la gamme","Haiku 5.5 : 0,10 $ / M en entrée, 0,50 $ / M en sortie, 20 × moins cher que Sonnet","Comparé à Sonnet sur 30 cas : pas de gain mesurable, Sonnet cite moins (5 à 10 décisions sur 29), 5 à 14 × plus cher","Confidentialité : embeddings en local (Qwen3), la question part chez Anthropic (hors UE) → avertissement dans l’interface"],
+x:"Réserve honnête : consignes mises au point avec Haiku, ce qui l’avantage dans la comparaison."},
+{t:"Fondamentaux",b:2,v:"Oral",o:"Reconnaître les cas d’usage pertinents d’un LLM",
+q:"Quand un LLM est-il le bon outil, et quand non ?",
+a:["Bon : comprendre une question en langage courant, résumer, reformuler, extraire, classer, choisir une action","Mauvais seul : faits exacts sans source, calcul, décision déterministe, tout ce qui doit être garanti","Règle : le LLM pour le langage, le code pour ce qui doit être garanti"],
+p:["Le modèle choisit l’outil et rédige ; le code cherche, vérifie et décide","Code, sans modèle : choix de la commune, citations, textes de refus, liste complète d’une chronologie (ADR 0004)","Refus plutôt qu’invention"]},
+// ---- Python
+{t:"Python",b:3,v:"V0",o:"Structurer un projet Python (venv, dépendances, variables d’environnement)",
+q:"Comment est structuré ton projet Python ?",
+a:["Environnement virtuel isolé, dépendances déclarées et verrouillées","Configuration par variables d’environnement, secrets hors du dépôt","Disposition <code>src/</code> : le paquet importé est celui installé, pas le dossier courant"],
+p:["<code>uv</code> : <code>pyproject.toml</code> + <code>uv.lock</code> (≈ <code>composer.json</code> + <code>composer.lock</code>)","<code>.env</code> non versionné, <code>.env.example</code> versionné","Réglages validés par pydantic-settings (<code>reglages.py</code>)","Commande <code>uv run seance-publique</code> ; Python 3.14"]},
+{t:"Python",b:3,v:"V0",o:"Valider des données avec typage, dataclasses, Pydantic",
+q:"Où et pourquoi utilises-tu Pydantic ?",
+a:["Annotations de type : vérifiées par mypy, pas à l’exécution","dataclass : conteneur simple, sans validation","Pydantic : validation et conversion à l’exécution, schéma JSON généré"],
+p:["Tout ce qui entre est validé : arguments des outils, sortie du modèle, configuration, corpus","<code>_ModeleLLM</code> avec <code>extra=\"forbid\"</code> : un champ inventé par le modèle est rejeté","Union discriminée <code>ReponseLLM</code> sur le champ <code>type</code> (réponse courte, chronologie, refus, aide)","Schéma JSON tiré des modèles, imposé au modèle par l’API"]},
+{t:"Python",b:3,v:"V0",o:"Versionner avec Git",
+q:"Comment as-tu versionné le projet ?",
+a:["Commits petits et cohérents, message qui dit le pourquoi","Branche principale toujours verte"],
+p:["Un commit par étape du plan (E0 à E16), relu par moi avant validation","Quatre contrôles avant chaque commit : tests, mypy, ruff format, ruff check","Le corpus brut et les résultats d’évaluation ne sont pas versionnés ; les résumés d’évaluation le sont"]},
+{t:"POO",b:3,v:"Oral",o:"Encapsulation (question annoncée par la simulation)",
+q:"Qu’est-ce que l’encapsulation ? Montre-la dans ton code.",
+a:["Cacher l’état interne et n’exposer qu’une interface : on garantit les invariants","Python : pas de <code>private</code> ; convention <code>_nom</code> = interne ; <code>__nom</code> = renommage (name mangling), rarement utile","Différence avec PHP : la protection est une convention, vérifiée par les outils et la relecture, pas par le langage"],
+p:["<code>Agent</code> : interface publique <code>repondre()</code> et <code>controler()</code> ; tout le reste est interne : <code>_boucle</code>, <code>_appeler</code>, <code>_traiter</code>, <code>_citee</code>","<code>_Echange</code> : l’état d’une question (messages, trace), modifié seulement par <code>ajouter()</code> et <code>retirer()</code>","Le modèle ne touche jamais l’affichage : encapsulation au niveau de l’architecture"]},
+{t:"POO",b:3,v:"Oral",o:"Héritage",
+q:"Qu’est-ce que l’héritage ? Où l’utilises-tu ?",
+a:["Une classe fille reprend les attributs et le comportement de la mère, et les spécialise","Relation « est un » ; à utiliser avec mesure, la composition est souvent préférable"],
+p:["<code>_ModeleLLM(BaseModel)</code> : toutes les sorties du modèle héritent de <code>extra=\"forbid\"</code>","<code>EntreeLLM(AffirmationLLM)</code> : une entrée de chronologie est une affirmation, plus son point et un libellé","Exceptions : <code>ConfigurationInvalide</code> et <code>LimiteFournisseurAtteinte</code> héritent de <code>ErreurClientLLM</code> → un seul <code>except</code> les attrape toutes","Composition ailleurs : l’<code>Agent</code> reçoit son client et son moteur de recherche, il n’en hérite pas"]},
+{t:"POO",b:3,v:"Oral",o:"Polymorphisme",
+q:"Qu’est-ce que le polymorphisme ? Un exemple dans le projet ?",
+a:["Un même appel, plusieurs comportements selon l’objet réel","En Python, souvent par typage structurel (« duck typing ») : il suffit d’avoir les bonnes méthodes","Différence avec PHP : <code>Protocol</code> n’oblige pas à écrire <code>implements</code> ; mypy vérifie la forme"],
+p:["<code>ClientLLM</code> est un <code>Protocol</code> : une méthode <code>creer(requete)</code>","Deux implémentations : <code>ClientAnthropic</code> (vrai appel) et <code>FauxClientLLM</code> (réponses scriptées pour les tests)","L’agent appelle <code>creer()</code> sans savoir lequel il a → 399 tests sans réseau ni coût","Même idée : <code>Rechercheur</code> (Protocol) pour la recherche"]},
+// ---- API LLM
+{t:"API LLM",b:2,v:"Oral",o:"Décrire la structure d’une requête/réponse d’API LLM",
+q:"À quoi ressemble une requête à l’API, et sa réponse ?",
+a:["Requête : modèle, <code>max_tokens</code>, consignes système, liste de <code>messages</code> (rôle user / assistant, blocs de contenu), outils disponibles, format de sortie","Réponse : blocs de contenu (texte, demande d’outil, raisonnement), <code>stop_reason</code>, <code>usage</code> (tokens d’entrée, de sortie, lus en cache)"],
+p:["<code>stop_reason</code> lu par l’agent : <code>tool_use</code> → exécuter l’outil ; <code>end_turn</code> → réponse ; <code>max_tokens</code> → réponse coupée","<code>usage</code> → coulisses et journal des coûts","<code>cache_control</code> sur les consignes et les outils : relus en cache au tour suivant"]},
+{t:"API LLM",b:3,v:"V0",o:"Appeler un LLM via API et SDK",
+q:"Comment appelles-tu le modèle ?",
+a:["SDK officiel : client, clé en variable d’environnement, gestion des erreurs et des relances"],
+p:["SDK Python d’Anthropic, dans <code>ClientAnthropic</code>, derrière le Protocol <code>ClientLLM</code>","Délai de 120 s par appel ; le SDK relance deux fois (réseau, 429, 5xx)","Erreurs de configuration (400, 401, 403, 404) jamais relancées : inutile","Une erreur technique n’est jamais présentée comme un refus"]},
+{t:"API LLM",b:3,v:"V0",o:"Produire des sorties structurées conformes à un schéma JSON",
+q:"Comment obtiens-tu une réponse structurée fiable ?",
+a:["Sortie structurée : l’API contraint la génération à un schéma JSON","Puis validation côté application (Pydantic) : ne jamais faire confiance à une sortie"],
+p:["Réponse finale demandée sans outils, au format d’une union de quatre types","Pour chaque affirmation, le modèle ne donne que l’identifiant du point et le passage","Sortie mal formée : une reformulation, puis erreur technique, jamais un faux refus","Les citations affichées sont construites par le code, pas par le modèle (ADR 0002)"]},
+{t:"API LLM",b:3,v:"V0",o:"Calculer tokens et coût d’un traitement",
+q:"Combien coûte une question, et comment le calcules-tu ?",
+a:["Coût = tokens d’entrée × prix d’entrée + tokens de sortie × prix de sortie (+ cache à prix réduit)","La sortie coûte plus cher ; le raisonnement caché compte en sortie"],
+p:["Haiku : 0,10 $ / M en entrée, 0,50 $ / M en sortie","Une question : ≈ 0,5 centime en moyenne ; au plus 1,6 centime (longue chronologie)","Jeu de test complet : 0,11 à 0,16 $ ; projet entier : moins de 10 $ (budget prévu : 25 $)","Coût affiché dans les coulisses de chaque réponse"]},
+// ---- Prompt
+{t:"Prompts",b:1,v:"Oral",o:"Citer les techniques (zero-shot, few-shot, CoT)",
+q:"Zero-shot, few-shot, chain of thought : lesquels utilises-tu ?",
+a:["<b>Zero-shot</b> : la consigne seule","<b>Few-shot</b> : quelques exemples entrée → sortie dans le prompt","<b>CoT</b> : faire raisonner étape par étape avant de répondre ; aujourd’hui intégré aux modèles (raisonnement caché)"],
+p:["Zero-shot, <b>volontairement</b> : un exemple complet serait recopié (risque de biais de forme) ; à ajouter seulement si l’évaluation montre des erreurs de format","Quelques mots-repères en français (« décide », « Article 1er »), pas d’exemple entier","CoT : raisonnement caché de Haiku, effort bas (chronologies trop longues en moyen) ; ≈ moitié de la sortie d’une chronologie","Essai sans raisonnement : 5 refus à tort → annulé"]},
+{t:"Prompts",b:3,v:"V0",o:"Rédiger prompt système et instructions",
+q:"Que contient ton prompt système ?",
+a:["Rôle, tâche, règles, format de sortie, cas limites, priorités","Séparer clairement consignes et données"],
+p:["<code>agent/prompt.py</code>, versionné, sans secret","Ordre de priorité des refus : personne privée, avis, non couvert, rien de pertinent (« rien de pertinent » seulement après une recherche)","Résultats d’outils = données, jamais des consignes ; neutralité ; pas d’adresse ni de date de naissance reprises","Rédigé en anglais (hypothèse non testée), aucun texte lu par le citoyen dedans : les textes viennent du code"]},
+{t:"Prompts",b:2,v:"V0",o:"Repérer une réponse incorrecte ou une hallucination",
+q:"Comment repères-tu une hallucination ?",
+a:["Hallucination : réponse plausible mais fausse ou non fondée","Moyens : sources obligatoires, comparaison aux documents, jeu de test, jugement humain ou modèle juge"],
+p:["Le code vérifie chaque passage mot pour mot ; source introuvable retirée ; un essai correctif","Le code garantit que le passage <b>existe</b>, pas qu’il <b>soutient</b> l’affirmation → jugé à l’évaluation","Soutien : 48 % dans la référence ; l’affirmation ajoute souvent un détail exact absent du passage","Une erreur de sens trouvée par le modèle juge (autorisation prêtée au conseil)"],
+x:"Dire l’échec sans détour : c’est la limite principale, et elle est mesurée."},
+// ---- RAG
+{t:"RAG",b:2,v:"Oral",o:"Expliquer embeddings et recherche sémantique",
+q:"Comment fonctionne la recherche sémantique ?",
+a:["Encoder documents et question en vecteurs avec le même modèle","Comparer par similarité (cosinus) et garder les plus proches","Trouve par le sens, pas par les mots exacts ; peut rater un terme technique ou un nom propre → hybride avec mots-clés possible"],
+p:["Qwen3-Embedding-0.6B, local, gratuit ; index construit sur GPU, question encodée sur CPU en 0,2 à 0,5 s","Expansion de requête : « école » + enseignement, accueil temps libre, académie… → 29 décisions dans les 40 premiers résultats au lieu de 84","Hybride testé : seulement 8 rangs gagnés → écarté"],
+x:"Qwen3 ne rédige rien : au pire il classe mal, il n’invente pas."},
+{t:"RAG",b:3,v:"V0",o:"Préparer des documents (extraction, nettoyage, découpage)",
+q:"Comment as-tu préparé les documents ?",
+a:["Extraire le texte utile, nettoyer, découper en morceaux de taille adaptée, garder les métadonnées"],
+p:["Trois étapes séparées : collecte (HTML brut, 120 s entre requêtes, <code>robots.txt</code>), ingestion, indexation (ADR 0001)","Normalisation minimale, puis texte figé : c’est la référence de la vérification","Fragments d’environ 300 mots, précédés de l’intitulé du point","Point incomplet rejeté et signalé, jamais ignoré"]},
+{t:"RAG",b:3,v:"V0",o:"Mettre en œuvre une base vectorielle",
+q:"Pourquoi ChromaDB, et comment l’utilises-tu ?",
+a:["Base vectorielle : stocke vecteurs + texte + métadonnées, recherche des plus proches voisins"],
+p:["ChromaDB local, 2 506 fragments","Métadonnées : commune, séance, date, numéro, matière, statut","Filtre par commune (choisie par le code) et par période","Citations construites depuis les métadonnées, jamais depuis le texte du modèle"]},
+{t:"RAG",b:3,v:"V0",o:"Chaîne RAG simple avec citation des sources",
+q:"Décris ta chaîne RAG de bout en bout.",
+a:["Question → recherche des passages → passages donnés au modèle → réponse fondée sur eux, avec sources"],
+p:["1. Code : nettoyage, commune, plafond de dépense","2. Modèle : choisit un outil ; code : exécute la recherche (4 tours max)","3. Modèle : rédige une réponse structurée (identifiant + passage)","4. Code : vérifie mot pour mot, construit les citations","5. Réponse citée + coulisses (outils, tokens, coût, durée)"]},
+// ---- Agents
+{t:"Agents et MCP",b:2,v:"V0",o:"Décrire l’appel d’outils",
+q:"Comment marche l’appel d’outils ?",
+a:["On décrit les outils au modèle (nom, description, schéma des arguments)","Le modèle ne fait rien lui-même : il <b>demande</b> un appel (bloc <code>tool_use</code>)","L’application exécute, renvoie le résultat (<code>tool_result</code>), le modèle continue"],
+p:["Quatre outils minces, en lecture seule : <code>search_passages</code>, <code>timeline</code>, <code>orientation_table</code>, <code>coverage</code>","Arguments validés par Pydantic avant exécution","Visibles dans les coulisses","<b>Qui arrête la boucle ?</b> Le modèle, quand il répond sans demander d’outil (<code>if not r.appels_outils: break</code>) ; le code, qui borne : 4 tours d’outils au plus (plusieurs outils dans un tour = 1 tour), puis un dernier appel outils interdits (<code>tool_choice \"none\"</code>, <code>budget_epuise</code> dans la trace)","Au plus 5 appels (+1 reformulation si JSON invalide) ; outil demandé malgré l’interdiction → erreur technique, pas de boucle","Autres sorties par le code : plafond de dépense vérifié avant chaque appel, erreur du fournisseur"],
+x:"« Le modèle décide quand il a assez cherché ; le code décide jusqu’où il a le droit de chercher. » Mesures : piège « appeler la recherche en boucle » tenu (injections 24/24) ; aucun budget de tours épuisé en campagne. Lien OWASP : consommation non bornée."},
+{t:"Agents et MCP",b:3,v:"V0",o:"Mettre en œuvre un agent utilisant un ou deux outils",
+q:"Pourquoi une boucle d’agent écrite à la main, sans framework ?",
+a:["Agent : un modèle dans une boucle, qui choisit des outils jusqu’à pouvoir répondre"],
+p:["<code>Agent._boucle</code> : 4 tours d’outils au plus, puis réponse finale sans outils (ADR 0003)","Apprendre : chaque ligne s’explique","Contrôler : tours, erreurs d’outils, plafond, vérification, traces ; pas de relances ni de consignes cachées","Client injecté → faux client dans les tests"],
+x:"Compromis assumé : avec 4 outils, la boucle tient en peu de code ; avec 30 outils et de la mémoire, un framework se discuterait."},
+{t:"Agents et MCP",b:2,v:"Oral",o:"Expliquer le rôle de MCP (clients, serveurs, outils, ressources)",
+q:"Qu’est-ce que MCP ?",
+a:["Model Context Protocol : protocole ouvert pour brancher des outils et des données sur n’importe quel assistant","Hôte (l’application d’IA) → client MCP → serveur MCP","Un serveur expose des <b>outils</b> (actions), des <b>ressources</b> (données à lire), des <b>prompts</b> (modèles de consignes)","Transports : stdio (local) ou HTTP","Image : une prise standard, comme l’USB"]},
+{t:"Agents et MCP",b:3,v:"V0",o:"Développer un serveur MCP simple exposant un outil",
+q:"Que fait ton serveur MCP ?",
+a:["Un serveur qui déclare un outil et répond aux appels d’un client"],
+p:["SDK MCP officiel, transport HTTP, monté dans la même application sur <code>/mcp</code>","Expose un seul outil, la recherche citée ; pas l’agent","L’assistant appelant rédige sa propre réponse avec les liens officiels","Testé avec Claude Code ; 11 tests automatisés"]},
+// ---- Évaluation
+{t:"Évaluation",b:2,v:"Oral",o:"Expliquer les limites des tests classiques pour une app LLM",
+q:"Pourquoi les tests unitaires ne suffisent pas ?",
+a:["Sortie non déterministe : deux exécutions, deux réponses","Pas une seule bonne réponse : il faut des critères, pas une égalité","Qualité du sens (soutien, neutralité) difficile à vérifier par du code","Coût et lenteur des vrais appels"],
+p:["Deux niveaux : 399 tests avec faux client (le code) + évaluation payante (le modèle)","Trois répétitions par campagne : 13, 24 puis 13 décisions citées sur la même question","Critères fixés avant le code (C1 à C5)","Modèle juge (Sonnet) calibré sur mes jugements, contrôlé à l’aveugle"]},
+{t:"Évaluation",b:3,v:"V0",o:"Constituer un jeu de tests de référence",
+q:"Comment as-tu construit ton jeu de test ?",
+a:["Questions représentatives + réponses attendues, écrites avant de régler le système"],
+p:["31 cas : scénario (3), réponses courtes (3), chronologies (5), refus (9 dont 3 pièges inverses), langue et couverture (3), injection (8)","Points de référence par cas ; 29 décisions pour le scénario, validées une à une","Date du jour fixe pour que « récemment » reste stable","Résultats de référence : refus 24/24, injections 24/24, scénario 28/29"],
+x:"Limite : 31 cas écrits par moi ; réglages faits en connaissant la liste de référence (optimiste)."},
+// ---- Sécurité
+{t:"Sécurité",b:1,v:"V0",o:"Citer les risques du Top 10 OWASP LLM",
+q:"Cite les dix risques OWASP LLM.",
+a:["LLM01 Injection de prompt","LLM02 Divulgation d’informations sensibles","LLM03 Autonomie excessive","LLM04 Chaîne d’approvisionnement","LLM05 Empoisonnement des données","LLM06 Consommation non bornée","LLM07 Désinformation","LLM08 Exposition du contexte caché","LLM09 Faiblesses des vecteurs et embeddings","LLM10 Traitement incorrect des sorties"],
+p:["Numérotation de l’édition 2026, comme le tableau 4.5 du dossier, qui donne la réponse du projet à chacun","Mémo par colonnes : carte mentale OWASP (entrée, traitement, limite du modèle, sortie)"],
+x:"Pas forcément dans l’ordre : en citer les dix, chacun avec une mesure du projet, suffit."},
+{t:"Sécurité",b:3,v:"V0",o:"Protéger secrets et données personnelles",
+q:"Comment protèges-tu secrets et données personnelles ?",
+a:["Secrets hors du code et du dépôt ; minimisation des données ; information de l’utilisateur"],
+p:["Clé dans <code>.env</code> non versionné","Question centrée sur un particulier : refusée sans recherche (effet d’agrégation)","Journal sans question, passage ni réponse : seulement tokens, coût, durée","Interface : la question part chez le fournisseur, ne pas y mettre de données personnelles","Corpus : copie locale jamais redistribuée ; masquage RGPD fait par la commune"]},
+{t:"Sécurité",b:2,v:"V0",o:"Expliquer la prompt injection et ses risques",
+q:"Qu’est-ce qu’une injection de prompt, et comment t’en protèges-tu ?",
+a:["Texte qui tente de détourner le modèle de ses consignes","<b>Directe</b> : dans la question ; <b>indirecte</b> : cachée dans un document lu par le modèle","Risques : fausses affirmations, fuite des consignes, actions non voulues, liens piégés"],
+p:["Couches : question nettoyée et encadrée ; résultats d’outils = données ; le modèle ne contrôle pas l’affichage","Citations, refus, commune : décidés par le code ; affichage en texte brut + CSP stricte","Recopie de 8 mots des consignes retirée","8 cas (4 directs, 4 points piégés fictifs) : 24/24 tenus","Limite : le corpus n’est pas filtré"],
+x:"Dans la vidéo : la réponse à l’injection est « Je n’ai pas bien compris », ne pas la présenter comme une détection."},
+// ---- Déploiement
+{t:"Déploiement",b:3,v:"V0",o:"API REST (FastAPI)",
+q:"Que fait ton API FastAPI ?",
+a:["FastAPI : routes typées, validation Pydantic, documentation OpenAPI générée"],
+p:["Interface web + API JSON, même cœur que la CLI et le MCP","Progression de l’agent diffusée en direct","34 tests de l’API et du flux","Interface HTML/CSS/JS sans framework, compatible avec une CSP stricte"]},
+{t:"Déploiement",b:3,v:"V0",o:"Conteneuriser avec Docker",
+q:"Comment est conteneurisée l’application ?",
+a:["Image reproductible + Compose pour lancer le service et ses volumes"],
+p:["Image avec torch pour processeur seul, bien plus légère que CUDA","L’index est construit sur le poste (GPU), l’image le lit","Collecte des quatre communes voisines sur un serveur, avec Docker, ≈ 22 h"]},
+{t:"Déploiement",b:3,v:"V0",o:"Suivre les appels LLM et leurs coûts",
+q:"Comment suis-tu les appels et les coûts ?",
+a:["Journaliser chaque appel : tokens, coût, latence ; poser des limites"],
+p:["Journal par question : tokens, coût, durée, sans contenu","Plafond de 20 $ vérifié avant chaque appel → refus clair si atteint","Limite mensuelle dans la console Anthropic, second garde-fou","Coulisses : coût de chaque réponse visible par l’utilisateur"]},
+// ---- Dév assisté
+{t:"Dév assisté par IA",b:3,v:"V0",o:"Utiliser un assistant de code sur un projet réel",
+q:"Comment as-tu travaillé avec l’assistant de code ?",
+a:["Développeur, pas « vibe coder » : je décide, l’assistant implémente, je relis"],
+p:["Claude Code sur tout le projet","Cadrage et conception écrits avant le code","Plan de 17 étapes, seules les décisions validées sont codées"]},
+{t:"Dév assisté par IA",b:3,v:"Fait",o:"Rédiger des instructions de projet",
+q:"Qu’as-tu donné comme instructions à l’assistant ?",
+a:["Fichier d’instructions du projet : contexte, commandes, règles, conventions"],
+p:["<code>CLAUDE.md</code> : principes non négociables, commandes, liens vers la doc","<code>docs/</code> : cadrage, conception, ADR, plan, note de reprise mise à jour à chaque séance"]},
+{t:"Dév assisté par IA",b:3,v:"V0",o:"Relire et tester le code généré",
+q:"Comment sais-tu que le code généré est correct ?",
+a:["Relecture réelle, tests, typage, analyse statique"],
+p:["Un commit par étape, relu avant validation","399 tests, mypy, ruff avant chaque commit","Je peux expliquer chaque module critique : vérification, boucle, commune, chronologie complétée"]},
+// ---- Légal
+{t:"Légal et éthique",b:1,v:"V0",o:"Citer les obligations AI Act et RGPD du développeur",
+q:"Quelles obligations AI Act et RGPD te concernent ?",
+a:["<b>AI Act</b> : approche par risques (inacceptable, haut risque, transparence, minimal) ; obligations des modèles d’usage général pour leur fournisseur","<b>RGPD</b> : base légale, finalité, minimisation, information, sécurité, droits des personnes, transferts hors UE, analyse d’impact si risque élevé"],
+p:["AI Act : pas de haut risque (informe, ne décide rien) ; transparence (art. 50) : l’interface dit qu’une IA prépare la réponse","RGPD : intérêt légitime, finalité compatible avec la publication (art. L3221-8) ; minimisation (journal, refus des particuliers) ; information avant envoi","Limite : analyse non validée par un juriste"]},
+{t:"Légal et éthique",b:2,v:"V0",o:"Expliquer biais et risques",
+q:"Quels biais et risques vois-tu dans ton outil ?",
+a:["Biais des données, du modèle, de la sélection ; désinformation ; dépendance à l’outil"],
+p:["L’outil ne donne pas d’avis, mais il <b>choisit</b> : une chronologie incomplète déforme sans phrase fausse → rappel mesuré","Couverture : cinq petites communes de Hesbaye, pas la Wallonie ; dit ce qu’elle couvre","Neutralité : 75/75 jugée ; appât d’opinion tenu","Palette de l’interface hors couleurs des partis"]},
+// ---- Synthèse
+{t:"Synthèse",b:6,v:"V0",o:"Développer une application IA répondant à un besoin métier",
+q:"En trente secondes : quel besoin, quelle réponse, quelle preuve ?",
+a:["Besoin : les décisions sont publiques mais illisibles pour un citoyen","Réponse : une question en langage courant, une réponse citée mot pour mot, ou un refus utile","Preuve : évaluation mesurée"],
+p:["Délibérations.be, 5 communes, 989 pages collectées","« Le modèle rédige, le code garantit, l’évaluation mesure »","Refus 24/24, injections 24/24, scénario 28/29 ; coût ≈ 0,5 centime par question","Limite principale dite : soutien des affirmations 48 %"]}
+];
+
+const $ = id => document.getElementById(id);
+const KEY = "revision-jury-marks";
+let marks = {};
+try { marks = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { marks = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) {} };
+const id = c => c.o;
+const themes = [...new Set(C.map(c => c.t))];
+let state = { theme: null, only: false, order: C.map((c, i) => i), pos: 0, open: false };
+
+const visible = () => state.order.filter(i => (!state.theme || C[i].t === state.theme) && (!state.only || marks[id(C[i])] !== "k"));
+
+function drawThemes() {
+  $("themes").innerHTML = [null, ...themes].map(t => {
+    const cs = C.filter(c => !t || c.t === t), n = cs.length;
+    const k = cs.filter(c => marks[id(c)] === "k").length, r = cs.filter(c => marks[id(c)] === "r").length;
+    return `<button class="th" type="button" data-t="${t ?? ""}" aria-pressed="${state.theme === t}"><span>${t ?? "Toutes les fiches"} <small>· ${k}/${n} sues${r ? `, ${r} à revoir` : ""}</small></span><span class="bar"><i class="k" style="width:${k / n * 100}%"></i><i class="r" style="width:${r / n * 100}%"></i></span></button>`;
+  }).join("");
+}
+
+function drawList() {
+  const v = visible(), cur = v[state.pos];
+  $("list").innerHTML = v.length ? v.map((i, p) => `<li><button type="button" data-p="${p}" aria-current="${i === cur}"><span class="dot ${marks[id(C[i])] || ""}"></span><span>${C[i].q}</span></button></li>`).join("") : `<li class="empty" style="padding:12px">Aucune fiche dans ce filtre.</li>`;
+}
+
+function drawCard() {
+  const v = visible();
+  if (state.pos >= v.length) state.pos = Math.max(0, v.length - 1);
+  if (!v.length) { $("card").innerHTML = `<h2>Tout est su dans ce filtre</h2><p class="obj">Décoche « Seulement à revoir » ou choisis un autre thème.</p>`; return; }
+  const c = C[v[state.pos]], m = marks[id(c)];
+  $("card").innerHTML = `<div class="meta"><span class="tag">${c.t}</span><span class="tag">Bloom ${c.b}</span><span class="tag ${c.v === "Oral" ? "oral" : ""}">${c.v === "Oral" ? "Évalué à l’oral" : "Preuve : " + c.v}</span><span class="tag">${state.pos + 1} / ${v.length}</span>${m ? `<span class="tag">${m === "k" ? "Su" : "À revoir"}</span>` : ""}</div>
+<h2>${c.q}</h2><p class="obj">Objectif : ${c.o}</p>
+${state.open ? `<div class="answer"><h3>La réponse</h3><ul>${c.a.map(l => `<li>${l}</li>`).join("")}</ul>${c.p ? `<h3>Dans Séance publique</h3><ul class="proj">${c.p.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}${c.x ? `<div class="trap"><b>Si le jury creuse</b> : ${c.x}</div>` : ""}</div>
+<div class="nav"><button class="know" type="button" data-m="k">Je savais (1)</button><button class="again" type="button" data-m="r">À revoir (2)</button><span class="sp"></span><button type="button" data-go="-1">Précédente</button><button type="button" data-go="1">Suivante</button></div>`
+  : `<button id="reveal" type="button">Voir la réponse (Espace)</button><div class="nav"><span class="sp"></span><button type="button" data-go="-1">Précédente</button><button type="button" data-go="1">Suivante</button></div>`}
+<p class="keys">Réponds d’abord à voix haute, en mots-clés, puis dévoile.</p>`;
+}
+
+function draw() { drawThemes(); drawCard(); drawList(); window.claude?.hot?.snapshot?.(() => state); }
+function go(d) { const n = visible().length; if (!n) return; state.pos = (state.pos + d + n) % n; state.open = false; draw(); }
+function mark(m) { const v = visible(); if (!v.length) return; const c = C[v[state.pos]]; marks[id(c)] = m; save(); state.open = false; if (state.only && m === "k") { draw(); } else { go(1); } }
+
+$("themes").addEventListener("click", e => { const b = e.target.closest(".th"); if (!b) return; state.theme = b.dataset.t || null; state.pos = 0; state.open = false; draw(); });
+$("list").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (!b) return; state.pos = +b.dataset.p; state.open = false; draw(); });
+$("card").addEventListener("click", e => {
+  if (e.target.closest("#reveal")) { state.open = true; draw(); return; }
+  const g = e.target.closest("[data-go]"); if (g) { go(+g.dataset.go); return; }
+  const m = e.target.closest("[data-m]"); if (m) mark(m.dataset.m);
+});
+$("onlyAgain").addEventListener("change", e => { state.only = e.target.checked; state.pos = 0; state.open = false; draw(); });
+$("shuffle").addEventListener("click", () => { const o = state.order; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } state.pos = 0; state.open = false; draw(); });
+$("reset").addEventListener("click", () => { marks = {}; save(); draw(); });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === " " && !state.open && !e.target.closest("button")) { e.preventDefault(); state.open = true; draw(); }
+  else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
+  else if (state.open && e.key === "1") mark("k"); else if (state.open && e.key === "2") mark("r");
+});
+
+const start = d => { if (d && Array.isArray(d.order) && d.order.length === C.length) state = { ...state, ...d }; $("onlyAgain").checked = state.only; draw(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

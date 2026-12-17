@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision du code</title>
+<meta name="claude:search" content="Fiches de révision du code d’un chatbot citoyen, pour l’oral d’un jury de formation en développement IA. On lit une question sur un module, on dévoile ce que fait le code en mots-clés, puis on la marque comme sue ou à revoir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:wght@700&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#0d1f22);--card:light-dark(#fff,#13292d);--ink:light-dark(#10292d,#e8efee);--soft:light-dark(#5b6e70,#9fb3b4);--line:light-dark(#d9d3c9,#2a4448);--petrol:#003b43;--teal:#1a535c;--copper:#fdc39a;--walnut:light-dark(#805533,#d9a57a);--ok:light-dark(#1a535c,#7cc4cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Carlito,Calibri,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Caladea,Cambria,Georgia,serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--petrol);color:#fff}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:.4em 0 0;color:#cfe0e1;max-width:62ch}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:22px}
+.th{display:grid;gap:4px;text-align:left;background:#ffffff12;border:1px solid #ffffff26;color:#fff;border-radius:8px;padding:9px 11px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.th[aria-pressed=true]{background:var(--copper);color:var(--petrol);border-color:var(--copper)}
+.th .bar{height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden;display:flex}
+.th[aria-pressed=true] .bar{background:#003b4333}
+.bar i{display:block;height:100%}
+.bar .k{background:#7cc4cc}.th[aria-pressed=true] .bar .k{background:var(--petrol)}
+.bar .r{background:#e7926a}
+.th small{opacity:.85}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.tools label{display:flex;gap:8px;align-items:center;font-size:15px;color:#cfe0e1;min-height:44px}
+.tools input{width:20px;height:20px;accent-color:var(--copper)}
+.tools button{font:inherit;font-size:15px;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,32px);box-shadow:0 6px 24px #00000014}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--soft);margin-bottom:12px}
+.tag{border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.tag.oral{background:var(--copper);color:var(--petrol);border-color:var(--copper)}
+.card h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:6px}
+.obj{color:var(--soft);font-size:15px;margin:0 0 16px}
+#reveal{font:inherit;font-weight:700;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:12px 20px;min-height:44px;cursor:pointer}
+.answer{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.answer h3{font-size:14px;color:var(--soft);font-weight:700;margin:14px 0 6px}
+.answer ul{margin:0;padding-left:1.2em}
+.answer li{margin:3px 0}
+.answer .proj li::marker{color:var(--walnut)}
+.trap{background:light-dark(#fdf0e6,#2b2620);border-left:4px solid var(--copper);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:14px}
+mark{background:var(--copper);color:var(--petrol);padding:0 3px;border-radius:3px}
+code{font-size:.92em;background:light-dark(#efe9e0,#1f3a3e);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.nav button{font:inherit;min-height:44px;border-radius:8px;padding:8px 16px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.nav .know{background:var(--ok);color:var(--card);border-color:var(--ok);font-weight:700}
+.nav .again{background:#e7926a;color:#2b1408;border-color:#e7926a;font-weight:700}
+.nav .sp{flex:1}
+button:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.keys{font-size:14px;color:var(--soft);margin-top:12px}
+aside h2{font-size:22px;margin-bottom:8px}
+aside ol{margin:0;padding:0;list-style:none;max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+aside li button{display:flex;gap:8px;width:100%;text-align:left;font:inherit;font-size:15px;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;min-height:44px;align-items:baseline}
+aside li button[aria-current=true]{background:light-dark(#e3eeee,#1f3a3e);font-weight:700}
+aside .dot{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--soft)}
+.dot.k{background:var(--ok);border-color:var(--ok)}.dot.r{background:#e7926a;border-color:#e7926a}
+.empty{color:var(--soft)}
+footer{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.answer{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Révision du code</h1>
+<p>Les parties du code de Séance publique que le jury peut faire ouvrir. Expliquer à voix haute, puis dévoiler : ce que fait le code, et les détails à citer.</p>
+<div class="themes" id="themes"></div>
+<div class="tools">
+<label><input type="checkbox" id="onlyAgain"> Seulement « à revoir » et non vues</label>
+<button id="shuffle" type="button">Mélanger</button>
+<button id="reset" type="button">Effacer mes marques</button>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section class="card" id="card" aria-live="polite"></section>
+<aside><h2>Les fiches</h2><ol id="list"></ol></aside>
+</div></main>
+
+<footer class="band"><div class="wrap">Source : code de <code>src/seance_publique/</code> au 17 déc. 2026 (fiches théoriques : <code>revision_jury.html</code>). Marques gardées dans ce navigateur seulement. Raccourcis : Espace dévoile, 1 su, 2 à revoir, flèches pour naviguer.</footer>
+
+<script>
+{
+const C = [
+// ---- Vue d’ensemble
+{t:"Vue d’ensemble",o:"api/app.py → agent/agent.py",
+q:"Raconte le parcours d’une question dans le code, de la requête HTTP à la réponse.",
+a:["<code>POST /api/questions/flux</code> : dépendance <code>requete_controlee</code> → <code>Agent.controler()</code> (vide, trop longue, commune inconnue) → vrai 422 avant l’ouverture du flux","Un thread lance <code>Agent.repondre()</code> sous le verrou ; chaque étape passe par <code>on_etape</code> dans une file → événements SSE <code>etape</code>, puis <code>reponse</code> ou <code>erreur</code>","<code>repondre</code> : <code>nettoyer_question</code> → <code>_controler</code> → commune → <code>_boucle</code> (outils) → <code>_lire</code> (JSON) → <code>_traiter</code> (vérification, citations) → <code>_journaliser</code>"],
+p:["Docstring d’<code>agent.py</code> : les 6 étapes, « all of it in code except the LLM calls »","Une ligne au journal des coûts quelle que soit l’issue, bugs compris","Pas de question de commune trouvée → <code>ChoixCommune</code>, aucun appel au modèle"],
+x:"Pourquoi un thread et une file pour le SSE ? L’agent pousse ses étapes par un rappel, un générateur doit les tirer : la file fait le pont. Si le citoyen part, l’agent finit quand même (un appel LLM ne s’annule pas)."},
+{t:"Vue d’ensemble",o:"demarrage.py — construire_services",
+q:"Comment l’application est-elle assemblée au démarrage ?",
+a:["<code>construire_services(reglages)</code> charge une fois : tarifs, journal des coûts, corpus, couverture, index, table d’orientation","<code>recherche.prechauffer()</code> : charge le modèle d’embeddings avant la première question (environ 16 s sinon)","Construit l’<code>Agent</code> en lui passant toutes ses dépendances ; renvoie <code>Services</code> (dataclass gelée)"],
+p:["Partagé par la ligne de commande (<code>demander</code>, <code>evaluer</code>) et l’API (lifespan FastAPI)","Échec au démarrage plutôt qu’en cours de route : <code>TarifsInvalides</code>, <code>JournalInvalide</code>, <code>IndexIncompatible</code>","Le serveur MCP reçoit la recherche nue ; l’agent, en évaluation, la recherche enveloppée de pièges"],
+x:"≈ un conteneur de services Symfony, mais câblé à la main en une fonction : une vingtaine de lignes, pas de framework d’injection."},
+{t:"Vue d’ensemble",o:"agent/agent.py — Agent.__init__",
+q:"Comment fonctionne l’injection de dépendances dans l’Agent ?",
+a:["Tout est passé au constructeur : client LLM, corpus, couverture, recherche, orientation, journal, tarifs, modèle, horloge, prompt","<code>*</code> en tête : arguments nommés obligatoires (<code>Agent(client=…, corpus=…)</code>)","Ce qui ne change pas entre deux questions est précalculé : alias des points, définitions des outils, schéma de réponse, séquences de 8 mots du prompt"],
+p:["<code>horloge</code> injectable : date fixe dans les tests et l’évaluation (« récemment » reproductible)","<code>client</code> : <code>ClientAnthropic</code> en vrai, <code>FauxClientLLM</code> en test","<code>recherche</code> typée par le protocole <code>Rechercheur</code>, pas par la classe concrète"],
+x:"Avantage : l’agent entier se teste sans réseau, sans crédit, sans index réel."},
+// ---- Boucle de l’agent
+{t:"Boucle de l’agent",o:"agent/agent.py — Agent._boucle",
+q:"Explique la boucle de l’agent : qui l’arrête ?",
+a:["Un tour = un appel au modèle ; plusieurs outils demandés dans un tour = un seul tour, résultats renvoyés dans un seul message (<code>ResultatsOutils</code>)","Le <b>modèle</b> arrête quand il répond sans outil : <code>if not r.appels_outils: break</code>","Le <b>code</b> borne : <code>tours &lt; MAX_TOURS_OUTILS</code> (4), puis un dernier appel outils interdits (<code>tool_choice</code> « none », <code>budget_epuise</code>)","JSON final illisible → une reformulation (outils interdits) ; encore illisible → <code>sortie_invalide</code>"],
+p:["Au plus 4 + 1 appels, + 1 reformulation ; ensuite éventuellement 1 correction ou 1 complément (dans <code>_citee</code>)","Garde défensive : outils demandés au dernier tour → <code>sortie_invalide</code> (évite une boucle sans fin et coûteuse si l’interdiction est ignorée)","Plafond de dépense vérifié avant chaque appel"],
+x:"« Le modèle décide quand il a assez cherché ; le code décide jusqu’où il a le droit de chercher. »"},
+{t:"Boucle de l’agent",o:"agent/agent.py — Agent._appeler",
+q:"Que fait _appeler, à chaque appel au modèle ?",
+a:["Vérifie le plafond avec ce que la question a déjà dépensé : <code>plafond_atteint(ech.trace.cout_plafond_usd)</code>","Envoie <code>RequeteLLM</code> : prompt système, tout l’historique, outils, <code>outils_permis</code>, schéma de réponse, <code>MAX_TOKENS</code> (20 000)","Traduit les erreurs du client en codes : limite Console → <code>plafond_atteint</code>, configuration → <code>configuration_invalide</code>, le reste → <code>llm_indisponible</code>","Ajoute la réponse à l’historique et une <code>EtapeLLM</code> (tokens, cache, coût, durée) à la trace"],
+p:["« One call may go over the cap, but no call starts above it »","Ordre des <code>except</code> : les sous-classes d’abord, <code>ErreurClientLLM</code> en dernier","<code>MAX_TOKENS</code> relevé de 16 000 à 20 000 le 5 déc. (chronologie tronquée), sous 21 333 (au-delà, le SDK impose le streaming)"]},
+{t:"Boucle de l’agent",o:"agent/agent.py — _Echange",
+q:"À quoi sert _Echange, et pourquoi pas des attributs de l’Agent ?",
+a:["Dataclass : l’état d’<b>une</b> question (trace, observateur <code>on_etape</code>, communes, historique <code>messages</code>, points marqués)","L’<code>Agent</code> vit toute la durée du serveur et sert toutes les questions : l’état d’une question n’y a pas sa place","Le modèle est sans état : <code>messages</code> est renvoyé en entier à chaque appel"],
+p:["<code>ajouter(etape)</code> : met l’étape dans la trace <b>et</b> la pousse à l’observateur (coulisses en direct)","<code>retirer(champ, raison)</code> : trace chaque élément retiré par une vérification","Une question à la fois de toute façon (verrou de l’API)"],
+x:"≈ un objet de requête jetable, à côté d’un service sans état : le service reste réutilisable et testable."},
+{t:"Boucle de l’agent",o:"agent/agent.py — repondre, _Interruption, ErreurAgent",
+q:"Comment sont gérées les erreurs dans l’agent ?",
+a:["<code>_Interruption(code)</code> : exception interne, levée n’importe où pour arrêter la question","<code>repondre</code> la convertit en <code>ErreurAgent(code, trace)</code> : panne technique, <b>jamais</b> un refus ; le message vient de <code>MESSAGES_ERREUR</code>","Toute autre exception (un bug) : écrite au journal applicatif <b>sans la question</b>, comptée au journal des coûts (<code>erreur_interne</code>), puis relancée"],
+p:["L’API traduit le code en statut HTTP (<code>CODES_HTTP</code>) : 422, 502, 503, 500","La trace accompagne l’erreur : on voit dans les coulisses ce qui s’est passé avant la panne","<code>raise … from e</code> : la cause d’origine reste chaînée"],
+x:"Pourquoi compter les coûts même sur un bug ? Les appels déjà faits ont été payés : les oublier fausserait le plafond."},
+{t:"Boucle de l’agent",o:"agent/agent.py — _lire, _traduire",
+q:"Comment le code lit-il la réponse finale du modèle ?",
+a:["<code>stop_reason</code> différent de <code>end_turn</code> (ex. <code>max_tokens</code>) → illisible","Sinon <code>ADAPTATEUR_LLM.validate_json(r.texte)</code> : Pydantic valide le JSON contre l’union <code>ReponseLLM</code>","Erreur → texte court (nombre d’erreurs, détail tronqué) renvoyé au modèle dans le message de reformulation"],
+p:["<code>_traduire</code> : alias courts (<code>hannut-2026-10-15-28</code>) → identifiants canoniques, avec <code>model_copy(update=…)</code> (modèles non modifiés sur place)","Alias inconnu gardé tel quel → retiré plus loin comme <code>point_inconnu</code>, comme un identifiant inventé","Retourne un tuple <code>(réponse | None, erreur)</code> plutôt qu’une exception : l’appelant décide"]},
+// ---- Client LLM
+{t:"Client LLM",o:"agent/client.py — ClientLLM",
+q:"Comment l’agent est-il découplé du fournisseur de LLM ?",
+a:["<code>ClientLLM</code> est un <code>Protocol</code> : une méthode <code>creer(requete: RequeteLLM) -&gt; ReponseClient</code>","Typage structurel : <code>ClientAnthropic</code> et <code>FauxClientLLM</code> n’en héritent pas ; mypy vérifie qu’ils ont la bonne forme","Petits types maison, calqués sur l’API Messages : <code>MessageUtilisateur</code>, <code>ReponseClient</code>, <code>ResultatsOutils</code>, <code>AppelOutil</code>"],
+p:["L’agent ne voit jamais le SDK Anthropic","Erreurs du fournisseur : <code>ErreurClientLLM</code> et ses sous-classes <code>ConfigurationInvalide</code>, <code>LimiteFournisseurAtteinte</code>","<code>Message = MessageUtilisateur | ReponseClient | ResultatsOutils</code> : union, traitée par <code>match</code> dans l’adaptateur"],
+x:"≈ une interface PHP, sans <code>implements</code> : c’est la forme qui compte. C’est le polymorphisme du projet : l’agent appelle <code>creer()</code> sans savoir qui répond."},
+{t:"Client LLM",o:"agent/client_anthropic.py — ClientAnthropic",
+q:"Que fait l’adaptateur Anthropic ?",
+a:["<code>parametres()</code> : modèle, <code>max_tokens</code>, système, messages, <code>output_config</code> (<code>effort</code> « low » + format <code>json_schema</code>), <code>cache_control</code> éphémère, outils","Outils interdits : ils restent déclarés (l’historique en contient) mais <code>tool_choice</code> « none »","Erreurs : 400/401/403/404 → <code>ConfigurationInvalide</code> ; 400 contenant « usage limits » → <code>LimiteFournisseurAtteinte</code> ; autres statuts et réseau → <code>ErreurClientLLM</code>"],
+p:["<code>brut</code> : blocs de la réponse renvoyés tels quels au tour suivant (les blocs de raisonnement doivent garder leur signature)","Délai 120 s par tentative, le SDK réessaie deux fois ce qui peut l’être","<code>EFFORT = \"low\"</code> depuis le 5 déc. : rédaction jusqu’à 47 s en « medium » ; même valeur à chaque tour, sinon le cache casse","Avertissement unique si l’API répond avec un autre modèle que celui configuré"],
+x:"Température : aucune n’est fixée dans le code ; le réglage choisi est l’effort de raisonnement."},
+{t:"Client LLM",o:"agent/client_anthropic.py — format_api",
+q:"Pourquoi une fonction format_api pour le schéma JSON ?",
+a:["Le schéma Pydantic contient <code>oneOf</code>, un <code>discriminator</code> et des <code>$defs</code> : l’API les refuse (400 au premier vrai appel, 3 déc.)","On remplace chaque <code>$ref</code> par sa définition, on retire le discriminateur, puis <code>anthropic.transform_schema</code> fait le reste","Le JSON demandé au modèle ne change pas"],
+p:["Le schéma n’a pas de récursion : remplacer les <code>$ref</code> est sûr","Pydantic revalide de toute façon la réponse (<code>_lire</code>) : le schéma guide, la validation garantit"],
+x:"Leçon : la sortie structurée côté API réduit les erreurs de format, elle ne dispense pas de valider."},
+{t:"Client LLM",o:"agent/faux_client.py — FauxClientLLM",
+q:"Comment testes-tu l’agent sans payer d’appels au modèle ?",
+a:["<code>FauxClientLLM(script)</code> : une liste de réponses prévues, rejouées dans l’ordre","Un pas peut être une fonction de la requête (répondre avec ce que les outils ont renvoyé)","Chaque requête reçue est gardée dans <code>requetes</code> pour les assertions ; appel non prévu → <code>ScriptEpuise</code>"],
+p:["Aides : <code>reponse_finale({...})</code>, <code>appels((\"timeline\", {\"topic\": \"écoles\"}))</code>","Même principe ailleurs : petit <code>Encodeur</code> déterministe (pas de téléchargement de Qwen3), <code>JournalCouts(None, …)</code> en mémoire, horloge fixe, SDK simulé pour tester <code>parametres()</code>","399 tests au 17 déc. (280 fonctions, certaines paramétrées), 15 s, gratuits"],
+x:"Ce qui n’est pas couvert par les tests : la qualité des réponses du vrai modèle → c’est le rôle de l’évaluation (30 cas, payante)."},
+// ---- Modèles de réponse
+{t:"Modèles de réponse",o:"reponses.py — _ModeleLLM, ReponseLLM",
+q:"Comment la réponse du modèle est-elle typée et validée ?",
+a:["Classe de base <code>_ModeleLLM(BaseModel)</code> avec <code>extra=\"forbid\"</code> : un champ inventé fait échouer la validation","Quatre types : <code>ReponseCourteLLM</code>, <code>ChronologieLLM</code>, <code>RefusLLM</code>, <code>AideReformulerLLM</code>, chacun avec <code>type: Literal[...]</code>","<code>ReponseLLM</code> : union discriminée sur <code>type</code> ; <code>TypeAdapter</code> la valide et produit son schéma JSON"],
+p:["Deux couches : <b>LLM</b> (sources = <code>{point_id, passage}</code>) et <b>API</b> (<code>Citation</code> construite par le code depuis le corpus)","Messages au citoyen : gabarits fixes du code (<code>MESSAGE_CHRONOLOGIE</code>…), jamais écrits par le modèle","Limites par élément (300 caractères, 80 mots) : retirent l’élément, pas toute la réponse"],
+x:"Pourquoi le discriminateur ? Pydantic sait directement quelle classe essayer, et l’erreur vise le bon type."},
+{t:"Modèles de réponse",o:"reponses.py, agent/outils.py, agent/client.py",
+q:"Où utilises-tu l’héritage, et pourquoi si peu ?",
+a:["<code>EntreeLLM(AffirmationLLM)</code> : une entrée de chronologie est une affirmation + <code>point_id</code> + <code>titre</code>","<code>_Arguments</code> → <code>_ArgumentsDates</code> → <code>ArgumentsPassages</code> / <code>ArgumentsChronologie</code> : règles communes (champ interdit, dates plausibles) écrites une fois","Exceptions : <code>ConfigurationInvalide(ErreurClientLLM)</code> → un seul <code>except</code> peut tout attraper, ou viser la sous-classe"],
+p:["Le reste se fait par composition (l’<code>Agent</code> reçoit ses services) et par protocoles (<code>ClientLLM</code>, <code>Rechercheur</code>, <code>Encodeur</code>)","Hiérarchies courtes, uniquement là où il y a un vrai « est un »"],
+x:"Composition plutôt qu’héritage : on change un client ou une recherche sans toucher à une hiérarchie."},
+{t:"Modèles de réponse",o:"agent/agent.py — _traiter",
+q:"Comment le code choisit-il le traitement selon le type de réponse ?",
+a:["<code>match llm:</code> avec <code>case RefusLLM():</code>, <code>case AideReformulerLLM():</code>, <code>case ReponseCourteLLM() | ChronologieLLM():</code>","Filtrage par classe (pattern matching structurel, Python 3.10+), plus puissant que le <code>match</code> de PHP qui compare des valeurs","Après : <code>question_pas_en_francais</code> → ajout de <code>AVIS_LANGUE</code>"],
+p:["Refus : <code>orientation_id</code> retiré s’il est inconnu ou interdit pour ce motif ; <code>sujet</code> gardé seulement pour « opinion », ≤ 80 caractères, sans extrait du prompt","Aide à reformuler : thèmes gardés seulement s’ils sont des matières réelles de la commune, sinon les matières les plus fréquentes","Refus « rien de pertinent » sans recherche → signalé (<code>refus_sans_recherche</code>)"]},
+// ---- Vérification
+{t:"Vérification",o:"verification.py — trouver_extrait",
+q:"Comment le code vérifie-t-il qu’une citation est exacte ?",
+a:["Fonction pure : pas de LLM, pas de base, pas de FastAPI","Forme de comparaison des deux textes : minuscules, guillemets et tirets unifiés, espaces réduits ; garde pour chaque caractère sa position d’origine","Recherche du passage dans le texte du point, <b>sur des bords de mots</b> : « approuve » n’est pas trouvé dans « désapprouve »","Renvoie un <code>Extrait</code> découpé dans le texte <b>officiel</b> (jamais la version du modèle), avec début, fin et paragraphe"],
+p:["<code>MAX_MOTS = 80</code> : au-delà, rejeté ; <code>MIN_MOTS_SIGNAL = 5</code> : en dessous, gardé mais signalé (<code>court</code>)","Construite caractère par caractère : la correspondance survit à un changement de longueur (« İ ».lower() fait deux caractères)","ADR 0002 : citations construites et vérifiées par l’application"],
+x:"Pourquoi pas une similarité floue ? Une citation officielle est exacte ou elle n’est pas une citation. Seules les différences de typographie sont tolérées."},
+{t:"Vérification",o:"agent/agent.py — Agent._verifier",
+q:"Que contrôle _verifier sur chaque affirmation ?",
+a:["Affirmation qui répète 8 mots du prompt → retirée, jamais redemandée","Plus de 300 caractères → retirée, à corriger","Chaque source : point d’une autre entrée (<code>autre_point</code>), <code>point_inconnu</code>, <code>passage_trop_long</code>, <code>passage_introuvable</code> → retirée","Affirmation sans aucune source vérifiée → retirée"],
+p:["Renvoie les affirmations gardées (avec leurs <code>Citation</code>) et la liste des problèmes à renvoyer au modèle","Trace : <code>EtapeVerification</code> (sources vérifiées et retirées, passages courts, points cités sans avoir été récupérés par un outil)","Chaque <code>Citation</code> : institution, séance, date, numéro, intitulé, statut, URL officielle, extrait"]},
+{t:"Vérification",o:"agent/agent.py — Agent._citee",
+q:"Que se passe-t-il quand une source est retirée ?",
+a:["Un seul appel de correction (<code>MESSAGE_CORRECTION</code> avec les problèmes), outils interdits","Si rien n’avait survécu : la réponse corrigée est traitée comme une nouvelle réponse","Sinon : une affirmation vérifiée vaut mieux qu’un refus ; une correction sans rien de vérifié est ignorée, les survivants de la première réponse restent","Rien de vérifié au final → refus <code>citation_non_verifiee</code>, avec des liens vers les points consultés"],
+p:["Une seule correction : coût et durée bornés","<code>essai_correctif</code> visible dans la trace (et dans la vidéo : réponse sur le coût des travaux)","Jamais d’affirmation sans source affichée au citoyen"]},
+{t:"Vérification",o:"agent/agent.py — _extrait_du_prompt",
+q:"Comment empêches-tu le modèle de recracher son prompt système ?",
+a:["Le prompt et le texte produit sont découpés en suites de 8 mots consécutifs (fenêtre glissante, sans accents ni casse)","Une seule suite en commun suffit : l’élément est retiré","Les suites du prompt sont calculées une fois, dans <code>__init__</code> ; test par <code>isdisjoint</code> entre deux ensembles"],
+p:["Appliqué aux affirmations, titres de chronologie, sujets de refus","Prompt en anglais, sans phrase française : une vraie réponse ne peut pas être retirée par erreur","Le prompt est public (versionné) et sans secret : la protection vise la fuite, pas un secret"],
+x:"OWASP LLM : fuite du prompt système. La vraie défense est qu’il ne contienne rien de secret ; ce contrôle est une ceinture en plus."},
+// ---- Recherche
+{t:"Recherche",o:"recherche/decoupage.py, encodeur.py, index.py — construire_index",
+q:"Comment est construit l’index de recherche ?",
+a:["Découpage : fragments d’environ 300 mots ; les paragraphes sont regroupés, jamais coupés","L’intitulé du point est répété devant chaque fragment à encoder","Qwen3-Embedding-0.6B en local, float32 ; vecteurs normalisés ; ChromaDB, distance cosinus","Métadonnées de chaque fragment : point, séance, commune, date (entier AAAAMMJJ), numéro, matière, statut"],
+p:["Métadonnées de l’index : modèle, taille des fragments, empreinte SHA-256 du corpus","L’empreinte est écrite <b>en dernier</b> : une indexation interrompue laisse un index refusé au démarrage","Index différent du corpus → <code>IndexIncompatible</code> : jamais d’index périmé servi","Index dérivé, reconstruit de zéro (ADR 0001)"],
+x:"Pourquoi l’intitulé devant chaque fragment ? Un fragment du milieu d’un long point ne dit souvent pas de quoi il parle ; l’intitulé le situe."},
+{t:"Recherche",o:"recherche/index.py — Recherche.rechercher",
+q:"Que se passe-t-il quand un outil lance une recherche ?",
+a:["Requête étendue (<code>etendre</code>), puis encodée avec l’instruction « query » de Qwen3 (les documents sans)","Requête Chroma avec filtre : commune <code>$in</code>, dates <code>$gte</code> / <code>$lte</code> sur l’entier AAAAMMJJ","Renvoie des <code>Fragment</code> (Pydantic) avec tout ce qu’une citation demande, score = 1 − distance"],
+p:["Recherche <b>sémantique seule</b> : l’hybride (mots-clés + sens) a été comparé et écarté (8 rangs gagnés, au prix d’une dépendance et d’un second index)","Liste de communes vide → aucun résultat (Chroma refuse un <code>$in</code> vide)","Partagée par les outils de l’agent et le serveur MCP"],
+x:"Pourquoi pas l’hybride ? Le gain venait de l’expansion de requête (84e → 40e rang), l’hybride n’ajoutait que 8 rangs : il reste le correctif prévu si l’évaluation montre des points manqués."},
+{t:"Recherche",o:"recherche/expansion.py",
+q:"Qu’est-ce que l’expansion de requête et les familles de sujets ?",
+a:["Table écrite à la main : motif → termes ajoutés à la requête ; « école » → enseignement fondamental, maternel, académie, accueil temps libre, ATL…","Motif <code>\\becol[ei]</code> : écoles, écolier, mais pas écologie ni Écolo","Familles (écoles communales, académie, accueil temps libre) : reconnues dans l’<b>intitulé</b> d’un point pour le marquer <code>on_topic</code>","Sujet plus précis que la famille (« travaux dans les écoles ») → aucune famille : rien n’est imposé"],
+p:["Sans expansion : 84e rang pour retrouver les 29 points « écoles » ; avec : 40e","Comparaison sans accents ni casse (<code>sans_accents</code>, décomposition NFD)","⚠️ Écrite en connaissant la liste de référence : surapprentissage surveillé par le jeu de test (autres sujets)"],
+x:"Limite assumée : ça ne passe pas à l’échelle sans une table par grand sujet. Piste : la générer, ou passer à l’hybride si l’évaluation montre des oublis."},
+{t:"Recherche",o:"agent/outils.py — Outils",
+q:"Quels sont les outils de l’agent, et quelles règles suivent-ils ?",
+a:["Quatre outils minces, sans LLM : <code>search_passages</code>, <code>timeline</code>, <code>orientation_table</code>, <code>coverage</code>","Arguments validés par Pydantic (<code>extra=\"forbid\"</code>, longueur ≤ 200, dates entre 2000 et aujourd’hui, dans l’ordre)","Argument invalide → résultat d’erreur en JSON que le modèle lit ; le tour compte quand même"],
+p:["La commune <b>n’est pas un argument</b> : le code la passe, le modèle ne peut pas élargir la recherche","Résultats en JSON : le texte des points est une donnée, jamais une instruction","Noms et descriptions en anglais (hypothèse H7) ; <code>point_id</code> = alias court","Date du jour passée par <code>context</code> au validateur Pydantic"]},
+{t:"Recherche",o:"agent/outils.py — Outils._chronologie",
+q:"Comment fonctionne l’outil timeline ?",
+a:["Cherche 400 fragments, garde le meilleur fragment de chaque point, s’arrête à 40 points","Trie du plus récent au plus ancien (date, numéro)","Si le sujet active des familles : chaque point reçoit <code>on_topic</code> vrai quand son intitulé appartient à la famille"],
+p:["Les points marqués remontent dans <code>points_marques</code> → <code>ech.marques</code> : le code saura lesquels doivent figurer dans la chronologie","Le modèle recopie une marque du code au lieu de juger lui-même la pertinence","<code>dict.setdefault</code> : le premier fragment de chaque point est son meilleur (résultats déjà triés)"]},
+// ---- Chronologie et commune
+{t:"Chronologie et commune",o:"agent/agent.py — _chronologie_imposee",
+q:"Comment le code complète-t-il une chronologie ?",
+a:["Les entrées du modèle sont vérifiées comme d’habitude ; une seule entrée par point","Point marqué sans entrée vérifiée → <b>un</b> appel de complément qui les liste (avec les problèmes des entrées retirées)","Entrée de complément pour un point non demandé → retirée","Encore manquant → entrée construite par le code : intitulé officiel + passage officiel, sans résumé (<code>redigee=False</code>)"],
+p:["ADR 0004 : liste de la chronologie complétée par le code","Le modèle oubliait des points sur « récemment » : la complétude ne dépend plus de lui","Panne ou plafond pendant le complément : pas d’erreur, le filet de secours construit les entrées","<code>extrait_de_secours</code> : le fragment trouvé, coupé à 80 mots et revérifié, sinon le début du point"],
+x:"Le modèle rédige ; la liste, c’est le code. La vidéo montre 15 points pour « récemment »."},
+{t:"Chronologie et commune",o:"agent/commune.py, agent/agent.py — _repondre",
+q:"Comment la commune de la question est-elle choisie ?",
+a:["Par le code, jamais par le modèle : nom de chaque commune couverte cherché en mot entier, sans casse ni accents","Commune choisie par le citoyen (champ) → prioritaire sur la détection","Aucune trouvée → <code>ChoixCommune</code> : liste des communes, aucun appel au modèle"],
+p:["Déterministe, gratuit, hors de portée d’une injection","Message au modèle : « Commune selected by the application (the tools search it only) »","Limite connue : villages et anciennes communes non reconnus (un clic de plus)","Trace : <code>EtapeCommune</code> avec l’origine (champ, détection, aucune)"]},
+{t:"Chronologie et commune",o:"agent/question.py — nettoyer_question",
+q:"Que fait le code de la question avant de l’envoyer au modèle ?",
+a:["1. Entités HTML décodées ; 2. balises retirées ; 3. caractères invisibles retirés (contrôle, largeur nulle, inversions bidirectionnelles) ; 4. normalisation NFC ; 5. espaces réduits ; 6. <code>&lt;</code> et <code>&gt;</code> remplacés par ‹ et ›","La question arrive au modèle entre <code>&lt;question&gt;</code> et <code>&lt;/question&gt;</code> : le citoyen ne peut pas fermer la balise"],
+p:["Ordre important : décoder <code>&amp;lt;</code> d’abord, sinon il redeviendrait <code>&lt;</code> après le retrait des balises","Limites contrôlées sur le texte nettoyé : vide, plus de 500 caractères","Limite connue : « a &lt;b&gt; c » perd « &lt;b&gt; »"],
+x:"Ça ne bloque pas une injection écrite en clair : la défense est en profondeur (balises, commune imposée, outils en lecture seule, vérification des citations)."},
+// ---- MCP et API
+{t:"MCP et API",o:"mcp_server.py",
+q:"Que fait ton serveur MCP ?",
+a:["Un seul outil, <code>search_passages</code> : la recherche de l’agent, pour n’importe quel client MCP (Claude Desktop…)","Monté dans FastAPI sur <code>/mcp</code>, HTTP « streamable », sans état, réponses JSON","Pas de LLM, pas de coût, lecture seule (<code>readOnlyHint</code>)"],
+p:["Différences avec l’outil de l’agent : <code>commune</code> est un argument obligatoire, contrôlé contre le registre ; chaque passage porte son <code>url</code> officielle","Mêmes règles de validation : réutilise <code>ArgumentsPassages</code>","Partage le verrou et le modèle d’embeddings de l’API ; <code>def</code> simple → exécuté dans un thread","Outil enregistré au démarrage : sa description liste les communes couvertes"],
+x:"Pas de <code>from __future__ import annotations</code> dans ce fichier : le SDK lit la signature, et une annotation utilise une variable locale (<code>liste</code>) ; les annotations paresseuses de Python 3.14 la voient."},
+{t:"MCP et API",o:"api/app.py — creer_app",
+q:"Quels choix as-tu faits dans l’API FastAPI ?",
+a:["Routes : <code>POST /api/questions</code>, <code>/api/questions/flux</code> (SSE), <code>GET /api/couverture</code>, <code>GET /api/points/{id}</code> (Vérifier)","Routes en <code>def</code> simple : FastAPI les lance dans un thread, l’agent synchrone ne bloque pas la boucle d’événements","Un verrou : une question à la fois (total des coûts en mémoire, un seul modèle d’embeddings)"],
+p:["En-têtes sur toutes les réponses : <code>Content-Security-Policy: default-src 'self'</code>, <code>nosniff</code>","Swagger servi depuis le paquet, sans CDN (le <code>/docs</code> de FastAPI chargerait un script externe)","Gestionnaires d’erreurs : requête invalide → 422 ; <code>ErreurAgent</code> → son code ; tout le reste → 500 générique","Corps de requête <code>extra=\"forbid\"</code>"],
+x:"Limite assumée : mono-utilisateur local. En production : file de questions ou plusieurs processus, journal des coûts dans une base."},
+// ---- Coûts
+{t:"Coûts",o:"couts.py — Tarifs, JournalCouts",
+q:"Comment le coût est-il calculé et le plafond tenu ?",
+a:["Tarifs par million de tokens dans <code>config/tarifs.toml</code>, datés (<code>date_releve</code>) : coût indicatif","Coût d’un appel : entrée, sortie, écriture et lecture du cache, chacun à son prix","<code>JournalCouts</code> : relit le total une fois au démarrage, puis le tient en mémoire ; <code>plafond_atteint(en_cours)</code>","Une ligne JSON par question : compteurs et issue, <b>jamais</b> la question ni la réponse"],
+p:["Modèle absent du tableau : compté au prix le plus élevé pour le plafond (prudent)","Ligne illisible → <code>JournalInvalide</code>, l’application refuse de démarrer (sous-estimer la dépense laisserait dépasser le plafond)","Plafond par défaut : 20 $ (<code>PLAFOND_DEPENSE_USD</code>) ; seconde barrière : la limite de la Console Anthropic","Trace : coût par appel et par question, dans les coulisses"],
+x:"Pourquoi deux coûts (<code>cout_usd</code> et <code>cout_plafond_usd</code>) ? Le premier peut être inconnu (None) ; le second est toujours un nombre, prudent."},
+// ---- Python
+{t:"Python",o:"plusieurs modules",
+q:"Quels idiomes Python peux-tu montrer dans ton code ?",
+a:["<code>@dataclass(frozen=True)</code> : petits objets immuables sans validation (<code>RequeteLLM</code>, <code>Services</code>) ; <code>BaseModel</code> quand il faut valider ou sérialiser","<code>Protocol</code> : interfaces structurelles","<code>Literal</code> pour les codes (<code>CodeErreur</code>, <code>RoleLLM</code>) : mypy refuse une faute de frappe","<code>match</code> / <code>case</code> sur des classes"],
+p:["<code>dict.fromkeys(liste)</code> : dédoublonner en gardant l’ordre","<code>while (evenement := file.get()) is not None</code> : opérateur morse (SSE)","Convention <code>_nom</code> : privé par convention, pas imposé par le langage","<code>uv run mypy</code> sur <code>src/</code> (plugin pydantic), <code>ruff</code> pour le style et quelques règles (bugbear, syntaxe moderne)"],
+x:"≈ PHP 8 : readonly ↔ <code>frozen</code>, enum ↔ <code>Literal</code>, interface ↔ <code>Protocol</code> (mais sans <code>implements</code>)."}
+];
+
+const $ = id => document.getElementById(id);
+const KEY = "revision-code-marks";
+let marks = {};
+try { marks = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { marks = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) {} };
+const id = c => c.o;
+const themes = [...new Set(C.map(c => c.t))];
+let state = { theme: null, only: false, order: C.map((c, i) => i), pos: 0, open: false };
+
+const visible = () => state.order.filter(i => (!state.theme || C[i].t === state.theme) && (!state.only || marks[id(C[i])] !== "k"));
+
+function drawThemes() {
+  $("themes").innerHTML = [null, ...themes].map(t => {
+    const cs = C.filter(c => !t || c.t === t), n = cs.length;
+    const k = cs.filter(c => marks[id(c)] === "k").length, r = cs.filter(c => marks[id(c)] === "r").length;
+    return `<button class="th" type="button" data-t="${t ?? ""}" aria-pressed="${state.theme === t}"><span>${t ?? "Toutes les fiches"} <small>· ${k}/${n} sues${r ? `, ${r} à revoir` : ""}</small></span><span class="bar"><i class="k" style="width:${k / n * 100}%"></i><i class="r" style="width:${r / n * 100}%"></i></span></button>`;
+  }).join("");
+}
+
+function drawList() {
+  const v = visible(), cur = v[state.pos];
+  $("list").innerHTML = v.length ? v.map((i, p) => `<li><button type="button" data-p="${p}" aria-current="${i === cur}"><span class="dot ${marks[id(C[i])] || ""}"></span><span>${C[i].q}</span></button></li>`).join("") : `<li class="empty" style="padding:12px">Aucune fiche dans ce filtre.</li>`;
+}
+
+function drawCard() {
+  const v = visible();
+  if (state.pos >= v.length) state.pos = Math.max(0, v.length - 1);
+  if (!v.length) { $("card").innerHTML = `<h2>Tout est su dans ce filtre</h2><p class="obj">Décoche « Seulement à revoir » ou choisis un autre thème.</p>`; return; }
+  const c = C[v[state.pos]], m = marks[id(c)];
+  $("card").innerHTML = `<div class="meta"><span class="tag">${c.t}</span><span class="tag">${state.pos + 1} / ${v.length}</span>${m ? `<span class="tag">${m === "k" ? "Su" : "À revoir"}</span>` : ""}</div>
+<h2>${c.q}</h2><p class="obj">Où : <code>${c.o}</code></p>
+${state.open ? `<div class="answer"><h3>Ce que fait le code</h3><ul>${c.a.map(l => `<li>${l}</li>`).join("")}</ul>${c.p ? `<h3>Détails à citer</h3><ul class="proj">${c.p.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}${c.x ? `<div class="trap"><b>Si le jury creuse</b> : ${c.x}</div>` : ""}</div>
+<div class="nav"><button class="know" type="button" data-m="k">Je savais (1)</button><button class="again" type="button" data-m="r">À revoir (2)</button><span class="sp"></span><button type="button" data-go="-1">Précédente</button><button type="button" data-go="1">Suivante</button></div>`
+  : `<button id="reveal" type="button">Voir la réponse (Espace)</button><div class="nav"><span class="sp"></span><button type="button" data-go="-1">Précédente</button><button type="button" data-go="1">Suivante</button></div>`}
+<p class="keys">Réponds d’abord à voix haute, en mots-clés, puis dévoile.</p>`;
+}
+
+function draw() { drawThemes(); drawCard(); drawList(); window.claude?.hot?.snapshot?.(() => state); }
+function go(d) { const n = visible().length; if (!n) return; state.pos = (state.pos + d + n) % n; state.open = false; draw(); }
+function mark(m) { const v = visible(); if (!v.length) return; const c = C[v[state.pos]]; marks[id(c)] = m; save(); state.open = false; if (state.only && m === "k") { draw(); } else { go(1); } }
+
+$("themes").addEventListener("click", e => { const b = e.target.closest(".th"); if (!b) return; state.theme = b.dataset.t || null; state.pos = 0; state.open = false; draw(); });
+$("list").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (!b) return; state.pos = +b.dataset.p; state.open = false; draw(); });
+$("card").addEventListener("click", e => {
+  if (e.target.closest("#reveal")) { state.open = true; draw(); return; }
+  const g = e.target.closest("[data-go]"); if (g) { go(+g.dataset.go); return; }
+  const m = e.target.closest("[data-m]"); if (m) mark(m.dataset.m);
+});
+$("onlyAgain").addEventListener("change", e => { state.only = e.target.checked; state.pos = 0; state.open = false; draw(); });
+$("shuffle").addEventListener("click", () => { const o = state.order; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } state.pos = 0; state.open = false; draw(); });
+$("reset").addEventListener("click", () => { marks = {}; save(); draw(); });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === " " && !state.open && !e.target.closest("button")) { e.preventDefault(); state.open = true; draw(); }
+  else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1);
+  else if (state.open && e.key === "1") mark("k"); else if (state.open && e.key === "2") mark("r");
+});
+
+const start = d => { if (d && Array.isArray(d.order) && d.order.length === C.length) state = { ...state, ...d }; $("onlyAgain").checked = state.only; draw(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

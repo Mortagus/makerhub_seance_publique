@@ -1,8 +1,16 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026 (fiches de révision théorique ; prochaine action : fiches de révision du code). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026 (fiches de révision du code ; prochaine action : révision par Benj). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **17 déc. 2026 (après-midi) : fiches de révision du code créées et relues par Benj ; veille du jury (ven. 18 déc.).**
+>
+> - **Fiches du code** : `docs/presentation/revision_code.html`, même modèle que `revision_jury.html` (page autonome, marques en localStorage séparées) ; 31 fiches, 10 thèmes : vue d'ensemble, boucle de l'agent (`_boucle`, `_appeler`, `_Echange`, erreurs, `_lire`), client LLM (`ClientLLM`, `ClientAnthropic`, `format_api`, `FauxClientLLM`), modèles de réponse (`_ModeleLLM`, `ReponseLLM`, héritage, `match`), vérification (`trouver_extrait`, `_verifier`, correction, fuite du prompt), recherche (index, `rechercher`, expansion, outils, `timeline`), chronologie complétée et commune, nettoyage de la question, MCP et API, coûts, idiomes Python. Chaque fiche : « Où » (fichier et fonction), ce que fait le code, détails à citer, « Si le jury creuse ».
+> - **Docstrings corrigées** : `agent/agent.py` et `agent/outils.py` disaient « hybrid search » ; la recherche est sémantique seule. Constat retiré de `carte_du_code.html`.
+> - **Chiffre vérifié** : 399 tests (280 fonctions, certaines paramétrées), 15 s, `make check` vert.
+> - **Reste avant le jury** : un chrono complet (cible : sous 15 min) ; révision avec les deux pages de fiches.
+> - **Prochaine action** : révision par Benj ; retour du jury après le ven. 18 déc.
 
 > **17 déc. 2026 (journée) : fiches de révision théorique créées ; Benj révise avec, veille du jury (ven. 18 déc.).**
 >

@@ -347,12 +347,11 @@ async function construire() {
     texte(s, quoi, { x: centre - 1.45, y: 4.8, w: 2.9, h: 1.2, align: "center", fontSize: 17 });
   }
   s.addNotes([
-    "Benjamin Lemin, 37 ans, Développeur Spécialisé Backend",
-    "2011 → 15 années d'expérience dans le développement web",
-    "2021 → coach en programmation : transmettre",
-    "2026 → formation : compétences à jour, tirer parti de l'IA",
-    "Développer avec l'IA · développer des applis qui l'intègrent → ici, le second",
-    "→ annoncer la problématique",
+    "37 ans · développeur backend · PHP, Symfony, Drupal",
+    "Coach : transmettre fait partie du métier",
+    "Formation : compétences à jour, tirer parti de l'IA",
+    "Développer avec l'IA · des applis qui l'intègrent",
+    "→ « Séance publique, c'est le second plan. Je commence par le problème. »",
   ].join("\n"));
 
   // 3. The problem: the scene, then the figures
@@ -398,10 +397,10 @@ async function construire() {
     x: MARGE, y: 5.8, w: UTILE, h: 0.7, align: "center", valign: "middle", fontFace: TITRES, italic: true, fontSize: 24, color: C.text2,
   });
   s.addNotes([
-    "Présentation du Persona : Nicole va chercher ses enfants à l'école",
-    "Case 1 → la rumeur au près des autres parents 'il paraît que ça va changer à l'école'",
-    "Case 2 → recherche sur internet",
-    "Case 3 → information existe",
+    "Nicole va chercher ses enfants à l'école",
+    "Case 1 → rumeur entre parents : ça va changer",
+    "Case 2 → elle cherche sur internet",
+    "Case 3 → l'information existe : Délibérations.be",
     "→ « Est-ce que Nicole trouvera facilement la réponse à sa question ? »",
   ].join("\n"));
 
@@ -427,19 +426,14 @@ async function construire() {
     await carteIcone(s, { x: 5.2, y: 1.6 + i * 1.7, w: 7.53, h: 1.5, icon, titre, corps, taille: 17 });
   }
   s.addNotes([
-    "Fin de la BD : Nicole trouve Délibérations.be → un début de réponse",
-    "Décret wallon 18 mai 2022 → Délibérations.be (iMio) → toutes les décisions en ligne, texte officiel",
-    "Décrire, pas juger : un fait, un chiffre",
-    "Une séance : 4 à 44 points · un sujet revient sur plusieurs séances",
-    "Textes écrits pour l'administration : visas, ratification",
-    "Qui décide ? école : commune · enseignement : Communauté · bus : Région → une autre source",
+    "Décret wallon 2022 · Délibérations.be · tout en ligne",
+    "① des dizaines de points",
+    "② langage administratif",
+    "③ autre institution selon le sujet",
     "→ « Séance publique fait cette étape : rendre ces textes lisibles »",
-    "Si question : 922 décisions en un an dans les 5 communes du projet · conseil communal · 1 année",
-    "Si question : départ = tout le pays → resserré pour garantir chaque citation",
-    "Si question : dossier 1.1 à 1.3",
   ].join("\n"));
 
-  // 5. The solution: demo video (recorded by Benj, 16 Dec. 2026, 2 min 23,
+  // 5. The solution: demo video (recorded by Benj, 16 Dec. 2026, 2 min 21,
   // silent: commented live). Not versioned: it stays on the laptop.
   transition(1);
   // LibreOffice starts a video as soon as its slide shows. So the first slide
@@ -456,9 +450,10 @@ async function construire() {
     altText: "Image d'attente de la vidéo de démo : la page de la chronologie et un bouton de lecture",
   });
   s.addNotes([
-    "Annoncer : le parcours de Nicole, en vrai · 3 moments : chronologie, réponse courte, refus",
-    "Je commente pendant la lecture, la vidéo est muette",
-    "Clic → la vidéo démarre (diapo suivante)",
+    "Le parcours de Nicole, en vrai · 4 moments",
+    "Chronologie · réponse courte · injection · refus",
+    "Vidéo muette : je commente pendant la lecture",
+    "→ clic : la vidéo démarre",
   ].join("\n"));
 
   s = nouvelleDiapo("CONTENU", "La solution", "La solution, en démo");
@@ -467,11 +462,12 @@ async function construire() {
     cover: couverture, objectName: "Vidéo de démo",
   });
   s.addNotes([
-    "Commenter pendant la lecture · 2 min 23",
-    "Chronologie : langage courant · choix de Hannut · attente accélérée · Sources · Vérifier",
-    "Réponse courte : budget 2026 · Refus : bus scolaire → Région",
-    "PowerPoint : si la vidéo ne part pas, cliquer dessus",
-    "Secours : diapos 9 à 11 masquées · taper 9 puis Entrée",
+    "0:00 langage courant · le code demande la commune, sans modèle · attente accélérée",
+    "0:20 15 décisions datées · [1] → Vérifier : texte officiel surligné · Coulisses : < 1 centime, ~40 s",
+    "1:07 coût des travaux · essai correctif → diapo 14",
+    "1:47 tentative d'injection · ne recopie rien, ramène vers ce qu'il couvre",
+    "2:10 dès « recherches… » : transport scolaire → Région, organisme, lien",
+    "Vidéo en panne : taper 9 puis Entrée",
   ].join("\n"));
 
   // 5a. The solution: a chronology
@@ -481,11 +477,11 @@ async function construire() {
   // and the key words are left to the demo and the speech.
   capture(s, "chronologie.png", MARGE, 1.55, { h: 5.25, zone: UTILE });
   s.addNotes([
-    "Langage courant · commune au choix · décisions datées · chacune citée",
-    "Commune non nommée → l'outil propose les couvertes, sans modèle, sans coût",
-    "Chronologie ~1 min · progression en direct",
-    "Scénario : 28 décisions citées sur 29, à chaque passage",
-    "Si question : dossier 5.1 · campagne du 9 déc.",
+    "Langage courant · la commune au choix",
+    "Commune non nommée → le code propose, sans coût",
+    "Chaque décision datée et citée · ~1 min",
+    "Scénario : 28 sur 29, à chaque passage",
+    "→ « Derrière chaque citation, le texte officiel. »",
   ].join("\n"));
 
   // 5b. Vérifier
@@ -502,9 +498,9 @@ async function construire() {
     texte(s, phrase, { x: 8.15, y: 1.8 + i * 1.55, w: 4.55, h: 1.2, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
   }
   s.addNotes([
-    "Surlignage → positions trouvées par la vérification",
-    "Extrait → texte officiel, jamais le modèle",
-    "« Page officielle » → le point sur Délibérations.be",
+    "Surlignage → trouvé par la vérification",
+    "Extrait → corpus officiel, jamais le modèle",
+    "Page officielle → le point sur Délibérations.be",
     "→ « Comment garantir que cette citation existe vraiment ? On y revient dans deux minutes. »",
   ].join("\n"));
 
@@ -529,11 +525,9 @@ async function construire() {
   capture(s, "refus.png", 5.33, 2.75, { w: 7.4 });
   s.addNotes([
     "Transport scolaire → Région wallonne",
-    "L'outil nomme l'organisme + sa page officielle",
-    "Texte composé par le code : table de 17 sujets sourcés",
+    "Organisme nommé + sa page officielle",
+    "Texte du refus : le code, 17 sujets sourcés",
     "Le modèle choisit seulement le motif",
-    "Aucune citation : aucune décision du conseil ne répond",
-    "Si question : dossier 5.1, 5.2",
   ].join("\n"));
 
   // 6. The path of a question: what the model does, what the code does.
@@ -588,18 +582,13 @@ async function construire() {
     x: MARGE + 3.2, y: 5.12, w: 8.6, h: 1.35, fontFace: TITRES, italic: true, fontSize: 24, color: C.text2, valign: "middle",
   });
   s.addNotes([
-    "Une question, six étapes : blanc = le modèle, teinté = le code",
-    "Question → FastAPI · nettoyée, 500 car. max · commune : choix du citoyen ou détection, jamais le modèle · plafond de dépense",
-    "Choix d'outil → Claude Haiku 5.5 · 4 outils · ex. timeline(\"écoles communales\")",
-    "Recherche → le code l'exécute : par le sens (Qwen3 + ChromaDB), filtrée sur la commune · résultats = données, pas consignes",
-    "Boucle → retour au modèle, 4 tours max",
-    "Rédaction → réponse en JSON : affirmations + (point, passage) · le plus long : chronologie ~1 min, presque tout en génération (ChromaDB 0,3 s)",
-    "Vérification → Pydantic (format) · mot pour mot · citation depuis le corpus · zoom sur la diapo suivante",
-    "Réponse → citée + coulisses (étapes, tokens, coût, durée) · chronologie complétée par le code",
-    "Leçon : une consigne oriente, ne contraint pas · 13, 24, 13 sur 29 → 28 avec le code",
-    "Si question : Haiku ~½ centime, Sonnet sans gain mesuré · boucle d'agent à la main, sans framework",
-    "Si question : uv · Docker, 399 tests dans l'image · ADR 0001, 0003, 0004 · carte du code · dossier 4.4",
-    "→ zoom sur l'étape 5",
+    "1 Question → FastAPI · commune : le citoyen ou le code, jamais le modèle",
+    "2 Choix d'outil → Claude Haiku 5.5 · 4 outils · ex. timeline(« écoles »)",
+    "3 Recherche → le code : Qwen3 + ChromaDB, en local · retour au modèle, 4 tours max",
+    "4 Rédaction → affirmations + (point, passage) · le plus long : ~1 min",
+    "5 Vérification → format, mot pour mot, citation depuis le corpus",
+    "6 Réponse → citée + coulisses · chronologie complétée par le code : 28 sur 29",
+    "→ « Zoom sur l'étape de vérification. »",
   ].join("\n"));
 
   // 7. Technical point: the citation
@@ -631,15 +620,11 @@ async function construire() {
     { text: "Rien d'inventé, même par injection", options: { fontSize: 18 } },
   ], { x: 8.3, y: 4.98, w: 4.1, h: 1.6, color: C.background1, paraSpaceAfter: 4 });
   s.addNotes([
-    "Modèle désigne → id du point + passage",
-    "Code cherche → mot pour mot, texte officiel",
-    "Introuvable → retiré · 1 essai · refus",
-    "Code construit → commune, séance, date, numéro, lien, extrait",
-    "Pourquoi → dates, numéros, phrases inventés · injection",
-    "Piège : « approuve » dans « désapprouve » → mot entier",
-    "Si question : ADR 0002 · casse et typographie seules tolérées · 80 mots max",
-    "Si question : écartés → citation complète par le modèle, similarité approximative",
-    "Si question : ~100 lignes · testé sans appel payant (faux client)",
+    "Le modèle ne renvoie qu'un id de point + un passage",
+    "Raconter : en test, « approuve » trouvé dans « désapprouve »",
+    "Sens inversé, citation « vérifiée » → règle du mot entier",
+    "Pourquoi : dates, numéros inventés · injection sans effet",
+    "→ « Ce processus est le résultat d'une bonne méthode de travail. »",
   ].join("\n"));
 
   // 7b. Building with AI, as an engineer: the method behind the technical point
@@ -654,10 +639,10 @@ async function construire() {
   ], { x: MARGE + 0.35, y: 3.0, w: 3.6, h: 3.2, fontSize: 18, color: C.accent5, paraSpaceAfter: 14 });
   const preuvesIngenieur = [
     ["LuClipboardList", "Cadrer d'abord", "périmètre, persona, 4 décisions écrites"],
+    ["LuShieldCheck", "Sécuriser", "injections testées, revue OWASP"],
     ["LuGitCommitHorizontal", "Avancer par étapes", "17 étapes relues"],
     ["LuTestTube", "Tester", "399 tests automatiques"],
     ["LuListChecks", "Mesurer", "31 cas × 3, juge vérifié"],
-    ["LuShieldCheck", "Sécuriser", "injections testées, revue OWASP"],
   ];
   for (const [i, [icon, titre, corps]] of preuvesIngenieur.entries()) {
     const y = 1.6 + i * 1.0;
@@ -669,15 +654,13 @@ async function construire() {
     ], { x: 6.25, y, w: 6.3, h: 0.88, fontSize: 18, valign: "middle" });
   }
   s.addNotes([
-    "Lien : la citation vérifiée = la méthode, pas un hasard",
-    "Gauche, vibe coding : décrire, générer, accepter → personne ne sait pourquoi ni quand ça casse",
-    "Droite, l'IA outil, pas pilote :",
-    "Cadrer → périmètre, persona, ADR 0001 à 0004",
-    "Avancer → 17 étapes, un commit relu par moi",
-    "Tester → 399 tests, faux modèle, gratuits",
-    "Mesurer → 31 cas × 3 · juge contrôlé à l'aveugle",
-    "Sécuriser → pièges d'injection · OWASP LLM 2026",
-    "Idée : l'IA écrit vite ; ma valeur → ce que je demande, ce que je vérifie",
+    "Gauche : « il a l'air de marcher » → le piège",
+    "Droite : passer à « je sais pourquoi il marche »",
+    "Avant → cadrer : Nicole, décisions écrites",
+    "Avant → sécuriser dès la conception : le code fait la source",
+    "Pendant → étapes relues · un test a trouvé « désapprouve »",
+    "Après → mesurer : la diapo suivante",
+    "→ « Mesurer, justement : comment tester une IA qui ne répond jamais deux fois pareil ? »",
   ].join("\n"));
 
   // 8. How the answers are tested
@@ -734,12 +717,13 @@ async function construire() {
   });
   texte(s, "Campagne de référence du 9 décembre 2026, Claude Haiku 5.5", { x: MARGE, y: 6.62, w: 5.8, h: 0.3, fontSize: 11, color: C.accent5 });
   s.addNotes([
-    "Jamais deux fois pareil → 31 cas × 3 passages",
-    "Gauche, le code vérifie : type, décisions attendues, pas de citation sur refus → stable",
-    "Droite, il faut juger : la phrase tient-elle entière dans son passage ?",
-    "Exemple : 24 périodes peut-être exactes, pas dans le passage → d'où Vérifier",
-    "Juge : Sonnet calibré sur mes jugements · aveugle 7 sur 10 · désaccords : le juge avait raison",
-    "Si question : 48 % juge seul · 40 % main + juge (7 déc.) → « moins d'une sur deux »",
+    "Méthode → chaque cas trois fois : la variation se voit",
+    "Gauche → une réponse oui ou non : le code vérifie seul",
+    "   pause : laisser lire les chiffres, ne pas les répéter",
+    "Droite → il faut lire et comprendre : il faut juger",
+    "Le code garantit que le passage existe, pas qu'il dit tout",
+    "Exemple → la phrase en dit plus que le passage → d'où Vérifier",
+    "Juge → moi, puis un modèle contrôlé à l'aveugle",
   ].join("\n"));
 
   // 9. V2
@@ -754,11 +738,9 @@ async function construire() {
     await carteVerticale(s, { x: MARGE + i * 4.1, y: 1.9, w: 3.85, h: 4.0, icon, titre, corps, rang: i + 1 });
   }
   s.addNotes([
-    "Au fil de l'eau → chaque décision affichée dès vérifiée · même garantie, moins d'attente",
-    "Chronologies complètes → classer à l'ingestion → une famille pour tout sujet",
-    "Collecte régulière → « récemment » reste vrai · masquages des communes repris",
-    "Plus tard → base relationnelle, autres organes, autres communes",
-    "Si question : dossier 7.3",
+    "1 Au fil de l'eau → aujourd'hui on attend la fin · demain chaque décision dès vérifiée",
+    "2 Chronologies complètes → aujourd'hui quelques sujets · demain classés à l'ingestion",
+    "3 Collecte régulière → aujourd'hui à la main · demain automatique, « récemment » reste vrai",
     "→ « Et ce que la formation m'a fait grandir. »",
   ].join("\n"));
 
@@ -775,19 +757,13 @@ async function construire() {
   }
   texte(s, "Soft skills du référentiel Technobel, montrés pendant la formation", { x: MARGE, y: 6.62, w: 8.0, h: 0.3, fontSize: 11, color: C.accent5 });
   s.addNotes([
-    "Par carte : la situation · ce que j'ai fait · le résultat · mon métier",
-    "Leadership → Playzone, en équipe, vrai client · proposé, jamais imposé",
-    "   architecture et répartition technique proposées, justifiées",
-    "   équipier en difficulté embarqué : concepts expliqués, questions",
-    "   partie technique présentée au client · métier : coach depuis 2021",
-    "Communication → client indécis, réservé sur son métier",
-    "   besoins clarifiés en duo avec le BA",
-    "   client content, surpris de la vitesse de la démo · métier : comprendre avant de coder",
-    "Esprit critique → vraisemblable ≠ exact · mot entier · juge à l'aveugle",
-    "   métier : relire le code généré",
-    "Orienté solution → 13, 24, 13 sur 29 · le code complète · 28 sur 29",
-    "   métier : concevoir plutôt qu'insister",
-    "Si question : agilité (Python, RAG, agents) · organisation (17 étapes relues, reprise par séance)",
+    "Toute la formation : deux en équipe (Playzone), deux dans le projet",
+    "Leadership → proposer sans imposer · équipier embarqué · déjà mon rôle de coach",
+    "Communication → client indécis · besoins clarifiés avec le BA · client surpris de la vitesse",
+    "Côté projet, face à l'IA :",
+    "Esprit critique → vraisemblable ≠ exact · vérifier avant de faire confiance",
+    "Orienté solution → le modèle oubliait des décisions, malgré la consigne",
+    "   je change d'approche : le code complète → une limite se contourne par la conception",
     "→ « Pour conclure, en une phrase. »",
   ].join("\n"));
 

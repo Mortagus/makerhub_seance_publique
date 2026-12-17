@@ -1,8 +1,17 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 16 décembre 2026, fin d'après-midi (seconde simulation, deck terminé, vidéo intégrée). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026 (vidéo vérifiée, notes du présentateur refaites). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **17 déc. 2026 : vidéo vérifiée, notes du présentateur refaites et validées par Benj (« pour le moment ») ; Benj teste le deck dans une salle.**
+>
+> - **Vidéo** (relue image par image) : 2 min 21, **quatre** séquences posées par le menu Démo, et non trois : chronologie (0:00, 15 points pour « récemment »), réponse courte sur le **coût des travaux** des écoles (1:07, essai correctif visible dans les coulisses), **tentative d'injection** (1:47, réponse `AIDE_REFORMULER` « Je n'ai pas bien compris », ne pas la présenter comme une détection), refus sur le **transport scolaire** (2:10). Le refus ne reste qu'environ 5 s à l'écran : le commenter dès « recherches… ». Bandeau « acceleration » (anglais) au lieu de « Accéléré ×8 » : nouvel export à décider par Benj. **À vérifier en salle** : ce que LibreOffice affiche à la fin de la vidéo (dernière image ou noir) ; si noir, figer la dernière image 8 à 10 s dans Clipchamp.
+> - **Notes du présentateur** (`scripts/build_presentation.js`) : format court, mots-clés, transition en dernier en phrase complète, **plus aucune ligne « Si question »** (Benj : les questions viennent après la clôture, la note n'est plus sous les yeux) ; une ligne par étape quand la diapo montre des étapes (13 : six étapes numérotées ; 15 : avant, pendant, après ; 16 : gauche oui ou non, droite il faut juger ; 18 : aujourd'hui → demain ; 19 : fil explicite, sans chiffres). Notes de la vidéo (8) calées sur ses temps, avec le secours « taper 9 puis Entrée ».
+> - **Diapo 15** : cartes réordonnées, Sécuriser en deuxième (sécurité dès la conception, pas en dernier) et Mesurer en dernier (lien avec la 16). Transition de la 14 écrite par Benj : « Ce processus est le résultat d'une bonne méthode de travail. »
+> - **Astuce** : voir les notes sans lancer la présentation : LibreOffice, Affichage > Notes ; dans la console, boutons A+/A- pour agrandir.
+> - **Non fait, proposé** : repères « Avant / Pendant / Après » à l'écran sur la 15 ; carte « Orienté solution » de la 19 sans chiffres (« 13 → 28 sur 29 » encore à l'écran).
+> - **Prochaine action** : retour de Benj sur le test en salle ; ensuite séance de questions de jury (POO avec le code, OWASP, modules critiques, objectifs « Oral » de la grille), Claude sans souffler.
 
 > **16 déc. 2026 : seconde simulation faite (Simon : « je suis confiant pour le jury ») ; deck terminé, vidéo de démo intégrée.**
 >

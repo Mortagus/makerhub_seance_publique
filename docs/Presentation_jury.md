@@ -63,6 +63,17 @@ Appliqué le 16 déc. (demandes de Benj) :
 - **Vidéo de démo** : enregistrée et montée par Benj (Clipchamp, 2 min 23, attente accélérée signalée), intégrée à la diapositive 8, précédée d'une diapositive 7 qui ne montre que l'image d'attente au même endroit (LibreOffice lance une vidéo dès l'arrivée sur sa diapositive : le clic vers la 8 est le clic qui la lance) (`docs/presentation/Démo Séance Publique.mp4`, non versionnée : `*.mp4` ignoré dans `docs/presentation/`) ; image d'attente = capture de la chronologie et bouton de lecture ; diapositives 9 à 11 masquées, gardées en secours. **À tester par Benj** : lecture de la vidéo dans le logiciel et sur la machine de la présentation.
 - **Révision OWASP** : carte mentale des 10 risques en 4 étapes (ce qui entre, ce que l'application sait, ce que le modèle fait, ce qui sort), tableau blanc Claude (privé), lien dans la conversation du 16 déc.
 
+## Notes du présentateur refaites (17 déc. 2026)
+
+Constat de Benj en relisant les notes dans le mode Notes de LibreOffice : illisibles en situation. Validé par Benj le 17 déc. (« pour le moment », avant un test en salle) :
+
+- **Format** : mots-clés, 5 lignes environ, la transition en dernier, seule phrase complète ; une ligne par étape quand la diapositive montre des étapes ; pas de redite de ce qui est à l'écran.
+- **Plus de lignes « Si question »** : les questions viennent après la clôture, la note n'est plus sous les yeux. Les réponses préparées restent dans ce document.
+- **Diapositive 15** : l'histoire suit la vie du projet (avant : cadrer, sécuriser ; pendant : avancer, tester ; après : mesurer → diapositive 16). Cartes réordonnées en conséquence : Sécuriser en deuxième (la sécurité est une décision de conception, ADR 0002), Mesurer en dernier.
+- **Diapositive 16** : gauche, des questions à réponse oui ou non que le code vérifie seul ; droite, ce qui demande de lire et comprendre. Le code garantit que le passage existe, pas qu'il dit tout. Laisser lire les chiffres.
+- **Diapositive 19** : sans chiffres ; « Orienté solution » racontée comme un changement d'approche (le code complète la liste) plutôt qu'une insistance sur la consigne.
+- **Vidéo (diapositive 8)** : notes calées sur les temps des quatre séquences réelles.
+
 ## Déroulé (20 diapositives dont 3 de secours masquées, environ 13 min 50)
 
 | Deck | Diapositive | Partie des consignes | Durée |
@@ -74,7 +85,7 @@ Appliqué le 16 déc. (demandes de Benj) :
 | 5 | Tout est publié : reste à le rendre lisible (Délibérations.be depuis 2022, puis trois constats : dizaines de points par séance, langage administratif, autre institution selon le sujet) | Problématique | 1:00 |
 | 6 | *Transition : La solution* | | 0:05 |
 | 7 | La solution, en démo : image d'attente de la vidéo, le temps de l'annoncer | Solution apportée | 0:10 |
-| 8 | La solution, en démo : la vidéo (2 min 23 : chronologie, réponse courte, refus), muette, commentée en direct ; elle démarre à l'arrivée sur la diapositive | Solution apportée | 2:25 |
+| 8 | La solution, en démo : la vidéo (2 min 21 : chronologie, réponse courte sur le coût des travaux, tentative d'injection, refus sur le transport scolaire ; questions du menu Démo), muette, commentée en direct ; elle démarre à l'arrivée sur la diapositive ; le refus ne reste qu'environ 5 s à l'écran, le commenter dès « recherches… » | Solution apportée | 2:25 |
 | 9 à 11 | La solution, en captures (chronologie, Vérifier, orientation) : diapositives masquées, secours de la vidéo (taper 9 puis Entrée) | Solution apportée | (0:00) |
 | 12 | *Transition : Sous le capot* | | 0:05 |
 | 13 | Le parcours d'une question (schéma en six étapes aligné sur le dossier 4.4 : le modèle en blanc pour le choix d'outil et la rédaction, le code en bleu, boucle de 4 tours au plus ; vérification résumée, détaillée en 14 ; technologies dites à l'oral) | Utilisation de l'IA, technique | 1:15 |
@@ -258,7 +269,7 @@ make deck
 
 > Mis à jour le 16 déc. 2026 au soir : deck terminé (vidéo intégrée, bande dessinée refaite, retours de la seconde simulation appliqués). Conditions d'OpenAI et variante du pictogramme UQAC vérifiées par Benj le 16 déc.
 
-- **Benj, jeu. 17** : répétitions chronométrées (cible : 13 à 14 min en parlant lentement ; points de la simulation : débit, regard, « on », décrire sans juger, enchaînement « Séance publique fait cette étape », exemple de la diapositive 14) ; tester le deck sur la machine et le logiciel de la présentation (vidéo, saut vers les diapositives masquées).
+- **Benj, jeu. 17** : test du deck en salle (notes refaites, fin de la vidéo à regarder) ; répétitions chronométrées (cible : 13 à 14 min en parlant lentement ; points de la simulation : débit, regard, « on », décrire sans juger, enchaînement « Séance publique fait cette étape », exemple de la diapositive 14) ; tester le deck sur la machine et le logiciel de la présentation (vidéo, saut vers les diapositives masquées).
 - **Préparation aux questions** (Claude joue le jury, sans souffler) : polymorphisme, encapsulation, héritage, illustrés par le code du projet ; les 10 risques OWASP LLM (carte mentale) ; les modules critiques (vérification mot pour mot, boucle de l'agent, détection de la commune, chronologie complétée par le code).
 - **Le jour J** : IDE ouvert sur le dépôt, navigateur sur `/carte_du_code.html`, `make docker-up` lancé avant ; `make demo-tunnel` seulement si le jury doit essayer sur ses tablettes.
 - **Facultatif** : une version de la vidéo pour le dépôt (Benj ; pas celle du deck) ; les diapositives de réserve.

@@ -54,3 +54,19 @@ Côté **AI Act** (recherche du 17 déc. 2026 dans les pages de la Commission : 
 Les points RGPD viennent de la connaissance de Claude, pas d'une source consultée ; ils restent à valider par un juriste, comme le reste de l'analyse.
 
 **Pistes.** Avant toute mise en ligne publique : faire relire l'analyse par un juriste ; documenter les rôles et le mécanisme de transfert à partir des conditions d'Anthropic ; fixer une durée de conservation et une resynchronisation du corpus (qui reprendrait aussi les masquages faits après coup par les communes, `Cadrage_V0.md` §6) ; prévoir une adresse de contact pour l'opposition et l'effacement ; mener l'analyse d'impact ; trancher l'article 50.2 à la lecture des lignes directrices.
+
+## 5. Données personnelles dans la question : envoyées telles quelles à Anthropic
+
+**Constat (18 déc. 2026, question d'un membre du jury).** La question du citoyen part chez Anthropic sans aucun nettoyage : s'il y écrit le nom, l'adresse ou la situation d'un particulier, ces données quittent la machine (et l'UE). C'était un choix de la V0 (ticket « Défenses contre l'injection », Q7) : pas de masquage, un avertissement sous le champ de question (`api/static/index.html`), rien de conservé dans le journal des coûts ni dans les logs, refus d'une question centrée sur un particulier. Ce refus ne change rien à l'envoi : il est décidé par le modèle, donc après réception. On **informe** le citoyen, on ne le **protège** pas de lui-même. Le jury a proposé un nettoyage local avant l'envoi ; Benj a reconnu la limite et proposé lui-même la correction.
+
+**Précision technique.** Qwen3-Embedding ne peut pas faire ce nettoyage : un modèle d'embeddings produit des vecteurs, pas de texte. Il faut un autre composant local : reconnaissance d'entités nommées (spaCy avec un modèle français, ou Microsoft Presidio qui s'appuie dessus ; léger, sur processeur) ou un petit LLM génératif local (plus lourd ; la RAM du poste, 7 Go, est déjà prise en partie par Qwen3 et ChromaDB).
+
+**Difficulté : quoi masquer.** Beaucoup de noms dans les questions sont légitimes : un élu dans sa fonction (cas R05 du jeu de test), une commune, une rue concernée par des travaux. Tout masquer casserait ces questions.
+
+**Piste.** Le code nettoie avant l'appel au modèle, comme pour la commune (le code décide) :
+- détecter les personnes, **sauf les élus connus** (liste tirée du corpus, déjà envisagée dans `Cadrage_V0.md` §6) ; garder communes et lieux ;
+- **pseudonymisation réversible** (`[PERSONNE_1]`), rétablie par le code dans la réponse affichée ;
+- la détection de la commune et la recherche restent faites en local sur la question d'origine ; seul ce qui part chez Anthropic est nettoyé (les fragments du corpus aussi, s'ils contiennent des particuliers non pseudonymisés par la commune) ;
+- noter dans la trace ce qui a été masqué (types, pas les valeurs) ; mesurer le rappel sur des questions avec et sans données personnelles, et vérifier que les cas d'élus (R05) passent toujours.
+
+Non vérifié : la qualité de la reconnaissance d'entités de spaCy sur des questions courtes et sans majuscules, telles que les citoyens les tapent.

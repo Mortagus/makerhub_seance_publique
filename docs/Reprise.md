@@ -1,8 +1,15 @@
 # Reprise du projet
 
-> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 17 décembre 2026, soir (révision du code par explication, aparté FastAPI commité ; prochaine action : révision théorique, puis jury). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
+> **Fichier de reprise unique du projet.** Mis à jour en fin de chaque séance, sur place : on ne crée pas d'autre document de suivi. Dernière mise à jour : 18 décembre 2026 (jury passé ; constat du jury sur les données personnelles noté dans les pistes ; prochaine action : `git push`, puis choix des pistes d'après le jury). Chaque point est **Ouvert** tant qu'il n'est pas tranché.
 
 ## Prochaine étape (à lire en premier)
+
+> **18 déc. 2026 : jury passé (résultat pas encore connu).**
+>
+> - **Question du jury à retenir** : la question du citoyen part chez Anthropic sans nettoyage ; un membre du jury proposait un nettoyage local avant l'envoi. Benj a reconnu la limite et proposé lui-même la correction. Choix de la V0 rappelé (ticket 10, Q7 : pas de masquage, avertissement dans l'interface, rien de conservé). Constat et piste notés dans `docs/Pistes_amelioration.md` §5 (`40f006e`) : Qwen3-Embedding ne peut pas le faire (pas de génération) ; reconnaissance d'entités locale (spaCy, Presidio), élus connus épargnés, pseudonymisation réversible.
+> - **Questions de Benj avant le jury (explications orales, rien à garder dans le dépôt)** : hébergement d'une application Python (processus long derrière un proxy, comparé à PHP-FPM et au mode worker de FrankenPHP ; plusieurs workers dupliqueraient Qwen3 en mémoire et le plafond de dépense par processus) ; défense contre l'injection (contenir plutôt que détecter) ; plafond des coûts (`Agent._appeler`, `JournalCouts.plafond_atteint`) ; le « journal des appels » de la grille est `data/logs/couts.jsonl`.
+> - **Reste en suspens de la veille** : noter dans `Pistes_amelioration.md` la refactorisation de `_citee` (drapeau `correction_faite`, deux chemins exclusifs, récursion) et la piste « sur les modules centraux, Benj écrit ou explique avant de valider » (bloc du 17 déc. soir).
+> - **Prochaine action** : `git push` par Benj ; ensuite, après le résultat du jury, choisir les pistes de `Pistes_amelioration.md` à transformer en décisions.
 
 > **17 déc. 2026 (soir) : révision du code par explication, veille du jury (ven. 18 déc.).**
 >
